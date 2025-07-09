@@ -44,7 +44,6 @@ namespace mRemoteNG.UI
         public string GetKey(ConnectionInfo connectionInfo)
         {
             if (connectionInfo == null) return "";
-            if (connectionInfo is RootPuttySessionsNodeInfo) return "PuttySessions";
             if (connectionInfo is RootNodeInfo) return "Root";
             if (connectionInfo is ContainerInfo) return "Folder";
 
@@ -97,7 +96,6 @@ namespace mRemoteNG.UI
             {
                 imageList.Images.Add("Root", Properties.Resources.ASPWebSite_16x);
                 imageList.Images.Add("Folder", Properties.Resources.FolderClosed_16x);
-                imageList.Images.Add("PuttySessions", Properties.Resources.PuttySessions);
             }
             catch (Exception ex)
             {

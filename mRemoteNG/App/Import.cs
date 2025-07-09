@@ -126,39 +126,6 @@ namespace mRemoteNG.App
             }
         }
 
-        public static void ImportFromPortScan(IEnumerable<ScanHost> hosts,
-                                              ProtocolType protocol,
-                                              ContainerInfo importDestinationContainer)
-        {
-            try
-            {
-	            using (Runtime.ConnectionsService.BatchedSavingContext())
-	            {
-                    PortScanImporter importer = new(protocol);
-					importer.Import(hosts, importDestinationContainer);
-	            }
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionMessage("App.Import.ImportFromPortScan() failed.", ex);
-            }
-        }
-
-        internal static void ImportFromPutty(ContainerInfo selectedNodeAsContainer)
-        {
-            try
-            {
-                using (Runtime.ConnectionsService.BatchedSavingContext())
-                {
-                    RegistryImporter.Import("Software\\SimonTatham\\PuTTY\\Sessions", selectedNodeAsContainer);
-                }
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionMessage("App.Import.ImportFromPutty() failed.", ex);
-            }
-        }
-
         private static IConnectionImporter<string> BuildConnectionImporterFromFileExtension(string fileName)
         {
             // TODO: Use the file contents to determine the file type instead of trusting the extension
@@ -173,8 +140,6 @@ namespace mRemoteNG.App
                     return new RemoteDesktopConnectionImporter();
                 case ".rdg":
                     return new RemoteDesktopConnectionManagerImporter();
-                case ".dat":
-                    return new PuttyConnectionManagerImporter();
                 case ".crt":
                     return new SecureCRTImporter();
                 default:

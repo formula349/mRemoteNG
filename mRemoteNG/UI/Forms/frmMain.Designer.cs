@@ -39,13 +39,10 @@ namespace mRemoteNG.UI.Forms
             this.msMain = new System.Windows.Forms.MenuStrip();
             this.fileMenu = new mRemoteNG.UI.Menu.FileMenu();
             this.viewMenu = new mRemoteNG.UI.Menu.ViewMenu();
-            this.toolsMenu = new mRemoteNG.UI.Menu.ToolsMenu();
             this.helpMenu = new mRemoteNG.UI.Menu.HelpMenu();
             this.mMenSep3 = new System.Windows.Forms.ToolStripSeparator();
             this.tsContainer = new System.Windows.Forms.ToolStripContainer();
             this._quickConnectToolStrip = new mRemoteNG.UI.Controls.QuickConnectToolStrip();
-            this._multiSshToolStrip = new mRemoteNG.UI.Controls.MultiSshToolStrip();
-            this._externalToolsToolStrip = new mRemoteNG.UI.Controls.ExternalToolsToolStrip();
             this.tmrAutoSave = new System.Windows.Forms.Timer(this.components);
             this.vsToolStripExtender = new WeifenLuo.WinFormsUI.Docking.VisualStudioToolStripExtender(this.components);
             this.tsModeAdmin = new System.Windows.Forms.ToolStripMenuItem();
@@ -76,7 +73,6 @@ namespace mRemoteNG.UI.Forms
             this.msMain.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.fileMenu,
             this.viewMenu,
-            this.toolsMenu,
             this.helpMenu});
             this.msMain.Location = new System.Drawing.Point(3, 0);
             this.msMain.Name = "msMain";
@@ -102,19 +98,8 @@ namespace mRemoteNG.UI.Forms
             this.viewMenu.Name = "mMenView";
             this.viewMenu.Size = new System.Drawing.Size(44, 19);
             this.viewMenu.Text = "&View";
-            this.viewMenu.TsExternalTools = null;
-            this.viewMenu.TsMultiSsh = null;
             this.viewMenu.TsQuickConnect = null;
             this.viewMenu.DropDownOpening += new System.EventHandler(this.ViewMenu_Opening);
-            // 
-            // toolsMenu
-            // 
-            this.toolsMenu.CredentialProviderCatalog = null;
-            this.toolsMenu.MainForm = null;
-            this.toolsMenu.Margin = new System.Windows.Forms.Padding(0, 3, 0, 3);
-            this.toolsMenu.Name = "mMenTools";
-            this.toolsMenu.Size = new System.Drawing.Size(46, 19);
-            this.toolsMenu.Text = "&Tools";
             // 
             // helpMenu
             // 
@@ -147,8 +132,6 @@ namespace mRemoteNG.UI.Forms
             // 
             this.tsContainer.TopToolStripPanel.Controls.Add(this.msMain);
             this.tsContainer.TopToolStripPanel.Controls.Add(this._quickConnectToolStrip);
-            this.tsContainer.TopToolStripPanel.Controls.Add(this._multiSshToolStrip);
-            this.tsContainer.TopToolStripPanel.Controls.Add(this._externalToolsToolStrip);
             this.tsContainer.TopToolStripPanel.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
             // 
             // _quickConnectToolStrip
@@ -160,25 +143,6 @@ namespace mRemoteNG.UI.Forms
             this._quickConnectToolStrip.Name = "_quickConnectToolStrip";
             this._quickConnectToolStrip.Size = new System.Drawing.Size(395, 25);
             this._quickConnectToolStrip.TabIndex = 18;
-            // 
-            // _multiSshToolStrip
-            // 
-            this._multiSshToolStrip.Dock = System.Windows.Forms.DockStyle.None;
-            this._multiSshToolStrip.Location = new System.Drawing.Point(3, 0);
-            this._multiSshToolStrip.MinimumSize = new System.Drawing.Size(300, 0);
-            this._multiSshToolStrip.Name = "_multiSshToolStrip";
-            this._multiSshToolStrip.Size = new System.Drawing.Size(376, 25);
-            this._multiSshToolStrip.TabIndex = 1;
-            // 
-            // _externalToolsToolStrip
-            // 
-            this._externalToolsToolStrip.BackColor = System.Drawing.SystemColors.Control;
-            this._externalToolsToolStrip.Dock = System.Windows.Forms.DockStyle.None;
-            this._externalToolsToolStrip.ForeColor = System.Drawing.SystemColors.ControlText;
-            this._externalToolsToolStrip.Location = new System.Drawing.Point(3, 25);
-            this._externalToolsToolStrip.Name = "_externalToolsToolStrip";
-            this._externalToolsToolStrip.Size = new System.Drawing.Size(111, 25);
-            this._externalToolsToolStrip.TabIndex = 17;
             // 
             // tmrAutoSave
             // 
@@ -254,11 +218,8 @@ namespace mRemoteNG.UI.Forms
         private System.ComponentModel.IContainer components;
         private Menu.FileMenu fileMenu;
         private Menu.ViewMenu viewMenu;
-        private Menu.ToolsMenu toolsMenu;
         private Menu.HelpMenu helpMenu;
         internal mRemoteNG.UI.Controls.QuickConnectToolStrip _quickConnectToolStrip;
-        internal mRemoteNG.UI.Controls.ExternalToolsToolStrip _externalToolsToolStrip;
-		internal mRemoteNG.UI.Controls.MultiSshToolStrip _multiSshToolStrip;
         //theming support
         private WeifenLuo.WinFormsUI.Docking.VisualStudioToolStripExtender vsToolStripExtender;
         private System.Windows.Forms.ToolStripMenuItem tsModeAdmin;

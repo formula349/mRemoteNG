@@ -9,7 +9,6 @@ using mRemoteNG.Config;
 using mRemoteNG.Connection;
 using mRemoteNG.Connection.Protocol;
 using mRemoteNG.Connection.Protocol.RDP;
-using mRemoteNG.Connection.Protocol.VNC;
 using mRemoteNG.Messages;
 using mRemoteNG.Properties;
 using mRemoteNG.Themes;
@@ -79,18 +78,12 @@ namespace mRemoteNG.UI.Window
             cmenTabFullscreen.Click += (sender, args) => ToggleFullscreen();
             cmenTabSmartSize.Click += (sender, args) => ToggleSmartSize();
             cmenTabViewOnly.Click += (sender, args) => ToggleViewOnly();
-            cmenTabStartChat.Click += (sender, args) => StartChat();
-            cmenTabTransferFile.Click += (sender, args) => TransferFile();
-            cmenTabRefreshScreen.Click += (sender, args) => RefreshScreen();
-            cmenTabSendSpecialKeysCtrlAltDel.Click += (sender, args) => SendSpecialKeys(ProtocolVNC.SpecialKeys.CtrlAltDel);
-            cmenTabSendSpecialKeysCtrlEsc.Click += (sender, args) => SendSpecialKeys(ProtocolVNC.SpecialKeys.CtrlEsc);
             cmenTabRenameTab.Click += (sender, args) => RenameTab();
             cmenTabDuplicateTab.Click += (sender, args) => DuplicateTab();
             cmenTabReconnect.Click += (sender, args) => Reconnect();
             cmenTabDisconnect.Click += (sender, args) => CloseTabMenu();
             cmenTabDisconnectOthers.Click += (sender, args) => CloseOtherTabs();
             cmenTabDisconnectOthersRight.Click += (sender, args) => CloseOtherTabsToTheRight();
-            cmenTabPuttySettings.Click += (sender, args) => ShowPuttySettingsDialog();
             GotFocus += ConnectionWindow_GotFocus;
         }
 
@@ -278,7 +271,6 @@ namespace mRemoteNG.UI.Window
             cmenTabDisconnect.Text = Language.Disconnect;
             cmenTabDisconnectOthers.Text = Language.DisconnectOthers;
             cmenTabDisconnectOthersRight.Text = Language.DisconnectOthersRight;
-            cmenTabPuttySettings.Text = Language.PuttySettings;
         }
 
         private void Connection_FormClosing(object sender, FormClosingEventArgs e)
@@ -377,38 +369,11 @@ namespace mRemoteNG.UI.Window
                     cmenTabSmartSize.Visible = true;
                     cmenTabSmartSize.Checked = rdp.SmartSize;
                 }
-                else
-                {
-                    cmenTabFullscreen.Visible = false;
-                    cmenTabSmartSize.Visible = false;
-                }
 
-                if (interfaceControl.Info.Protocol == ProtocolType.VNC)
-                {
-                    ProtocolVNC vnc = (ProtocolVNC)interfaceControl.Protocol;
-                    cmenTabSendSpecialKeys.Visible = true;
-                    cmenTabSmartSize.Visible = true;
-                    cmenTabStartChat.Visible = true;
-                    cmenTabRefreshScreen.Visible = true;
-                    cmenTabTransferFile.Visible = false;
-                }
-                else
-                {
-                    cmenTabSendSpecialKeys.Visible = false;
-                    cmenTabStartChat.Visible = false;
-                    cmenTabRefreshScreen.Visible = false;
-                    cmenTabTransferFile.Visible = false;
-                }
-
-                if (interfaceControl.Info.Protocol == ProtocolType.SSH1 |
-                    interfaceControl.Info.Protocol == ProtocolType.SSH2)
-                {
-                    cmenTabTransferFile.Visible = true;
-                }
-
-                cmenTabPuttySettings.Visible = interfaceControl.Protocol is PuttyBase;
-
-                AddExternalApps();
+                cmenTabSendSpecialKeys.Visible = false;
+                cmenTabStartChat.Visible = false;
+                cmenTabRefreshScreen.Visible = false;
+                cmenTabTransferFile.Visible = false;
             }
             catch (Exception ex)
             {
@@ -439,61 +404,6 @@ namespace mRemoteNG.UI.Window
             }
         }
 
-        private void TransferFile()
-        {
-            try
-            {
-                InterfaceControl interfaceControl = GetInterfaceControl();
-                if (interfaceControl == null) return;
-
-                if (interfaceControl.Info.Protocol == ProtocolType.SSH1 |
-                    interfaceControl.Info.Protocol == ProtocolType.SSH2)
-                    SshTransferFile();
-                else if (interfaceControl.Info.Protocol == ProtocolType.VNC)
-                    VncTransferFile();
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionMessage("TransferFile (UI.Window.ConnectionWindow) failed", ex);
-            }
-        }
-
-        private void SshTransferFile()
-        {
-            try
-            {
-                InterfaceControl interfaceControl = GetInterfaceControl();
-                if (interfaceControl == null) return;
-
-                App.Windows.Show(WindowType.SSHTransfer);
-                ConnectionInfo connectionInfo = interfaceControl.Info;
-
-                App.Windows.SshtransferForm.Hostname = connectionInfo.Hostname;
-                App.Windows.SshtransferForm.Username = connectionInfo.Username;
-                //App.Windows.SshtransferForm.Password = connectionInfo.Password.ConvertToUnsecureString();
-                App.Windows.SshtransferForm.Password = connectionInfo.Password;
-                App.Windows.SshtransferForm.Port = Convert.ToString(connectionInfo.Port);
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionMessage("SSHTransferFile (UI.Window.ConnectionWindow) failed", ex);
-            }
-        }
-
-        private void VncTransferFile()
-        {
-            try
-            {
-                InterfaceControl interfaceControl = GetInterfaceControl();
-                ProtocolVNC vnc = interfaceControl?.Protocol as ProtocolVNC;
-                vnc?.StartFileTransfer();
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionMessage("VNCTransferFile (UI.Window.ConnectionWindow) failed", ex);
-            }
-        }
-
         private void ToggleViewOnly()
         {
             try
@@ -511,48 +421,6 @@ namespace mRemoteNG.UI.Window
             }
         }
 
-        private void StartChat()
-        {
-            try
-            {
-                InterfaceControl interfaceControl = GetInterfaceControl();
-                ProtocolVNC vnc = interfaceControl?.Protocol as ProtocolVNC;
-                vnc?.StartChat();
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionMessage("StartChat (UI.Window.ConnectionWindow) failed", ex);
-            }
-        }
-
-        private void RefreshScreen()
-        {
-            try
-            {
-                InterfaceControl interfaceControl = GetInterfaceControl();
-                ProtocolVNC vnc = interfaceControl?.Protocol as ProtocolVNC;
-                vnc?.RefreshScreen();
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionMessage("RefreshScreen (UI.Window.ConnectionWindow) failed", ex);
-            }
-        }
-
-        private void SendSpecialKeys(ProtocolVNC.SpecialKeys keys)
-        {
-            try
-            {
-                InterfaceControl interfaceControl = GetInterfaceControl();
-                ProtocolVNC vnc = interfaceControl?.Protocol as ProtocolVNC;
-                vnc?.SendSpecialKeys(keys);
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionMessage("SendSpecialKeys (UI.Window.ConnectionWindow) failed", ex);
-            }
-        }
-
         private void ToggleFullscreen()
         {
             try
@@ -567,71 +435,6 @@ namespace mRemoteNG.UI.Window
                                                              ex);
             }
         }
-
-        private void ShowPuttySettingsDialog()
-        {
-            try
-            {
-                InterfaceControl interfaceControl = GetInterfaceControl();
-                PuttyBase puttyBase = interfaceControl?.Protocol as PuttyBase;
-                puttyBase?.ShowSettingsDialog();
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionMessage(
-                                                             "ShowPuttySettingsDialog (UI.Window.ConnectionWindow) failed",
-                                                             ex);
-            }
-        }
-
-        private void AddExternalApps()
-        {
-            try
-            {
-                //clean up. since new items are added below, we have to dispose of any previous items first
-                if (cmenTabExternalApps.DropDownItems.Count > 0)
-                {
-                    for (int i = cmenTabExternalApps.DropDownItems.Count - 1; i >= 0; i--)
-                        cmenTabExternalApps.DropDownItems[i].Dispose();
-                    cmenTabExternalApps.DropDownItems.Clear();
-                }
-
-                //add ext apps
-                foreach (ExternalTool externalTool in Runtime.ExternalToolsService.ExternalTools)
-                {
-                    ToolStripMenuItem nItem = new()
-                    {
-                        Text = externalTool.DisplayName,
-                        Tag = externalTool,
-                        /* rare failure here. While ExternalTool.Image already tries to default this
-                         * try again so it's not null/doesn't crash.
-                         */
-                        Image = externalTool.Image ?? Properties.Resources.mRemoteNG_Icon.ToBitmap()
-                    };
-
-                    nItem.Click += (sender, args) => StartExternalApp(((ToolStripMenuItem)sender)?.Tag as ExternalTool);
-                    cmenTabExternalApps.DropDownItems.Add(nItem);
-                }
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionStackTrace("cMenTreeTools_DropDownOpening failed (UI.Window.ConnectionWindow)", ex);
-            }
-        }
-
-        private void StartExternalApp(ExternalTool externalTool)
-        {
-            try
-            {
-                InterfaceControl interfaceControl = GetInterfaceControl();
-                externalTool.Start(interfaceControl?.Info);
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionMessage("cmenTabExternalAppsEntry_Click failed (UI.Window.ConnectionWindow)", ex);
-            }
-        }
-
 
         private void CloseTabMenu()
         {

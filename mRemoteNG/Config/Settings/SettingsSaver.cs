@@ -5,7 +5,6 @@ using mRemoteNG.App;
 using mRemoteNG.App.Info;
 using mRemoteNG.Config.DataProviders;
 using mRemoteNG.Tools;
-using mRemoteNG.UI.Controls;
 using mRemoteNG.UI.Forms;
 
 namespace mRemoteNG.Config.Settings
@@ -13,7 +12,7 @@ namespace mRemoteNG.Config.Settings
     [SupportedOSPlatform("windows")]
     public static class SettingsSaver
     {
-        public static void SaveSettings(Control quickConnectToolStrip, ExternalToolsToolStrip externalToolsToolStrip, MultiSshToolStrip multiSshToolStrip, FrmMain frmMain)
+        public static void SaveSettings(Control quickConnectToolStrip, FrmMain frmMain)
         {
             try
             {
@@ -44,9 +43,7 @@ namespace mRemoteNG.Config.Settings
                 Properties.App.Default.ResetPanels = false;
                 Properties.App.Default.ResetToolbars = false;
 
-                SaveExternalAppsToolbarLocation(externalToolsToolStrip);
                 SaveQuickConnectToolbarLocation(quickConnectToolStrip);
-                SaveMultiSshToolbarLocation(multiSshToolStrip);
 
                 Properties.App.Default.Save();
                 Properties.AppUI.Default.Save();
@@ -66,23 +63,10 @@ namespace mRemoteNG.Config.Settings
                 Properties.Settings.Default.Save();
 
                 SaveDockPanelLayout();
-                SaveExternalApps();
             }
             catch (Exception ex)
             {
                 Runtime.MessageCollector.AddExceptionStackTrace("Saving settings failed", ex);
-            }
-        }
-
-        private static void SaveExternalAppsToolbarLocation(ExternalToolsToolStrip externalToolsToolStrip)
-        {
-            Properties.Settings.Default.ExtAppsTBLocation = externalToolsToolStrip.Location;
-            Properties.Settings.Default.ExtAppsTBVisible = externalToolsToolStrip.Visible;
-            Properties.Settings.Default.ExtAppsTBShowText = externalToolsToolStrip.CMenToolbarShowText.Checked;
-
-            if (externalToolsToolStrip.Parent != null)
-            {
-                Properties.Settings.Default.ExtAppsTBParentDock = externalToolsToolStrip.Parent.Dock.ToString();
             }
         }
 
@@ -97,17 +81,6 @@ namespace mRemoteNG.Config.Settings
             }
         }
 
-        private static void SaveMultiSshToolbarLocation(MultiSshToolStrip multiSshToolStrip)
-        {
-            Properties.Settings.Default.MultiSshToolbarLocation = multiSshToolStrip.Location;
-            Properties.Settings.Default.MultiSshToolbarVisible = multiSshToolStrip.Visible;
-
-            if (multiSshToolStrip.Parent != null)
-            {
-                Properties.Settings.Default.MultiSshToolbarParentDock = multiSshToolStrip.Parent.Dock.ToString();
-            }
-        }
-
         private static void SaveDockPanelLayout()
         {
             string panelLayoutXmlFilePath = SettingsFileInfo.SettingsPath + "\\" + SettingsFileInfo.LayoutFileName;
@@ -116,12 +89,6 @@ namespace mRemoteNG.Config.Settings
                                                             new FileDataProvider(panelLayoutXmlFilePath)
                                                            );
             panelLayoutSaver.Save();
-        }
-
-        private static void SaveExternalApps()
-        {
-            ExternalAppsSaver externalAppsSaver = new();
-            externalAppsSaver.Save(Runtime.ExternalToolsService.ExternalTools);
         }
     }
 }

@@ -5,8 +5,6 @@ using WeifenLuo.WinFormsUI.Docking;
 using mRemoteNG.App;
 using System.Threading;
 using System.Globalization;
-using mRemoteNG.Connection.Protocol;
-using mRemoteNG.App.Info;
 using mRemoteNG.Messages;
 using mRemoteNG.Tools;
 using mRemoteNG.UI.Controls;
@@ -18,25 +16,19 @@ namespace mRemoteNG.Config.Settings
     [SupportedOSPlatform("windows")]
     public class SettingsLoader
     {
-        private readonly ExternalAppsLoader _externalAppsLoader;
         private readonly MessageCollector _messageCollector;
         private readonly MenuStrip _mainMenu;
         private readonly QuickConnectToolStrip _quickConnectToolStrip;
-        private readonly ExternalToolsToolStrip _externalToolsToolStrip;
-        private readonly MultiSshToolStrip _multiSshToolStrip;
 
         private FrmMain MainForm { get; }
 
 
-        public SettingsLoader(FrmMain mainForm, MessageCollector messageCollector, QuickConnectToolStrip quickConnectToolStrip, ExternalToolsToolStrip externalToolsToolStrip, MultiSshToolStrip multiSshToolStrip, MenuStrip mainMenu)
+        public SettingsLoader(FrmMain mainForm, MessageCollector messageCollector, QuickConnectToolStrip quickConnectToolStrip, MenuStrip mainMenu)
         {
             MainForm = mainForm ?? throw new ArgumentNullException(nameof(mainForm));
             _messageCollector = messageCollector ?? throw new ArgumentNullException(nameof(messageCollector));
             _quickConnectToolStrip = quickConnectToolStrip ?? throw new ArgumentNullException(nameof(quickConnectToolStrip));
-            _externalToolsToolStrip = externalToolsToolStrip ?? throw new ArgumentNullException(nameof(externalToolsToolStrip));
-            _multiSshToolStrip = multiSshToolStrip ?? throw new ArgumentNullException(nameof(multiSshToolStrip));
             _mainMenu = mainMenu ?? throw new ArgumentNullException(nameof(mainMenu));
-            _externalAppsLoader = new ExternalAppsLoader(MainForm, messageCollector, _externalToolsToolStrip);
         }
 
         #region Public Methods
@@ -51,10 +43,8 @@ namespace mRemoteNG.Config.Settings
                 SetApplicationWindowPositionAndSize();
                 SetKioskMode();
 
-                SetPuttyPath();
                 SetShowSystemTrayIcon();
                 SetAutoSave();
-                LoadExternalAppsFromXml();
                 SetAlwaysShowPanelTabs();
 
                 if (Properties.App.Default.ResetToolbars)
@@ -142,11 +132,6 @@ namespace mRemoteNG.Config.Settings
                 Runtime.NotificationAreaIcon = new NotificationAreaIcon();
         }
 
-        private static void SetPuttyPath()
-        {
-            PuttyBase.PuttyPath = Properties.OptionsAdvancedPage.Default.UseCustomPuttyPath ? Properties.OptionsAdvancedPage.Default.CustomPuttyPath : GeneralAppInfo.PuttyPath;
-        }
-
         private void EnsureSettingsAreSavedInNewestVersion()
         {
             // TODO: is this ever true and run?
@@ -178,17 +163,13 @@ namespace mRemoteNG.Config.Settings
         {
             ToolStripPanelFromString("top").Join(_quickConnectToolStrip, new Point(300, 0));
             _quickConnectToolStrip.Visible = true;
-            ToolStripPanelFromString("bottom").Join(_externalToolsToolStrip, new Point(3, 0));
-            _externalToolsToolStrip.Visible = false;
         }
 
         private void LoadToolbarsFromSettings()
         {
             ResetAllToolbarLocations();
             AddMainMenuPanel();
-            AddExternalAppsPanel();
             AddQuickConnectPanel();
-            AddMultiSshPanel();
         }
 
         /// <summary>
@@ -201,8 +182,6 @@ namespace mRemoteNG.Config.Settings
             ToolStripPanel tempToolStrip = new();
             tempToolStrip.Join(_mainMenu);
             tempToolStrip.Join(_quickConnectToolStrip);
-            tempToolStrip.Join(_externalToolsToolStrip);
-            tempToolStrip.Join(_multiSshToolStrip);
         }
 
         private void AddMainMenuPanel()
@@ -218,22 +197,6 @@ namespace mRemoteNG.Config.Settings
             _quickConnectToolStrip.Visible = Properties.Settings.Default.QuickyTBVisible;
             ToolStripPanel toolStripPanel = ToolStripPanelFromString(Properties.Settings.Default.QuickyTBParentDock);
             toolStripPanel.Join(_quickConnectToolStrip, Properties.Settings.Default.QuickyTBLocation);
-        }
-
-        private void AddExternalAppsPanel()
-        {
-            SetToolstripGripStyle(_externalToolsToolStrip);
-            _externalToolsToolStrip.Visible = Properties.Settings.Default.ExtAppsTBVisible;
-            ToolStripPanel toolStripPanel = ToolStripPanelFromString(Properties.Settings.Default.ExtAppsTBParentDock);
-            toolStripPanel.Join(_externalToolsToolStrip, Properties.Settings.Default.ExtAppsTBLocation);
-        }
-
-        private void AddMultiSshPanel()
-        {
-            SetToolstripGripStyle(_multiSshToolStrip);
-            _multiSshToolStrip.Visible = Properties.Settings.Default.MultiSshToolbarVisible;
-            ToolStripPanel toolStripPanel = ToolStripPanelFromString(Properties.Settings.Default.MultiSshToolbarParentDock);
-            toolStripPanel.Join(_multiSshToolStrip, Properties.Settings.Default.MultiSshToolbarLocation);
         }
 
         private void SetToolstripGripStyle(ToolStrip toolbar)
@@ -256,11 +219,6 @@ namespace mRemoteNG.Config.Settings
                 default:
                     return MainForm.tsContainer.TopToolStripPanel;
             }
-        }
-
-        private void LoadExternalAppsFromXml()
-        {
-            _externalAppsLoader.LoadExternalAppsFromXML();
         }
 
         #endregion

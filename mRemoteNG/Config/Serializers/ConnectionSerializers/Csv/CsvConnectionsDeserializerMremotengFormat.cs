@@ -4,9 +4,7 @@ using System.Linq;
 using System.Runtime.Versioning;
 using mRemoteNG.Connection;
 using mRemoteNG.Connection.Protocol;
-using mRemoteNG.Connection.Protocol.Http;
 using mRemoteNG.Connection.Protocol.RDP;
-using mRemoteNG.Connection.Protocol.VNC;
 using mRemoteNG.Container;
 using mRemoteNG.Security;
 using mRemoteNG.Tree;
@@ -126,36 +124,8 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
                 ? connectionCsv[headers.IndexOf("Hostname")]
                 : "";
 
-            connectionRecord.VmId = headers.Contains("VmId")
-                ? connectionCsv[headers.IndexOf("VmId")] : "";
-
-            connectionRecord.SSHOptions =headers.Contains("SSHOptions")
-                ? connectionCsv[headers.IndexOf("SSHOptions")]
-                : "";
-
-            connectionRecord.SSHTunnelConnectionName = headers.Contains("SSHTunnelConnectionName")
-                ? connectionCsv[headers.IndexOf("SSHTunnelConnectionName")]
-                : "";
-
-            connectionRecord.PuttySession = headers.Contains("PuttySession")
-                ? connectionCsv[headers.IndexOf("PuttySession")]
-                : "";
-
             connectionRecord.LoadBalanceInfo = headers.Contains("LoadBalanceInfo")
                 ? connectionCsv[headers.IndexOf("LoadBalanceInfo")]
-                : "";
-
-            connectionRecord.OpeningCommand = headers.Contains("OpeningCommand")
-                ? connectionCsv[headers.IndexOf("OpeningCommand")]
-                : "";
-
-            connectionRecord.PreExtApp = headers.Contains("PreExtApp")
-                ? connectionCsv[headers.IndexOf("PreExtApp")]
-                : "";
-
-            connectionRecord.PostExtApp =
-                headers.Contains("PostExtApp")
-                ? connectionCsv[headers.IndexOf("PostExtApp")]
                 : "";
 
             connectionRecord.MacAddress =
@@ -166,17 +136,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
             connectionRecord.UserField =
                 headers.Contains("UserField")
                 ? connectionCsv[headers.IndexOf("UserField")]
-                : "";
-
-            connectionRecord.ExtApp = headers.Contains("ExtApp")
-                ? connectionCsv[headers.IndexOf("ExtApp")] : "";
-
-            connectionRecord.VNCProxyUsername = headers.Contains("VNCProxyUsername")
-                ? connectionCsv[headers.IndexOf("VNCProxyUsername")]
-                : "";
-
-            connectionRecord.VNCProxyPassword = headers.Contains("VNCProxyPassword")
-                ? connectionCsv[headers.IndexOf("VNCProxyPassword")]
                 : "";
 
             connectionRecord.RDGatewayUsername = headers.Contains("RDGatewayUsername")
@@ -204,12 +163,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
             connectionRecord.RDGatewayUserViaAPI = headers.Contains("RDGatewayUserViaAPI")
                 ? connectionCsv[headers.IndexOf("RDGatewayUserViaAPI")]
                 : "";
-
-
-            connectionRecord.VNCProxyIP = headers.Contains("VNCProxyIP")
-                ? connectionCsv[headers.IndexOf("VNCProxyIP")]
-                : "";
-
 
             connectionRecord.RDPStartProgram = headers.Contains("RDPStartProgram")
                 ? connectionCsv[headers.IndexOf("RDPStartProgram")]
@@ -265,12 +218,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
             {
                 if (bool.TryParse(connectionCsv[headers.IndexOf("UseEnhancedMode")], out bool value))
                     connectionRecord.UseEnhancedMode = value;
-            }
-
-            if (headers.Contains("RenderingEngine"))
-            {
-                if (Enum.TryParse(connectionCsv[headers.IndexOf("RenderingEngine")], out HTTPBase.RenderingEngine value))
-                    connectionRecord.RenderingEngine = value;
             }
 
             if (headers.Contains("RDPAuthenticationLevel"))
@@ -399,54 +346,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
                     connectionRecord.RedirectKeys = value;
             }
 
-            if (headers.Contains("VNCCompression"))
-            {
-                if (Enum.TryParse(connectionCsv[headers.IndexOf("VNCCompression")], out ProtocolVNC.Compression value))
-                    connectionRecord.VNCCompression = value;
-            }
-
-            if (headers.Contains("VNCEncoding"))
-            {
-                if (Enum.TryParse(connectionCsv[headers.IndexOf("VNCEncoding")], out ProtocolVNC.Encoding value))
-                    connectionRecord.VNCEncoding = value;
-            }
-
-            if (headers.Contains("VNCAuthMode"))
-            {
-                if (Enum.TryParse(connectionCsv[headers.IndexOf("VNCAuthMode")], out ProtocolVNC.AuthMode value))
-                    connectionRecord.VNCAuthMode = value;
-            }
-
-            if (headers.Contains("VNCProxyType"))
-            {
-                if (Enum.TryParse(connectionCsv[headers.IndexOf("VNCProxyType")], out ProtocolVNC.ProxyType value))
-                    connectionRecord.VNCProxyType = value;
-            }
-
-            if (headers.Contains("VNCProxyPort"))
-            {
-                if (int.TryParse(connectionCsv[headers.IndexOf("VNCProxyPort")], out int value))
-                    connectionRecord.VNCProxyPort = value;
-            }
-
-            if (headers.Contains("VNCColors"))
-            {
-                if (Enum.TryParse(connectionCsv[headers.IndexOf("VNCColors")], out ProtocolVNC.Colors value))
-                    connectionRecord.VNCColors = value;
-            }
-
-            if (headers.Contains("VNCSmartSizeMode"))
-            {
-                if (Enum.TryParse(connectionCsv[headers.IndexOf("VNCSmartSizeMode")], out ProtocolVNC.SmartSizeMode value))
-                    connectionRecord.VNCSmartSizeMode = value;
-            }
-
-            if (headers.Contains("VNCViewOnly"))
-            {
-                if (bool.TryParse(connectionCsv[headers.IndexOf("VNCViewOnly")], out bool value))
-                    connectionRecord.VNCViewOnly = value;
-            }
-
             if (headers.Contains("RDGatewayUsageMethod"))
             {
                 if (Enum.TryParse(connectionCsv[headers.IndexOf("RDGatewayUsageMethod")], out RDGatewayUsageMethod value))
@@ -474,11 +373,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
             {
                 if (Enum.TryParse(connectionCsv[headers.IndexOf("ExternalCredentialProvider")], out ExternalCredentialProvider value))
                     connectionRecord.ExternalCredentialProvider = value;
-            }
-            if (headers.Contains("ExternalAddressProvider"))
-            {
-                if (Enum.TryParse(connectionCsv[headers.IndexOf("ExternalAddressProvider")], out ExternalAddressProvider value))
-                    connectionRecord.ExternalAddressProvider = value;
             }
 
             #region Inheritance

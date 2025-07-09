@@ -6,10 +6,8 @@ using System.Linq;
 using System.Windows.Forms;
 using BrightIdeasSoftware;
 using mRemoteNG.App;
-using mRemoteNG.Config.Putty;
 using mRemoteNG.Connection;
 using mRemoteNG.Container;
-using mRemoteNG.Properties;
 using mRemoteNG.Themes;
 using mRemoteNG.Tools.Clipboard;
 using mRemoteNG.Tree;
@@ -26,7 +24,6 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
     public partial class ConnectionTree : TreeListView, IConnectionTree
     {
         private readonly ConnectionTreeDragAndDropHandler _dragAndDropHandler = new();
-        private readonly PuttySessionsManager _puttySessionsManager = PuttySessionsManager.Instance;
         private readonly StatusImageList _statusImageList = new();
         private ThemeManager _themeManager;
 
@@ -205,25 +202,17 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         private void RegisterModelUpdateHandlers(ConnectionTreeModel newModel)
         {
-            _puttySessionsManager.PuttySessionsCollectionChanged += OnPuttySessionsCollectionChanged;
             newModel.CollectionChanged += HandleCollectionChanged;
             newModel.PropertyChanged += HandleCollectionPropertyChanged;
         }
 
         private void UnregisterModelUpdateHandlers(ConnectionTreeModel oldConnectionTreeModel)
         {
-            _puttySessionsManager.PuttySessionsCollectionChanged -= OnPuttySessionsCollectionChanged;
-
             if (oldConnectionTreeModel == null)
                 return;
 
             oldConnectionTreeModel.CollectionChanged -= HandleCollectionChanged;
             oldConnectionTreeModel.PropertyChanged -= HandleCollectionPropertyChanged;
-        }
-
-        private void OnPuttySessionsCollectionChanged(object sender, NotifyCollectionChangedEventArgs args)
-        {
-            RefreshObjects(GetRootPuttyNodes().ToList());
         }
 
         private void HandleCollectionPropertyChanged(object sender, PropertyChangedEventArgs propertyChangedEventArgs)
@@ -275,11 +264,6 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
         public void InvokeRebuildAll(bool preserveState)
         {
             Invoke(() => RebuildAll(preserveState));
-        }
-
-        public IEnumerable<RootPuttySessionsNodeInfo> GetRootPuttyNodes()
-        {
-            return Objects.OfType<RootPuttySessionsNodeInfo>();
         }
 
         public void AddConnection()
@@ -352,7 +336,7 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         public void DeleteSelectedNode()
         {
-            if (SelectedNode is RootNodeInfo || SelectedNode is PuttySessionInfo) return;
+            if (SelectedNode is RootNodeInfo) return;
             if (!NodeDeletionConfirmer.Confirm(SelectedNode)) return;
             ConnectionTreeModel.DeleteNode(SelectedNode);
         }
@@ -502,7 +486,7 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
             if (_nodeInEditMode || sender is not ConnectionTree)
                 return;
 
-            if (!_allowEdit || SelectedNode is PuttySessionInfo || SelectedNode is RootPuttySessionsNodeInfo)
+            if (!_allowEdit)
             {
                 e.CancelEdit = true;
                 return;

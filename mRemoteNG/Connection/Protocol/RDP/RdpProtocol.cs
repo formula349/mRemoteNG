@@ -1,26 +1,27 @@
-﻿using System;
-using System.Diagnostics;
-using System.IO;
-using System.Runtime.InteropServices;
-using System.Threading;
-using System.Timers;
-using System.Windows.Forms;
-using AxMSTSCLib;
+﻿using AxMSTSCLib;
 using mRemoteNG.App;
 using mRemoteNG.Messages;
 using mRemoteNG.Properties;
+using mRemoteNG.Resources.Language;
+using mRemoteNG.Security;
 using mRemoteNG.Security.SymmetricEncryption;
 using mRemoteNG.Tools;
 using mRemoteNG.UI;
 using mRemoteNG.UI.Forms;
 using mRemoteNG.UI.Tabs;
 using MSTSCLib;
-using mRemoteNG.Resources.Language;
-using System.Runtime.Versioning;
-using FileDialog = Microsoft.Win32.FileDialog;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
+using System;
+using System.Diagnostics;
 using System.DirectoryServices.ActiveDirectory;
-using mRemoteNG.Security;
+using System.IO;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using System.Threading;
+using System.Timers;
+using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
+using FileDialog = Microsoft.Win32.FileDialog;
 
 namespace mRemoteNG.Connection.Protocol.RDP
 {
@@ -937,14 +938,25 @@ namespace mRemoteNG.Connection.Protocol.RDP
         }
 
         #endregion
-        
+
         #region Reconnect Stuff
+
+        public static bool IsPortOpen(string hostname, string port)
+        {
+            try {
+                TcpClient tcpClient = new(hostname, Convert.ToInt32(port));
+                tcpClient.Close();
+                return true;
+            } catch(Exception) {
+                return false;
+            }
+        }
 
         private void tmrReconnect_Elapsed(object sender, ElapsedEventArgs e)
         {
             try
             {
-                bool srvReady = PortScanner.IsPortOpen(connectionInfo.Hostname, Convert.ToString(connectionInfo.Port));
+                bool srvReady = IsPortOpen(connectionInfo.Hostname, Convert.ToString(connectionInfo.Port));
 
                 ReconnectGroup.ServerReady = srvReady;
 

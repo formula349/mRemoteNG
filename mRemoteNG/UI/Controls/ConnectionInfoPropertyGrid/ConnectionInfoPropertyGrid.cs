@@ -9,7 +9,6 @@ using mRemoteNG.App;
 using mRemoteNG.Connection;
 using mRemoteNG.Connection.Protocol;
 using mRemoteNG.Connection.Protocol.RDP;
-using mRemoteNG.Connection.Protocol.VNC;
 using mRemoteNG.Messages;
 using mRemoteNG.Properties;
 using mRemoteNG.Security;
@@ -122,14 +121,7 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
 
                 if (RootNodeSelected && PropertyMode == PropertyMode.Connection)
                 {
-                    if (SelectedConnectionInfo is RootPuttySessionsNodeInfo)
-                    {
-                        BrowsableProperties = new[]
-                        {
-                            nameof(RootPuttySessionsNodeInfo.Name)
-                        };
-                    }
-                    else if (SelectedConnectionInfo is RootNodeInfo)
+                    if (SelectedConnectionInfo is RootNodeInfo)
                     {
                         BrowsableProperties = new[]
                         {
@@ -157,26 +149,16 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
                     // hide any inherited properties
                     strHide.AddRange(SelectedConnectionInfo.Inheritance.GetEnabledInheritanceProperties());
 
-                    // hide external provider fields
-                    strHide.AddRange(SpecialExternalAddressProviderExclusions());
-                    strHide.AddRange(SpecialExternalCredentialProviderExclusions());
-
                     // ReSharper disable once SwitchStatementMissingSomeCases
                     switch (SelectedConnectionInfo.Protocol)
                     {
                         case ProtocolType.RDP:
                             strHide.AddRange(SpecialRdpExclusions());
                             break;
-                        case ProtocolType.VNC:
-                            strHide.AddRange(SpecialVncExclusions());
-                            break;
                     }
 
                     if (SelectedConnectionInfo.IsContainer)
                         strHide.Add(nameof(AbstractConnectionRecord.Hostname));
-
-                    if (SelectedConnectionInfo is PuttySessionInfo)
-                        strHide.Add(nameof(AbstractConnectionRecord.Favorite));
                 }
                 else if (PropertyMode == PropertyMode.DefaultConnection)
                 {
@@ -215,19 +197,6 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
                 (skipProtocolCheck || property.GetCustomAttribute<AttributeUsedInProtocol>()?
                     .SupportedProtocolTypes
                     .Contains(protocol) != false);
-        }
-
-        private List<string> SpecialExternalAddressProviderExclusions()
-        {
-            List<string> strHide = new();
-
-            // aws
-            if (SelectedConnectionInfo.ExternalAddressProvider != ExternalAddressProvider.AmazonWebServices)
-            {
-                strHide.Add(nameof(AbstractConnectionRecord.EC2InstanceId));
-                strHide.Add(nameof(AbstractConnectionRecord.EC2Region));
-            }
-            return strHide;
         }
 
         private List<string> SpecialExternalCredentialProviderExclusions()
@@ -310,32 +279,6 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
             if (SelectedConnectionInfo.RedirectSound != RDPSounds.BringToThisComputer)
             {
                 strHide.Add(nameof(AbstractConnectionRecord.SoundQuality));
-            }
-
-            if (!SelectedConnectionInfo.UseVmId)
-            {
-                strHide.Add(nameof(AbstractConnectionRecord.VmId));
-                strHide.Add(nameof(AbstractConnectionRecord.UseEnhancedMode));
-            }
-
-            return strHide;
-        }
-
-        private List<string> SpecialVncExclusions()
-        {
-            List<string> strHide = new();
-            if (SelectedConnectionInfo.VNCAuthMode == ProtocolVNC.AuthMode.AuthVNC)
-            {
-                strHide.Add(nameof(AbstractConnectionRecord.Username));
-                strHide.Add(nameof(AbstractConnectionRecord.Domain));
-            }
-
-            if (SelectedConnectionInfo.VNCProxyType == ProtocolVNC.ProxyType.ProxyNone)
-            {
-                strHide.Add(nameof(AbstractConnectionRecord.VNCProxyIP));
-                strHide.Add(nameof(AbstractConnectionRecord.VNCProxyPassword));
-                strHide.Add(nameof(AbstractConnectionRecord.VNCProxyPort));
-                strHide.Add(nameof(AbstractConnectionRecord.VNCProxyUsername));
             }
 
             return strHide;

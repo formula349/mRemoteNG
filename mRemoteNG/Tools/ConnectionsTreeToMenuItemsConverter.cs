@@ -62,11 +62,6 @@ namespace mRemoteNG.Tools
                 menuItem.Tag = nodeAsContainer;
                 AddSubMenuNodes(nodeAsContainer.Children, menuItem);
             }
-            else if (node.GetTreeNodeType() == TreeNodeType.PuttySession)
-            {
-                menuItem.Image = Properties.Resources.PuttySessions;
-                menuItem.Tag = node;
-            }
             else if (node.GetTreeNodeType() == TreeNodeType.Connection)
             {
                 menuItem.Image = node.OpenConnections.Count > 0 ? Properties.Resources.Run_16x : Properties.Resources.Stop_16x;

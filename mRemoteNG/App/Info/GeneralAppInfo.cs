@@ -23,9 +23,6 @@ namespace mRemoteNG.App.Info
         public static readonly string Copyright = ((AssemblyCopyrightAttribute)Attribute.GetCustomAttribute(Assembly.GetExecutingAssembly(), typeof(AssemblyCopyrightAttribute), false))?.Copyright;
         public static readonly string HomePath = Path.GetDirectoryName(Assembly.GetEntryAssembly()?.Location);
 
-        //public static string ReportingFilePath = "";
-        private static readonly string puttyPath = HomePath + "\\PuTTYNG.exe";
-
         public static string UserAgent
         {
             get
@@ -49,8 +46,6 @@ namespace mRemoteNG.App.Info
                 return $"Mozilla/5.0 ({detailsString}) {ProductName}/{ApplicationVersion}";
             }
         }
-
-        public static string PuttyPath => puttyPath;
 
         public static Version GetApplicationVersion()
         {

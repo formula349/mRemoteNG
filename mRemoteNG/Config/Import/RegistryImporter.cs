@@ -40,11 +40,7 @@ namespace mRemoteNG.Config.Import
                                 string Username = string.Empty;
 
                                 string ProtocolType = subkey.GetValue("Protocol") as string;
-                                Connection.Protocol.ProtocolType Protocol = Connection.Protocol.ProtocolType.SSH2;
-                                if (ProtocolType == "raw")
-                                {
-                                    Protocol = Connection.Protocol.ProtocolType.RAW;
-                                }
+                                Connection.Protocol.ProtocolType Protocol = Connection.Protocol.ProtocolType.RDP;
 
                                 try
                                 {

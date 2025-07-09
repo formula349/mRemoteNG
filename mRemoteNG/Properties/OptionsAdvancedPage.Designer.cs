@@ -37,54 +37,6 @@ namespace mRemoteNG.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("")]
-        public string CustomPuttyPath {
-            get {
-                return ((string)(this["CustomPuttyPath"]));
-            }
-            set {
-                this["CustomPuttyPath"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
-        public bool UseCustomPuttyPath {
-            get {
-                return ((bool)(this["UseCustomPuttyPath"]));
-            }
-            set {
-                this["UseCustomPuttyPath"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("2")]
-        public int MaxPuttyWaitTime {
-            get {
-                return ((int)(this["MaxPuttyWaitTime"]));
-            }
-            set {
-                this["MaxPuttyWaitTime"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("5500")]
-        public int UVNCSCPort {
-            get {
-                return ((int)(this["UVNCSCPort"]));
-            }
-            set {
-                this["UVNCSCPort"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
         public bool RdpLoadBalanceInfoUseUtf8 {
             get {

@@ -118,15 +118,7 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
 
         private int GetPortFromNode(XmlNode xmlNode, ProtocolType protocol)
         {
-            switch (protocol)
-            {
-                case ProtocolType.SSH1:
-                    return Convert.ToInt32(xmlNode.SelectSingleNode("dword[@name=\"[SSH1] Port\"]").InnerText);
-                case ProtocolType.SSH2:
-                    return Convert.ToInt32(xmlNode.SelectSingleNode("dword[@name=\"[SSH2] Port\"]").InnerText);
-                default:
-                    return Convert.ToInt32(xmlNode.SelectSingleNode("dword[@name=\"Port\"]")?.InnerText);
-            }
+            return Convert.ToInt32(xmlNode.SelectSingleNode("dword[@name=\"Port\"]")?.InnerText);
         }
 
         private ProtocolType GetProtocolFromNode(XmlNode xmlNode)
@@ -140,16 +132,6 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
             {
                 case "RDP":
                     return ProtocolType.RDP;
-                case "RAW":
-                    return ProtocolType.RAW;
-                case "RLOGIN":
-                    return ProtocolType.Rlogin;
-                case "SSH1":
-                    return ProtocolType.SSH1;
-                case "SSH2":
-                    return ProtocolType.SSH2;
-                case "TELNET":
-                    return ProtocolType.Telnet;
                 default:
                     throw new FileFormatException($"Unrecognized protocol ({protocolText}).");
             }

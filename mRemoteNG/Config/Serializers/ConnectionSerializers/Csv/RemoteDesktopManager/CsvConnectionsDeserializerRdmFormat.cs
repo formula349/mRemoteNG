@@ -28,7 +28,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv.RemoteDesktopMa
             _connectionTypes =
         [
             new(ProtocolType.RDP, "RDP (Microsoft Remote Desktop)", 3389, "Remote Desktop"),
-            new(ProtocolType.SSH2, "SSH Shell", 22, "SSH")
         ];
 
             _groups = [];

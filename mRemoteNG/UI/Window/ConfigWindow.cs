@@ -531,7 +531,7 @@ namespace mRemoteNG.UI.Window
         {
             try
             {
-                if (_pGrid.SelectedObject is not ConnectionInfo || _pGrid.SelectedObject is PuttySessionInfo) return;
+                if (_pGrid.SelectedObject is not ConnectionInfo) return;
                 CMenIcons.Items.Clear();
 
                 foreach (string iStr in ConnectionIcon.Icons)

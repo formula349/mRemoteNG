@@ -116,7 +116,7 @@ namespace mRemoteNG.Tree
         private DragDropEffects HandleCanDropOnItem(ConnectionInfo dropSource, ConnectionInfo dropTarget)
         {
             DragDropEffects dragDropEffect = DragDropEffects.None;
-            if (dropTarget is ContainerInfo && !(dropTarget is RootPuttySessionsNodeInfo))
+            if (dropTarget is ContainerInfo)
             {
                 if (!IsValidDrag(dropSource, dropTarget)) return dragDropEffect;
                 dragDropEffect = DragDropEffects.Move;
@@ -135,7 +135,7 @@ namespace mRemoteNG.Tree
             DragDropEffects dragDropEffect = DragDropEffects.None;
             if (AncestorDraggingOntoChild(dropSource, dropTarget))
                 _infoMessage = Language.NodeCannotDragParentOnChild;
-            else if (dropTarget is PuttySessionInfo || dropTarget is RootNodeInfo)
+            else if (dropTarget is RootNodeInfo)
                 _enableFeedback = false;
             else
             {
@@ -162,7 +162,7 @@ namespace mRemoteNG.Tree
 
         private bool NodeIsDraggable(ConnectionInfo node)
         {
-            return node != null && !(node is RootNodeInfo) && !(node is PuttySessionInfo);
+            return node != null && !(node is RootNodeInfo);
         }
 
         private bool NodeDraggingOntoSelf(ConnectionInfo source, ConnectionInfo target)

@@ -1,15 +1,12 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel;
 using mRemoteNG.Connection.Protocol;
-using mRemoteNG.Connection.Protocol.Http;
 using mRemoteNG.Connection.Protocol.RDP;
-using mRemoteNG.Connection.Protocol.VNC;
 using mRemoteNG.Properties;
 using mRemoteNG.Tools;
 using mRemoteNG.Tools.Attributes;
 using mRemoteNG.Resources.Language;
 using System.Runtime.Versioning;
-using System.Security;
 
 namespace mRemoteNG.Connection
 {
@@ -48,7 +45,6 @@ namespace mRemoteNG.Connection
         private int _rdpMinutesToIdleTimeout;
         private bool _rdpAlertIdleTimeout;
         private string _loadBalanceInfo;
-        private HTTPBase.RenderingEngine _renderingEngine;
         private bool _useCredSsp;
         private bool _useRestrictedAdmin;
         private bool _useRCG;
@@ -97,18 +93,6 @@ namespace mRemoteNG.Connection
         private string _rdpStartProgram;
         private string _rdpStartProgramWorkDir;
         private bool _favorite;
-
-        private ProtocolVNC.Compression _vncCompression;
-        private ProtocolVNC.Encoding _vncEncoding;
-        private ProtocolVNC.AuthMode _vncAuthMode;
-        private ProtocolVNC.ProxyType _vncProxyType;
-        private string _vncProxyIp;
-        private int _vncProxyPort;
-        private string _vncProxyUsername;
-        private string _vncProxyPassword;
-        private ProtocolVNC.Colors _vncColors;
-        private ProtocolVNC.SmartSizeMode _vncSmartSizeMode;
-        private bool _vncViewOnly;
 
         #endregion
 
@@ -182,7 +166,7 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.ExternalCredentialProvider)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionExternalCredentialProvider)),
          TypeConverter(typeof(MiscTools.EnumTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.RDP, ProtocolType.SSH1, ProtocolType.SSH2)]
+         AttributeUsedInProtocol(ProtocolType.RDP)]
         public ExternalCredentialProvider ExternalCredentialProvider
         {
             get => GetPropertyValue("ExternalCredentialProvider", _externalCredentialProvider);
@@ -193,7 +177,7 @@ namespace mRemoteNG.Connection
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.UserViaAPI)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionUserViaAPI)),
-         AttributeUsedInProtocol(ProtocolType.RDP, ProtocolType.SSH1, ProtocolType.SSH2)]
+         AttributeUsedInProtocol(ProtocolType.RDP)]
         public virtual string UserViaAPI
         {
             get => GetPropertyValue("UserViaAPI", _userViaAPI);
@@ -203,7 +187,7 @@ namespace mRemoteNG.Connection
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.Username)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionUsername)),
-         AttributeUsedInProtocol(ProtocolType.RDP, ProtocolType.SSH1, ProtocolType.SSH2)]
+         AttributeUsedInProtocol(ProtocolType.RDP)]
         public virtual string Username
         {
             get => GetPropertyValue("Username", _username);
@@ -214,7 +198,7 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.Password)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionPassword)),
          PasswordPropertyText(true),
-         AttributeUsedInAllProtocolsExcept(ProtocolType.Telnet, ProtocolType.Rlogin, ProtocolType.RAW)]
+         AttributeUsedInAllProtocolsExcept()]
         //public virtual SecureString Password
         public virtual string Password
         {
@@ -225,7 +209,7 @@ namespace mRemoteNG.Connection
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.Domain)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionDomain)),
-         AttributeUsedInProtocol(ProtocolType.RDP, ProtocolType.IntApp, ProtocolType.PowerShell)]
+         AttributeUsedInProtocol(ProtocolType.RDP)]
         public string Domain
         {
             get => GetPropertyValue("Domain", _domain).Trim();
@@ -233,68 +217,6 @@ namespace mRemoteNG.Connection
         }
 
 
-        // external address provider selector
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.ExternalAddressProvider)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionExternalAddressProvider)),
-         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.RDP, ProtocolType.SSH2)]
-        public ExternalAddressProvider ExternalAddressProvider
-        {
-            get => GetPropertyValue("ExternalAddressProvider", _externalAddressProvider);
-            set => SetField(ref _externalAddressProvider, value, "ExternalAddressProvider");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
-        LocalizedAttributes.LocalizedDisplayName(nameof(Language.EC2InstanceId)),
-        LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionEC2InstanceId)),
-        AttributeUsedInProtocol(ProtocolType.RDP, ProtocolType.SSH2)]
-        public string EC2InstanceId
-        {
-            get => GetPropertyValue("EC2InstanceId", _ec2InstanceId).Trim();
-            set => SetField(ref _ec2InstanceId, value?.Trim(), "EC2InstanceId");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
-        LocalizedAttributes.LocalizedDisplayName(nameof(Language.EC2Region)),
-        LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionEC2Region)),
-        AttributeUsedInProtocol(ProtocolType.RDP, ProtocolType.SSH2)]
-        public string EC2Region
-        {
-            get => GetPropertyValue("EC2Region", _ec2Region).Trim();
-            set => SetField(ref _ec2Region, value?.Trim(), "EC2Region");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.VmId)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionVmId)),
-         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public string VmId
-        {
-            get => GetPropertyValue("VmId", _vmId).Trim();
-            set => SetField(ref _vmId, value?.Trim(), "VmId");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.SshTunnel)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionSshTunnel)),
-         TypeConverter(typeof(SshTunnelTypeConverter)),
-         AttributeUsedInAllProtocolsExcept()]
-        public string SSHTunnelConnectionName
-        {
-            get => GetPropertyValue("SSHTunnelConnectionName", _sshTunnelConnectionName).Trim();
-            set => SetField(ref _sshTunnelConnectionName, value?.Trim(), "SSHTunnelConnectionName");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Miscellaneous), 7),
-        LocalizedAttributes.LocalizedDisplayName(nameof(Language.OpeningCommand)),
-        LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionOpeningCommand)),
-           AttributeUsedInProtocol(ProtocolType.SSH1, ProtocolType.SSH2)]
-        public virtual string OpeningCommand
-        {
-            get => GetPropertyValue("OpeningCommand", _openingCommand);
-            set => SetField(ref _openingCommand, value, "OpeningCommand");
-        }
         #endregion
 
         #region Protocol
@@ -318,39 +240,6 @@ namespace mRemoteNG.Connection
         {
             get => GetPropertyValue("RdpVersion", _rdpProtocolVersion);
             set => SetField(ref _rdpProtocolVersion, value, nameof(RdpVersion));
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.ExternalTool)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionExternalTool)),
-         TypeConverter(typeof(ExternalToolsTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.IntApp)]
-        public string ExtApp
-        {
-            get => GetPropertyValue("ExtApp", _extApp);
-            set => SetField(ref _extApp, value, "ExtApp");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.PuttySession)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionPuttySession)),
-         TypeConverter(typeof(Config.Putty.PuttySessionsManager.SessionList)),
-         AttributeUsedInProtocol(ProtocolType.SSH1, ProtocolType.SSH2, ProtocolType.Telnet,
-            ProtocolType.RAW, ProtocolType.Rlogin)]
-        public virtual string PuttySession
-        {
-            get => GetPropertyValue("PuttySession", _puttySession);
-            set => SetField(ref _puttySession, value, "PuttySession");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.SshOptions)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionSshOptions)),
-         AttributeUsedInProtocol(ProtocolType.SSH1, ProtocolType.SSH2)]
-        public virtual string SSHOptions
-        {
-            get => GetPropertyValue("SSHOptions", _sshOptions);
-            set => SetField(ref _sshOptions, value, "SSHOptions");
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
@@ -410,17 +299,6 @@ namespace mRemoteNG.Connection
         {
             get => GetPropertyValue("LoadBalanceInfo", _loadBalanceInfo).Trim();
             set => SetField(ref _loadBalanceInfo, value?.Trim(), "LoadBalanceInfo");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.RenderingEngine)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRenderingEngine)),
-         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.HTTP, ProtocolType.HTTPS)]
-        public HTTPBase.RenderingEngine RenderingEngine
-        {
-            get => GetPropertyValue("RenderingEngine", _renderingEngine);
-            set => SetField(ref _renderingEngine, value, "RenderingEngine");
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
@@ -832,26 +710,6 @@ namespace mRemoteNG.Connection
         [Browsable(false)] public string ConstantID { get; } = uniqueId.ThrowIfNullOrEmpty(nameof(uniqueId));
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Miscellaneous), 7),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.ExternalToolBefore)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionExternalToolBefore)),
-         TypeConverter(typeof(ExternalToolsTypeConverter))]
-        public virtual string PreExtApp
-        {
-            get => GetPropertyValue("PreExtApp", _preExtApp);
-            set => SetField(ref _preExtApp, value, "PreExtApp");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Miscellaneous), 7),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.ExternalToolAfter)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionExternalToolAfter)),
-         TypeConverter(typeof(ExternalToolsTypeConverter))]
-        public virtual string PostExtApp
-        {
-            get => GetPropertyValue("PostExtApp", _postExtApp);
-            set => SetField(ref _postExtApp, value, "PostExtApp");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Miscellaneous), 7),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.MacAddress)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionMACAddress))]
         public virtual string MacAddress
@@ -901,137 +759,6 @@ namespace mRemoteNG.Connection
 
         #endregion
 
-        #region VNC
-        // TODO: it seems all these VNC properties were added and serialized but
-        // never hooked up to the VNC protocol or shown to the user
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.Compression)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionCompression)),
-         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.VNC),
-         Browsable(false)]
-        public ProtocolVNC.Compression VNCCompression
-        {
-            get => GetPropertyValue("VNCCompression", _vncCompression);
-            set => SetField(ref _vncCompression, value, "VNCCompression");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.Encoding)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionEncoding)),
-         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.VNC),
-         Browsable(false)]
-        public ProtocolVNC.Encoding VNCEncoding
-        {
-            get => GetPropertyValue("VNCEncoding", _vncEncoding);
-            set => SetField(ref _vncEncoding, value, "VNCEncoding");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.AuthenticationMode)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionAuthenticationMode)),
-         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.VNC),
-         Browsable(false)]
-        public ProtocolVNC.AuthMode VNCAuthMode
-        {
-            get => GetPropertyValue("VNCAuthMode", _vncAuthMode);
-            set => SetField(ref _vncAuthMode, value, "VNCAuthMode");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Proxy), 7),
-            LocalizedAttributes.LocalizedDisplayName(nameof(Language.ProxyType)),
-            LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionVNCProxyType)),
-            TypeConverter(typeof(MiscTools.EnumTypeConverter)),
-            AttributeUsedInProtocol(ProtocolType.VNC),
-            Browsable(false)]
-        public ProtocolVNC.ProxyType VNCProxyType
-        {
-            get => GetPropertyValue("VNCProxyType", _vncProxyType);
-            set => SetField(ref _vncProxyType, value, "VNCProxyType");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Proxy), 7),
-            LocalizedAttributes.LocalizedDisplayName(nameof(Language.ProxyAddress)),
-            LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionVNCProxyAddress)),
-            AttributeUsedInProtocol(ProtocolType.VNC),
-            Browsable(false)]
-        public string VNCProxyIP
-        {
-            get => GetPropertyValue("VNCProxyIP", _vncProxyIp);
-            set => SetField(ref _vncProxyIp, value, "VNCProxyIP");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Proxy), 7),
-            LocalizedAttributes.LocalizedDisplayName(nameof(Language.ProxyPort)),
-            LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionVNCProxyPort)),
-            AttributeUsedInProtocol(ProtocolType.VNC),
-            Browsable(false)]
-        public int VNCProxyPort
-        {
-            get => GetPropertyValue("VNCProxyPort", _vncProxyPort);
-            set => SetField(ref _vncProxyPort, value, "VNCProxyPort");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Proxy), 7),
-            LocalizedAttributes.LocalizedDisplayName(nameof(Language.ProxyUsername)),
-            LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionVNCProxyUsername)),
-            AttributeUsedInProtocol(ProtocolType.VNC),
-            Browsable(false)]
-        public string VNCProxyUsername
-        {
-            get => GetPropertyValue("VNCProxyUsername", _vncProxyUsername);
-            set => SetField(ref _vncProxyUsername, value, "VNCProxyUsername");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Proxy), 7),
-            LocalizedAttributes.LocalizedDisplayName(nameof(Language.ProxyPassword)),
-            LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionVNCProxyPassword)),
-            PasswordPropertyText(true),
-            AttributeUsedInProtocol(ProtocolType.VNC),
-            Browsable(false)]
-        public string VNCProxyPassword
-        {
-            get => GetPropertyValue("VNCProxyPassword", _vncProxyPassword);
-            set => SetField(ref _vncProxyPassword, value, "VNCProxyPassword");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.Colors)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionColors)),
-         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.VNC),
-         Browsable(false)]
-        public ProtocolVNC.Colors VNCColors
-        {
-            get => GetPropertyValue("VNCColors", _vncColors);
-            set => SetField(ref _vncColors, value, "VNCColors");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.SmartSizeMode)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionSmartSizeMode)),
-         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.VNC)]
-        public ProtocolVNC.SmartSizeMode VNCSmartSizeMode
-        {
-            get => GetPropertyValue("VNCSmartSizeMode", _vncSmartSizeMode);
-            set => SetField(ref _vncSmartSizeMode, value, "VNCSmartSizeMode");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.ViewOnly)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionViewOnly)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.VNC)]
-        public bool VNCViewOnly
-        {
-            get => GetPropertyValue("VNCViewOnly", _vncViewOnly);
-            set => SetField(ref _vncViewOnly, value, "VNCViewOnly");
-        }
-
-        #endregion
         #endregion
 
         protected virtual TPropertyType GetPropertyValue<TPropertyType>(string propertyName, TPropertyType value)

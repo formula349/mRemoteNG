@@ -6,7 +6,6 @@ using mRemoteNG.App.Initialization;
 using mRemoteNG.Config;
 using mRemoteNG.Config.Connections;
 using mRemoteNG.Config.DataProviders;
-using mRemoteNG.Config.Putty;
 using mRemoteNG.Config.Settings;
 using mRemoteNG.Connection;
 using mRemoteNG.Messages;
@@ -161,7 +160,7 @@ namespace mRemoteNG.UI.Forms
         {
             MessageCollector messageCollector = Runtime.MessageCollector;
 
-            SettingsLoader settingsLoader = new(this, messageCollector, _quickConnectToolStrip, _externalToolsToolStrip, _multiSshToolStrip, msMain);
+            SettingsLoader settingsLoader = new(this, messageCollector, _quickConnectToolStrip, msMain);
             settingsLoader.LoadSettings();
 
             MessageCollectorSetup.SetupMessageCollector(messageCollector, _messageWriters);
@@ -194,8 +193,6 @@ namespace mRemoteNG.UI.Forms
             credsAndConsSetup.LoadCredsAndCons();
 
             App.Windows.TreeForm.Focus();
-
-            PuttySessionsManager.Instance.StartWatcher();
 
             Startup.Instance.CreateConnectionsProvider(messageCollector);
 
@@ -235,7 +232,6 @@ namespace mRemoteNG.UI.Forms
         {
             fileMenu.ApplyLanguage();
             viewMenu.ApplyLanguage();
-            toolsMenu.ApplyLanguage();
             helpMenu.ApplyLanguage();
         }
 
@@ -265,7 +261,7 @@ namespace mRemoteNG.UI.Forms
 
         private void LockToolbarPositions(bool shouldBeLocked)
         {
-            ToolStrip[] toolbars = [_quickConnectToolStrip, _multiSshToolStrip, _externalToolsToolStrip, msMain];
+            ToolStrip[] toolbars = [_quickConnectToolStrip, msMain];
             foreach (ToolStrip toolbar in toolbars)
             {
                 toolbar.GripStyle = shouldBeLocked ? ToolStripGripStyle.Hidden : ToolStripGripStyle.Visible;
@@ -289,14 +285,9 @@ namespace mRemoteNG.UI.Forms
         {
             fileMenu.TreeWindow = App.Windows.TreeForm;
 
-            viewMenu.TsExternalTools = _externalToolsToolStrip;
             viewMenu.TsQuickConnect = _quickConnectToolStrip;
-            viewMenu.TsMultiSsh = _multiSshToolStrip;
             viewMenu.FullscreenHandler = Fullscreen;
             viewMenu.MainForm = this;
-
-            toolsMenu.MainForm = this;
-            toolsMenu.CredentialProviderCatalog = Runtime.CredentialProviderCatalog;
         }
 
         //Theming support
@@ -324,8 +315,6 @@ namespace mRemoteNG.UI.Forms
             {
                 vsToolStripExtender.SetStyle(msMain, _themeManager.ActiveTheme.Version, _themeManager.ActiveTheme.Theme);
                 vsToolStripExtender.SetStyle(_quickConnectToolStrip, _themeManager.ActiveTheme.Version, _themeManager.ActiveTheme.Theme);
-                vsToolStripExtender.SetStyle(_externalToolsToolStrip, _themeManager.ActiveTheme.Version, _themeManager.ActiveTheme.Theme);
-                vsToolStripExtender.SetStyle(_multiSshToolStrip, _themeManager.ActiveTheme.Version, _themeManager.ActiveTheme.Theme);
 
                 if (!_themeManager.ActiveAndExtended) return;
                 tsContainer.TopToolStripPanel.BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("CommandBarMenuDefault_Background");
@@ -449,7 +438,7 @@ namespace mRemoteNG.UI.Forms
             }
 
             NativeMethods.ChangeClipboardChain(Handle, _fpChainedWindowHandle);
-            Shutdown.Cleanup(_quickConnectToolStrip, _externalToolsToolStrip, _multiSshToolStrip, this);
+            Shutdown.Cleanup(_quickConnectToolStrip, this);
 
             Shutdown.StartUpdate();
 
@@ -626,8 +615,6 @@ namespace mRemoteNG.UI.Forms
             if (ifc == null) return;
 
             ifc.Protocol.Focus();
-            Form conFormWindow = ifc.FindForm();
-            ((ConnectionTab)conFormWindow)?.RefreshInterfaceController();
         }
 
         private void PnlDock_ActiveDocumentChanged(object sender, EventArgs e)
@@ -764,28 +751,6 @@ namespace mRemoteNG.UI.Forms
             else
                 viewMenu._mMenViewErrorsAndInfos.Checked = false;
 
-
-            if (Properties.Settings.Default.ViewMenuExternalTools == true)
-            {
-                viewMenu.TsExternalTools.Visible = true;
-                viewMenu._mMenViewExtAppsToolbar.Checked = true;
-            }
-            else
-            {
-                viewMenu.TsExternalTools.Visible = false;
-                viewMenu._mMenViewExtAppsToolbar.Checked = false;
-            }
-
-            if (Properties.Settings.Default.ViewMenuMultiSSH == true)
-            {
-                viewMenu.TsMultiSsh.Visible = true;
-                viewMenu._mMenViewMultiSshToolbar.Checked = true;
-            }
-            else
-            {
-                viewMenu.TsMultiSsh.Visible = false;
-                viewMenu._mMenViewMultiSshToolbar.Checked = false;
-            }
 
             if (Properties.Settings.Default.ViewMenuQuickConnect == true)
             {

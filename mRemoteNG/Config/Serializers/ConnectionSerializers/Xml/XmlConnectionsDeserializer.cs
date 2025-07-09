@@ -6,9 +6,7 @@ using System.Xml;
 using mRemoteNG.App;
 using mRemoteNG.Connection;
 using mRemoteNG.Connection.Protocol;
-using mRemoteNG.Connection.Protocol.Http;
 using mRemoteNG.Connection.Protocol.RDP;
-using mRemoteNG.Connection.Protocol.VNC;
 using mRemoteNG.Container;
 using mRemoteNG.Messages;
 using mRemoteNG.Security;
@@ -223,50 +221,9 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     }
                 }
 
-                if (_confVersion >= 0.3)
-                {
-                    if (_confVersion < 0.7)
-                    {
-                        if (xmlnode.GetAttributeAsBool("UseVNC"))
-                        {
-                            connectionInfo.Protocol = ProtocolType.VNC;
-                            connectionInfo.Port = xmlnode.GetAttributeAsInt("VNCPort");
-                        }
-                        else
-                        {
-                            connectionInfo.Protocol = ProtocolType.RDP;
-                        }
-                    }
-                }
-                else
-                {
-                    connectionInfo.Port = (int)RdpProtocol.Defaults.Port;
-                    connectionInfo.Protocol = ProtocolType.RDP;
-                }
-
-                if (_confVersion >= 0.4)
-                {
-                    if (_confVersion < 0.7)
-                    {
-                        connectionInfo.Port = xmlnode.GetAttributeAsBool("UseVNC")
-                            ? xmlnode.GetAttributeAsInt("VNCPort")
-                            : xmlnode.GetAttributeAsInt("RDPPort");
-                    }
-
-                    connectionInfo.UseConsoleSession = xmlnode.GetAttributeAsBool("ConnectToConsole");
-                }
-                else
-                {
-                    if (_confVersion < 0.7)
-                    {
-                        if (xmlnode.GetAttributeAsBool("UseVNC"))
-                            connectionInfo.Port = (int)ProtocolVNC.Defaults.Port;
-                        else
-                            connectionInfo.Port = (int)RdpProtocol.Defaults.Port;
-                    }
-
-                    connectionInfo.UseConsoleSession = false;
-                }
+                connectionInfo.Protocol = ProtocolType.RDP;
+                connectionInfo.Port = xmlnode.GetAttributeAsInt("RDPPort");
+                connectionInfo.UseConsoleSession = xmlnode.GetAttributeAsBool("ConnectToConsole");
 
                 if (_confVersion >= 0.5)
                 {
@@ -291,11 +248,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                 if (_confVersion >= 1.0)
                 {
                     connectionInfo.RedirectKeys = xmlnode.GetAttributeAsBool("RedirectKeys");
-                }
-
-                if (_confVersion >= 1.2)
-                {
-                    connectionInfo.PuttySession = xmlnode.GetAttributeAsString("PuttySession");
                 }
 
                 if (_confVersion >= 1.3)
@@ -365,27 +317,8 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     connectionInfo.PleaseConnect = xmlnode.GetAttributeAsBool("Connected");
                 }
 
-                if (_confVersion >= 1.6)
-                {
-                    connectionInfo.PreExtApp = xmlnode.GetAttributeAsString("PreExtApp");
-                    connectionInfo.PostExtApp = xmlnode.GetAttributeAsString("PostExtApp");
-                    connectionInfo.Inheritance.PreExtApp = xmlnode.GetAttributeAsBool("InheritPreExtApp");
-                    connectionInfo.Inheritance.PostExtApp = xmlnode.GetAttributeAsBool("InheritPostExtApp");
-                }
-
                 if (_confVersion >= 1.7)
                 {
-                    connectionInfo.VNCCompression = xmlnode.GetAttributeAsEnum<ProtocolVNC.Compression>("VNCCompression");
-                    connectionInfo.VNCEncoding = xmlnode.GetAttributeAsEnum<ProtocolVNC.Encoding>("VNCEncoding");
-                    connectionInfo.VNCAuthMode = xmlnode.GetAttributeAsEnum<ProtocolVNC.AuthMode>("VNCAuthMode");
-                    connectionInfo.VNCProxyType = xmlnode.GetAttributeAsEnum<ProtocolVNC.ProxyType>("VNCProxyType");
-                    connectionInfo.VNCProxyIP = xmlnode.GetAttributeAsString("VNCProxyIP");
-                    connectionInfo.VNCProxyPort = xmlnode.GetAttributeAsInt("VNCProxyPort");
-                    connectionInfo.VNCProxyUsername = xmlnode.GetAttributeAsString("VNCProxyUsername");
-                    connectionInfo.VNCProxyPassword = _decryptor.Decrypt(xmlnode.GetAttributeAsString("VNCProxyPassword"));
-                    connectionInfo.VNCColors = xmlnode.GetAttributeAsEnum<ProtocolVNC.Colors>("VNCColors");
-                    connectionInfo.VNCSmartSizeMode = xmlnode.GetAttributeAsEnum<ProtocolVNC.SmartSizeMode>("VNCSmartSizeMode");
-                    connectionInfo.VNCViewOnly = xmlnode.GetAttributeAsBool("VNCViewOnly");
                     connectionInfo.Inheritance.VNCCompression = xmlnode.GetAttributeAsBool("InheritVNCCompression");
                     connectionInfo.Inheritance.VNCEncoding = xmlnode.GetAttributeAsBool("InheritVNCEncoding");
                     connectionInfo.Inheritance.VNCAuthMode = xmlnode.GetAttributeAsBool("InheritVNCAuthMode");
@@ -407,7 +340,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
 
                 if (_confVersion >= 1.9)
                 {
-                    connectionInfo.RenderingEngine = xmlnode.GetAttributeAsEnum<HTTPBase.RenderingEngine>("RenderingEngine");
                     connectionInfo.MacAddress = xmlnode.GetAttributeAsString("MacAddress");
                     connectionInfo.Inheritance.RenderingEngine = xmlnode.GetAttributeAsBool("InheritRenderingEngine");
                     connectionInfo.Inheritance.MacAddress = xmlnode.GetAttributeAsBool("InheritMacAddress");
@@ -417,12 +349,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                 {
                     connectionInfo.UserField = xmlnode.GetAttributeAsString("UserField");
                     connectionInfo.Inheritance.UserField = xmlnode.GetAttributeAsBool("InheritUserField");
-                }
-
-                if (_confVersion >= 2.1)
-                {
-                    connectionInfo.ExtApp = xmlnode.GetAttributeAsString("ExtApp");
-                    connectionInfo.Inheritance.ExtApp = xmlnode.GetAttributeAsBool("InheritExtApp");
                 }
 
                 if (_confVersion >= 2.2)
@@ -484,12 +410,8 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     connectionInfo.RedirectClipboard = xmlnode.GetAttributeAsBool("RedirectClipboard");
                     connectionInfo.Favorite = xmlnode.GetAttributeAsBool("Favorite");
                     connectionInfo.UseVmId = xmlnode.GetAttributeAsBool("UseVmId");
-                    connectionInfo.VmId = xmlnode.GetAttributeAsString("VmId");
                     connectionInfo.UseEnhancedMode = xmlnode.GetAttributeAsBool("UseEnhancedMode");
                     connectionInfo.RdpVersion = xmlnode.GetAttributeAsEnum("RdpVersion", RdpVersion.Highest);
-                    connectionInfo.SSHTunnelConnectionName = xmlnode.GetAttributeAsString("SSHTunnelConnectionName");
-                    connectionInfo.OpeningCommand = xmlnode.GetAttributeAsString("OpeningCommand");
-                    connectionInfo.SSHOptions = xmlnode.GetAttributeAsString("SSHOptions");
                     connectionInfo.RDPStartProgram = xmlnode.GetAttributeAsString("StartProgram");
                     connectionInfo.RDPStartProgramWorkDir = xmlnode.GetAttributeAsString("StartProgramWorkDir");
                     connectionInfo.DisableFullWindowDrag = xmlnode.GetAttributeAsBool("DisableFullWindowDrag");
@@ -515,9 +437,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     connectionInfo.Inheritance.ExternalCredentialProvider = xmlnode.GetAttributeAsBool("InheritExternalCredentialProvider");
                     connectionInfo.UserViaAPI = xmlnode.GetAttributeAsString("UserViaAPI");
                     connectionInfo.Inheritance.UserViaAPI = xmlnode.GetAttributeAsBool("InheritUserViaAPI");
-                    connectionInfo.ExternalAddressProvider = xmlnode.GetAttributeAsEnum("ExternalAddressProvider", ExternalAddressProvider.None);
-                    connectionInfo.EC2InstanceId = xmlnode.GetAttributeAsString("EC2InstanceId");
-                    connectionInfo.EC2Region = xmlnode.GetAttributeAsString("EC2Region");
                     connectionInfo.UseRestrictedAdmin = xmlnode.GetAttributeAsBool("UseRestrictedAdmin");
                     connectionInfo.Inheritance.UseRestrictedAdmin = xmlnode.GetAttributeAsBool("InheritUseRestrictedAdmin");
                     connectionInfo.UseRCG = xmlnode.GetAttributeAsBool("UseRCG");

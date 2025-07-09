@@ -26,7 +26,6 @@ namespace mRemoteNG.UI.Window
         internal ToolStripMenuItem cmenTabExternalApps;
         private ToolStripMenuItem cmenTabStartChat;
         private ToolStripMenuItem cmenTabRefreshScreen;
-        private ToolStripMenuItem cmenTabPuttySettings;
 
 
         private void InitializeComponent()
@@ -52,7 +51,6 @@ namespace mRemoteNG.UI.Window
             this.cmenTabSendSpecialKeysCtrlAltDel = new System.Windows.Forms.ToolStripMenuItem();
             this.cmenTabSendSpecialKeysCtrlEsc = new System.Windows.Forms.ToolStripMenuItem();
             this.cmenTabSep2 = new System.Windows.Forms.ToolStripSeparator();
-            this.cmenTabPuttySettings = new System.Windows.Forms.ToolStripMenuItem();
             this.cmenTabExternalApps = new System.Windows.Forms.ToolStripMenuItem();
             this.cmenTab.SuspendLayout();
             this.SuspendLayout();
@@ -86,7 +84,6 @@ namespace mRemoteNG.UI.Window
             this.cmenTabTransferFile,
             this.cmenTabSendSpecialKeys,
             this.cmenTabSep2,
-            this.cmenTabPuttySettings,
             this.cmenTabExternalApps});
             this.cmenTab.Name = "cmenTab";
             this.cmenTab.RenderMode = System.Windows.Forms.ToolStripRenderMode.Professional;
@@ -208,13 +205,6 @@ namespace mRemoteNG.UI.Window
             // 
             this.cmenTabSep2.Name = "cmenTabSep2";
             this.cmenTabSep2.Size = new System.Drawing.Size(227, 6);
-            // 
-            // cmenTabPuttySettings
-            // 
-            this.cmenTabPuttySettings.Image = global::mRemoteNG.Properties.Resources.PuttyConfig;
-            this.cmenTabPuttySettings.Name = "cmenTabPuttySettings";
-            this.cmenTabPuttySettings.Size = new System.Drawing.Size(230, 22);
-            this.cmenTabPuttySettings.Text = "PuTTY Settings";
             // 
             // cmenTabExternalApps
             // 

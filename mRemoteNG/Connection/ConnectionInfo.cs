@@ -5,19 +5,11 @@ using System.Linq;
 using System.Reflection;
 using mRemoteNG.App;
 using mRemoteNG.Connection.Protocol;
-using mRemoteNG.Connection.Protocol.Http;
-using mRemoteNG.Connection.Protocol.PowerShell;
-using mRemoteNG.Connection.Protocol.RAW;
 using mRemoteNG.Connection.Protocol.RDP;
-using mRemoteNG.Connection.Protocol.Rlogin;
-using mRemoteNG.Connection.Protocol.SSH;
-using mRemoteNG.Connection.Protocol.Telnet;
-using mRemoteNG.Connection.Protocol.VNC;
 using mRemoteNG.Container;
 using mRemoteNG.Properties;
 using mRemoteNG.Tree;
 using mRemoteNG.Resources.Language;
-using mRemoteNG.Tree.Root;
 using System.Runtime.Versioning;
 
 namespace mRemoteNG.Connection
@@ -73,7 +65,6 @@ namespace mRemoteNG.Connection
             SetAppearanceDefaults();
             SetRedirectDefaults();
             SetMiscDefaults();
-            SetVncDefaults();
             SetNonBrowsablePropertiesDefaults();
             SetDefaults();
         }
@@ -252,26 +243,6 @@ namespace mRemoteNG.Connection
                 {
                     case ProtocolType.RDP:
                         return (int)RdpProtocol.Defaults.Port;
-                    case ProtocolType.VNC:
-                        return (int)ProtocolVNC.Defaults.Port;
-                    case ProtocolType.SSH1:
-                        return (int)ProtocolSSH1.Defaults.Port;
-                    case ProtocolType.SSH2:
-                        return (int)ProtocolSSH2.Defaults.Port;
-                    case ProtocolType.Telnet:
-                        return (int)ProtocolTelnet.Defaults.Port;
-                    case ProtocolType.Rlogin:
-                        return (int)ProtocolRlogin.Defaults.Port;
-                    case ProtocolType.RAW:
-                        return (int)RawProtocol.Defaults.Port;
-                    case ProtocolType.HTTP:
-                        return (int)ProtocolHTTP.Defaults.Port;
-                    case ProtocolType.HTTPS:
-                        return (int)ProtocolHTTPS.Defaults.Port;
-                    case ProtocolType.PowerShell:
-                        return (int)ProtocolPowerShell.Defaults.Port;
-                    case ProtocolType.IntApp:
-                        return (int)IntegratedProgram.Defaults.Port;
                 }
 
                 return 0;
@@ -294,8 +265,6 @@ namespace mRemoteNG.Connection
         private void SetConnectionDefaults()
         {
             Hostname = string.Empty;
-            ExternalAddressProvider = (ExternalAddressProvider)Enum.Parse(typeof(ExternalAddressProvider), Settings.Default.ConDefaultExternalAddressProvider);
-            EC2Region = Settings.Default.ConDefaultEC2Region;
             ExternalCredentialProvider = (ExternalCredentialProvider)Enum.Parse(typeof(ExternalCredentialProvider), Settings.Default.ConDefaultExternalCredentialProvider);
             UserViaAPI = "";
         }
@@ -303,15 +272,12 @@ namespace mRemoteNG.Connection
         private void SetProtocolDefaults()
         {
             Protocol = (ProtocolType)Enum.Parse(typeof(ProtocolType), Settings.Default.ConDefaultProtocol);
-            ExtApp = Settings.Default.ConDefaultExtApp;
             Port = 0;
-            PuttySession = Settings.Default.ConDefaultPuttySession;
             UseConsoleSession = Settings.Default.ConDefaultUseConsoleSession;
             RDPAuthenticationLevel = (AuthenticationLevel)Enum.Parse(typeof(AuthenticationLevel), Settings.Default.ConDefaultRDPAuthenticationLevel);
             RDPMinutesToIdleTimeout = Settings.Default.ConDefaultRDPMinutesToIdleTimeout;
             RDPAlertIdleTimeout = Settings.Default.ConDefaultRDPAlertIdleTimeout;
             LoadBalanceInfo = Settings.Default.ConDefaultLoadBalanceInfo;
-            RenderingEngine = (HTTPBase.RenderingEngine)Enum.Parse(typeof(HTTPBase.RenderingEngine), Settings.Default.ConDefaultRenderingEngine);
             UseCredSsp = Settings.Default.ConDefaultUseCredSsp;
             UseRestrictedAdmin = Settings.Default.ConDefaultUseRestrictedAdmin;
             UseRCG = Settings.Default.ConDefaultUseRCG;
@@ -369,29 +335,11 @@ namespace mRemoteNG.Connection
 
         private void SetMiscDefaults()
         {
-            PreExtApp = Settings.Default.ConDefaultPreExtApp;
-            PostExtApp = Settings.Default.ConDefaultPostExtApp;
             MacAddress = Settings.Default.ConDefaultMacAddress;
             UserField = Settings.Default.ConDefaultUserField;
             Favorite = Settings.Default.ConDefaultFavorite;
             RDPStartProgram = Settings.Default.ConDefaultRDPStartProgram;
             RDPStartProgramWorkDir = Settings.Default.ConDefaultRDPStartProgramWorkDir;
-            OpeningCommand = Settings.Default.OpeningCommand;
-        }
-
-        private void SetVncDefaults()
-        {
-            VNCCompression = (ProtocolVNC.Compression)Enum.Parse(typeof(ProtocolVNC.Compression), Settings.Default.ConDefaultVNCCompression);
-            VNCEncoding = (ProtocolVNC.Encoding)Enum.Parse(typeof(ProtocolVNC.Encoding), Settings.Default.ConDefaultVNCEncoding);
-            VNCAuthMode = (ProtocolVNC.AuthMode)Enum.Parse(typeof(ProtocolVNC.AuthMode), Settings.Default.ConDefaultVNCAuthMode);
-            VNCProxyType = (ProtocolVNC.ProxyType)Enum.Parse(typeof(ProtocolVNC.ProxyType), Settings.Default.ConDefaultVNCProxyType);
-            VNCProxyIP = Settings.Default.ConDefaultVNCProxyIP;
-            VNCProxyPort = Settings.Default.ConDefaultVNCProxyPort;
-            VNCProxyUsername = Settings.Default.ConDefaultVNCProxyUsername;
-            VNCProxyPassword = Settings.Default.ConDefaultVNCProxyPassword;
-            VNCColors = (ProtocolVNC.Colors)Enum.Parse(typeof(ProtocolVNC.Colors), Settings.Default.ConDefaultVNCColors);
-            VNCSmartSizeMode = (ProtocolVNC.SmartSizeMode)Enum.Parse(typeof(ProtocolVNC.SmartSizeMode), Settings.Default.ConDefaultVNCSmartSizeMode);
-            VNCViewOnly = Settings.Default.ConDefaultVNCViewOnly;
         }
 
         private void SetNonBrowsablePropertiesDefaults()

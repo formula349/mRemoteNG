@@ -63,34 +63,13 @@ namespace mRemoteNG.Connection
 
             try
             {
-                if (!string.IsNullOrEmpty(connectionInfo.EC2InstanceId))
-                {
-                    try
-                    {
-                        string host = await ExternalConnectors.AWS.EC2FetchDataService.GetEC2InstanceDataAsync("AWSAPI:" + connectionInfo.EC2InstanceId, connectionInfo.EC2Region);
-                        if (!string.IsNullOrEmpty(host))
-                            connectionInfo.Hostname = host;
-                    }
-                    catch
-                    {
-                    }
-                }
-
                 if (string.IsNullOrEmpty(connectionInfo.Hostname))
                 {
-                    if (!ProtocolFeature.SupportBlankHostname(connectionInfo.Protocol))
-                    {
-                        Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, Language.ConnectionOpenFailedNoHostname);
-                        return;
-                    }
-
                     if (string.IsNullOrEmpty(connectionInfo.Name))
                     {
                         connectionInfo.Name = "localhost";
                     }
                 }
-
-                StartPreConnectionExternalApp(connectionInfo);
 
                 if (!force.HasFlag(ConnectionInfo.Force.DoNotJump))
                 {
@@ -108,115 +87,6 @@ namespace mRemoteNG.Connection
                 // in case of connection through SSH tunnel, connectionInfo gets cloned, so that modification of its name, hostname and port do not modify the original connection info
                 // connectionInfoOriginal points to the original connection info in either case, for where its needed later on.
                 ConnectionInfo connectionInfoOriginal = connectionInfo;
-                ConnectionInfo connectionInfoSshTunnel = null; // SSH tunnel connection info will be set if SSH tunnel connection is configured, can be found and connected.
-                if (!string.IsNullOrEmpty(connectionInfoOriginal.SSHTunnelConnectionName))
-                {
-                    // Find the connection info specified as SSH tunnel in the connections tree
-                    connectionInfoSshTunnel = getSSHConnectionInfoByName(Runtime.ConnectionsService.ConnectionTreeModel.RootNodes, connectionInfoOriginal.SSHTunnelConnectionName);
-                    if (connectionInfoSshTunnel == null)
-                    {
-                        Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, string.Format(Language.SshTunnelConfigProblem, connectionInfoOriginal.Name, connectionInfoOriginal.SSHTunnelConnectionName));
-                        return;
-                    }
-                    Runtime.MessageCollector.AddMessage(MessageClass.DebugMsg,
-                        $"SSH Tunnel connection '{connectionInfoOriginal.SSHTunnelConnectionName}' configured for '{connectionInfoOriginal.Name}' found. Finding free local port for use as local tunnel port ...");
-                    // determine a free local port to use as local tunnel port
-                    System.Net.Sockets.TcpListener l = new(System.Net.IPAddress.Loopback, 0);
-                    l.Start();
-                    int localSshTunnelPort = ((System.Net.IPEndPoint)l.LocalEndpoint).Port;
-                    l.Stop();
-                    Runtime.MessageCollector.AddMessage(MessageClass.DebugMsg,
-                        $"{localSshTunnelPort} will be used as local tunnel port. Establishing SSH connection to '{connectionInfoSshTunnel.Hostname}' with additional tunnel options for target connection ...");
-
-                    // clone SSH tunnel connection as tunnel options will be added to it, and those changes shall not be saved to the configuration
-                    connectionInfoSshTunnel = connectionInfoSshTunnel.Clone();
-                    connectionInfoSshTunnel.SSHOptions += " -L " + localSshTunnelPort + ":" + connectionInfoOriginal.Hostname + ":" + connectionInfoOriginal.Port;
-
-                    // clone target connection info as its hostname will be changed to localhost and port to local tunnel port to establish connection through tunnel, and those changes shall not be saved to the configuration
-                    connectionInfo = connectionInfoOriginal.Clone();
-                    connectionInfo.Name += " via " + connectionInfoSshTunnel.Name;
-                    connectionInfo.Hostname = "localhost";
-                    connectionInfo.Port = localSshTunnelPort;
-
-                    // connect the SSH connection to setup the tunnel
-                    ProtocolBase protocolSshTunnel = protocolFactory.CreateProtocol(connectionInfoSshTunnel);
-                    if (!(protocolSshTunnel is PuttyBase puttyBaseSshTunnel))
-                    {
-                        Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg,
-                            string.Format(Language.SshTunnelIsNotPutty, connectionInfoOriginal.Name, connectionInfoSshTunnel.Name));
-                        return;
-                    }
-
-                    SetConnectionFormEventHandlers(protocolSshTunnel, connectionForm);
-                    SetConnectionEventHandlers(protocolSshTunnel);
-                    connectionContainer = SetConnectionContainer(connectionInfo, connectionForm);
-                    BuildConnectionInterfaceController(connectionInfoSshTunnel, protocolSshTunnel, connectionContainer);
-                    protocolSshTunnel.InterfaceControl.OriginalInfo = connectionInfoSshTunnel;
-
-                    if (protocolSshTunnel.Initialize() == false)
-                    {
-                        protocolSshTunnel.Close();
-                        Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg,
-                            string.Format(Language.SshTunnelNotInitialized, connectionInfoOriginal.Name, connectionInfoSshTunnel.Name));
-                        return;
-                    }
-
-                    if (protocolSshTunnel.Connect() == false)
-                    {
-                        protocolSshTunnel.Close();
-                        Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg,
-                            string.Format(Language.SshTunnelNotConnected, connectionInfoOriginal.Name, connectionInfoSshTunnel.Name));
-                        return;
-                    }
-
-                    Runtime.MessageCollector.AddMessage(MessageClass.DebugMsg,
-                        "Putty started for SSH connection for tunnel. Waiting for local tunnel port to become available ...");
-
-                    // wait until SSH tunnel connection is ready, by checking if local port can be connected to, but max 60 sec.
-                    System.Net.Sockets.Socket testsock = new(System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Tcp);
-                    System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
-                    while (stopwatch.ElapsedMilliseconds < 60000)
-                    {
-                        // confirm that SSH connection is still active
-                        // works only if putty is connfigured to always close window on exit
-                        // else, if connection attempt fails, window remains open and putty process remains running, and we cannot know that connection is already doomed
-                        // in this case the timeout will expire and the log message below will be created
-                        // awkward for user as he has already acknowledged the putty popup some seconds again when the below notification comes....
-                        if (!puttyBaseSshTunnel.isRunning())
-                        {
-                            protocolSshTunnel.Close();
-                            Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg,
-                                string.Format(Language.SshTunnelFailed, connectionInfoOriginal.Name, connectionInfoSshTunnel.Name));
-                            return;
-                        }
-
-                        try
-                        {
-                            testsock.Connect(System.Net.IPAddress.Loopback, localSshTunnelPort);
-                            testsock.Close();
-                            break;
-                        }
-                        catch
-                        {
-                            await System.Threading.Tasks.Task.Delay(1000);
-                        }
-                    }
-
-                    if (stopwatch.ElapsedMilliseconds >= 60000)
-                    {
-                        protocolSshTunnel.Close();
-                        Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg,
-                            string.Format(Language.SshTunnelPortNotReadyInTime, connectionInfoOriginal.Name, connectionInfoSshTunnel.Name));
-                        return;
-                    }
-
-                    Runtime.MessageCollector.AddMessage(MessageClass.DebugMsg,
-                        "Local tunnel port is now available. Hiding putty display and setting up target connection via local tunnel port ...");
-
-                    // hide the display of the SSH tunnel connection which has been shown until this time, such that password can be entered if required or errors be seen
-                    // it stays invisible in the container however which will be reused for the actual connection and such that if the container is closed the SSH tunnel connection is closed as well
-                    protocolSshTunnel.InterfaceControl.Hide();
-                }
 
                 ProtocolBase newProtocol = protocolFactory.CreateProtocol(connectionInfo);
                 SetConnectionFormEventHandlers(newProtocol, connectionForm);
@@ -227,8 +97,6 @@ namespace mRemoteNG.Connection
                 // in case of connection through SSH tunnel the connectionInfo was modified but connectionInfoOriginal in all cases retains the original info
                 // and is stored in interface control for further use
                 newProtocol.InterfaceControl.OriginalInfo = connectionInfoOriginal;
-                // SSH tunnel connection is stored in Interface Control to be used in log messages etc
-                newProtocol.InterfaceControl.SSHTunnelInfo = connectionInfoSshTunnel;
 
                 newProtocol.Force = force;
 
@@ -254,33 +122,7 @@ namespace mRemoteNG.Connection
             }
         }
 
-        // recursively traverse the tree to find ConnectionInfo of a specific name
-        private ConnectionInfo getSSHConnectionInfoByName(IEnumerable<ConnectionInfo> rootnodes, string SSHTunnelConnectionName)
-        {
-            ConnectionInfo result = null;
-            foreach (ConnectionInfo node in rootnodes)
-            {
-                if (node is ContainerInfo container)
-                {
-                    result = getSSHConnectionInfoByName(container.Children, SSHTunnelConnectionName);
-                }
-                else
-                {
-                    if (node.Name == SSHTunnelConnectionName && (node.Protocol == ProtocolType.SSH1 || node.Protocol == ProtocolType.SSH2)) result = node;
-                }
-                if (result != null) break;
-            }
-            return result;
-        }
-
         #region Private
-        private static void StartPreConnectionExternalApp(ConnectionInfo connectionInfo)
-        {
-            if (connectionInfo.PreExtApp == "") return;
-            Tools.ExternalTool extA = Runtime.ExternalToolsService.GetExtAppByName(connectionInfo.PreExtApp);
-            extA?.Start(connectionInfo);
-        }
-
         private static InterfaceControl FindConnectionContainer(ConnectionInfo connectionInfo)
         {
             if (connectionInfo.OpenConnections.Count <= 0) return null;
@@ -331,16 +173,6 @@ namespace mRemoteNG.Connection
         private static Control SetConnectionContainer(ConnectionInfo connectionInfo, ConnectionWindow connectionForm)
         {
             Control connectionContainer = connectionForm.AddConnectionTab(connectionInfo);
-
-            if (connectionInfo.Protocol != ProtocolType.IntApp) return connectionContainer;
-
-            Tools.ExternalTool extT = Runtime.ExternalToolsService.GetExtAppByName(connectionInfo.ExtApp);
-
-            if (extT == null) return connectionContainer;
-
-            if (extT.Icon != null)
-                ((ConnectionTab)connectionContainer).Icon = extT.Icon;
-
             return connectionContainer;
         }
 
@@ -384,10 +216,6 @@ namespace mRemoteNG.Connection
                 }
 
                 string strHostname = prot.InterfaceControl.OriginalInfo.Hostname;
-                if (prot.InterfaceControl.SSHTunnelInfo != null)
-                {
-                    strHostname += " via SSH Tunnel " + prot.InterfaceControl.SSHTunnelInfo.Name;
-                }
                 Runtime.MessageCollector.AddMessage(msgClass,
                                                     string.Format(
                                                                   Language.ProtocolEventDisconnected,
@@ -408,9 +236,7 @@ namespace mRemoteNG.Connection
                 ProtocolBase prot = (ProtocolBase)sender;
                 Runtime.MessageCollector.AddMessage(MessageClass.InformationMsg, Language.ConnenctionCloseEvent, true);
                 string connDetail;
-                if (prot.InterfaceControl.OriginalInfo.Hostname == "" && prot.InterfaceControl.Info.Protocol == ProtocolType.IntApp)
-                    connDetail = prot.InterfaceControl.Info.ExtApp;
-                else if (prot.InterfaceControl.OriginalInfo.Hostname != "")
+                if (prot.InterfaceControl.OriginalInfo.Hostname != "")
                     connDetail = prot.InterfaceControl.OriginalInfo.Hostname;
                 else
                     connDetail = "UNKNOWN";
@@ -419,10 +245,6 @@ namespace mRemoteNG.Connection
                 prot.InterfaceControl.OriginalInfo.OpenConnections.Remove(prot);
                 if (_activeConnections.Contains(prot.InterfaceControl.Info.ConstantID))
                     _activeConnections.Remove(prot.InterfaceControl.Info.ConstantID);
-
-                if (prot.InterfaceControl.Info.PostExtApp == "") return;
-                Tools.ExternalTool extA = Runtime.ExternalToolsService.GetExtAppByName(prot.InterfaceControl.Info.PostExtApp);
-                extA?.Start(prot.InterfaceControl.OriginalInfo);
             }
             catch (Exception ex)
             {

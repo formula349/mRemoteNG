@@ -6,13 +6,10 @@ using mRemoteNG.App;
 using mRemoteNG.Connection;
 using mRemoteNG.Connection.Protocol;
 using mRemoteNG.Container;
-using mRemoteNG.Tools;
 using mRemoteNG.Tools.Clipboard;
-using mRemoteNG.Tree;
 using mRemoteNG.Tree.Root;
 using mRemoteNG.Resources.Language;
 using System.Runtime.Versioning;
-using mRemoteNG.Security;
 
 // ReSharper disable UnusedParameter.Local
 
@@ -22,45 +19,33 @@ namespace mRemoteNG.UI.Controls
     [SupportedOSPlatform("windows")]
     public sealed class ConnectionContextMenu : ContextMenuStrip
     {
-        private ToolStripMenuItem _cMenTreeAddConnection;
-        private ToolStripMenuItem _cMenTreeAddFolder;
-        private ToolStripSeparator _cMenTreeSep1;
-        private ToolStripMenuItem _cMenTreeConnect;
-        private ToolStripMenuItem _cMenTreeConnectWithOptions;
-        private ToolStripMenuItem _cMenTreeConnectWithOptionsConnectToConsoleSession;
-        private ToolStripMenuItem _cMenTreeConnectWithOptionsNoCredentials;
-        private ToolStripMenuItem _cMenTreeConnectWithOptionsConnectInFullscreen;
-        private ToolStripMenuItem _cMenTreeConnectWithOptionsViewOnly;
-        private ToolStripMenuItem _cMenTreeDisconnect;
-        private ToolStripSeparator _cMenTreeSep2;
-        private ToolStripMenuItem _cMenTreeToolsTransferFile;
-        private ToolStripMenuItem _cMenTreeToolsSort;
-        private ToolStripMenuItem _cMenTreeToolsSortAscending;
-        private ToolStripMenuItem _cMenTreeToolsSortDescending;
-        private ToolStripSeparator _cMenTreeSep3;
-        private ToolStripMenuItem _cMenTreeRename;
-        private ToolStripMenuItem _cMenTreeDelete;
-        private ToolStripMenuItem _cMenTreeCopyHostname;
-        private ToolStripSeparator _cMenTreeSep4;
-        private ToolStripMenuItem _cMenTreeMoveUp;
-        private ToolStripMenuItem _cMenTreeMoveDown;
-        private ToolStripMenuItem _cMenTreeToolsExternalApps;
-        private ToolStripMenuItem _cMenTreeDuplicate;
-        private ToolStripMenuItem _cMenInheritanceSubMenu;
-        private ToolStripMenuItem _cMenTreeConnectWithOptionsChoosePanelBeforeConnecting;
-        private ToolStripMenuItem _cMenTreeConnectWithOptionsDontConnectToConsoleSession;
-        private ToolStripMenuItem _cMenTreeImport;
-        private ToolStripMenuItem _cMenTreeExportFile;
-        private ToolStripSeparator _toolStripSeparator1;
-        private ToolStripMenuItem _cMenTreeImportFile;
-        private ToolStripMenuItem _cMenTreeImportFromRemoteDesktopManager;
-        private ToolStripMenuItem _cMenTreeImportActiveDirectory;
-        private ToolStripMenuItem _cMenTreeImportPortScan;
-        private ToolStripMenuItem _cMenTreeImportPutty;
-        private ToolStripMenuItem _cMenTreeApplyInheritanceToChildren;
-        private ToolStripMenuItem _cMenTreeApplyDefaultInheritance;
+        private ToolStripMenuItem _cMenTreeAddConnection = new();
+        private ToolStripMenuItem _cMenTreeAddFolder = new();
+        private ToolStripSeparator _cMenTreeSep1 = new();
+        private ToolStripMenuItem _cMenTreeConnect = new();
+        private ToolStripMenuItem _cMenTreeConnectWithOptions = new();
+        private ToolStripMenuItem _cMenTreeConnectWithOptionsConnectToConsoleSession = new();
+        private ToolStripMenuItem _cMenTreeConnectWithOptionsConnectInFullscreen = new();
+        private ToolStripMenuItem _cMenTreeDisconnect = new();
+        private ToolStripMenuItem _cMenTreeToolsSort = new();
+        private ToolStripMenuItem _cMenTreeToolsSortAscending = new();
+        private ToolStripMenuItem _cMenTreeToolsSortDescending = new();
+        private ToolStripSeparator _cMenTreeSep3 = new();
+        private ToolStripMenuItem _cMenTreeRename = new();
+        private ToolStripMenuItem _cMenTreeDelete = new();
+        private ToolStripMenuItem _cMenTreeCopyHostname = new();
+        private ToolStripSeparator _cMenTreeSep4 = new();
+        private ToolStripMenuItem _cMenTreeMoveUp = new();
+        private ToolStripMenuItem _cMenTreeMoveDown = new();
+        private ToolStripMenuItem _cMenTreeDuplicate = new();
+        private ToolStripMenuItem _cMenInheritanceSubMenu = new();
+        private ToolStripMenuItem _cMenTreeConnectWithOptionsChoosePanelBeforeConnecting = new();
+        private ToolStripMenuItem _cMenTreeConnectWithOptionsDontConnectToConsoleSession = new();
+        private ToolStripMenuItem _cMenTreeExportFile = new();
+        private ToolStripSeparator _toolStripSeparator1 = new();
+        private ToolStripMenuItem _cMenTreeApplyInheritanceToChildren = new();
+        private ToolStripMenuItem _cMenTreeApplyDefaultInheritance = new();
         private readonly ConnectionTree.ConnectionTree _connectionTree;
-
 
         public ConnectionContextMenu(ConnectionTree.ConnectionTree connectionTree)
         {
@@ -70,7 +55,6 @@ namespace mRemoteNG.UI.Controls
             EnableShortcutKeys();
             Opening += (sender, args) =>
             {
-                AddExternalApps();
                 if (_connectionTree.SelectedNode == null)
                 {
                     args.Cancel = true;
@@ -83,66 +67,23 @@ namespace mRemoteNG.UI.Controls
 
         private void InitializeComponent()
         {
-            _cMenTreeConnect = new ToolStripMenuItem();
-            _cMenTreeConnectWithOptions = new ToolStripMenuItem();
-            _cMenTreeConnectWithOptionsConnectToConsoleSession = new ToolStripMenuItem();
-            _cMenTreeConnectWithOptionsDontConnectToConsoleSession = new ToolStripMenuItem();
-            _cMenTreeConnectWithOptionsConnectInFullscreen = new ToolStripMenuItem();
-            _cMenTreeConnectWithOptionsNoCredentials = new ToolStripMenuItem();
-            _cMenTreeConnectWithOptionsChoosePanelBeforeConnecting = new ToolStripMenuItem();
-            _cMenTreeConnectWithOptionsViewOnly = new ToolStripMenuItem();
-            _cMenTreeDisconnect = new ToolStripMenuItem();
-            _cMenTreeSep1 = new ToolStripSeparator();
-            _cMenTreeToolsExternalApps = new ToolStripMenuItem();
-            _cMenTreeToolsTransferFile = new ToolStripMenuItem();
-            _cMenTreeSep2 = new ToolStripSeparator();
-            _cMenTreeDuplicate = new ToolStripMenuItem();
-            _cMenTreeRename = new ToolStripMenuItem();
-            _cMenTreeDelete = new ToolStripMenuItem();
-            _cMenTreeCopyHostname = new ToolStripMenuItem();
-            _cMenTreeSep3 = new ToolStripSeparator();
-            _cMenTreeImport = new ToolStripMenuItem();
-            _cMenTreeImportFile = new ToolStripMenuItem();
-            _cMenTreeImportFromRemoteDesktopManager = new ToolStripMenuItem();
-            _cMenTreeImportActiveDirectory = new ToolStripMenuItem();
-            _cMenTreeImportPortScan = new ToolStripMenuItem();
-            _cMenTreeImportPutty = new ToolStripMenuItem();
-            _cMenInheritanceSubMenu = new ToolStripMenuItem();
-            _cMenTreeApplyInheritanceToChildren = new ToolStripMenuItem();
-            _cMenTreeApplyDefaultInheritance = new ToolStripMenuItem();
-            _cMenTreeExportFile = new ToolStripMenuItem();
-            _cMenTreeSep4 = new ToolStripSeparator();
-            _cMenTreeAddConnection = new ToolStripMenuItem();
-            _cMenTreeAddFolder = new ToolStripMenuItem();
-            _toolStripSeparator1 = new ToolStripSeparator();
-            _cMenTreeToolsSort = new ToolStripMenuItem();
-            _cMenTreeToolsSortAscending = new ToolStripMenuItem();
-            _cMenTreeToolsSortDescending = new ToolStripMenuItem();
-            _cMenTreeMoveUp = new ToolStripMenuItem();
-            _cMenTreeMoveDown = new ToolStripMenuItem();
-
-
             //
             // cMenTree
             //
             Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular,
                                            System.Drawing.GraphicsUnit.Point, 0);
-            Items.AddRange(new ToolStripItem[]
-            {
+            Items.AddRange(
+            [
                 _cMenTreeConnect,
                 _cMenTreeConnectWithOptions,
                 _cMenTreeDisconnect,
                 _cMenTreeSep1,
-                _cMenTreeToolsExternalApps,
-                _cMenTreeToolsTransferFile,
-                _cMenTreeSep2,
                 _cMenTreeDuplicate,
                 _cMenTreeRename,
                 _cMenTreeDelete,
                 _cMenTreeCopyHostname,
                 _cMenInheritanceSubMenu,
                 _cMenTreeSep3,
-                _cMenTreeImport,
                 _cMenTreeExportFile,
                 _cMenTreeSep4,
                 _cMenTreeAddConnection,
@@ -151,7 +92,7 @@ namespace mRemoteNG.UI.Controls
                 _cMenTreeToolsSort,
                 _cMenTreeMoveUp,
                 _cMenTreeMoveDown
-            });
+            ]);
             Name = "cMenTree";
             RenderMode = ToolStripRenderMode.Professional;
             Size = new System.Drawing.Size(200, 364);
@@ -171,9 +112,7 @@ namespace mRemoteNG.UI.Controls
                 _cMenTreeConnectWithOptionsConnectToConsoleSession,
                 _cMenTreeConnectWithOptionsDontConnectToConsoleSession,
                 _cMenTreeConnectWithOptionsConnectInFullscreen,
-                _cMenTreeConnectWithOptionsNoCredentials,
                 _cMenTreeConnectWithOptionsChoosePanelBeforeConnecting,
-                _cMenTreeConnectWithOptionsViewOnly
             });
             _cMenTreeConnectWithOptions.Name = "_cMenTreeConnectWithOptions";
             _cMenTreeConnectWithOptions.Size = new System.Drawing.Size(199, 22);
@@ -204,14 +143,6 @@ namespace mRemoteNG.UI.Controls
             _cMenTreeConnectWithOptionsConnectInFullscreen.Text = "Connect in fullscreen";
             _cMenTreeConnectWithOptionsConnectInFullscreen.Click += OnConnectInFullscreenClicked;
             //
-            // cMenTreeConnectWithOptionsNoCredentials
-            //
-            _cMenTreeConnectWithOptionsNoCredentials.Image = Properties.Resources.UniqueKeyError_16x;
-            _cMenTreeConnectWithOptionsNoCredentials.Name = "_cMenTreeConnectWithOptionsNoCredentials";
-            _cMenTreeConnectWithOptionsNoCredentials.Size = new System.Drawing.Size(245, 22);
-            _cMenTreeConnectWithOptionsNoCredentials.Text = "Connect without credentials";
-            _cMenTreeConnectWithOptionsNoCredentials.Click += OnConnectWithNoCredentialsClick;
-            //
             // cMenTreeConnectWithOptionsChoosePanelBeforeConnecting
             //
             _cMenTreeConnectWithOptionsChoosePanelBeforeConnecting.Image = Properties.Resources.Panel_16x;
@@ -220,15 +151,6 @@ namespace mRemoteNG.UI.Controls
             _cMenTreeConnectWithOptionsChoosePanelBeforeConnecting.Size = new System.Drawing.Size(245, 22);
             _cMenTreeConnectWithOptionsChoosePanelBeforeConnecting.Text = "Choose panel before connecting";
             _cMenTreeConnectWithOptionsChoosePanelBeforeConnecting.Click += OnChoosePanelBeforeConnectingClicked;
-            //
-            // cMenTreeConnectWithOptionsViewOnly
-            //
-            _cMenTreeConnectWithOptionsViewOnly.Image = Properties.Resources.Monitor_16x;
-            _cMenTreeConnectWithOptionsViewOnly.Name =
-                "_cMenTreeConnectWithOptionsViewOnly";
-            _cMenTreeConnectWithOptionsViewOnly.Size = new System.Drawing.Size(245, 22);
-            _cMenTreeConnectWithOptionsViewOnly.Text = Language.ConnectInViewOnlyMode;
-            _cMenTreeConnectWithOptionsViewOnly.Click += ConnectWithOptionsViewOnlyOnClick;
             //
             // cMenTreeDisconnect
             //
@@ -242,26 +164,6 @@ namespace mRemoteNG.UI.Controls
             //
             _cMenTreeSep1.Name = "_cMenTreeSep1";
             _cMenTreeSep1.Size = new System.Drawing.Size(196, 6);
-            //
-            // cMenTreeToolsExternalApps
-            //
-            _cMenTreeToolsExternalApps.Image = Properties.Resources.Console_16x;
-            _cMenTreeToolsExternalApps.Name = "_cMenTreeToolsExternalApps";
-            _cMenTreeToolsExternalApps.Size = new System.Drawing.Size(199, 22);
-            _cMenTreeToolsExternalApps.Text = "External Applications";
-            //
-            // cMenTreeToolsTransferFile
-            //
-            _cMenTreeToolsTransferFile.Image = Properties.Resources.SyncArrow_16x;
-            _cMenTreeToolsTransferFile.Name = "_cMenTreeToolsTransferFile";
-            _cMenTreeToolsTransferFile.Size = new System.Drawing.Size(199, 22);
-            _cMenTreeToolsTransferFile.Text = "Transfer File (SSH)";
-            _cMenTreeToolsTransferFile.Click += OnTransferFileClicked;
-            //
-            // cMenTreeSep2
-            //
-            _cMenTreeSep2.Name = "_cMenTreeSep2";
-            _cMenTreeSep2.Size = new System.Drawing.Size(196, 6);
             //
             // cMenTreeDuplicate
             //
@@ -298,54 +200,7 @@ namespace mRemoteNG.UI.Controls
             //
             _cMenTreeSep3.Name = "_cMenTreeSep3";
             _cMenTreeSep3.Size = new System.Drawing.Size(196, 6);
-            //
-            // cMenTreeImport
-            //
-            _cMenTreeImport.DropDownItems.AddRange(new ToolStripItem[]
-            {
-                _cMenTreeImportFile,
-                _cMenTreeImportFromRemoteDesktopManager,
-                _cMenTreeImportActiveDirectory,
-                _cMenTreeImportPutty,
-                _cMenTreeImportPortScan
-            });
-            _cMenTreeImport.Name = "_cMenTreeImport";
-            _cMenTreeImport.Size = new System.Drawing.Size(199, 22);
-            _cMenTreeImport.Text = "&Import";
-            //
-            // cMenTreeImportFile
-            //
-            _cMenTreeImportFile.Name = "_cMenTreeImportFile";
-            _cMenTreeImportFile.Size = new System.Drawing.Size(226, 22);
-            _cMenTreeImportFile.Text = "Import from &File...";
-            _cMenTreeImportFile.Click += OnImportFileClicked;
 
-            // cMenTreeImportFromRemoteDesktopManager
-            _cMenTreeImportFromRemoteDesktopManager.Name = "_cMenTreeImportFromRemoteDesktopManager";
-            _cMenTreeImportFromRemoteDesktopManager.Size = new System.Drawing.Size(226, 22);
-            _cMenTreeImportFromRemoteDesktopManager.Text = "Import from &Remote Desktop Manager";
-            _cMenTreeImportFromRemoteDesktopManager.Click += OnImportRemoteDesktopManagerClicked;
-            //
-            // cMenTreeImportActiveDirectory
-            //
-            _cMenTreeImportActiveDirectory.Name = "_cMenTreeImportActiveDirectory";
-            _cMenTreeImportActiveDirectory.Size = new System.Drawing.Size(226, 22);
-            _cMenTreeImportActiveDirectory.Text = "Import from &Active Directory...";
-            _cMenTreeImportActiveDirectory.Click += OnImportActiveDirectoryClicked;
-            //
-            // cMenTreeImportPortScan
-            //
-            _cMenTreeImportPortScan.Name = "_cMenTreeImportPortScan";
-            _cMenTreeImportPortScan.Size = new System.Drawing.Size(226, 22);
-            _cMenTreeImportPortScan.Text = "Import from &Port Scan...";
-            _cMenTreeImportPortScan.Click += OnImportPortScanClicked;
-            //
-            // cMenTreeImportPutty
-            //
-            _cMenTreeImportPutty.Name = "_cMenTreeImportPutty";
-            _cMenTreeImportPutty.Size = new System.Drawing.Size(226, 22);
-            _cMenTreeImportPutty.Text = "Import from &Putty...";
-            _cMenTreeImportPutty.Click += OnImportPuttyClicked;
             //
             // cMenTreeExportFile
             //
@@ -425,11 +280,11 @@ namespace mRemoteNG.UI.Controls
             //
             // cMenEditSubMenu
             //
-            _cMenInheritanceSubMenu.DropDownItems.AddRange(new ToolStripItem[]
-            {
+            _cMenInheritanceSubMenu.DropDownItems.AddRange(
+            [
                 _cMenTreeApplyInheritanceToChildren,
                 _cMenTreeApplyDefaultInheritance
-            });
+            ]);
             _cMenInheritanceSubMenu.Name = "_cMenInheritanceSubMenu";
             _cMenInheritanceSubMenu.Size = new System.Drawing.Size(199, 22);
             _cMenInheritanceSubMenu.Text = "Inheritance";
@@ -457,23 +312,14 @@ namespace mRemoteNG.UI.Controls
             _cMenTreeConnectWithOptionsConnectToConsoleSession.Text = Language.ConnectToConsoleSession;
             _cMenTreeConnectWithOptionsDontConnectToConsoleSession.Text = Language.DontConnectToConsoleSession;
             _cMenTreeConnectWithOptionsConnectInFullscreen.Text = Language.ConnectInFullscreen;
-            _cMenTreeConnectWithOptionsNoCredentials.Text = Language.ConnectNoCredentials;
             _cMenTreeConnectWithOptionsChoosePanelBeforeConnecting.Text = Language.ChoosePanelBeforeConnecting;
-            _cMenTreeConnectWithOptionsViewOnly.Text = Language.ConnectInViewOnlyMode;
             _cMenTreeDisconnect.Text = Language.Disconnect;
-
-            _cMenTreeToolsExternalApps.Text = Language._Tools;
-            _cMenTreeToolsTransferFile.Text = Language.TransferFile;
 
             _cMenTreeDuplicate.Text = Language.Duplicate;
             _cMenTreeRename.Text = Language.Rename;
             _cMenTreeDelete.Text = Language.Delete;
             _cMenTreeCopyHostname.Text = Language.CopyHostname;
 
-            _cMenTreeImport.Text = Language._Import;
-            _cMenTreeImportFile.Text = Language.ImportFromFile;
-            _cMenTreeImportActiveDirectory.Text = Language.ImportAD;
-            _cMenTreeImportPortScan.Text = Language.ImportPortScan;
             _cMenTreeExportFile.Text = Language._ExportToFile;
 
             _cMenTreeAddConnection.Text = Language.NewConnection;
@@ -496,21 +342,13 @@ namespace mRemoteNG.UI.Controls
             {
                 Enabled = true;
                 EnableMenuItemsRecursive(Items);
-                if (_connectionTree.SelectedNode is RootPuttySessionsNodeInfo)
-                {
-                    ShowHideMenuItemsForRootPuttyNode();
-                }
-                else if (_connectionTree.SelectedNode is RootNodeInfo)
+                if (_connectionTree.SelectedNode is RootNodeInfo)
                 {
                     ShowHideMenuItemsForRootConnectionNode();
                 }
                 else if (_connectionTree.SelectedNode is ContainerInfo containerInfo)
                 {
                     ShowHideMenuItemsForContainer(containerInfo);
-                }
-                else if (_connectionTree.SelectedNode is PuttySessionInfo puttyNode)
-                {
-                    ShowHideMenuItemsForPuttyNode(puttyNode);
                 }
                 else
                 {
@@ -528,30 +366,6 @@ namespace mRemoteNG.UI.Controls
             }
         }
 
-        internal void ShowHideMenuItemsForRootPuttyNode()
-        {
-            _cMenTreeAddConnection.Enabled = false;
-            _cMenTreeAddFolder.Enabled = false;
-            _cMenTreeConnect.Enabled = false;
-            _cMenTreeConnectWithOptions.Enabled = false;
-            _cMenTreeDisconnect.Enabled = false;
-            _cMenTreeToolsTransferFile.Enabled = false;
-            _cMenTreeConnectWithOptions.Enabled = false;
-            _cMenTreeToolsSort.Enabled = false;
-            _cMenTreeToolsExternalApps.Enabled = false;
-            _cMenTreeDuplicate.Enabled = false;
-            _cMenTreeImport.Enabled = false;
-            _cMenTreeExportFile.Enabled = false;
-            _cMenTreeRename.Enabled = false;
-            _cMenTreeDelete.Enabled = false;
-            _cMenTreeMoveUp.Enabled = false;
-            _cMenTreeMoveDown.Enabled = false;
-            _cMenTreeConnectWithOptionsViewOnly.Enabled = false;
-            _cMenTreeApplyInheritanceToChildren.Enabled = false;
-            _cMenTreeApplyDefaultInheritance.Enabled = false;
-            _cMenTreeCopyHostname.Enabled = false;
-        }
-
         internal void ShowHideMenuItemsForRootConnectionNode()
         {
             _cMenTreeConnect.Enabled = false;
@@ -560,13 +374,10 @@ namespace mRemoteNG.UI.Controls
             _cMenTreeConnectWithOptionsConnectToConsoleSession.Enabled = false;
             _cMenTreeConnectWithOptionsChoosePanelBeforeConnecting.Enabled = false;
             _cMenTreeDisconnect.Enabled = false;
-            _cMenTreeToolsTransferFile.Enabled = false;
-            _cMenTreeToolsExternalApps.Enabled = false;
             _cMenTreeDuplicate.Enabled = false;
             _cMenTreeDelete.Enabled = false;
             _cMenTreeMoveUp.Enabled = false;
             _cMenTreeMoveDown.Enabled = false;
-            _cMenTreeConnectWithOptionsViewOnly.Enabled = false;
             _cMenTreeApplyInheritanceToChildren.Enabled = false;
             _cMenTreeApplyDefaultInheritance.Enabled = false;
         }
@@ -578,35 +389,6 @@ namespace mRemoteNG.UI.Controls
 
             bool hasOpenConnections = containerInfo.Children.Any(child => child.OpenConnections.Count > 0);
             _cMenTreeDisconnect.Enabled = hasOpenConnections;
-
-            _cMenTreeToolsTransferFile.Enabled = false;
-            _cMenTreeConnectWithOptionsViewOnly.Enabled = false;
-        }
-
-        internal void ShowHideMenuItemsForPuttyNode(PuttySessionInfo connectionInfo)
-        {
-            _cMenTreeAddConnection.Enabled = false;
-            _cMenTreeAddFolder.Enabled = false;
-
-            if (connectionInfo.OpenConnections.Count == 0)
-                _cMenTreeDisconnect.Enabled = false;
-
-            if (!(connectionInfo.Protocol == ProtocolType.SSH1 | connectionInfo.Protocol == ProtocolType.SSH2))
-                _cMenTreeToolsTransferFile.Enabled = false;
-
-            _cMenTreeConnectWithOptionsConnectInFullscreen.Enabled = false;
-            _cMenTreeConnectWithOptionsConnectToConsoleSession.Enabled = false;
-            _cMenTreeToolsSort.Enabled = false;
-            _cMenTreeDuplicate.Enabled = false;
-            _cMenTreeRename.Enabled = false;
-            _cMenTreeDelete.Enabled = false;
-            _cMenTreeMoveUp.Enabled = false;
-            _cMenTreeMoveDown.Enabled = false;
-            _cMenTreeImport.Enabled = false;
-            _cMenTreeExportFile.Enabled = false;
-            _cMenTreeConnectWithOptionsViewOnly.Enabled = false;
-            _cMenTreeApplyInheritanceToChildren.Enabled = false;
-            _cMenTreeApplyDefaultInheritance.Enabled = false;
         }
 
         internal void ShowHideMenuItemsForConnectionNode(ConnectionInfo connectionInfo)
@@ -614,20 +396,11 @@ namespace mRemoteNG.UI.Controls
             if (connectionInfo.OpenConnections.Count == 0)
                 _cMenTreeDisconnect.Enabled = false;
 
-            if (!(connectionInfo.Protocol == ProtocolType.SSH1 | connectionInfo.Protocol == ProtocolType.SSH2))
-                _cMenTreeToolsTransferFile.Enabled = false;
-
             if (!(connectionInfo.Protocol == ProtocolType.RDP))
             {
                 _cMenTreeConnectWithOptionsConnectInFullscreen.Enabled = false;
                 _cMenTreeConnectWithOptionsConnectToConsoleSession.Enabled = false;
             }
-
-            if (connectionInfo.Protocol == ProtocolType.IntApp)
-                _cMenTreeConnectWithOptionsNoCredentials.Enabled = false;
-
-            if (connectionInfo.Protocol != ProtocolType.RDP && connectionInfo.Protocol != ProtocolType.VNC)
-                _cMenTreeConnectWithOptionsViewOnly.Enabled = false;
 
             _cMenTreeApplyInheritanceToChildren.Enabled = false;
         }
@@ -656,7 +429,7 @@ namespace mRemoteNG.UI.Controls
         {
             foreach (ToolStripItem item in items)
             {
-                ToolStripMenuItem menuItem = item as ToolStripMenuItem;
+                var menuItem = item as ToolStripMenuItem;
                 if (menuItem == null)
                 {
                     continue;
@@ -670,56 +443,20 @@ namespace mRemoteNG.UI.Controls
             }
         }
 
-        private void AddExternalApps()
-        {
-            try
-            {
-                ResetExternalAppMenu();
-
-                foreach (ExternalTool extA in Runtime.ExternalToolsService.ExternalTools)
-                {
-                    ToolStripMenuItem menuItem = new()
-                    {
-                        Text = extA.DisplayName,
-                        Tag = extA,
-                        Image = extA.Image
-                    };
-
-                    menuItem.Click += OnExternalToolClicked;
-                    _cMenTreeToolsExternalApps.DropDownItems.Add(menuItem);
-                }
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionStackTrace(
-                                                                "cMenTreeTools_DropDownOpening failed (UI.Window.ConnectionTreeWindow)",
-                                                                ex);
-            }
-        }
-
-        private void ResetExternalAppMenu()
-        {
-            if (_cMenTreeToolsExternalApps.DropDownItems.Count <= 0) return;
-            for (int i = _cMenTreeToolsExternalApps.DropDownItems.Count - 1; i >= 0; i--)
-                _cMenTreeToolsExternalApps.DropDownItems[i].Dispose();
-
-            _cMenTreeToolsExternalApps.DropDownItems.Clear();
-        }
-
         #region Click handlers
 
-        private void OnConnectClicked(object sender, EventArgs e)
+        private void OnConnectClicked(object? sender, EventArgs e)
         {
-            ContainerInfo selectedNodeAsContainer = _connectionTree.SelectedNode as ContainerInfo;
+            var selectedNodeAsContainer = _connectionTree.SelectedNode as ContainerInfo;
             if (selectedNodeAsContainer != null)
                 Runtime.ConnectionInitiator.OpenConnection(selectedNodeAsContainer, ConnectionInfo.Force.DoNotJump);
             else
                 Runtime.ConnectionInitiator.OpenConnection(_connectionTree.SelectedNode, ConnectionInfo.Force.DoNotJump);
         }
 
-        private void OnConnectToConsoleSessionClicked(object sender, EventArgs e)
+        private void OnConnectToConsoleSessionClicked(object? sender, EventArgs e)
         {
-            ContainerInfo selectedNodeAsContainer = _connectionTree.SelectedNode as ContainerInfo;
+            var selectedNodeAsContainer = _connectionTree.SelectedNode as ContainerInfo;
             if (selectedNodeAsContainer != null)
                 Runtime.ConnectionInitiator.OpenConnection(selectedNodeAsContainer,
                                                            ConnectionInfo.Force.UseConsoleSession |
@@ -731,9 +468,9 @@ namespace mRemoteNG.UI.Controls
 
         }
 
-        private void OnDontConnectToConsoleSessionClicked(object sender, EventArgs e)
+        private void OnDontConnectToConsoleSessionClicked(object? sender, EventArgs e)
         {
-            ContainerInfo selectedNodeAsContainer = _connectionTree.SelectedNode as ContainerInfo;
+            var selectedNodeAsContainer = _connectionTree.SelectedNode as ContainerInfo;
             if (selectedNodeAsContainer != null)
                 Runtime.ConnectionInitiator.OpenConnection(selectedNodeAsContainer,
                                                            ConnectionInfo.Force.DontUseConsoleSession |
@@ -744,9 +481,9 @@ namespace mRemoteNG.UI.Controls
                                                            ConnectionInfo.Force.DoNotJump);
         }
 
-        private void OnConnectInFullscreenClicked(object sender, EventArgs e)
+        private void OnConnectInFullscreenClicked(object? sender, EventArgs e)
         {
-            ContainerInfo selectedNodeAsContainer = _connectionTree.SelectedNode as ContainerInfo;
+            var selectedNodeAsContainer = _connectionTree.SelectedNode as ContainerInfo;
             if (selectedNodeAsContainer != null)
                 Runtime.ConnectionInitiator.OpenConnection(selectedNodeAsContainer,
                                                            ConnectionInfo.Force.Fullscreen | ConnectionInfo.Force.DoNotJump);
@@ -755,18 +492,9 @@ namespace mRemoteNG.UI.Controls
                                                            ConnectionInfo.Force.Fullscreen | ConnectionInfo.Force.DoNotJump);
         }
 
-        private void OnConnectWithNoCredentialsClick(object sender, EventArgs e)
+        private void OnChoosePanelBeforeConnectingClicked(object? sender, EventArgs e)
         {
-            ContainerInfo selectedNodeAsContainer = _connectionTree.SelectedNode as ContainerInfo;
-            if (selectedNodeAsContainer != null)
-                Runtime.ConnectionInitiator.OpenConnection(selectedNodeAsContainer, ConnectionInfo.Force.NoCredentials);
-            else
-                Runtime.ConnectionInitiator.OpenConnection(_connectionTree.SelectedNode, ConnectionInfo.Force.NoCredentials);
-        }
-
-        private void OnChoosePanelBeforeConnectingClicked(object sender, EventArgs e)
-        {
-            ContainerInfo selectedNodeAsContainer = _connectionTree.SelectedNode as ContainerInfo;
+            var selectedNodeAsContainer = _connectionTree.SelectedNode as ContainerInfo;
             if (selectedNodeAsContainer != null)
                 Runtime.ConnectionInitiator.OpenConnection(selectedNodeAsContainer,
                                                            ConnectionInfo.Force.OverridePanel |
@@ -777,14 +505,7 @@ namespace mRemoteNG.UI.Controls
                                                            ConnectionInfo.Force.DoNotJump);
         }
 
-        private void ConnectWithOptionsViewOnlyOnClick(object sender, EventArgs e)
-        {
-            ConnectionInfo connectionTarget = _connectionTree.SelectedNode as ContainerInfo
-                                   ?? _connectionTree.SelectedNode;
-            Runtime.ConnectionInitiator.OpenConnection(connectionTarget, ConnectionInfo.Force.ViewOnly);
-        }
-
-        private void OnDisconnectClicked(object sender, EventArgs e)
+        private void OnDisconnectClicked(object? sender, EventArgs e)
         {
             DisconnectConnection(_connectionTree.SelectedNode);
         }
@@ -794,7 +515,7 @@ namespace mRemoteNG.UI.Controls
             try
             {
                 if (connectionInfo == null) return;
-                ContainerInfo nodeAsContainer = connectionInfo as ContainerInfo;
+                var nodeAsContainer = connectionInfo as ContainerInfo;
                 if (nodeAsContainer != null)
                 {
                     foreach (ConnectionInfo child in nodeAsContainer.Children)
@@ -815,57 +536,31 @@ namespace mRemoteNG.UI.Controls
             }
             catch (Exception ex)
             {
-                Runtime.MessageCollector.AddExceptionStackTrace(
-                                                                "DisconnectConnection (UI.Window.ConnectionTreeWindow) failed",
-                                                                ex);
+                Runtime.MessageCollector.AddExceptionStackTrace("DisconnectConnection (UI.Window.ConnectionTreeWindow) failed", ex);
             }
         }
 
-        private void OnTransferFileClicked(object sender, EventArgs e)
-        {
-            SshTransferFile();
-        }
-
-        public void SshTransferFile()
-        {
-            try
-            {
-                App.Windows.Show(WindowType.SSHTransfer);
-                App.Windows.SshtransferForm.Hostname = _connectionTree.SelectedNode.Hostname;
-                App.Windows.SshtransferForm.Username = _connectionTree.SelectedNode.Username;
-                //App.Windows.SshtransferForm.Password = _connectionTree.SelectedNode.Password.ConvertToUnsecureString();
-                App.Windows.SshtransferForm.Password = _connectionTree.SelectedNode.Password;
-                App.Windows.SshtransferForm.Port = Convert.ToString(_connectionTree.SelectedNode.Port);
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionStackTrace(
-                                                                "SSHTransferFile (UI.Window.ConnectionTreeWindow) failed",
-                                                                ex);
-            }
-        }
-
-        private void OnDuplicateClicked(object sender, EventArgs e)
+        private void OnDuplicateClicked(object? sender, EventArgs e)
         {
             _connectionTree.DuplicateSelectedNode();
         }
 
-        private void OnRenameClicked(object sender, EventArgs e)
+        private void OnRenameClicked(object? sender, EventArgs e)
         {
             _connectionTree.RenameSelectedNode();
         }
 
-        private void OnDeleteClicked(object sender, EventArgs e)
+        private void OnDeleteClicked(object? sender, EventArgs e)
         {
             _connectionTree.DeleteSelectedNode();
         }
 
-        private void OnCopyHostnameClicked(object sender, EventArgs e)
+        private void OnCopyHostnameClicked(object? sender, EventArgs e)
         {
             _connectionTree.CopyHostnameSelectedNode(new WindowsClipboard());
         }
 
-        private void OnImportFileClicked(object sender, EventArgs e)
+        private void OnImportFileClicked(object? sender, EventArgs e)
         {
             ContainerInfo selectedNodeAsContainer;
             if (_connectionTree.SelectedNode == null)
@@ -876,18 +571,7 @@ namespace mRemoteNG.UI.Controls
             Import.ImportFromFile(selectedNodeAsContainer);
         }
 
-        private void OnImportPuttyClicked(object sender, EventArgs e)
-        {
-            ContainerInfo selectedNodeAsContainer;
-            if (_connectionTree.SelectedNode == null)
-                selectedNodeAsContainer = Runtime.ConnectionsService.ConnectionTreeModel.RootNodes.First();
-            else
-                selectedNodeAsContainer =
-                    _connectionTree.SelectedNode as ContainerInfo ?? _connectionTree.SelectedNode.Parent;
-            Import.ImportFromPutty(selectedNodeAsContainer);
-        }
-
-        private void OnImportRemoteDesktopManagerClicked(object sender, EventArgs e)
+        private void OnImportRemoteDesktopManagerClicked(object? sender, EventArgs e)
         {
             ContainerInfo selectedNodeAsContainer;
             if (_connectionTree.SelectedNode == null)
@@ -898,74 +582,47 @@ namespace mRemoteNG.UI.Controls
             Import.ImportFromRemoteDesktopManagerCsv(selectedNodeAsContainer);
         }
 
-        private void OnImportActiveDirectoryClicked(object sender, EventArgs e)
+        private void OnImportActiveDirectoryClicked(object? sender, EventArgs e)
         {
             App.Windows.Show(WindowType.ActiveDirectoryImport);
         }
 
-        private void OnImportPortScanClicked(object sender, EventArgs e)
-        {
-            App.Windows.Show(WindowType.PortScan);
-        }
-
-        private void OnExportFileClicked(object sender, EventArgs e)
+        private void OnExportFileClicked(object? sender, EventArgs e)
         {
             Export.ExportToFile(_connectionTree.SelectedNode, Runtime.ConnectionsService.ConnectionTreeModel);
         }
 
-        private void OnAddConnectionClicked(object sender, EventArgs e)
+        private void OnAddConnectionClicked(object? sender, EventArgs e)
         {
             _connectionTree.AddConnection();
         }
 
-        private void OnAddFolderClicked(object sender, EventArgs e)
+        private void OnAddFolderClicked(object? sender, EventArgs e)
         {
             _connectionTree.AddFolder();
         }
 
-        private void OnSortAscendingClicked(object sender, EventArgs e)
+        private void OnSortAscendingClicked(object? sender, EventArgs e)
         {
             _connectionTree.SortRecursive(_connectionTree.SelectedNode, ListSortDirection.Ascending);
         }
 
-        private void OnSortDescendingClicked(object sender, EventArgs e)
+        private void OnSortDescendingClicked(object? sender, EventArgs e)
         {
             _connectionTree.SortRecursive(_connectionTree.SelectedNode, ListSortDirection.Descending);
         }
 
-        private void OnMoveUpClicked(object sender, EventArgs e)
+        private void OnMoveUpClicked(object? sender, EventArgs e)
         {
             _connectionTree.SelectedNode.Parent.PromoteChild(_connectionTree.SelectedNode);
         }
 
-        private void OnMoveDownClicked(object sender, EventArgs e)
+        private void OnMoveDownClicked(object? sender, EventArgs e)
         {
             _connectionTree.SelectedNode.Parent.DemoteChild(_connectionTree.SelectedNode);
         }
 
-        private void OnExternalToolClicked(object sender, EventArgs e)
-        {
-            StartExternalApp((ExternalTool)((ToolStripMenuItem)sender).Tag);
-        }
-
-        private void StartExternalApp(ExternalTool externalTool)
-        {
-            try
-            {
-                if (_connectionTree.SelectedNode.GetTreeNodeType() == TreeNodeType.Connection |
-                    _connectionTree.SelectedNode.GetTreeNodeType() == TreeNodeType.PuttySession |
-                    _connectionTree.SelectedNode.GetTreeNodeType() == TreeNodeType.Container)
-                    externalTool.Start(_connectionTree.SelectedNode);
-            }
-            catch (Exception ex)
-            {
-                Runtime.MessageCollector.AddExceptionStackTrace(
-                                                                "cMenTreeToolsExternalAppsEntry_Click failed (UI.Window.ConnectionTreeWindow)",
-                                                                ex);
-            }
-        }
-
-        private void OnApplyInheritanceToChildrenClicked(object sender, EventArgs e)
+        private void OnApplyInheritanceToChildrenClicked(object? sender, EventArgs e)
         {
             if (!(_connectionTree.SelectedNode is ContainerInfo container))
                 return;
@@ -973,7 +630,7 @@ namespace mRemoteNG.UI.Controls
             container.ApplyInheritancePropertiesToChildren();
         }
 
-        private void OnApplyDefaultInheritanceClicked(object sender, EventArgs e)
+        private void OnApplyDefaultInheritanceClicked(object? sender, EventArgs e)
         {
             if (_connectionTree.SelectedNode == null)
                 return;

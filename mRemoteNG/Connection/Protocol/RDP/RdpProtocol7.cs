@@ -33,7 +33,6 @@ namespace mRemoteNG.Connection.Protocol.RDP
                     RdpClient7.AdvancedSettings7.AuthenticationServiceClass = "Microsoft Virtual Console Service";
                     RdpClient7.AdvancedSettings8.EnableCredSspSupport = true;
                     RdpClient7.AdvancedSettings8.NegotiateSecurityLayer = false;
-                    RdpClient7.AdvancedSettings7.PCB = $"{connectionInfo.VmId}";
                     if (connectionInfo.UseEnhancedMode)
                         RdpClient7.AdvancedSettings7.PCB += ";EnhancedMode=1";
                 }

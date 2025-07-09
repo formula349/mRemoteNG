@@ -3,8 +3,6 @@ using System;
 using System.Diagnostics;
 using System.Windows.Forms;
 using mRemoteNG.Config.Connections;
-using mRemoteNG.Config.Putty;
-using mRemoteNG.Properties;
 using mRemoteNG.UI.Controls;
 using mRemoteNG.UI.Forms;
 using mRemoteNG.Resources.Language;
@@ -31,28 +29,19 @@ namespace mRemoteNG.App
             ProgramRoot.CloseSingletonInstanceMutex();
         }
 
-        public static void Cleanup(Control quickConnectToolStrip,
-                                   ExternalToolsToolStrip externalToolsToolStrip,
-                                   MultiSshToolStrip multiSshToolStrip,
-                                   FrmMain frmMain)
+        public static void Cleanup(Control quickConnectToolStrip, FrmMain frmMain)
         {
             try
             {
-                StopPuttySessionWatcher();
                 DisposeNotificationAreaIcon();
                 SaveConnections();
-                SaveSettings(quickConnectToolStrip, externalToolsToolStrip, multiSshToolStrip, frmMain);
+                SaveSettings(quickConnectToolStrip, frmMain);
                 UnregisterBrowsers();
             }
             catch (Exception ex)
             {
                 Runtime.MessageCollector.AddExceptionStackTrace(Language.SettingsCouldNotBeSavedOrTrayDispose, ex);
             }
-        }
-
-        private static void StopPuttySessionWatcher()
-        {
-            PuttySessionsManager.Instance.StopWatcher();
         }
 
         private static void DisposeNotificationAreaIcon()
@@ -93,12 +82,9 @@ namespace mRemoteNG.App
         }
 
         private static void SaveSettings(Control quickConnectToolStrip,
-                                         ExternalToolsToolStrip externalToolsToolStrip,
-                                         MultiSshToolStrip multiSshToolStrip,
                                          FrmMain frmMain)
         {
-            Config.Settings.SettingsSaver.SaveSettings(quickConnectToolStrip, externalToolsToolStrip, multiSshToolStrip,
-                                                       frmMain);
+            Config.Settings.SettingsSaver.SaveSettings(quickConnectToolStrip, frmMain);
         }
 
         private static void UnregisterBrowsers()
