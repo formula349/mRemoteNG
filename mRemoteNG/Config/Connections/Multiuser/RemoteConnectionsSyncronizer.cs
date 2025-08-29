@@ -13,8 +13,7 @@ namespace mRemoteNG.Config.Connections.Multiuser
         private readonly System.Timers.Timer _updateTimer;
         private readonly IConnectionsUpdateChecker _updateChecker;
 
-        public double TimerIntervalInMilliseconds
-        {
+        public double TimerIntervalInMilliseconds {
             get { return _updateTimer.Interval; }
         }
 
@@ -86,7 +85,10 @@ namespace mRemoteNG.Config.Connections.Multiuser
 
         private void Dispose(bool itIsSafeToAlsoFreeManagedObjects)
         {
-            if (!itIsSafeToAlsoFreeManagedObjects) return;
+            if(!itIsSafeToAlsoFreeManagedObjects) {
+                return;
+            }
+
             _updateTimer.Dispose();
             _updateChecker.Dispose();
         }

@@ -36,7 +36,7 @@ namespace mRemoteNG.Config.Settings.Registry
         public OptRegistryAppearancePage()
         {
             RegistryHive hive = WindowsRegistryInfo.Hive;
-            string subKey = WindowsRegistryInfo.AppearanceOptions;
+            var subKey = WindowsRegistryInfo.AppearanceOptions;
 
             ShowDescriptionTooltipsInConTree = new WinRegistryEntry<bool>(hive, subKey, nameof(ShowDescriptionTooltipsInConTree)).Read();
             ShowCompleteConFilePathInTitle = new WinRegistryEntry<bool>(hive, subKey, nameof(ShowCompleteConFilePathInTitle)).Read();
@@ -70,32 +70,37 @@ namespace mRemoteNG.Config.Settings.Registry
 
         private void ApplyShowDescriptionTooltipsInConTree()
         {
-            if (ShowDescriptionTooltipsInConTree.IsSet)
+            if(ShowDescriptionTooltipsInConTree.IsSet) {
                 Properties.OptionsAppearancePage.Default.ShowDescriptionTooltipsInTree = ShowDescriptionTooltipsInConTree.Value;
+            }
         }
 
         private void ApplyShowCompleteConFilePathInTitle()
         {
-            if (ShowCompleteConFilePathInTitle.IsSet)
+            if(ShowCompleteConFilePathInTitle.IsSet) {
                 Properties.OptionsAppearancePage.Default.ShowCompleteConsPathInTitle = ShowCompleteConFilePathInTitle.Value;
+            }
         }
 
         private void ApplyAlwaysShowSystemTrayIcon()
         {
-            if (AlwaysShowSystemTrayIcon.IsSet)
+            if(AlwaysShowSystemTrayIcon.IsSet) {
                 Properties.OptionsAppearancePage.Default.ShowSystemTrayIcon = AlwaysShowSystemTrayIcon.Value;
+            }
         }
 
         private void ApplyMinimizeToTray()
         {
-            if (MinimizeToTray.IsSet)
+            if(MinimizeToTray.IsSet) {
                 Properties.OptionsAppearancePage.Default.MinimizeToTray = MinimizeToTray.Value;
+            }
         }
 
         private void ApplyCloseToTray()
         {
-            if (CloseToTray.IsSet)
+            if(CloseToTray.IsSet) {
                 Properties.OptionsAppearancePage.Default.CloseToTray = CloseToTray.Value;
+            }
         }
     }
 }

@@ -58,7 +58,6 @@
             llCredits.TabIndex = 10;
             llCredits.TabStop = true;
             llCredits.Text = "Credits";
-            llCredits.LinkClicked += llCredits_LinkClicked;
             // 
             // llChangelog
             // 
@@ -70,7 +69,6 @@
             llChangelog.TabIndex = 9;
             llChangelog.TabStop = true;
             llChangelog.Text = "Changelog";
-            llChangelog.LinkClicked += llChangelog_LinkClicked;
             // 
             // llLicense
             // 
@@ -82,7 +80,6 @@
             llLicense.TabIndex = 8;
             llLicense.TabStop = true;
             llLicense.Text = "License";
-            llLicense.LinkClicked += llLicense_LinkClicked;
             // 
             // lblTitle
             // 

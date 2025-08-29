@@ -146,7 +146,8 @@ namespace BrightIdeasSoftware
         /// </remarks>
         /// <param name="g">A Graphic for drawing</param>
         /// <param name="bounds">The contents bounds of the ListView (not including any header)</param>
-        public virtual void DrawFeedback(Graphics g, Rectangle bounds) {
+        public virtual void DrawFeedback(Graphics g, Rectangle bounds)
+        {
         }
 
         /// <summary>
@@ -157,7 +158,8 @@ namespace BrightIdeasSoftware
         /// to the originator of the drag.
         /// </remarks>
         /// <param name="args"></param>
-        public virtual void Drop(DragEventArgs args) {
+        public virtual void Drop(DragEventArgs args)
+        {
             this.Cleanup();
         }
 
@@ -166,13 +168,15 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <remarks>Implementators should set args.Effect to the appropriate DragDropEffects.</remarks>
         /// <param name="args"></param>
-        public virtual void Enter(DragEventArgs args) {
+        public virtual void Enter(DragEventArgs args)
+        {
         }
 
         /// <summary>
         /// The drag has left the bounds of this control
         /// </summary>
-        public virtual void Leave() {
+        public virtual void Leave()
+        {
             this.Cleanup();
         }
 
@@ -183,7 +187,8 @@ namespace BrightIdeasSoftware
         /// Implementators should set args.Effect to the appropriate DragDropEffects.
         /// </remarks>
         /// <param name="args"></param>
-        public virtual void Over(DragEventArgs args) {
+        public virtual void Over(DragEventArgs args)
+        {
         }
 
         /// <summary>
@@ -192,7 +197,8 @@ namespace BrightIdeasSoftware
         /// <remarks>You only need to override this if you want non-standard cursors.
         /// The standard cursors are supplied automatically.</remarks>
         /// <param name="args"></param>
-        public virtual void GiveFeedback(GiveFeedbackEventArgs args) {
+        public virtual void GiveFeedback(GiveFeedbackEventArgs args)
+        {
             args.UseDefaultCursors = true;
         }
 
@@ -206,7 +212,8 @@ namespace BrightIdeasSoftware
         /// the bounds of the application. 
         /// </remarks>
         /// <param name="args"></param>
-        public virtual void QueryContinue(QueryContinueDragEventArgs args) {
+        public virtual void QueryContinue(QueryContinueDragEventArgs args)
+        {
         }
 
 
@@ -218,7 +225,8 @@ namespace BrightIdeasSoftware
         /// This is called when the mouse leaves the drop region and after the
         /// drop has completed.
         /// </summary>
-        protected virtual void Cleanup() {
+        protected virtual void Cleanup()
+        {
         }
 
         #endregion
@@ -291,7 +299,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Make a new drop sink
         /// </summary>
-        public SimpleDropSink() {
+        public SimpleDropSink()
+        {
             this.timer = new Timer();
             this.timer.Interval = 250;
             this.timer.Tick += new EventHandler(this.timer_Tick);
@@ -317,7 +326,7 @@ namespace BrightIdeasSoftware
             set { this.acceptableLocations = value; }
         }
         private DropTargetLocation acceptableLocations;
-        
+
         /// <summary>
         /// Gets or sets whether this sink allows model objects to be dragged from other lists. Defaults to true.
         /// </summary>
@@ -355,10 +364,11 @@ namespace BrightIdeasSoftware
         public bool CanDropBetween {
             get { return (this.AcceptableLocations & DropTargetLocation.BetweenItems) == DropTargetLocation.BetweenItems; }
             set {
-                if (value)
+                if(value) {
                     this.AcceptableLocations |= DropTargetLocation.BetweenItems;
-                else 
+                } else {
                     this.AcceptableLocations &= ~DropTargetLocation.BetweenItems;
+                }
             }
         }
 
@@ -368,10 +378,11 @@ namespace BrightIdeasSoftware
         public bool CanDropOnBackground {
             get { return (this.AcceptableLocations & DropTargetLocation.Background) == DropTargetLocation.Background; }
             set {
-                if (value)
+                if(value) {
                     this.AcceptableLocations |= DropTargetLocation.Background;
-                else
+                } else {
                     this.AcceptableLocations &= ~DropTargetLocation.Background;
+                }
             }
         }
 
@@ -381,10 +392,11 @@ namespace BrightIdeasSoftware
         public bool CanDropOnItem {
             get { return (this.AcceptableLocations & DropTargetLocation.Item) == DropTargetLocation.Item; }
             set {
-                if (value)
+                if(value) {
                     this.AcceptableLocations |= DropTargetLocation.Item;
-                else
+                } else {
                     this.AcceptableLocations &= ~DropTargetLocation.Item;
+                }
             }
         }
 
@@ -394,10 +406,11 @@ namespace BrightIdeasSoftware
         public bool CanDropOnSubItem {
             get { return (this.AcceptableLocations & DropTargetLocation.SubItem) == DropTargetLocation.SubItem; }
             set {
-                if (value)
+                if(value) {
                     this.AcceptableLocations |= DropTargetLocation.SubItem;
-                else
+                } else {
                     this.AcceptableLocations &= ~DropTargetLocation.SubItem;
+                }
             }
         }
 
@@ -419,7 +432,7 @@ namespace BrightIdeasSoftware
         public int DropTargetIndex {
             get { return dropTargetIndex; }
             set {
-                if (this.dropTargetIndex != value) {
+                if(this.dropTargetIndex != value) {
                     this.dropTargetIndex = value;
                     this.ListView.Invalidate();
                 }
@@ -442,7 +455,7 @@ namespace BrightIdeasSoftware
         public DropTargetLocation DropTargetLocation {
             get { return dropTargetLocation; }
             set {
-                if (this.dropTargetLocation != value) {
+                if(this.dropTargetLocation != value) {
                     this.dropTargetLocation = value;
                     this.ListView.Invalidate();
                 }
@@ -456,7 +469,7 @@ namespace BrightIdeasSoftware
         public int DropTargetSubItemIndex {
             get { return dropTargetSubItemIndex; }
             set {
-                if (this.dropTargetSubItemIndex != value) {
+                if(this.dropTargetSubItemIndex != value) {
                     this.dropTargetSubItemIndex = value;
                     this.ListView.Invalidate();
                 }
@@ -586,7 +599,8 @@ namespace BrightIdeasSoftware
         /// Cleanup the drop sink when the mouse has left the control or 
         /// the drag has finished.
         /// </summary>
-        protected override void Cleanup() {
+        protected override void Cleanup()
+        {
             this.DropTargetLocation = DropTargetLocation.None;
             this.ListView.FullRowSelect = this.originalFullRowSelect;
             this.Billboard.Text = null;
@@ -602,11 +616,12 @@ namespace BrightIdeasSoftware
         /// </remarks>
         /// <param name="g">A Graphic for drawing</param>
         /// <param name="bounds">The contents bounds of the ListView (not including any header)</param>
-        public override void DrawFeedback(Graphics g, Rectangle bounds) {
+        public override void DrawFeedback(Graphics g, Rectangle bounds)
+        {
             g.SmoothingMode = ObjectListView.SmoothingMode;
 
-            if (this.EnableFeedback) {
-                switch (this.DropTargetLocation) {
+            if(this.EnableFeedback) {
+                switch(this.DropTargetLocation) {
                     case DropTargetLocation.Background:
                         this.DrawFeedbackBackgroundTarget(g, bounds);
                         break;
@@ -622,7 +637,7 @@ namespace BrightIdeasSoftware
                 }
             }
 
-            if (this.Billboard != null) {
+            if(this.Billboard != null) {
                 this.Billboard.Draw(this.ListView, g, bounds);
             }
         }
@@ -631,7 +646,8 @@ namespace BrightIdeasSoftware
         /// The user has released the drop over this control
         /// </summary>
         /// <param name="args"></param>
-        public override void Drop(DragEventArgs args) {
+        public override void Drop(DragEventArgs args)
+        {
             this.dropEventArgs.DragEventArgs = args;
             this.TriggerDroppedEvent(args);
             this.timer.Stop();
@@ -643,7 +659,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <remarks>Implementators should set args.Effect to the appropriate DragDropEffects.</remarks>
         /// <param name="args"></param>
-        public override void Enter(DragEventArgs args) {
+        public override void Enter(DragEventArgs args)
+        {
             //System.Diagnostics.Debug.WriteLine("Enter");
 
             /* 
@@ -655,7 +672,7 @@ namespace BrightIdeasSoftware
              * 
              * The first problem we can solve through coding, but the second is more difficult. 
              * We avoid both problems by turning off FullRowSelect during the drop operation.
-             */    
+             */
             this.originalFullRowSelect = this.ListView.FullRowSelect;
             this.ListView.FullRowSelect = false;
 
@@ -665,8 +682,8 @@ namespace BrightIdeasSoftware
             this.dropEventArgs.ListView = this.ListView;
             this.dropEventArgs.DragEventArgs = args;
             this.dropEventArgs.DataObject = args.Data;
-            OLVDataObject olvData = args.Data as OLVDataObject;
-            if (olvData != null) {
+            var olvData = args.Data as OLVDataObject;
+            if(olvData != null) {
                 this.dropEventArgs.SourceListView = olvData.ListView;
                 this.dropEventArgs.SourceModels = olvData.ModelObjects;
             }
@@ -678,7 +695,8 @@ namespace BrightIdeasSoftware
         /// Change the cursor to reflect the current drag operation.
         /// </summary>
         /// <param name="args"></param>
-        public override void GiveFeedback(GiveFeedbackEventArgs args) {
+        public override void GiveFeedback(GiveFeedbackEventArgs args)
+        {
             args.UseDefaultCursors = this.UseDefaultCursors;
         }
 
@@ -686,7 +704,8 @@ namespace BrightIdeasSoftware
         /// The drag is moving over this control.
         /// </summary>
         /// <param name="args"></param>
-        public override void Over(DragEventArgs args) {
+        public override void Over(DragEventArgs args)
+        {
             //System.Diagnostics.Debug.WriteLine("Over");
             this.dropEventArgs.DragEventArgs = args;
             this.KeyState = args.KeyState;
@@ -696,74 +715,86 @@ namespace BrightIdeasSoftware
         }
 
         #endregion
-        
+
         #region Events
 
         /// <summary>
         /// Trigger the Dropped events
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void TriggerDroppedEvent(DragEventArgs args) {
+        protected virtual void TriggerDroppedEvent(DragEventArgs args)
+        {
             this.dropEventArgs.Handled = false;
 
             // If the source is an ObjectListView, trigger the ModelDropped event
-            if (this.dropEventArgs.SourceListView != null) 
+            if(this.dropEventArgs.SourceListView != null) {
                 this.OnModelDropped(this.dropEventArgs);
+            }
 
-            if (!this.dropEventArgs.Handled)
+            if(!this.dropEventArgs.Handled) {
                 this.OnDropped(this.dropEventArgs);
+            }
         }
 
         /// <summary>
         /// Trigger CanDrop
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnCanDrop(OlvDropEventArgs args) {
-            if (this.CanDrop != null)
+        protected virtual void OnCanDrop(OlvDropEventArgs args)
+        {
+            if(this.CanDrop != null) {
                 this.CanDrop(this, args);
+            }
         }
 
         /// <summary>
         /// Trigger Dropped
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnDropped(OlvDropEventArgs args) {
-            if (this.Dropped != null)
+        protected virtual void OnDropped(OlvDropEventArgs args)
+        {
+            if(this.Dropped != null) {
                 this.Dropped(this, args);
+            }
         }
 
         /// <summary>
         /// Trigger ModelCanDrop
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnModelCanDrop(ModelDropEventArgs args) {
+        protected virtual void OnModelCanDrop(ModelDropEventArgs args)
+        {
 
             // Don't allow drops from other list, if that's what's configured
-            if (!this.AcceptExternal && args.SourceListView != null && args.SourceListView != this.ListView) {
+            if(!this.AcceptExternal && args.SourceListView != null && args.SourceListView != this.ListView) {
                 args.Effect = DragDropEffects.None;
                 args.DropTargetLocation = DropTargetLocation.None;
                 args.InfoMessage = "This list doesn't accept drops from other lists";
                 return;
             }
 
-            if (this.ModelCanDrop != null)
+            if(this.ModelCanDrop != null) {
                 this.ModelCanDrop(this, args);
+            }
         }
 
         /// <summary>
         /// Trigger ModelDropped
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnModelDropped(ModelDropEventArgs args) {
-            if (this.ModelDropped != null)
+        protected virtual void OnModelDropped(ModelDropEventArgs args)
+        {
+            if(this.ModelDropped != null) {
                 this.ModelDropped(this, args);
+            }
         }
 
         #endregion
 
         #region Implementation
 
-        private void timer_Tick(object sender, EventArgs e) {
+        private void timer_Tick(object sender, EventArgs e)
+        {
             this.HandleTimerTick();
         }
 
@@ -771,12 +802,13 @@ namespace BrightIdeasSoftware
         /// Handle the timer tick event, which is sent when the listview should
         /// scroll
         /// </summary>
-        protected virtual void HandleTimerTick() {
+        protected virtual void HandleTimerTick()
+        {
 
             // If the mouse has been released, stop scrolling.
             // This is only necessary if the mouse is released outside of the control. 
             // If the mouse is released inside the control, we would receive a Drop event.
-            if ((this.IsLeftMouseButtonDown && (Control.MouseButtons & MouseButtons.Left) != MouseButtons.Left) ||
+            if((this.IsLeftMouseButtonDown && (Control.MouseButtons & MouseButtons.Left) != MouseButtons.Left) ||
                 (this.IsMiddleMouseButtonDown && (Control.MouseButtons & MouseButtons.Middle) != MouseButtons.Middle) ||
                 (this.IsRightMouseButtonDown && (Control.MouseButtons & MouseButtons.Right) != MouseButtons.Right)) {
                 this.timer.Stop();
@@ -790,7 +822,7 @@ namespace BrightIdeasSoftware
             Point pt = this.ListView.PointToClient(Cursor.Position);
             Rectangle r2 = this.ListView.ClientRectangle;
             r2.Inflate(GRACE_PERIMETER, GRACE_PERIMETER);
-            if (r2.Contains(pt)) {
+            if(r2.Contains(pt)) {
                 this.ListView.LowLevelScroll(0, this.scrollAmount);
             }
         }
@@ -801,47 +833,53 @@ namespace BrightIdeasSoftware
         /// <remarks>This method should update the DropTarget* members of the given arg block</remarks>
         /// <param name="args"></param>
         /// <param name="pt">The mouse point, in client co-ordinates</param>
-        protected virtual void CalculateDropTarget(OlvDropEventArgs args, Point pt) {
+        protected virtual void CalculateDropTarget(OlvDropEventArgs args, Point pt)
+        {
             const int SMALL_VALUE = 3;
             DropTargetLocation location = DropTargetLocation.None;
-            int targetIndex = -1;
-            int targetSubIndex = 0;
+            var targetIndex = -1;
+            var targetSubIndex = 0;
 
-            if (this.CanDropOnBackground)
+            if(this.CanDropOnBackground) {
                 location = DropTargetLocation.Background;
+            }
 
             // Which item is the mouse over?
             // If it is not over any item, it's over the background.
             //ListViewHitTestInfo info = this.ListView.HitTest(pt.X, pt.Y);
             OlvListViewHitTestInfo info = this.ListView.OlvHitTest(pt.X, pt.Y);
-            if (info.Item != null && this.CanDropOnItem) {
+            if(info.Item != null && this.CanDropOnItem) {
                 location = DropTargetLocation.Item;
                 targetIndex = info.Item.Index;
-                if (info.SubItem != null && this.CanDropOnSubItem)
+                if(info.SubItem != null && this.CanDropOnSubItem) {
                     targetSubIndex = info.Item.SubItems.IndexOf(info.SubItem);
+                }
             }
 
             // Check to see if the mouse is "between" rows.
             // ("between" is somewhat loosely defined)
-            if (this.CanDropBetween && this.ListView.GetItemCount() > 0) {
+            if(this.CanDropBetween && this.ListView.GetItemCount() > 0) {
 
                 // If the mouse is over an item, check to see if it is near the top or bottom
-                if (location == DropTargetLocation.Item) {
-                    if (pt.Y - SMALL_VALUE <= info.Item.Bounds.Top)
+                if(location == DropTargetLocation.Item) {
+                    if(pt.Y - SMALL_VALUE <= info.Item.Bounds.Top) {
                         location = DropTargetLocation.AboveItem;
-                    if (pt.Y + SMALL_VALUE >= info.Item.Bounds.Bottom)
+                    }
+
+                    if(pt.Y + SMALL_VALUE >= info.Item.Bounds.Bottom) {
                         location = DropTargetLocation.BelowItem;
+                    }
                 } else {
                     // Is there an item a little below the mouse?
                     // If so, we say the drop point is above that row
                     info = this.ListView.OlvHitTest(pt.X, pt.Y + SMALL_VALUE);
-                    if (info.Item != null) {
+                    if(info.Item != null) {
                         targetIndex = info.Item.Index;
                         location = DropTargetLocation.AboveItem;
                     } else {
                         // Is there an item a little above the mouse?
                         info = this.ListView.OlvHitTest(pt.X, pt.Y - SMALL_VALUE);
-                        if (info.Item != null) {
+                        if(info.Item != null) {
                             targetIndex = info.Item.Index;
                             location = DropTargetLocation.BelowItem;
                         }
@@ -862,7 +900,8 @@ namespace BrightIdeasSoftware
         /// <param name="args"></param>
         /// <param name="pt"></param>
         /// <returns></returns>
-        public virtual DragDropEffects CalculateDropAction(DragEventArgs args, Point pt) {
+        public virtual DragDropEffects CalculateDropAction(DragEventArgs args, Point pt)
+        {
 
             this.CalculateDropTarget(this.dropEventArgs, pt);
 
@@ -870,13 +909,14 @@ namespace BrightIdeasSoftware
             this.dropEventArgs.InfoMessage = null;
             this.dropEventArgs.Handled = false;
 
-            if (this.dropEventArgs.SourceListView != null) {
+            if(this.dropEventArgs.SourceListView != null) {
                 this.dropEventArgs.TargetModel = this.ListView.GetModelObject(this.dropEventArgs.DropTargetIndex);
                 this.OnModelCanDrop(this.dropEventArgs);
             }
 
-            if (!this.dropEventArgs.Handled)
+            if(!this.dropEventArgs.Handled) {
                 this.OnCanDrop(this.dropEventArgs);
+            }
 
             this.UpdateAfterCanDropEvent(this.dropEventArgs);
 
@@ -888,12 +928,14 @@ namespace BrightIdeasSoftware
         /// be used?
         /// </summary>
         /// <returns>The drop operation that matches the state of the keys</returns>
-        public DragDropEffects CalculateStandardDropActionFromKeys() {
-            if (this.IsControlDown) {
-                if (this.IsShiftDown)
+        public DragDropEffects CalculateStandardDropActionFromKeys()
+        {
+            if(this.IsControlDown) {
+                if(this.IsShiftDown) {
                     return DragDropEffects.Link;
-                else
+                } else {
                     return DragDropEffects.Copy;
+                }
             } else {
                 return DragDropEffects.Move;
             }
@@ -903,25 +945,28 @@ namespace BrightIdeasSoftware
         /// Should the listview be made to scroll when the mouse is at the given point?
         /// </summary>
         /// <param name="pt"></param>
-        protected virtual void CheckScrolling(Point pt) {
-            if (!this.AutoScroll)
+        protected virtual void CheckScrolling(Point pt)
+        {
+            if(!this.AutoScroll) {
                 return;
+            }
 
             Rectangle r = this.ListView.ContentRectangle;
-            int rowHeight = this.ListView.RowHeightEffective;
-            int close = rowHeight;
+            var rowHeight = this.ListView.RowHeightEffective;
+            var close = rowHeight;
 
             // In Tile view, using the whole row height is too much
-            if (this.ListView.View == View.Tile)
+            if(this.ListView.View == View.Tile) {
                 close /= 2;
+            }
 
-            if (pt.Y <= (r.Top + close)) {
+            if(pt.Y <= (r.Top + close)) {
                 // Scroll faster if the mouse is closer to the top
                 this.timer.Interval = ((pt.Y <= (r.Top + close / 2)) ? 100 : 350);
                 this.timer.Start();
                 this.scrollAmount = -rowHeight;
             } else {
-                if (pt.Y >= (r.Bottom - close)) {
+                if(pt.Y >= (r.Bottom - close)) {
                     this.timer.Interval = ((pt.Y >= (r.Bottom - close / 2)) ? 100 : 350);
                     this.timer.Start();
                     this.scrollAmount = rowHeight;
@@ -936,15 +981,16 @@ namespace BrightIdeasSoftware
         /// may have been written into the drop event args.
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void UpdateAfterCanDropEvent(OlvDropEventArgs args) {
+        protected virtual void UpdateAfterCanDropEvent(OlvDropEventArgs args)
+        {
             this.DropTargetIndex = args.DropTargetIndex;
             this.DropTargetLocation = args.DropTargetLocation;
             this.DropTargetSubItemIndex = args.DropTargetSubItemIndex;
 
-            if (this.Billboard != null) {
+            if(this.Billboard != null) {
                 Point pt = args.MouseLocation;
                 pt.Offset(5, 5);
-                if (this.Billboard.Text != this.dropEventArgs.InfoMessage || this.Billboard.Location != pt) {
+                if(this.Billboard.Text != this.dropEventArgs.InfoMessage || this.Billboard.Location != pt) {
                     this.Billboard.Text = this.dropEventArgs.InfoMessage;
                     this.Billboard.Location = pt;
                     this.ListView.Invalidate();
@@ -961,12 +1007,13 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="g"></param>
         /// <param name="bounds"></param>
-        protected virtual void DrawFeedbackBackgroundTarget(Graphics g, Rectangle bounds) {
-            float penWidth = 12.0f;
+        protected virtual void DrawFeedbackBackgroundTarget(Graphics g, Rectangle bounds)
+        {
+            var penWidth = 12.0f;
             Rectangle r = bounds;
             r.Inflate((int)-penWidth / 2, (int)-penWidth / 2);
-            using (Pen p = new Pen(Color.FromArgb(128, this.FeedbackColor), penWidth)) {
-                using (GraphicsPath path = this.GetRoundedRect(r, 30.0f)) {
+            using(var p = new Pen(Color.FromArgb(128, this.FeedbackColor), penWidth)) {
+                using(GraphicsPath path = this.GetRoundedRect(r, 30.0f)) {
                     g.DrawPath(p, path);
                 }
             }
@@ -980,17 +1027,20 @@ namespace BrightIdeasSoftware
         /// <remarks>
         /// DropTargetItem and DropTargetSubItemIndex tells what is the target
         /// </remarks>
-        protected virtual void DrawFeedbackItemTarget(Graphics g, Rectangle bounds) {
-            if (this.DropTargetItem == null)
+        protected virtual void DrawFeedbackItemTarget(Graphics g, Rectangle bounds)
+        {
+            if(this.DropTargetItem == null) {
                 return;
+            }
+
             Rectangle r = this.CalculateDropTargetRectangle(this.DropTargetItem, this.DropTargetSubItemIndex);
             r.Inflate(1, 1);
             float diameter = r.Height / 3;
-            using (GraphicsPath path = this.GetRoundedRect(r, diameter)) {
-                using (SolidBrush b = new SolidBrush(Color.FromArgb(48, this.FeedbackColor))) {
+            using(GraphicsPath path = this.GetRoundedRect(r, diameter)) {
+                using(var b = new SolidBrush(Color.FromArgb(48, this.FeedbackColor))) {
                     g.FillPath(b, path);
                 }
-                using (Pen p = new Pen(this.FeedbackColor, 3.0f)) {
+                using(var p = new Pen(this.FeedbackColor, 3.0f)) {
                     g.DrawPath(p, path);
                 }
             }
@@ -1001,9 +1051,11 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="g"></param>
         /// <param name="bounds"></param>
-        protected virtual void DrawFeedbackAboveItemTarget(Graphics g, Rectangle bounds) {
-            if (this.DropTargetItem == null)
+        protected virtual void DrawFeedbackAboveItemTarget(Graphics g, Rectangle bounds)
+        {
+            if(this.DropTargetItem == null) {
                 return;
+            }
 
             Rectangle r = this.CalculateDropTargetRectangle(this.DropTargetItem, this.DropTargetSubItemIndex);
             this.DrawBetweenLine(g, r.Left, r.Top, r.Right, r.Top);
@@ -1014,9 +1066,11 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="g"></param>
         /// <param name="bounds"></param>
-        protected virtual void DrawFeedbackBelowItemTarget(Graphics g, Rectangle bounds) {
-            if (this.DropTargetItem == null)
+        protected virtual void DrawFeedbackBelowItemTarget(Graphics g, Rectangle bounds)
+        {
+            if(this.DropTargetItem == null) {
                 return;
+            }
 
             Rectangle r = this.CalculateDropTargetRectangle(this.DropTargetItem, this.DropTargetSubItemIndex);
             this.DrawBetweenLine(g, r.Left, r.Bottom, r.Right, r.Bottom);
@@ -1028,10 +1082,11 @@ namespace BrightIdeasSoftware
         /// <param name="rect"></param>
         /// <param name="diameter"></param>
         /// <returns></returns>
-        protected GraphicsPath GetRoundedRect(Rectangle rect, float diameter) {
-            GraphicsPath path = new GraphicsPath();
+        protected GraphicsPath GetRoundedRect(Rectangle rect, float diameter)
+        {
+            var path = new GraphicsPath();
 
-            RectangleF arc = new RectangleF(rect.X, rect.Y, diameter, diameter);
+            var arc = new RectangleF(rect.X, rect.Y, diameter, diameter);
             path.AddArc(arc, 180, 90);
             arc.X = rect.Right - diameter;
             path.AddArc(arc, 270, 90);
@@ -1051,15 +1106,17 @@ namespace BrightIdeasSoftware
         /// <param name="item"></param>
         /// <param name="subItem"></param>
         /// <returns></returns>
-        protected virtual Rectangle CalculateDropTargetRectangle(OLVListItem item, int subItem) {
-            if (subItem > 0)
+        protected virtual Rectangle CalculateDropTargetRectangle(OLVListItem item, int subItem)
+        {
+            if(subItem > 0) {
                 return item.SubItems[subItem].Bounds;
-            
+            }
+
             Rectangle r = this.ListView.CalculateCellTextBounds(item, subItem);
 
             // Allow for indent
-            if (item.IndentCount > 0) {
-                int indentWidth = this.ListView.SmallImageSize.Width;
+            if(item.IndentCount > 0) {
+                var indentWidth = this.ListView.SmallImageSize.Width;
                 r.X += (indentWidth * item.IndentCount);
                 r.Width -= (indentWidth * item.IndentCount);
             }
@@ -1075,11 +1132,12 @@ namespace BrightIdeasSoftware
         /// <param name="y1"></param>
         /// <param name="x2"></param>
         /// <param name="y2"></param>
-        protected virtual void DrawBetweenLine(Graphics g, int x1, int y1, int x2, int y2) {
-            using (Brush b = new SolidBrush(this.FeedbackColor)) {
-                int x = x1;
-                int y = y1;
-                using (GraphicsPath gp = new GraphicsPath()) {
+        protected virtual void DrawBetweenLine(Graphics g, int x1, int y1, int x2, int y2)
+        {
+            using(Brush b = new SolidBrush(this.FeedbackColor)) {
+                var x = x1;
+                var y = y1;
+                using(var gp = new GraphicsPath()) {
                     gp.AddLine(
                         x, y + 5,
                         x, y - 5);
@@ -1098,7 +1156,7 @@ namespace BrightIdeasSoftware
                 }
                 x = x2;
                 y = y2;
-                using (GraphicsPath gp = new GraphicsPath()) {
+                using(var gp = new GraphicsPath()) {
                     gp.AddLine(
                         x, y + 6,
                         x, y - 6);
@@ -1116,7 +1174,7 @@ namespace BrightIdeasSoftware
                     g.FillPath(b, gp);
                 }
             }
-            using (Pen p = new Pen(this.FeedbackColor, 3.0f)) {
+            using(var p = new Pen(this.FeedbackColor, 3.0f)) {
                 g.DrawLine(p, x1, y1, x2, y2);
             }
         }
@@ -1158,7 +1216,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Create a RearrangingDropSink
         /// </summary>
-        public RearrangingDropSink() {
+        public RearrangingDropSink()
+        {
             this.CanDropBetween = true;
             this.CanDropOnBackground = true;
             this.CanDropOnItem = false;
@@ -1169,7 +1228,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="acceptDropsFromOtherLists"></param>
         public RearrangingDropSink(bool acceptDropsFromOtherLists)
-            : this() {
+            : this()
+        {
             this.AcceptExternal = acceptDropsFromOtherLists;
         }
 
@@ -1177,23 +1237,25 @@ namespace BrightIdeasSoftware
         /// Trigger OnModelCanDrop
         /// </summary>
         /// <param name="args"></param>
-        protected override void OnModelCanDrop(ModelDropEventArgs args) {
+        protected override void OnModelCanDrop(ModelDropEventArgs args)
+        {
             base.OnModelCanDrop(args);
 
-            if (args.Handled)
+            if(args.Handled) {
                 return;
+            }
 
             args.Effect = DragDropEffects.Move;
 
             // Don't allow drops from other list, if that's what's configured
-            if (!this.AcceptExternal && args.SourceListView != this.ListView) {
+            if(!this.AcceptExternal && args.SourceListView != this.ListView) {
                 args.Effect = DragDropEffects.None;
                 args.DropTargetLocation = DropTargetLocation.None;
                 args.InfoMessage = "This list doesn't accept drops from other lists";
             }
 
             // If we are rearranging a list, don't allow drops on the background
-            if (args.DropTargetLocation == DropTargetLocation.Background && args.SourceListView == this.ListView) {
+            if(args.DropTargetLocation == DropTargetLocation.Background && args.SourceListView == this.ListView) {
                 args.Effect = DragDropEffects.None;
                 args.DropTargetLocation = DropTargetLocation.None;
             }
@@ -1203,19 +1265,22 @@ namespace BrightIdeasSoftware
         /// Trigger OnModelDropped
         /// </summary>
         /// <param name="args"></param>
-        protected override void OnModelDropped(ModelDropEventArgs args) {
+        protected override void OnModelDropped(ModelDropEventArgs args)
+        {
             base.OnModelDropped(args);
 
-            if (!args.Handled)
+            if(!args.Handled) {
                 this.RearrangeModels(args);
+            }
         }
 
         /// <summary>
         /// Do the work of processing the dropped items
         /// </summary>
         /// <param name="args"></param>
-        public virtual void RearrangeModels(ModelDropEventArgs args) {
-            switch (args.DropTargetLocation) {
+        public virtual void RearrangeModels(ModelDropEventArgs args)
+        {
+            switch(args.DropTargetLocation) {
                 case DropTargetLocation.AboveItem:
                     this.ListView.MoveObjects(args.DropTargetIndex, args.SourceModels);
                     break;
@@ -1229,7 +1294,7 @@ namespace BrightIdeasSoftware
                     return;
             }
 
-            if (args.SourceListView != this.ListView) {
+            if(args.SourceListView != this.ListView) {
                 args.SourceListView.RemoveObjects(args.SourceModels);
             }
         }
@@ -1244,7 +1309,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Create a OlvDropEventArgs
         /// </summary>
-        public OlvDropEventArgs() {
+        public OlvDropEventArgs()
+        {
         }
 
         #region Data Properties
@@ -1252,8 +1318,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Get the original drag-drop event args
         /// </summary>
-        public DragEventArgs DragEventArgs
-        {
+        public DragEventArgs DragEventArgs {
             get { return this.dragEventArgs; }
             internal set { this.dragEventArgs = value; }
         }
@@ -1262,8 +1327,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Get the data object that is being dragged
         /// </summary>
-        public object DataObject
-        {
+        public object DataObject {
             get { return this.dataObject; }
             internal set { this.dataObject = value; }
         }
@@ -1313,10 +1377,11 @@ namespace BrightIdeasSoftware
                 return this.ListView.GetItem(this.DropTargetIndex);
             }
             set {
-                if (value == null)
+                if(value == null) {
                     this.DropTargetIndex = -1;
-                else
+                } else {
                     this.DropTargetIndex = value.Index;
+                }
             }
         }
 
@@ -1398,14 +1463,15 @@ namespace BrightIdeasSoftware
         /// </summary>
         public IList SourceModels {
             get { return this.dragModels; }
-            internal set { 
+            internal set {
                 this.dragModels = value;
-                TreeListView tlv = this.SourceListView as TreeListView;
-                if (tlv != null) {
-                    foreach (object model in this.SourceModels) {
-                        object parent = tlv.GetParent(model);
-                        if (!toBeRefreshed.Contains(parent))
+                var tlv = this.SourceListView as TreeListView;
+                if(tlv != null) {
+                    foreach(var model in this.SourceModels) {
+                        var parent = tlv.GetParent(model);
+                        if(!toBeRefreshed.Contains(parent)) {
                             toBeRefreshed.Add(parent);
+                        }
                     }
                 }
             }
@@ -1435,20 +1501,23 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Refresh all the objects involved in the operation
         /// </summary>
-        public void RefreshObjects() {
+        public void RefreshObjects()
+        {
 
             toBeRefreshed.AddRange(this.SourceModels);
-            TreeListView tlv = this.SourceListView as TreeListView;
-            if (tlv == null)
+            var tlv = this.SourceListView as TreeListView;
+            if(tlv == null) {
                 this.SourceListView.RefreshObjects(toBeRefreshed);
-            else
+            } else {
                 tlv.RebuildAll(true);
+            }
 
-            TreeListView tlv2 = this.ListView as TreeListView;
-            if (tlv2 == null)
+            var tlv2 = this.ListView as TreeListView;
+            if(tlv2 == null) {
                 this.ListView.RefreshObject(this.TargetModel);
-            else
+            } else {
                 tlv2.RebuildAll(true);
+            }
         }
     }
 }

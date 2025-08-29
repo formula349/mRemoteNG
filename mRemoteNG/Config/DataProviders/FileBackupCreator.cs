@@ -12,17 +12,15 @@ namespace mRemoteNG.Config.DataProviders
         [SupportedOSPlatform("windows")]
         public void CreateBackupFile(string fileName)
         {
-            try
-            {
-                if (WeDontNeedToBackup(fileName))
+            try {
+                if(WeDontNeedToBackup(fileName)) {
                     return;
+                }
 
-                string backupFileName =
+                var backupFileName =
                     string.Format(Properties.OptionsBackupPage.Default.BackupFileNameFormat, fileName, DateTime.Now);
                 File.Copy(fileName, backupFileName);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage(Language.ConnectionsFileBackupFailed, ex,
                                                              MessageClass.WarningMsg);
                 throw;

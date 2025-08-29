@@ -26,16 +26,14 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             PageIcon = Resources.ImageConverter.GetImageAsIcon(Properties.Resources.DocumentsFolder_16x);
         }
 
-        public override string PageName
-        {
+        public override string PageName {
             get => Language.strBackup;
             set { }
         }
 
         public void Check4ACL()
         {
-            if (Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-            {
+            if(Properties.OptionsRbac.Default.ActiveRole == "AdminRole") {
                 lblACL.Visible = true;
                 lblBacupPageShowInOptionsMenu.Visible = true;
                 pnlShowForUser.Visible = true;
@@ -80,9 +78,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
                 lblBackupNameFormat.Enabled = true;
                 lblConnectionsBackupPath.Visible = true;
                 lblConnectionsBackupPath.Enabled = true;
-            }
-            else
-            {
+            } else {
                 lblACL.Visible = false;
                 lblBacupPageShowInOptionsMenu.Visible = false;
                 pnlShowForUser.Visible = false;
@@ -196,8 +192,10 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             cbMakeBackupOnSave.Checked = Properties.OptionsBackupPage.Default.BackupConnectionsOnSave;
 
             numMaxBackups.Value = Properties.OptionsBackupPage.Default.BackupFileKeepCount;
-            if (numMaxBackups.Value == 0)
+            if(numMaxBackups.Value == 0) {
                 rbBackupEnableDisable.Checked = true;
+            }
+
             txtConnectionsBackupPath.Text = Properties.OptionsBackupPage.Default.BackupLocation;
 
         }
@@ -247,8 +245,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private void rbBackupEnableDisable_CheckedChanged(object sender, EventArgs e)
         {
-            if (rbBackupEnableDisable.Checked)
-            {
+            if(rbBackupEnableDisable.Checked) {
                 lblBackupType.Enabled = false;
                 pnlBackupType.Enabled = false;
                 lblMakeBackup.Enabled = false;
@@ -266,9 +263,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
                 cbBackupNumberACL.Enabled = false;
                 cbBackupNameFormatACL.Enabled = false;
                 cbBackupLocationACL.Enabled = false;
-            }
-            else
-            {
+            } else {
                 lblBackupType.Enabled = true;
                 pnlBackupType.Enabled = true;
                 lblMakeBackup.Enabled = true;

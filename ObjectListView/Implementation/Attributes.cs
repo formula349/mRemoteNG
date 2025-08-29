@@ -60,14 +60,16 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Create a new OLVColumnAttribute
         /// </summary>
-        public OLVColumnAttribute() {
+        public OLVColumnAttribute()
+        {
         }
 
         /// <summary>
         /// Create a new OLVColumnAttribute with the given title
         /// </summary>
         /// <param name="title">The title of the column</param>
-        public OLVColumnAttribute(string title) {
+        public OLVColumnAttribute(string title)
+        {
             this.Title = title;
         }
 
@@ -286,7 +288,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         public bool TriStateCheckBoxes {
             get { return triStateCheckBoxes; }
-            set { 
+            set {
                 triStateCheckBoxes = value;
                 this.IsTriStateCheckBoxesSet = true;
             }
@@ -321,7 +323,7 @@ namespace BrightIdeasSoftware
     [AttributeUsage(AttributeTargets.Property)]
     public class OLVChildrenAttribute : Attribute
     {
-        
+
     }
 
     /// <summary>

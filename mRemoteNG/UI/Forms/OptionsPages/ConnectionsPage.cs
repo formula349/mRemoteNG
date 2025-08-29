@@ -35,8 +35,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             pnlConfirmCloseConnection.Visible = false; // Temporary hide control, never used, added: Jun 15, 2024 
         }
 
-        public override string PageName
-        {
+        public override string PageName {
             get => Language.Connections;
             set { }
         }
@@ -95,18 +94,12 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
             //comboBoxConnectionWarning.SelectedValue = Settings.Default.ConfirmCloseConnection;
 
-            if (Properties.OptionsBackupPage.Default.SaveConnectionsFrequency == (int)ConnectionsBackupFrequencyEnum.Unassigned)
-            {
-                if (Properties.OptionsBackupPage.Default.SaveConnectionsAfterEveryEdit)
-                {
+            if(Properties.OptionsBackupPage.Default.SaveConnectionsFrequency == (int)ConnectionsBackupFrequencyEnum.Unassigned) {
+                if(Properties.OptionsBackupPage.Default.SaveConnectionsAfterEveryEdit) {
                     Properties.OptionsBackupPage.Default.SaveConnectionsFrequency = (int)ConnectionsBackupFrequencyEnum.OnEdit;
-                }
-                else if (Properties.OptionsBackupPage.Default.SaveConsOnExit)
-                {
+                } else if(Properties.OptionsBackupPage.Default.SaveConsOnExit) {
                     Properties.OptionsBackupPage.Default.SaveConnectionsFrequency = (int)ConnectionsBackupFrequencyEnum.OnExit;
-                }
-                else
-                {
+                } else {
                     Properties.OptionsBackupPage.Default.SaveConnectionsFrequency = (int)ConnectionsBackupFrequencyEnum.Never;
                 }
             }
@@ -126,13 +119,10 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             Properties.Settings.Default.RdpReconnectionCount = (int)numRdpReconnectionCount.Value;
             Properties.Settings.Default.ConRDPOverallConnectionTimeout = (int)numRDPConTimeout.Value;
             Properties.OptionsBackupPage.Default.AutoSaveEveryMinutes = (int)numAutoSave.Value;
-            if (Properties.OptionsBackupPage.Default.AutoSaveEveryMinutes > 0)
-            {
+            if(Properties.OptionsBackupPage.Default.AutoSaveEveryMinutes > 0) {
                 _frmMain.tmrAutoSave.Interval = Properties.OptionsBackupPage.Default.AutoSaveEveryMinutes * 60000;
                 _frmMain.tmrAutoSave.Enabled = true;
-            }
-            else
-            {
+            } else {
                 _frmMain.tmrAutoSave.Enabled = false;
             }
 
@@ -150,35 +140,45 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             // ***
             // Disable controls based on the registry settings.
             //
-            if (pageRegSettingsInstance.SingleClickOnConnectionOpensIt.IsSet)
+            if(pageRegSettingsInstance.SingleClickOnConnectionOpensIt.IsSet) {
                 DisableControl(chkSingleClickOnConnectionOpensIt);
+            }
 
-            if (pageRegSettingsInstance.SingleClickSwitchesToOpenConnection.IsSet)
+            if(pageRegSettingsInstance.SingleClickSwitchesToOpenConnection.IsSet) {
                 DisableControl(chkSingleClickOnOpenedConnectionSwitchesToIt);
+            }
 
-            if (pageRegSettingsInstance.TrackActiveConnectionInConnectionTree.IsSet)
+            if(pageRegSettingsInstance.TrackActiveConnectionInConnectionTree.IsSet) {
                 DisableControl(chkConnectionTreeTrackActiveConnection);
+            }
 
-            if (pageRegSettingsInstance.SetHostnameLikeDisplayName.IsSet)
+            if(pageRegSettingsInstance.SetHostnameLikeDisplayName.IsSet) {
                 DisableControl(chkHostnameLikeDisplayName);
+            }
 
-            if (pageRegSettingsInstance.UseFilterSearch.IsSet)
+            if(pageRegSettingsInstance.UseFilterSearch.IsSet) {
                 DisableControl(chkUseFilterSearch);
+            }
 
-            if (pageRegSettingsInstance.PlaceSearchBarAboveConnectionTree.IsSet)
+            if(pageRegSettingsInstance.PlaceSearchBarAboveConnectionTree.IsSet) {
                 DisableControl(chkPlaceSearchBarAboveConnectionTree);
+            }
 
-            if (pageRegSettingsInstance.DoNotTrimUsername.IsSet)
+            if(pageRegSettingsInstance.DoNotTrimUsername.IsSet) {
                 DisableControl(chkDoNotTrimUsername);
+            }
 
-            if (pageRegSettingsInstance.RdpReconnectionCount.IsSet)
+            if(pageRegSettingsInstance.RdpReconnectionCount.IsSet) {
                 DisableControl(numRdpReconnectionCount);
+            }
 
-            if (pageRegSettingsInstance.ConRDPOverallConnectionTimeout.IsSet)
+            if(pageRegSettingsInstance.ConRDPOverallConnectionTimeout.IsSet) {
                 DisableControl(numRDPConTimeout);
+            }
 
-            if (pageRegSettingsInstance.AutoSaveEveryMinutes.IsSet)
+            if(pageRegSettingsInstance.AutoSaveEveryMinutes.IsSet) {
                 DisableControl(numAutoSave);
+            }
 
             // Updates the visibility of the information label indicating whether registry settings are used.
             lblRegistrySettingsUsedInfo.Visible = ShowRegistrySettingsUsedInfo();

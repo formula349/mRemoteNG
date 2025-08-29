@@ -13,8 +13,7 @@ namespace mRemoteNG.Security
         private SecureString _secureString;
         private readonly ICryptographyProvider _cryptographyProvider;
 
-        private static SecureString MachineKey
-        {
+        private static SecureString MachineKey {
             get { return _machineKey ?? (_machineKey = GenerateNewMachineKey(32)); }
         }
 
@@ -32,14 +31,14 @@ namespace mRemoteNG.Security
 
         public string GetClearTextValue()
         {
-            string encryptedText = _secureString.ConvertToUnsecureString();
-            string clearText = _cryptographyProvider.Decrypt(encryptedText, MachineKey);
+            var encryptedText = _secureString.ConvertToUnsecureString();
+            var clearText = _cryptographyProvider.Decrypt(encryptedText, MachineKey);
             return clearText;
         }
 
         public void SetValue(string value)
         {
-            string cipherText = _cryptographyProvider.Encrypt(value, MachineKey);
+            var cipherText = _cryptographyProvider.Encrypt(value, MachineKey);
             _secureString = cipherText.ConvertToSecureString();
         }
 
@@ -48,9 +47,8 @@ namespace mRemoteNG.Security
             SecureRandom random = new();
             random.SetSeed(random.GenerateSeed(128));
 
-            string machineKeyString = "";
-            for (int x = 0; x < keySize; x++)
-            {
+            var machineKeyString = "";
+            for(var x = 0; x < keySize; x++) {
                 machineKeyString += (char)random.Next(33, 126);
             }
 
@@ -59,7 +57,9 @@ namespace mRemoteNG.Security
 
         private void Dispose(bool disposing)
         {
-            if (!disposing) return;
+            if(!disposing) {
+                return;
+            }
 
             _machineKey?.Dispose();
             _secureString?.Dispose();

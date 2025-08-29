@@ -30,11 +30,9 @@ namespace mRemoteNG.UI.Controls
         private System.ComponentModel.IContainer components;
 
         /* Sets and Gets the tooltiptext on toolTip1 */
-        public string ToolTipText
-        {
+        public string ToolTipText {
             get => toolTip1.GetToolTip(Octet1) ?? string.Empty;
-            set
-            {
+            set {
                 toolTip1.SetToolTip(Octet1, value);
                 toolTip1.SetToolTip(Octet2, value);
                 toolTip1.SetToolTip(Octet3, value);
@@ -46,21 +44,16 @@ namespace mRemoteNG.UI.Controls
         }
 
         /* Set or Get the string that represents the value in the box */
-        public override string? Text
-        {
+        public override string? Text {
             get => (Octet1.Text ?? string.Empty) + @"." + (Octet2.Text ?? string.Empty) + @"." + (Octet3.Text ?? string.Empty) + @"." + (Octet4.Text ?? string.Empty);
-            set
-            {
-                if (!string.IsNullOrEmpty(value))
-                {
-                    string[] pieces = value.Split(@".".ToCharArray(), 4);
+            set {
+                if(!string.IsNullOrEmpty(value)) {
+                    var pieces = value.Split(@".".ToCharArray(), 4);
                     Octet1.Text = pieces.Length > 0 ? pieces[0] : string.Empty;
                     Octet2.Text = pieces.Length > 1 ? pieces[1] : string.Empty;
                     Octet3.Text = pieces.Length > 2 ? pieces[2] : string.Empty;
                     Octet4.Text = pieces.Length > 3 ? pieces[3] : string.Empty;
-                }
-                else
-                {
+                } else {
                     Octet1.Text = string.Empty;
                     Octet2.Text = string.Empty;
                     Octet3.Text = string.Empty;
@@ -111,17 +104,20 @@ namespace mRemoteNG.UI.Controls
 
         private void ApplyTheme()
         {
-            if (!ThemeManager.getInstance().ActiveAndExtended) return;
+            if(!ThemeManager.getInstance().ActiveAndExtended) {
+                return;
+            }
+
             panel1.BackColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("TextBox_Background");
         }
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
-            {
+            if(disposing) {
                 // ReSharper disable once UseNullPropagation
-                if (components != null)
+                if(components != null) {
                     components.Dispose();
+                }
             }
 
             base.Dispose(disposing);
@@ -268,17 +264,15 @@ namespace mRemoteNG.UI.Controls
 		 */
         private static bool IsValid(string inString)
         {
-            try
-            {
-                int theValue = int.Parse(inString);
-                if (theValue >= 0 && theValue <= 255)
+            try {
+                var theValue = int.Parse(inString);
+                if(theValue >= 0 && theValue <= 255) {
                     return true;
+                }
 
                 MessageBox.Show(Language.MustBeBetween0And255, Language.OutOfRange);
                 return false;
-            }
-            catch
-            {
+            } catch {
                 return false;
             }
         }
@@ -290,43 +284,41 @@ namespace mRemoteNG.UI.Controls
         private void Box1_KeyPress(object? sender, KeyPressEventArgs e)
         {
             //Only Accept a '.', a numeral, or backspace
-            if (e.KeyChar.ToString() == "." || char.IsDigit(e.KeyChar) || e.KeyChar == 8)
-            {
+            if(e.KeyChar.ToString() == "." || char.IsDigit(e.KeyChar) || e.KeyChar == 8) {
                 //If the key pressed is a '.'
-                if (e.KeyChar.ToString() == ".")
-                {
+                if(e.KeyChar.ToString() == ".") {
                     //If the Text is a valid ip octet move to the next box
-                    if (Octet1.Text != "" && Octet1.Text.Length != Octet1.SelectionLength)
-                    {
-                        if (IsValid(Octet1.Text))
+                    if(Octet1.Text != "" && Octet1.Text.Length != Octet1.SelectionLength) {
+                        if(IsValid(Octet1.Text)) {
                             Octet2.Focus();
-                        else
+                        } else {
                             Octet1.SelectAll();
+                        }
                     }
 
                     e.Handled = true;
                 }
 
                 //If we are not overwriting the whole text
-                else if (Octet1.SelectionLength != Octet1.Text.Length)
-                {
+                else if(Octet1.SelectionLength != Octet1.Text.Length) {
                     //Check that the new Text value will be a valid
                     // ip octet then move on to next box
-                    if (Octet1.Text.Length != 2) return;
-                    if (!IsValid(Octet1.Text + e.KeyChar))
-                    {
+                    if(Octet1.Text.Length != 2) {
+                        return;
+                    }
+
+                    if(!IsValid(Octet1.Text + e.KeyChar)) {
                         Octet1.SelectAll();
                         e.Handled = true;
-                    }
-                    else
-                    {
+                    } else {
                         Octet2.Focus();
                     }
                 }
             }
             //Do nothing if the keypress is not numeral, backspace, or '.'
-            else
+            else {
                 e.Handled = true;
+            }
         }
 
         /* Performs KeyPress analysis and handling to ensure a valid ip octet is
@@ -336,41 +328,35 @@ namespace mRemoteNG.UI.Controls
         {
             //Similar to Box1_KeyPress but in special case for backspace moves cursor
             //to the previous box (Box1)
-            if (e.KeyChar.ToString() == "." || char.IsDigit(e.KeyChar) || e.KeyChar == 8)
-            {
-                if (e.KeyChar.ToString() == ".")
-                {
-                    if (Octet2.Text != "" && Octet2.Text.Length != Octet2.SelectionLength)
-                    {
-                        if (IsValid(Octet1.Text))
+            if(e.KeyChar.ToString() == "." || char.IsDigit(e.KeyChar) || e.KeyChar == 8) {
+                if(e.KeyChar.ToString() == ".") {
+                    if(Octet2.Text != "" && Octet2.Text.Length != Octet2.SelectionLength) {
+                        if(IsValid(Octet1.Text)) {
                             Octet3.Focus();
-                        else
+                        } else {
                             Octet2.SelectAll();
+                        }
                     }
 
                     e.Handled = true;
-                }
-                else if (Octet2.SelectionLength != Octet2.Text.Length)
-                {
-                    if (Octet2.Text.Length != 2) return;
-                    if (!IsValid(Octet2.Text + e.KeyChar))
-                    {
+                } else if(Octet2.SelectionLength != Octet2.Text.Length) {
+                    if(Octet2.Text.Length != 2) {
+                        return;
+                    }
+
+                    if(!IsValid(Octet2.Text + e.KeyChar)) {
                         Octet2.SelectAll();
                         e.Handled = true;
-                    }
-                    else
-                    {
+                    } else {
                         Octet3.Focus();
                     }
-                }
-                else if (Octet2.Text.Length == 0 && e.KeyChar == 8)
-                {
+                } else if(Octet2.Text.Length == 0 && e.KeyChar == 8) {
                     Octet1.Focus();
                     Octet1.SelectionStart = Octet1.Text.Length;
                 }
-            }
-            else
+            } else {
                 e.Handled = true;
+            }
         }
 
         /* Performs KeyPress analysis and handling to ensure a valid ip octet is
@@ -380,41 +366,35 @@ namespace mRemoteNG.UI.Controls
         {
             //Identical to Box2_KeyPress except that previous box is Box2 and
             //next box is Box3
-            if (e.KeyChar.ToString() == "." || char.IsDigit(e.KeyChar) || e.KeyChar == 8)
-            {
-                if (e.KeyChar.ToString() == ".")
-                {
-                    if (Octet3.Text != "" && Octet3.SelectionLength != Octet3.Text.Length)
-                    {
-                        if (IsValid(Octet1.Text))
+            if(e.KeyChar.ToString() == "." || char.IsDigit(e.KeyChar) || e.KeyChar == 8) {
+                if(e.KeyChar.ToString() == ".") {
+                    if(Octet3.Text != "" && Octet3.SelectionLength != Octet3.Text.Length) {
+                        if(IsValid(Octet1.Text)) {
                             Octet4.Focus();
-                        else
+                        } else {
                             Octet3.SelectAll();
+                        }
                     }
 
                     e.Handled = true;
-                }
-                else if (Octet3.SelectionLength != Octet3.Text.Length)
-                {
-                    if (Octet3.Text.Length != 2) return;
-                    if (!IsValid(Octet3.Text + e.KeyChar))
-                    {
+                } else if(Octet3.SelectionLength != Octet3.Text.Length) {
+                    if(Octet3.Text.Length != 2) {
+                        return;
+                    }
+
+                    if(!IsValid(Octet3.Text + e.KeyChar)) {
                         Octet3.SelectAll();
                         e.Handled = true;
-                    }
-                    else
-                    {
+                    } else {
                         Octet4.Focus();
                     }
-                }
-                else if (Octet3.Text.Length == 0 && e.KeyChar == 8)
-                {
+                } else if(Octet3.Text.Length == 0 && e.KeyChar == 8) {
                     Octet2.Focus();
                     Octet2.SelectionStart = Octet2.Text.Length;
                 }
-            }
-            else
+            } else {
                 e.Handled = true;
+            }
         }
 
         /* Performs KeyPress analysis and handling to ensure a valid ip octet is
@@ -424,29 +404,31 @@ namespace mRemoteNG.UI.Controls
         {
             //Similar to Box3 but ignores the '.' character and does not advance
             //to the next box.  Also Box3 is previous box for backspace case.
-            if (char.IsDigit(e.KeyChar) || e.KeyChar == 8)
-            {
-                if (Octet4.SelectionLength != Octet4.Text.Length)
-                {
-                    if (Octet4.Text.Length != 2) return;
-                    if (IsValid(Octet4.Text + e.KeyChar)) return;
+            if(char.IsDigit(e.KeyChar) || e.KeyChar == 8) {
+                if(Octet4.SelectionLength != Octet4.Text.Length) {
+                    if(Octet4.Text.Length != 2) {
+                        return;
+                    }
+
+                    if(IsValid(Octet4.Text + e.KeyChar)) {
+                        return;
+                    }
+
                     Octet4.SelectAll();
                     e.Handled = true;
-                }
-                else if (Octet4.Text.Length == 0 && e.KeyChar == 8)
-                {
+                } else if(Octet4.Text.Length == 0 && e.KeyChar == 8) {
                     Octet3.Focus();
                     Octet3.SelectionStart = Octet3.Text.Length;
                 }
-            }
-            else
+            } else {
                 e.Handled = true;
+            }
         }
 
         // Update the method signature to include nullable reference type annotations
         private void Box_Enter(object? sender, EventArgs e)
         {
-            TextBox? tb = sender as TextBox;
+            var tb = sender as TextBox;
             tb?.SelectAll();
         }
     }

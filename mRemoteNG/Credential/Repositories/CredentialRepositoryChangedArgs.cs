@@ -8,8 +8,9 @@ namespace mRemoteNG.Credential.Repositories
 
         public CredentialRepositoryChangedArgs(ICredentialRepository repository)
         {
-            if (repository == null)
+            if(repository == null) {
                 throw new ArgumentNullException(nameof(repository));
+            }
 
             Repository = repository;
         }

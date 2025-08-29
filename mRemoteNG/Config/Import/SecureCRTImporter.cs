@@ -20,19 +20,18 @@ namespace mRemoteNG.Config.Import
     {
         public void Import(string fileName, ContainerInfo destinationContainer)
         {
-            if (fileName == null)
-            {
+            if(fileName == null) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, "Unable to import file. File path is null.");
                 return;
             }
 
-            if (!File.Exists(fileName))
+            if(!File.Exists(fileName)) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     $"Unable to import file. File does not exist. Path: {fileName}");
-
+            }
 
             FileDataProvider dataProvider = new(fileName);
-            string content = dataProvider.Load();
+            var content = dataProvider.Load();
             SecureCRTFileDeserializer deserializer = new();
             ConnectionTreeModel connectionTreeModel = deserializer.Deserialize(content);
 

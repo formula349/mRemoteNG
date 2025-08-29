@@ -21,8 +21,7 @@ namespace mRemoteNG.Connection
 
         public InterfaceControl(Control parent, ProtocolBase protocol, ConnectionInfo info)
         {
-            try
-            {
+            try {
                 Protocol = protocol;
                 Info = info;
                 Parent = parent;
@@ -30,9 +29,7 @@ namespace mRemoteNG.Connection
                 Size = Parent.Size;
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
                 InitializeComponent();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(Messages.MessageClass.ErrorMsg,
                                                     "Couldn\'t create new InterfaceControl" + Environment.NewLine +
                                                     ex.Message);
@@ -42,23 +39,28 @@ namespace mRemoteNG.Connection
         public static InterfaceControl FindInterfaceControl(DockPanel DockPnl)
         {
             // instead of repeating the code, call the routine using ConnectionTab if called by DockPanel
-            if (DockPnl.ActiveDocument is ConnectionTab ct)
+            if(DockPnl.ActiveDocument is ConnectionTab ct) {
                 return FindInterfaceControl(ct);
+            }
+
             return null;
         }
 
         public static InterfaceControl FindInterfaceControl(ConnectionTab tab)
         {
-            if (tab.Controls.Count < 1) return null;
+            if(tab.Controls.Count < 1) {
+                return null;
+            }
             // if the tab has more than one controls and the second is an InterfaceControl than it must be a connection through SSH tunnel
             // and the first Control is the SSH tunnel connection and thus the second control must be returned.
-            if (tab.Controls.Count > 1)
-            {
-                if (tab.Controls[1] is InterfaceControl ic1)
+            if(tab.Controls.Count > 1) {
+                if(tab.Controls[1] is InterfaceControl ic1) {
                     return ic1;
+                }
             }
-            if (tab.Controls[0] is InterfaceControl ic0)
+            if(tab.Controls[0] is InterfaceControl ic0) {
                 return ic0;
+            }
 
             return null;
         }

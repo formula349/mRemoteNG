@@ -19,7 +19,7 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
         public ConnectionTreeModel Deserialize(string content)
         {
             ConnectionTreeModel connectionTreeModel = new();
-            RootNodeInfo root = new(RootNodeType.Connection);
+            RootNodeInfo root = new();
             connectionTreeModel.AddRootNode(root);
 
             XmlDocument xmlDocument = new();
@@ -36,17 +36,18 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
         {
             ContainerInfo newContainer = ImportContainer(rootNode, parentContainer);
 
-            if (rootNode.ChildNodes.Count == 0)
+            if(rootNode.ChildNodes.Count == 0) {
                 return;
+            }
 
-            foreach (XmlNode child in rootNode.ChildNodes)
-            {
-                string name = child.Attributes["name"].Value;
-                if (name == "Default" || name == "Default_LocalShell")
+            foreach(XmlNode child in rootNode.ChildNodes) {
+                var name = child.Attributes["name"].Value;
+                if(name == "Default" || name == "Default_LocalShell") {
                     continue;
+                }
+
                 SecureCRTNodeType nodeType = GetFolderOrSession(child);
-                switch (nodeType)
-                {
+                switch(nodeType) {
                     case SecureCRTNodeType.folder:
                         ImportRootOrContainer(child, newContainer);
                         break;
@@ -60,16 +61,16 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
         private void ImportConnection(XmlNode childNode, ContainerInfo parentContainer)
         {
             ConnectionInfo connectionInfo = ConnectionInfoFromXml(childNode);
-            if (connectionInfo == null)
+            if(connectionInfo == null) {
                 return;
+            }
 
             parentContainer.AddChild(connectionInfo);
         }
 
         private ContainerInfo ImportContainer(XmlNode containerNode, ContainerInfo parentContainer)
         {
-            ContainerInfo containerInfo = new()
-            {
+            ContainerInfo containerInfo = new() {
                 Name = containerNode.Attributes["name"].InnerText
             };
             parentContainer.AddChild(containerInfo);
@@ -78,8 +79,9 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
 
         private SecureCRTNodeType GetFolderOrSession(XmlNode xmlNode)
         {
-            if (GetHostnameFromNode(xmlNode) == null)
+            if(GetHostnameFromNode(xmlNode) == null) {
                 return SecureCRTNodeType.folder;
+            }
 
             return SecureCRTNodeType.session;
         }
@@ -87,17 +89,14 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
         private ConnectionInfo ConnectionInfoFromXml(XmlNode xmlNode)
         {
             ConnectionInfo connectionInfo = new();
-            try
-            {
+            try {
                 connectionInfo.Name = xmlNode.Attributes["name"].InnerText;
                 connectionInfo.Hostname = GetHostnameFromNode(xmlNode);
                 connectionInfo.Protocol = GetProtocolFromNode(xmlNode);
                 connectionInfo.Port = GetPortFromNode(xmlNode, connectionInfo.Protocol);
                 connectionInfo.Username = GetUsernameFromNode(xmlNode);
                 connectionInfo.Description = GetDescriptionFromNode(xmlNode);
-            }
-            catch (FileFormatException e)
-            {
+            } catch(FileFormatException e) {
                 Runtime.MessageCollector.AddExceptionMessage("Error when parsing SecureCRT node: ", e);
                 return null;
             }
@@ -124,12 +123,12 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
         private ProtocolType GetProtocolFromNode(XmlNode xmlNode)
         {
             XmlNode protocolNode = xmlNode.SelectSingleNode("string[@name=\"Protocol Name\"]");
-            if (protocolNode == null)
+            if(protocolNode == null) {
                 throw new FileFormatException($"Protocol node not found");
+            }
 
-            string protocolText = protocolNode.InnerText.ToUpper();
-            switch (protocolText)
-            {
+            var protocolText = protocolNode.InnerText.ToUpper();
+            switch(protocolText) {
                 case "RDP":
                     return ProtocolType.RDP;
                 default:
@@ -139,10 +138,9 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
 
         private string GetDescriptionFromNode(XmlNode xmlNode)
         {
-            string description = string.Empty;
+            var description = string.Empty;
             XmlNode descNode = xmlNode.SelectSingleNode("array[@name=\"Description\"]");
-            foreach(XmlNode n in descNode.ChildNodes)
-            {
+            foreach(XmlNode n in descNode.ChildNodes) {
                 description += n.InnerText + " ";
             }
 

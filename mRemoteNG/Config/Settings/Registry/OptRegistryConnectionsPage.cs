@@ -61,7 +61,7 @@ namespace mRemoteNG.Config.Settings.Registry
         public OptRegistryConnectionsPage()
         {
             RegistryHive hive = WindowsRegistryInfo.Hive;
-            string subKey = WindowsRegistryInfo.ConnectionOptions;
+            var subKey = WindowsRegistryInfo.ConnectionOptions;
 
             SingleClickOnConnectionOpensIt = new WinRegistryEntry<bool>(hive, subKey, nameof(SingleClickOnConnectionOpensIt)).Read();
             SingleClickSwitchesToOpenConnection = new WinRegistryEntry<bool>(hive, subKey, nameof(SingleClickSwitchesToOpenConnection)).Read();
@@ -85,16 +85,16 @@ namespace mRemoteNG.Config.Settings.Registry
         {
             var connectionsPage = new UI.Forms.OptionsPages.ConnectionsPage();
 
-            int ConRDPOverallConnectionTimeoutMin = (int)connectionsPage.numRDPConTimeout.Minimum;
-            int ConRDPOverallConnectionTimeoutMax = (int)connectionsPage.numRDPConTimeout.Maximum;
+            var ConRDPOverallConnectionTimeoutMin = (int)connectionsPage.numRDPConTimeout.Minimum;
+            var ConRDPOverallConnectionTimeoutMax = (int)connectionsPage.numRDPConTimeout.Maximum;
             ConRDPOverallConnectionTimeout.SetValidation(ConRDPOverallConnectionTimeoutMin, ConRDPOverallConnectionTimeoutMax);
 
-            int numAutoSaveMin = (int)connectionsPage.numAutoSave.Minimum;
-            int numAutoSaveMax = (int)connectionsPage.numAutoSave.Maximum;
+            var numAutoSaveMin = (int)connectionsPage.numAutoSave.Minimum;
+            var numAutoSaveMax = (int)connectionsPage.numAutoSave.Maximum;
             AutoSaveEveryMinutes.SetValidation(numAutoSaveMin, numAutoSaveMax);
 
-            int RdpReconnectionCountMin = (int)connectionsPage.numRdpReconnectionCount.Minimum;
-            int RdpReconnectionCountMax = (int)connectionsPage.numRdpReconnectionCount.Maximum;
+            var RdpReconnectionCountMin = (int)connectionsPage.numRdpReconnectionCount.Minimum;
+            var RdpReconnectionCountMax = (int)connectionsPage.numRdpReconnectionCount.Maximum;
             RdpReconnectionCount.SetValidation(RdpReconnectionCountMin, RdpReconnectionCountMax);
         }
 
@@ -117,62 +117,72 @@ namespace mRemoteNG.Config.Settings.Registry
 
         private void ApplySingleClickOnConnectionOpensIt()
         {
-            if (SingleClickOnConnectionOpensIt.IsSet)
+            if(SingleClickOnConnectionOpensIt.IsSet) {
                 Properties.Settings.Default.SingleClickOnConnectionOpensIt = SingleClickOnConnectionOpensIt.Value;
+            }
         }
 
         private void ApplySingleClickSwitchesToOpenConnection()
         {
-            if (SingleClickSwitchesToOpenConnection.IsSet)
-                 Properties.Settings.Default.SingleClickSwitchesToOpenConnection = SingleClickSwitchesToOpenConnection.Value;
+            if(SingleClickSwitchesToOpenConnection.IsSet) {
+                Properties.Settings.Default.SingleClickSwitchesToOpenConnection = SingleClickSwitchesToOpenConnection.Value;
+            }
         }
 
         private void ApplyTrackActiveConnectionInConnectionTree()
         {
-            if (TrackActiveConnectionInConnectionTree.IsSet)
+            if(TrackActiveConnectionInConnectionTree.IsSet) {
                 Properties.Settings.Default.TrackActiveConnectionInConnectionTree = TrackActiveConnectionInConnectionTree.Value;
+            }
         }
 
         private void ApplySetHostnameLikeDisplayName()
         {
-            if (SetHostnameLikeDisplayName.IsSet)
+            if(SetHostnameLikeDisplayName.IsSet) {
                 Properties.Settings.Default.SetHostnameLikeDisplayName = SetHostnameLikeDisplayName.Value;
+            }
         }
 
         private void ApplyUseFilterSearch()
         {
-            if (UseFilterSearch.IsSet)
+            if(UseFilterSearch.IsSet) {
                 Properties.Settings.Default.UseFilterSearch = UseFilterSearch.Value;
+            }
         }
 
         private void ApplyPlaceSearchBarAboveConnectionTree()
         {
-            if (PlaceSearchBarAboveConnectionTree.IsSet)
+            if(PlaceSearchBarAboveConnectionTree.IsSet) {
                 Properties.Settings.Default.PlaceSearchBarAboveConnectionTree = PlaceSearchBarAboveConnectionTree.Value;
+            }
         }
 
         private void ApplyDoNotTrimUsername()
         {
-            if (DoNotTrimUsername.IsSet)
+            if(DoNotTrimUsername.IsSet) {
                 Properties.Settings.Default.DoNotTrimUsername = DoNotTrimUsername.Value;
+            }
         }
 
         private void ApplyRdpReconnectionCount()
         {
-            if (RdpReconnectionCount.IsValid)
+            if(RdpReconnectionCount.IsValid) {
                 Properties.Settings.Default.RdpReconnectionCount = RdpReconnectionCount.Value;
+            }
         }
 
         private void ApplyConRDPOverallConnectionTimeout()
         {
-            if (ConRDPOverallConnectionTimeout.IsValid)
+            if(ConRDPOverallConnectionTimeout.IsValid) {
                 Properties.Settings.Default.ConRDPOverallConnectionTimeout = ConRDPOverallConnectionTimeout.Value;
+            }
         }
 
         private void ApplyAutoSaveEveryMinutes()
         {
-            if (AutoSaveEveryMinutes.IsValid)
+            if(AutoSaveEveryMinutes.IsValid) {
                 Properties.OptionsBackupPage.Default.AutoSaveEveryMinutes = AutoSaveEveryMinutes.Value;
+            }
         }
     }
 }

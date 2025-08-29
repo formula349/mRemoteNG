@@ -31,7 +31,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace BrightIdeasSoftware {
+namespace BrightIdeasSoftware
+{
 
     /// <summary>
     /// Instances of this class cluster model objects on the basis of a
@@ -45,18 +46,29 @@ namespace BrightIdeasSoftware {
         /// Create a clustering strategy that operates on the flags of the given enum
         /// </summary>
         /// <param name="enumType"></param>
-        public FlagClusteringStrategy(Type enumType) {
-            if (enumType == null) throw new ArgumentNullException("enumType");
-            if (!enumType.IsEnum) throw new ArgumentException("Type must be enum", "enumType");
-            if (enumType.GetCustomAttributes(typeof(FlagsAttribute), false) == null) throw new ArgumentException("Type must have [Flags] attribute", "enumType");
+        public FlagClusteringStrategy(Type enumType)
+        {
+            if(enumType == null) {
+                throw new ArgumentNullException("enumType");
+            }
 
-            List<long> flags = new List<long>();
-            foreach (object x in Enum.GetValues(enumType))
+            if(!enumType.IsEnum) {
+                throw new ArgumentException("Type must be enum", "enumType");
+            }
+
+            if(enumType.GetCustomAttributes(typeof(FlagsAttribute), false) == null) {
+                throw new ArgumentException("Type must have [Flags] attribute", "enumType");
+            }
+
+            var flags = new List<long>();
+            foreach(var x in Enum.GetValues(enumType)) {
                 flags.Add(Convert.ToInt64(x));
+            }
 
-            List<string> flagLabels = new List<string>();
-            foreach (string x in Enum.GetNames(enumType))
+            var flagLabels = new List<string>();
+            foreach(var x in Enum.GetNames(enumType)) {
                 flagLabels.Add(x);
+            }
 
             this.SetValues(flags.ToArray(), flagLabels.ToArray());
         }
@@ -67,7 +79,8 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="values">The list of flags. </param>
         /// <param name="labels"></param>
-        public FlagClusteringStrategy(long[] values, string[] labels) {
+        public FlagClusteringStrategy(long[] values, string[] labels)
+        {
             this.SetValues(values, labels);
         }
 
@@ -93,10 +106,19 @@ namespace BrightIdeasSoftware {
         }
         private string[] labels;
 
-        private void SetValues(long[] flags, string[] flagLabels) {
-            if (flags == null || flags.Length == 0) throw new ArgumentNullException("flags");
-            if (flagLabels == null || flagLabels.Length == 0) throw new ArgumentNullException("flagLabels");
-            if (flags.Length != flagLabels.Length) throw new ArgumentException("values and labels must have the same number of entries", "flags");
+        private void SetValues(long[] flags, string[] flagLabels)
+        {
+            if(flags == null || flags.Length == 0) {
+                throw new ArgumentNullException("flags");
+            }
+
+            if(flagLabels == null || flagLabels.Length == 0) {
+                throw new ArgumentNullException("flagLabels");
+            }
+
+            if(flags.Length != flagLabels.Length) {
+                throw new ArgumentException("values and labels must have the same number of entries", "flags");
+            }
 
             this.Values = flags;
             this.Labels = flagLabels;
@@ -111,21 +133,21 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public override object GetClusterKey(object model) {
-            List<long> flags = new List<long>();
+        public override object GetClusterKey(object model)
+        {
+            var flags = new List<long>();
             try {
-                long modelValue = Convert.ToInt64(this.Column.GetValue(model));
-                foreach (long x in this.Values) {
-                    if ((x & modelValue) == x)
+                var modelValue = Convert.ToInt64(this.Column.GetValue(model));
+                foreach(var x in this.Values) {
+                    if((x & modelValue) == x) {
                         flags.Add(x);
+                    }
                 }
                 return flags;
-            }
-            catch (InvalidCastException ex) {
+            } catch(InvalidCastException ex) {
                 System.Diagnostics.Debug.Write(ex);
                 return flags;
-            }
-            catch (FormatException ex) {
+            } catch(FormatException ex) {
                 System.Diagnostics.Debug.Write(ex);
                 return flags;
             }
@@ -136,11 +158,13 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="cluster"></param>
         /// <returns></returns>
-        public override string GetClusterDisplayLabel(ICluster cluster) {
-            long clusterKeyAsUlong = Convert.ToInt64(cluster.ClusterKey);
-            for (int i = 0; i < this.Values.Length; i++ ) {
-                if (clusterKeyAsUlong == this.Values[i])
+        public override string GetClusterDisplayLabel(ICluster cluster)
+        {
+            var clusterKeyAsUlong = Convert.ToInt64(cluster.ClusterKey);
+            for(var i = 0; i < this.Values.Length; i++) {
+                if(clusterKeyAsUlong == this.Values[i]) {
                     return this.ApplyDisplayFormat(cluster, this.Labels[i]);
+                }
             }
             return this.ApplyDisplayFormat(cluster, clusterKeyAsUlong.ToString(CultureInfo.CurrentUICulture));
         }
@@ -151,7 +175,8 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="valuesChosenForFiltering"></param>
         /// <returns></returns>
-        public override IModelFilter CreateFilter(IList valuesChosenForFiltering) {
+        public override IModelFilter CreateFilter(IList valuesChosenForFiltering)
+        {
             return new FlagBitSetFilter(this.GetClusterKey, valuesChosenForFiltering);
         }
 

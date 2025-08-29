@@ -15,20 +15,26 @@ namespace mRemoteNG.Credential.Repositories
 
         public void AddProvider(ICredentialRepository credentialProvider)
         {
-            if (Contains(credentialProvider.Config.Id)) return;
+            if(Contains(credentialProvider.Config.Id)) {
+                return;
+            }
+
             _credentialProviders.Add(credentialProvider);
             credentialProvider.CredentialsUpdated += RaiseCredentialsUpdatedEvent;
             credentialProvider.RepositoryConfigUpdated += OnRepoConfigChanged;
-            RaiseRepositoriesUpdatedEvent(ActionType.Added, new[] {credentialProvider});
+            RaiseRepositoriesUpdatedEvent(ActionType.Added, new[] { credentialProvider });
         }
 
         public void RemoveProvider(ICredentialRepository credentialProvider)
         {
-            if (!Contains(credentialProvider.Config.Id)) return;
+            if(!Contains(credentialProvider.Config.Id)) {
+                return;
+            }
+
             credentialProvider.CredentialsUpdated -= RaiseCredentialsUpdatedEvent;
             credentialProvider.RepositoryConfigUpdated -= OnRepoConfigChanged;
             _credentialProviders.Remove(credentialProvider);
-            RaiseRepositoriesUpdatedEvent(ActionType.Removed, new[] {credentialProvider});
+            RaiseRepositoriesUpdatedEvent(ActionType.Removed, new[] { credentialProvider });
         }
 
         public bool Contains(Guid repositoryId)
@@ -39,8 +45,7 @@ namespace mRemoteNG.Credential.Repositories
         public IEnumerable<ICredentialRecord> GetCredentialRecords()
         {
             List<ICredentialRecord> list = new();
-            foreach (ICredentialRepository repository in CredentialProviders)
-            {
+            foreach(ICredentialRepository repository in CredentialProviders) {
                 list.AddRange(repository.CredentialRecords);
             }
 
@@ -79,9 +84,12 @@ namespace mRemoteNG.Credential.Repositories
 
         private void OnRepoConfigChanged(object sender, EventArgs args)
         {
-            ICredentialRepository repo = sender as ICredentialRepository;
-            if (repo == null) return;
-            RaiseRepositoriesUpdatedEvent(ActionType.Updated, new[] {repo});
+            var repo = sender as ICredentialRepository;
+            if(repo == null) {
+                return;
+            }
+
+            RaiseRepositoriesUpdatedEvent(ActionType.Updated, new[] { repo });
         }
     }
 }

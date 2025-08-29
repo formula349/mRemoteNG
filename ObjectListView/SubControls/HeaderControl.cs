@@ -88,10 +88,8 @@ namespace BrightIdeasSoftware
         /// or -1 if the cursor is not over a column
         /// </summary>
         /// <returns>Index of the column under the cursor, or -1</returns>
-        public int ColumnIndexUnderCursor
-        {
-            get
-            {
+        public int ColumnIndexUnderCursor {
+            get {
                 Point pt = this.ScrolledCursorPosition;
                 return NativeMethods.GetColumnUnderPoint(this.Handle, pt);
             }
@@ -107,8 +105,7 @@ namespace BrightIdeasSoftware
         /// doesn't work. So we override the Handle property so value is always
         /// current.
         /// </remarks>
-        public new IntPtr Handle
-        {
+        public new IntPtr Handle {
             get { return NativeMethods.GetHeaderControl(this.ListView); }
         }
 
@@ -120,8 +117,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <remarks>THIS IS EXPERIMENTAL. USE AT OWN RISK. August 2009</remarks>
         [Obsolete("Use HeaderStyle.Hot.FontStyle instead")]
-        public FontStyle HotFontStyle
-        {
+        public FontStyle HotFontStyle {
             get { return FontStyle.Regular; }
             set { }
         }
@@ -133,18 +129,16 @@ namespace BrightIdeasSoftware
         {
             Point pt = this.ScrolledCursorPosition;
 
-            int columnIndex = NativeMethods.GetColumnUnderPoint(this.Handle, pt);
+            var columnIndex = NativeMethods.GetColumnUnderPoint(this.Handle, pt);
             return this.IsPointOverHeaderCheckBox(columnIndex, pt) ? columnIndex : -1;
         }
 
         /// <summary>
         /// Gets the client rectangle for the header
         /// </summary>
-        public Rectangle ClientRectangle
-        {
-            get
-            {
-                Rectangle r = new Rectangle();
+        public Rectangle ClientRectangle {
+            get {
+                var r = new Rectangle();
                 NativeMethods.GetClientRect(this.Handle, ref r);
                 return r;
             }
@@ -158,12 +152,14 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         protected bool IsPointOverHeaderCheckBox(int columnIndex, Point pt)
         {
-            if (columnIndex < 0 || columnIndex >= this.ListView.Columns.Count)
+            if(columnIndex < 0 || columnIndex >= this.ListView.Columns.Count) {
                 return false;
+            }
 
             OLVColumn column = this.ListView.GetColumn(columnIndex);
-            if (!this.HasCheckBox(column))
+            if(!this.HasCheckBox(column)) {
                 return false;
+            }
 
             Rectangle r = this.GetCheckBoxBounds(column);
             r.Inflate(1, 1); // make the target slightly bigger
@@ -174,26 +170,21 @@ namespace BrightIdeasSoftware
         /// Gets whether the cursor is over a "locked" divider, i.e.
         /// one that cannot be dragged by the user.
         /// </summary>
-        protected bool IsCursorOverLockedDivider
-        {
-            get
-            {
+        protected bool IsCursorOverLockedDivider {
+            get {
                 Point pt = this.ScrolledCursorPosition;
-                int dividerIndex = NativeMethods.GetDividerUnderPoint(this.Handle, pt);
-                if (dividerIndex >= 0 && dividerIndex < this.ListView.Columns.Count)
-                {
+                var dividerIndex = NativeMethods.GetDividerUnderPoint(this.Handle, pt);
+                if(dividerIndex >= 0 && dividerIndex < this.ListView.Columns.Count) {
                     OLVColumn column = this.ListView.GetColumn(dividerIndex);
                     return column.IsFixedWidth || column.FillsFreeSpace;
-                }
-                else
+                } else {
                     return false;
+                }
             }
         }
 
-        private Point ScrolledCursorPosition
-        {
-            get
-            {
+        private Point ScrolledCursorPosition {
+            get {
                 Point pt = this.ListView.PointToClient(Cursor.Position);
                 pt.X += this.ListView.LowLevelScrollPosition.X;
                 return pt;
@@ -203,8 +194,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets or sets the listview that this header belongs to
         /// </summary>
-        protected ObjectListView ListView
-        {
+        protected ObjectListView ListView {
             get { return this.listView; }
             set { this.listView = value; }
         }
@@ -214,28 +204,23 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the maximum height of the header. -1 means no maximum.
         /// </summary>
-        public int MaximumHeight
-        {
+        public int MaximumHeight {
             get { return this.ListView.HeaderMaximumHeight; }
         }
 
         /// <summary>
         /// Gets the minimum height of the header. -1 means no minimum.
         /// </summary>
-        public int MinimumHeight
-        {
+        public int MinimumHeight {
             get { return this.ListView.HeaderMinimumHeight; }
         }
 
         /// <summary>
         /// Get or set the ToolTip that shows tips for the header
         /// </summary>
-        public ToolTipControl ToolTip
-        {
-            get
-            {
-                if (this.toolTip == null)
-                {
+        public ToolTipControl ToolTip {
+            get {
+                if(this.toolTip == null) {
                     this.CreateToolTip();
                 }
                 return this.toolTip;
@@ -249,8 +234,7 @@ namespace BrightIdeasSoftware
         /// Gets or sets whether the text in column headers should be word
         /// wrapped when it is too long to fit within the column
         /// </summary>
-        public bool WordWrap
-        {
+        public bool WordWrap {
             get { return this.wordWrap; }
             set { this.wordWrap = value; }
         }
@@ -268,10 +252,9 @@ namespace BrightIdeasSoftware
         protected int CalculateHeight(Graphics g)
         {
             TextFormatFlags flags = this.TextFormatFlags;
-            int columnUnderCursor = this.ColumnIndexUnderCursor;
+            var columnUnderCursor = this.ColumnIndexUnderCursor;
             float height = this.MinimumHeight;
-            for (int i = 0; i < this.ListView.Columns.Count; i++)
-            {
+            for(var i = 0; i < this.ListView.Columns.Count; i++) {
                 OLVColumn column = this.ListView.GetColumn(i);
                 height = Math.Max(height, CalculateColumnHeight(g, column, flags, columnUnderCursor == i, i));
             }
@@ -281,22 +264,32 @@ namespace BrightIdeasSoftware
         private float CalculateColumnHeight(Graphics g, OLVColumn column, TextFormatFlags flags, bool isHot, int i)
         {
             Font f = this.CalculateFont(column, isHot, false);
-            if (column.IsHeaderVertical)
+            if(column.IsHeaderVertical) {
                 return TextRenderer.MeasureText(g, column.Text, f, new Size(10000, 10000), flags).Width;
+            }
 
             const int fudge = 9; // 9 is a magic constant that makes it perfectly match XP behavior
-            if (!this.WordWrap)
+            if(!this.WordWrap) {
                 return f.Height + fudge;
+            }
 
             Rectangle r = this.GetHeaderDrawRect(i);
-            if (this.HasNonThemedSortIndicator(column))
+            if(this.HasNonThemedSortIndicator(column)) {
                 r.Width -= 16;
-            if (column.HasHeaderImage)
+            }
+
+            if(column.HasHeaderImage) {
                 r.Width -= column.ImageList.ImageSize.Width + 3;
-            if (this.HasFilterIndicator(column))
+            }
+
+            if(this.HasFilterIndicator(column)) {
                 r.Width -= this.CalculateFilterIndicatorWidth(r);
-            if (this.HasCheckBox(column))
+            }
+
+            if(this.HasCheckBox(column)) {
                 r.Width -= this.CalculateCheckBoxBounds(g, r).Width;
+            }
+
             SizeF size = TextRenderer.MeasureText(g, column.Text, f, new Size(r.Width, 100), flags);
             return size.Height + fudge;
         }
@@ -310,8 +303,9 @@ namespace BrightIdeasSoftware
         {
             Rectangle r = this.GetHeaderDrawRect(column.Index);
 
-            using (Graphics g = this.ListView.CreateGraphics())
+            using(Graphics g = this.ListView.CreateGraphics()) {
                 return this.CalculateCheckBoxBounds(g, r);
+            }
         }
 
         /// <summary>
@@ -331,8 +325,10 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         protected bool HasSortIndicator(OLVColumn column)
         {
-            if (!this.ListView.ShowSortIndicators)
+            if(!this.ListView.ShowSortIndicators) {
                 return false;
+            }
+
             return column == this.ListView.LastSortColumn && this.ListView.LastSortOrder != SortOrder.None;
         }
 
@@ -353,13 +349,16 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         protected bool HasNonThemedSortIndicator(OLVColumn column)
         {
-            if (!this.ListView.ShowSortIndicators)
+            if(!this.ListView.ShowSortIndicators) {
                 return false;
-            if (VisualStyleRenderer.IsSupported)
+            }
+
+            if(VisualStyleRenderer.IsSupported) {
                 return !VisualStyleRenderer.IsElementDefined(VisualStyleElement.Header.SortArrow.SortedUp) &&
                     this.HasSortIndicator(column);
-            else
+            } else {
                 return this.HasSortIndicator(column);
+            }
         }
 
         /// <summary>
@@ -371,7 +370,7 @@ namespace BrightIdeasSoftware
         {
             const int HDM_FIRST = 0x1200;
             const int HDM_GETITEMRECT = HDM_FIRST + 7;
-            NativeMethods.RECT r = new NativeMethods.RECT();
+            var r = new NativeMethods.RECT();
             NativeMethods.SendMessageRECT(this.Handle, HDM_GETITEMRECT, itemIndex, ref r);
             return Rectangle.FromLTRB(r.left, r.top, r.right, r.bottom);
         }
@@ -446,46 +445,61 @@ namespace BrightIdeasSoftware
 
             // System.Diagnostics.Debug.WriteLine(String.Format("WndProc: {0}", m.Msg));
 
-            switch (m.Msg)
-            {
+            switch(m.Msg) {
                 case WM_SETCURSOR:
-                    if (!this.HandleSetCursor(ref m))
+                    if(!this.HandleSetCursor(ref m)) {
                         return;
+                    }
+
                     break;
 
                 case WM_NOTIFY:
-                    if (!this.HandleNotify(ref m))
+                    if(!this.HandleNotify(ref m)) {
                         return;
+                    }
+
                     break;
 
                 case WM_MOUSEMOVE:
-                    if (!this.HandleMouseMove(ref m))
+                    if(!this.HandleMouseMove(ref m)) {
                         return;
+                    }
+
                     break;
 
                 case WM_MOUSELEAVE:
-                    if (!this.HandleMouseLeave(ref m))
+                    if(!this.HandleMouseLeave(ref m)) {
                         return;
+                    }
+
                     break;
 
                 case HDM_LAYOUT:
-                    if (!this.HandleLayout(ref m))
+                    if(!this.HandleLayout(ref m)) {
                         return;
+                    }
+
                     break;
 
                 case WM_DESTROY:
-                    if (!this.HandleDestroy(ref m))
+                    if(!this.HandleDestroy(ref m)) {
                         return;
+                    }
+
                     break;
 
                 case WM_LBUTTONDOWN:
-                    if (!this.HandleLButtonDown(ref m))
+                    if(!this.HandleLButtonDown(ref m)) {
                         return;
+                    }
+
                     break;
 
                 case WM_LBUTTONUP:
-                    if (!this.HandleLButtonUp(ref m))
+                    if(!this.HandleLButtonUp(ref m)) {
                         return;
+                    }
+
                     break;
             }
 
@@ -494,7 +508,7 @@ namespace BrightIdeasSoftware
 
         private bool HandleReflectNotify(ref Message m)
         {
-            NativeMethods.NMHDR nmhdr = (NativeMethods.NMHDR)m.GetLParam(typeof(NativeMethods.NMHDR));
+            var nmhdr = (NativeMethods.NMHDR)m.GetLParam(typeof(NativeMethods.NMHDR));
             System.Diagnostics.Debug.WriteLine(String.Format("rn: {0}", nmhdr.code));
             return true;
         }
@@ -508,8 +522,9 @@ namespace BrightIdeasSoftware
         {
             // Was there a header checkbox under the cursor?
             this.columnIndexCheckBoxMouseDown = this.GetColumnCheckBoxUnderCursor();
-            if (this.columnIndexCheckBoxMouseDown < 0)
+            if(this.columnIndexCheckBoxMouseDown < 0) {
                 return true;
+            }
 
             // Redraw the header so the checkbox redraws
             this.Invalidate();
@@ -532,12 +547,14 @@ namespace BrightIdeasSoftware
             //System.Diagnostics.Debug.WriteLine("WM_LBUTTONUP");
 
             // Was the mouse released over a header checkbox?
-            if (this.columnIndexCheckBoxMouseDown < 0)
+            if(this.columnIndexCheckBoxMouseDown < 0) {
                 return true;
+            }
 
             // Was the mouse released over the same checkbox on which it was pressed?
-            if (this.columnIndexCheckBoxMouseDown != this.GetColumnCheckBoxUnderCursor())
+            if(this.columnIndexCheckBoxMouseDown != this.GetColumnCheckBoxUnderCursor()) {
                 return true;
+            }
 
             // Toggle the header's checkbox
             OLVColumn column = this.ListView.GetColumn(this.columnIndexCheckBoxMouseDown);
@@ -553,8 +570,7 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         protected bool HandleSetCursor(ref Message m)
         {
-            if (this.IsCursorOverLockedDivider)
-            {
+            if(this.IsCursorOverLockedDivider) {
                 m.Result = (IntPtr)1; // Don't change the cursor
                 return false;
             }
@@ -569,28 +585,25 @@ namespace BrightIdeasSoftware
         protected bool HandleMouseMove(ref Message m)
         {
             // Forward the mouse move event to the ListView itself
-            if (this.ListView.TriggerCellOverEventsWhenOverHeader)
-            {
-                int x = m.LParam.ToInt32() & 0xFFFF;
-                int y = (m.LParam.ToInt32() >> 16) & 0xFFFF;
+            if(this.ListView.TriggerCellOverEventsWhenOverHeader) {
+                var x = m.LParam.ToInt32() & 0xFFFF;
+                var y = (m.LParam.ToInt32() >> 16) & 0xFFFF;
                 this.ListView.HandleMouseMove(new Point(x, y));
             }
 
-            int columnIndex = this.ColumnIndexUnderCursor;
+            var columnIndex = this.ColumnIndexUnderCursor;
 
             // If the mouse has moved to a different header, pop the current tip (if any)
             // For some reason, references this.ToolTip when in design mode, causes the
             // columns to not be resizable by dragging the divider in the Designer. No idea why.
-            if (columnIndex != this.columnShowingTip && !this.ListView.IsDesignMode)
-            {
+            if(columnIndex != this.columnShowingTip && !this.ListView.IsDesignMode) {
                 this.ToolTip.PopToolTip(this);
                 this.columnShowingTip = columnIndex;
             }
 
             // If the mouse has moved onto or away from a checkbox, we need to draw
-            int checkBoxUnderCursor = this.GetColumnCheckBoxUnderCursor();
-            if (checkBoxUnderCursor != this.lastCheckBoxUnderCursor)
-            {
+            var checkBoxUnderCursor = this.GetColumnCheckBoxUnderCursor();
+            if(checkBoxUnderCursor != this.lastCheckBoxUnderCursor) {
                 this.Invalidate();
                 this.lastCheckBoxUnderCursor = checkBoxUnderCursor;
             }
@@ -609,8 +622,9 @@ namespace BrightIdeasSoftware
         protected bool HandleMouseLeave(ref Message m)
         {
             // Forward the mouse leave event to the ListView itself
-            if (this.ListView.TriggerCellOverEventsWhenOverHeader)
+            if(this.ListView.TriggerCellOverEventsWhenOverHeader) {
                 this.ListView.HandleMouseMove(new Point(-1, -1));
+            }
 
             return true;
         }
@@ -623,12 +637,12 @@ namespace BrightIdeasSoftware
         protected bool HandleNotify(ref Message m)
         {
             // Can this ever happen? JPP 2009-05-22
-            if (m.LParam == IntPtr.Zero)
+            if(m.LParam == IntPtr.Zero) {
                 return false;
+            }
 
-            NativeMethods.NMHDR nmhdr = (NativeMethods.NMHDR)m.GetLParam(typeof(NativeMethods.NMHDR));
-            switch (nmhdr.code)
-            {
+            var nmhdr = (NativeMethods.NMHDR)m.GetLParam(typeof(NativeMethods.NMHDR));
+            switch(nmhdr.code) {
                 case ToolTipControl.TTN_SHOW:
                     //System.Diagnostics.Debug.WriteLine("hdr TTN_SHOW");
                     //System.Diagnostics.Trace.Assert(this.ToolTip.Handle == nmhdr.hwndFrom);
@@ -666,17 +680,16 @@ namespace BrightIdeasSoftware
             const int CDDS_ITEMPREPAINT = (CDDS_ITEM | CDDS_PREPAINT);
             const int CDDS_ITEMPOSTPAINT = (CDDS_ITEM | CDDS_POSTPAINT);
 
-            NativeMethods.NMCUSTOMDRAW nmcustomdraw = (NativeMethods.NMCUSTOMDRAW)m.GetLParam(typeof(NativeMethods.NMCUSTOMDRAW));
+            var nmcustomdraw = (NativeMethods.NMCUSTOMDRAW)m.GetLParam(typeof(NativeMethods.NMCUSTOMDRAW));
             //System.Diagnostics.Debug.WriteLine(String.Format("header cd: {0:x}, {1}, {2:x}", nmcustomdraw.dwDrawStage, nmcustomdraw.dwItemSpec, nmcustomdraw.uItemState));
-            switch (nmcustomdraw.dwDrawStage)
-            {
+            switch(nmcustomdraw.dwDrawStage) {
                 case CDDS_PREPAINT:
                     this.cachedNeedsCustomDraw = this.NeedsCustomDraw();
                     m.Result = (IntPtr)CDRF_NOTIFYITEMDRAW;
                     return true;
 
                 case CDDS_ITEMPREPAINT:
-                    int columnIndex = nmcustomdraw.dwItemSpec.ToInt32();
+                    var columnIndex = nmcustomdraw.dwItemSpec.ToInt32();
                     OLVColumn column = this.ListView.GetColumn(columnIndex);
 
                     // These don't work when visual styles are enabled
@@ -684,22 +697,18 @@ namespace BrightIdeasSoftware
                     //NativeMethods.SetTextColor(nmcustomdraw.hdc, ColorTranslator.ToWin32(Color.Blue));
                     //m.Result = IntPtr.Zero;
 
-                    if (this.cachedNeedsCustomDraw)
-                    {
-                        using (Graphics g = Graphics.FromHdc(nmcustomdraw.hdc))
-                        {
+                    if(this.cachedNeedsCustomDraw) {
+                        using(var g = Graphics.FromHdc(nmcustomdraw.hdc)) {
                             g.TextRenderingHint = ObjectListView.TextRenderingHint;
                             this.CustomDrawHeaderCell(g, columnIndex, nmcustomdraw.uItemState);
                         }
                         m.Result = (IntPtr)CDRF_SKIPDEFAULT;
-                    }
-                    else
-                    {
+                    } else {
                         const int CDIS_SELECTED = 1;
-                        bool isPressed = ((nmcustomdraw.uItemState & CDIS_SELECTED) == CDIS_SELECTED);
+                        var isPressed = ((nmcustomdraw.uItemState & CDIS_SELECTED) == CDIS_SELECTED);
 
                         // We don't need to modify this based on checkboxes, since there can't be checkboxes if we are here
-                        bool isHot = columnIndex == this.ColumnIndexUnderCursor;
+                        var isHot = columnIndex == this.ColumnIndexUnderCursor;
 
                         Font f = this.CalculateFont(column, isHot, isPressed);
 
@@ -712,8 +721,7 @@ namespace BrightIdeasSoftware
                     return true;
 
                 case CDDS_ITEMPOSTPAINT:
-                    if (this.fontHandle != IntPtr.Zero)
-                    {
+                    if(this.fontHandle != IntPtr.Zero) {
                         NativeMethods.DeleteObject(this.fontHandle);
                         this.fontHandle = IntPtr.Zero;
                     }
@@ -734,17 +742,17 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         protected bool HandleLayout(ref Message m)
         {
-            if (this.ListView.HeaderStyle == ColumnHeaderStyle.None)
+            if(this.ListView.HeaderStyle == ColumnHeaderStyle.None) {
                 return true;
+            }
 
-            NativeMethods.HDLAYOUT hdlayout = (NativeMethods.HDLAYOUT)m.GetLParam(typeof(NativeMethods.HDLAYOUT));
-            NativeMethods.RECT rect = (NativeMethods.RECT)Marshal.PtrToStructure(hdlayout.prc, typeof(NativeMethods.RECT));
-            NativeMethods.WINDOWPOS wpos = (NativeMethods.WINDOWPOS)Marshal.PtrToStructure(hdlayout.pwpos, typeof(NativeMethods.WINDOWPOS));
+            var hdlayout = (NativeMethods.HDLAYOUT)m.GetLParam(typeof(NativeMethods.HDLAYOUT));
+            NativeMethods.RECT rect = Marshal.PtrToStructure<NativeMethods.RECT>(hdlayout.prc);
+            NativeMethods.WINDOWPOS wpos = Marshal.PtrToStructure<NativeMethods.WINDOWPOS>(hdlayout.pwpos);
 
-            using (Graphics g = this.ListView.CreateGraphics())
-            {
+            using(Graphics g = this.ListView.CreateGraphics()) {
                 g.TextRenderingHint = ObjectListView.TextRenderingHint;
-                int height = this.CalculateHeight(g);
+                var height = this.CalculateHeight(g);
                 wpos.hwnd = this.Handle;
                 wpos.hwndInsertAfter = IntPtr.Zero;
                 wpos.flags = NativeMethods.SWP_FRAMECHANGED;
@@ -759,8 +767,7 @@ namespace BrightIdeasSoftware
                 Marshal.StructureToPtr(wpos, hdlayout.pwpos, false);
             }
 
-            this.ListView.BeginInvoke((MethodInvoker)delegate
-            {
+            this.ListView.BeginInvoke((MethodInvoker)delegate {
                 this.Invalidate();
                 this.ListView.Invalidate();
             });
@@ -774,8 +781,7 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         protected bool HandleDestroy(ref Message m)
         {
-            if (this.toolTip != null)
-            {
+            if(this.toolTip != null) {
                 this.toolTip.Showing -= new EventHandler<ToolTipShowingEventArgs>(this.ListView.HeaderToolTipShowingCallback);
             }
             return false;
@@ -792,26 +798,29 @@ namespace BrightIdeasSoftware
         /// can change the font natively.</remarks>
         protected bool NeedsCustomDraw()
         {
-            if (this.WordWrap)
+            if(this.WordWrap) {
                 return true;
+            }
 
-            if (this.ListView.HeaderUsesThemes)
+            if(this.ListView.HeaderUsesThemes) {
                 return false;
+            }
 
-            if (this.NeedsCustomDraw(this.ListView.HeaderFormatStyle))
+            if(this.NeedsCustomDraw(this.ListView.HeaderFormatStyle)) {
                 return true;
+            }
 
-            foreach (OLVColumn column in this.ListView.Columns)
-            {
-                if (column.HasHeaderImage ||
+            foreach(OLVColumn column in this.ListView.Columns) {
+                if(column.HasHeaderImage ||
                     !column.ShowTextInHeader ||
                     column.IsHeaderVertical ||
                     this.HasFilterIndicator(column) ||
                     this.HasCheckBox(column) ||
                     column.TextAlign != column.HeaderTextAlignOrDefault ||
                     (column.Index == 0 && column.HeaderTextAlignOrDefault != HorizontalAlignment.Left) ||
-                    this.NeedsCustomDraw(column.HeaderFormatStyle))
+                    this.NeedsCustomDraw(column.HeaderFormatStyle)) {
                     return true;
+                }
             }
 
             return false;
@@ -819,8 +828,9 @@ namespace BrightIdeasSoftware
 
         private bool NeedsCustomDraw(HeaderFormatStyle style)
         {
-            if (style == null)
+            if(style == null) {
                 return false;
+            }
 
             return (this.NeedsCustomDraw(style.Normal) ||
                 this.NeedsCustomDraw(style.Hot) ||
@@ -829,16 +839,19 @@ namespace BrightIdeasSoftware
 
         private bool NeedsCustomDraw(HeaderStateStyle style)
         {
-            if (style == null)
+            if(style == null) {
                 return false;
+            }
 
             // If we want fancy colors or frames, we have to custom draw. Oddly enough, we
             // can handle font changes without custom drawing.
-            if (!style.BackColor.IsEmpty)
+            if(!style.BackColor.IsEmpty) {
                 return true;
+            }
 
-            if (style.FrameWidth > 0f && !style.FrameColor.IsEmpty)
+            if(style.FrameWidth > 0f && !style.FrameColor.IsEmpty) {
                 return true;
+            }
 
             return (!style.ForeColor.IsEmpty && style.ForeColor != Color.Black);
         }
@@ -853,13 +866,13 @@ namespace BrightIdeasSoftware
         {
             OLVColumn column = this.ListView.GetColumn(columnIndex);
 
-            bool hasCheckBox = this.HasCheckBox(column);
-            bool isMouseOverCheckBox = columnIndex == this.lastCheckBoxUnderCursor;
-            bool isMouseDownOnCheckBox = isMouseOverCheckBox && Control.MouseButtons == MouseButtons.Left;
-            bool isHot = (columnIndex == this.ColumnIndexUnderCursor) && (!(hasCheckBox && isMouseOverCheckBox));
+            var hasCheckBox = this.HasCheckBox(column);
+            var isMouseOverCheckBox = columnIndex == this.lastCheckBoxUnderCursor;
+            var isMouseDownOnCheckBox = isMouseOverCheckBox && Control.MouseButtons == MouseButtons.Left;
+            var isHot = (columnIndex == this.ColumnIndexUnderCursor) && (!(hasCheckBox && isMouseOverCheckBox));
 
             const int CDIS_SELECTED = 1;
-            bool isPressed = ((itemState & CDIS_SELECTED) == CDIS_SELECTED);
+            var isPressed = ((itemState & CDIS_SELECTED) == CDIS_SELECTED);
 
             // System.Diagnostics.Debug.WriteLine(String.Format("{2:hh:mm:ss.ff} - HeaderCustomDraw: {0}, {1}", columnIndex, itemState, DateTime.Now));
 
@@ -868,38 +881,41 @@ namespace BrightIdeasSoftware
 
             // If there is an owner drawn delegate installed, give it a chance to draw the header
             Rectangle fullCellBounds = this.GetItemRect(columnIndex);
-            if (column.HeaderDrawing != null)
-            {
-                if (!column.HeaderDrawing(g, fullCellBounds, columnIndex, column, isPressed, stateStyle))
+            if(column.HeaderDrawing != null) {
+                if(!column.HeaderDrawing(g, fullCellBounds, columnIndex, column, isPressed, stateStyle)) {
                     return;
+                }
             }
 
             // Draw the background
-            if (this.ListView.HeaderUsesThemes &&
+            if(this.ListView.HeaderUsesThemes &&
                 VisualStyleRenderer.IsSupported &&
-                VisualStyleRenderer.IsElementDefined(VisualStyleElement.Header.Item.Normal))
+                VisualStyleRenderer.IsElementDefined(VisualStyleElement.Header.Item.Normal)) {
                 this.DrawThemedBackground(g, fullCellBounds, columnIndex, isPressed, isHot);
-            else
+            } else {
                 this.DrawUnthemedBackground(g, fullCellBounds, columnIndex, isPressed, isHot, stateStyle);
+            }
 
             Rectangle r = this.GetHeaderDrawRect(columnIndex);
 
             // Draw the sort indicator if this column has one
-            if (this.HasSortIndicator(column))
-            {
-                if (this.ListView.HeaderUsesThemes &&
+            if(this.HasSortIndicator(column)) {
+                if(this.ListView.HeaderUsesThemes &&
                     VisualStyleRenderer.IsSupported &&
-                    VisualStyleRenderer.IsElementDefined(VisualStyleElement.Header.SortArrow.SortedUp))
+                    VisualStyleRenderer.IsElementDefined(VisualStyleElement.Header.SortArrow.SortedUp)) {
                     this.DrawThemedSortIndicator(g, r);
-                else
+                } else {
                     r = this.DrawUnthemedSortIndicator(g, r);
+                }
             }
 
-            if (this.HasFilterIndicator(column))
+            if(this.HasFilterIndicator(column)) {
                 r = this.DrawFilterIndicator(g, r);
+            }
 
-            if (hasCheckBox)
+            if(hasCheckBox) {
                 r = this.DrawCheckBox(g, r, column.HeaderCheckState, column.HeaderCheckBoxDisabled, isMouseOverCheckBox, isMouseDownOnCheckBox);
+            }
 
             // Debugging - Where is the text going to be drawn
             //            g.DrawRectangle(Pens.Blue, r);
@@ -916,7 +932,7 @@ namespace BrightIdeasSoftware
             CheckBoxRenderer.DrawCheckBox(g, checkBoxBounds.Location, checkBoxState);
 
             // Move the left edge without changing the right edge
-            int newX = checkBoxBounds.Right + 3;
+            var newX = checkBoxBounds.Right + 3;
             r.Width -= (newX - r.X);
             r.X = newX;
 
@@ -928,17 +944,15 @@ namespace BrightIdeasSoftware
             Size checkBoxSize = CheckBoxRenderer.GetGlyphSize(g, CheckBoxState.CheckedNormal);
 
             // Vertically center the checkbox
-            int topOffset = (cellBounds.Height - checkBoxSize.Height) / 2;
+            var topOffset = (cellBounds.Height - checkBoxSize.Height) / 2;
             return new Rectangle(cellBounds.X + 3, cellBounds.Y + topOffset, checkBoxSize.Width, checkBoxSize.Height);
         }
 
         private CheckBoxState GetCheckBoxState(CheckState checkState, bool isDisabled, bool isHot, bool isPressed)
         {
             // Should the checkbox be drawn as disabled?
-            if (isDisabled)
-            {
-                switch (checkState)
-                {
+            if(isDisabled) {
+                switch(checkState) {
                     case CheckState.Checked:
                         return CheckBoxState.CheckedDisabled;
 
@@ -951,10 +965,8 @@ namespace BrightIdeasSoftware
             }
 
             // Is the mouse button currently down?
-            if (isPressed)
-            {
-                switch (checkState)
-                {
+            if(isPressed) {
+                switch(checkState) {
                     case CheckState.Checked:
                         return CheckBoxState.CheckedPressed;
 
@@ -967,10 +979,8 @@ namespace BrightIdeasSoftware
             }
 
             // Is the cursor currently over this checkbox?
-            if (isHot)
-            {
-                switch (checkState)
-                {
+            if(isHot) {
+                switch(checkState) {
                     case CheckState.Checked:
                         return CheckBoxState.CheckedHot;
 
@@ -983,8 +993,7 @@ namespace BrightIdeasSoftware
             }
 
             // Not hot and not disabled -- just draw it normally
-            switch (checkState)
-            {
+            switch(checkState) {
                 case CheckState.Checked:
                     return CheckBoxState.CheckedNormal;
 
@@ -1007,27 +1016,28 @@ namespace BrightIdeasSoftware
         /// <param name="stateStyle"></param>
         protected void DrawUnthemedBackground(Graphics g, Rectangle r, int columnIndex, bool isPressed, bool isHot, HeaderStateStyle stateStyle)
         {
-            if (stateStyle.BackColor.IsEmpty)
+            if(stateStyle.BackColor.IsEmpty) {
                 // I know we're supposed to be drawing the unthemed background, but let's just see if we
                 // can draw something more interesting than the dull raised block
-                if (VisualStyleRenderer.IsSupported &&
-                    VisualStyleRenderer.IsElementDefined(VisualStyleElement.Header.Item.Normal))
+                if(VisualStyleRenderer.IsSupported &&
+                    VisualStyleRenderer.IsElementDefined(VisualStyleElement.Header.Item.Normal)) {
                     this.DrawThemedBackground(g, r, columnIndex, isPressed, isHot);
-                else
+                } else {
                     ControlPaint.DrawBorder3D(g, r, Border3DStyle.RaisedInner);
-            else
-            {
-                using (Brush b = new SolidBrush(stateStyle.BackColor))
+                }
+            } else {
+                using(Brush b = new SolidBrush(stateStyle.BackColor)) {
                     g.FillRectangle(b, r);
+                }
             }
 
             // Draw the frame if the style asks for one
-            if (!stateStyle.FrameColor.IsEmpty && stateStyle.FrameWidth > 0f)
-            {
+            if(!stateStyle.FrameColor.IsEmpty && stateStyle.FrameWidth > 0f) {
                 RectangleF r2 = r;
                 r2.Inflate(-stateStyle.FrameWidth, -stateStyle.FrameWidth);
-                using (Pen pen = new Pen(stateStyle.FrameColor, stateStyle.FrameWidth))
+                using(var pen = new Pen(stateStyle.FrameColor, stateStyle.FrameWidth)) {
                     g.DrawRectangle(pen, r2.X, r2.Y, r2.Width, r2.Height);
+                }
             }
         }
 
@@ -1041,21 +1051,25 @@ namespace BrightIdeasSoftware
         /// <param name="isHot"></param>
         protected void DrawThemedBackground(Graphics g, Rectangle r, int columnIndex, bool isPressed, bool isHot)
         {
-            int part = 1; // normal item
-            if (columnIndex == 0 &&
-                VisualStyleRenderer.IsElementDefined(VisualStyleElement.Header.ItemLeft.Normal))
+            var part = 1; // normal item
+            if(columnIndex == 0 &&
+                VisualStyleRenderer.IsElementDefined(VisualStyleElement.Header.ItemLeft.Normal)) {
                 part = 2; // left item
-            if (columnIndex == this.ListView.Columns.Count - 1 &&
-                VisualStyleRenderer.IsElementDefined(VisualStyleElement.Header.ItemRight.Normal))
+            }
+
+            if(columnIndex == this.ListView.Columns.Count - 1 &&
+                VisualStyleRenderer.IsElementDefined(VisualStyleElement.Header.ItemRight.Normal)) {
                 part = 3; // right item
+            }
 
-            int state = 1; // normal state
-            if (isPressed)
+            var state = 1; // normal state
+            if(isPressed) {
                 state = 3; // pressed
-            else if (isHot)
+            } else if(isHot) {
                 state = 2; // hot
+            }
 
-            VisualStyleRenderer renderer = new VisualStyleRenderer("HEADER", part, state);
+            var renderer = new VisualStyleRenderer("HEADER", part, state);
             renderer.DrawBackground(g, r);
         }
 
@@ -1067,17 +1081,22 @@ namespace BrightIdeasSoftware
         protected void DrawThemedSortIndicator(Graphics g, Rectangle r)
         {
             VisualStyleRenderer renderer2 = null;
-            if (this.ListView.LastSortOrder == SortOrder.Ascending)
+            if(this.ListView.LastSortOrder == SortOrder.Ascending) {
                 renderer2 = new VisualStyleRenderer(VisualStyleElement.Header.SortArrow.SortedUp);
-            if (this.ListView.LastSortOrder == SortOrder.Descending)
+            }
+
+            if(this.ListView.LastSortOrder == SortOrder.Descending) {
                 renderer2 = new VisualStyleRenderer(VisualStyleElement.Header.SortArrow.SortedDown);
-            if (renderer2 != null)
-            {
+            }
+
+            if(renderer2 != null) {
                 Size sz = renderer2.GetPartSize(g, ThemeSizeType.True);
                 Point pt = renderer2.GetPoint(PointProperty.Offset);
                 // GetPoint() should work, but if it doesn't, put the arrow in the top middle
-                if (pt.X == 0 && pt.Y == 0)
+                if(pt.X == 0 && pt.Y == 0) {
                     pt = new Point(r.X + (r.Width / 2) - (sz.Width / 2), r.Y);
+                }
+
                 renderer2.DrawBackground(g, new Rectangle(pt, sz));
             }
         }
@@ -1099,17 +1118,14 @@ namespace BrightIdeasSoftware
             const int deltaX = midX - 2;
             const int deltaY = deltaX / 2;
 
-            Point triangleLocation = new Point(r.Right - triangleWidth - 2, r.Top + (r.Height - triangleHeight) / 2);
-            Point[] pts = new Point[] { triangleLocation, triangleLocation, triangleLocation };
+            var triangleLocation = new Point(r.Right - triangleWidth - 2, r.Top + (r.Height - triangleHeight) / 2);
+            var pts = new Point[] { triangleLocation, triangleLocation, triangleLocation };
 
-            if (this.ListView.LastSortOrder == SortOrder.Ascending)
-            {
+            if(this.ListView.LastSortOrder == SortOrder.Ascending) {
                 pts[0].Offset(midX - deltaX, midY + deltaY);
                 pts[1].Offset(midX, midY - deltaY - 1);
                 pts[2].Offset(midX + deltaX, midY + deltaY);
-            }
-            else
-            {
+            } else {
                 pts[0].Offset(midX - deltaX, midY - deltaY);
                 pts[1].Offset(midX, midY + deltaY);
                 pts[2].Offset(midX + deltaX, midY - deltaY);
@@ -1128,13 +1144,14 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         protected Rectangle DrawFilterIndicator(Graphics g, Rectangle r)
         {
-            int width = this.CalculateFilterIndicatorWidth(r);
-            if (width <= 0)
+            var width = this.CalculateFilterIndicatorWidth(r);
+            if(width <= 0) {
                 return r;
+            }
 
             Image indicator = Resources.ColumnFilterIndicator;
-            int x = r.Right - width;
-            int y = r.Top + (r.Height - indicator.Height) / 2;
+            var x = r.Right - width;
+            var y = r.Top + (r.Height - indicator.Height) / 2;
             g.DrawImageUnscaled(indicator, x, y);
 
             r.Width -= width;
@@ -1143,8 +1160,10 @@ namespace BrightIdeasSoftware
 
         private int CalculateFilterIndicatorWidth(Rectangle r)
         {
-            if (Resources.ColumnFilterIndicator == null || r.Width < 48)
+            if(Resources.ColumnFilterIndicator == null || r.Width < 48) {
                 return 0;
+            }
+
             return Resources.ColumnFilterIndicator.Width + 1;
         }
 
@@ -1159,36 +1178,39 @@ namespace BrightIdeasSoftware
         {
             TextFormatFlags flags = this.TextFormatFlags;
             flags |= TextFormatFlags.VerticalCenter;
-            if (column.HeaderTextAlignOrDefault == HorizontalAlignment.Center)
+            if(column.HeaderTextAlignOrDefault == HorizontalAlignment.Center) {
                 flags |= TextFormatFlags.HorizontalCenter;
-            if (column.HeaderTextAlignOrDefault == HorizontalAlignment.Right)
+            }
+
+            if(column.HeaderTextAlignOrDefault == HorizontalAlignment.Right) {
                 flags |= TextFormatFlags.Right;
+            }
 
             Font f = this.ListView.HeaderUsesThemes ? this.ListView.Font : stateStyle.Font ?? this.ListView.Font;
             Color color = this.ListView.HeaderUsesThemes ? Color.Black : stateStyle.ForeColor;
-            if (color.IsEmpty)
+            if(color.IsEmpty) {
                 color = Color.Black;
+            }
 
             const int imageTextGap = 3;
 
-            if (column.IsHeaderVertical)
-            {
+            if(column.IsHeaderVertical) {
                 DrawVerticalText(g, r, column, f, color);
-            }
-            else
-            {
+            } else {
                 // Does the column have a header image and is there space for it?
-                if (column.HasHeaderImage && r.Width > column.ImageList.ImageSize.Width * 2)
+                if(column.HasHeaderImage && r.Width > column.ImageList.ImageSize.Width * 2) {
                     DrawImageAndText(g, r, column, flags, f, color, imageTextGap);
-                else
+                } else {
                     DrawText(g, r, column, flags, f, color);
+                }
             }
         }
 
         private void DrawText(Graphics g, Rectangle r, OLVColumn column, TextFormatFlags flags, Font f, Color color)
         {
-            if (column.ShowTextInHeader)
+            if(column.ShowTextInHeader) {
                 TextRenderer.DrawText(g, column.Text, f, r, color, Color.Transparent, flags);
+            }
         }
 
         private void DrawImageAndText(Graphics g, Rectangle r, OLVColumn column, TextFormatFlags flags, Font f,
@@ -1199,15 +1221,20 @@ namespace BrightIdeasSoftware
             textRect.Width -= (column.ImageList.ImageSize.Width + imageTextGap);
 
             Size textSize = Size.Empty;
-            if (column.ShowTextInHeader)
+            if(column.ShowTextInHeader) {
                 textSize = TextRenderer.MeasureText(g, column.Text, f, textRect.Size, flags);
+            }
 
-            int imageY = r.Top + ((r.Height - column.ImageList.ImageSize.Height) / 2);
-            int imageX = textRect.Left;
-            if (column.HeaderTextAlignOrDefault == HorizontalAlignment.Center)
+            var imageY = r.Top + ((r.Height - column.ImageList.ImageSize.Height) / 2);
+            var imageX = textRect.Left;
+            if(column.HeaderTextAlignOrDefault == HorizontalAlignment.Center) {
                 imageX = textRect.Left + ((textRect.Width - textSize.Width) / 2);
-            if (column.HeaderTextAlignOrDefault == HorizontalAlignment.Right)
+            }
+
+            if(column.HeaderTextAlignOrDefault == HorizontalAlignment.Right) {
                 imageX = textRect.Right - textSize.Width;
+            }
+
             imageX -= (column.ImageList.ImageSize.Width + imageTextGap);
 
             column.ImageList.Draw(g, imageX, imageY, column.ImageList.Images.IndexOfKey(column.HeaderImageKey));
@@ -1217,17 +1244,16 @@ namespace BrightIdeasSoftware
 
         private static void DrawVerticalText(Graphics g, Rectangle r, OLVColumn column, Font f, Color color)
         {
-            try
-            {
+            try {
                 // Create a matrix transformation that will rotate the text 90 degrees vertically
                 // AND place the text in the middle of where it was previously. [Think of tipping
                 // a box over by its bottom left edge -- you have to move it back a bit so it's
                 // in the same place as it started]
-                Matrix m = new Matrix();
+                var m = new Matrix();
                 m.RotateAt(-90, new Point(r.X, r.Bottom));
                 m.Translate(0, r.Height);
                 g.Transform = m;
-                StringFormat fmt = new StringFormat(StringFormatFlags.NoWrap);
+                var fmt = new StringFormat(StringFormatFlags.NoWrap);
                 fmt.Alignment = StringAlignment.Near;
                 fmt.LineAlignment = column.HeaderTextAlignAsStringAlignment;
                 //fmt.Trimming = StringTrimming.EllipsisCharacter;
@@ -1236,11 +1262,10 @@ namespace BrightIdeasSoftware
                 Rectangle textRect = r;
                 textRect.Width = r.Height;
                 textRect.Height = r.Width;
-                using (Brush b = new SolidBrush(color))
+                using(Brush b = new SolidBrush(color)) {
                     g.DrawString(column.Text, f, b, textRect, fmt);
-            }
-            finally
-            {
+                }
+            } finally {
                 g.ResetTransform();
             }
         }
@@ -1265,12 +1290,18 @@ namespace BrightIdeasSoftware
         protected HeaderStateStyle CalculateStateStyle(OLVColumn column, bool isHot, bool isPressed)
         {
             HeaderFormatStyle headerStyle = this.CalculateHeaderStyle(column);
-            if (this.ListView.IsDesignMode)
+            if(this.ListView.IsDesignMode) {
                 return headerStyle.Normal;
-            if (isPressed)
+            }
+
+            if(isPressed) {
                 return headerStyle.Pressed;
-            if (isHot)
+            }
+
+            if(isHot) {
                 return headerStyle.Hot;
+            }
+
             return headerStyle.Normal;
         }
 
@@ -1290,20 +1321,21 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// What flags will be used when drawing text
         /// </summary>
-        protected TextFormatFlags TextFormatFlags
-        {
-            get
-            {
+        protected TextFormatFlags TextFormatFlags {
+            get {
                 TextFormatFlags flags = TextFormatFlags.EndEllipsis |
                     TextFormatFlags.NoPrefix |
                     TextFormatFlags.WordEllipsis |
                     TextFormatFlags.PreserveGraphicsTranslateTransform;
-                if (this.WordWrap)
+                if(this.WordWrap) {
                     flags |= TextFormatFlags.WordBreak;
-                else
+                } else {
                     flags |= TextFormatFlags.SingleLine;
-                if (this.ListView.RightToLeft == RightToLeft.Yes)
+                }
+
+                if(this.ListView.RightToLeft == RightToLeft.Yes) {
                     flags |= TextFormatFlags.RightToLeft;
+                }
 
                 return flags;
             }
@@ -1318,12 +1350,13 @@ namespace BrightIdeasSoftware
         internal OlvListViewHitTestInfo.HeaderHitTestInfo HitTest(int x, int y)
         {
             Rectangle r = this.ClientRectangle;
-            if (!r.Contains(x, y))
+            if(!r.Contains(x, y)) {
                 return null;
+            }
 
-            Point pt = new Point(x + this.ListView.LowLevelScrollPosition.X, y);
+            var pt = new Point(x + this.ListView.LowLevelScrollPosition.X, y);
 
-            OlvListViewHitTestInfo.HeaderHitTestInfo hti = new OlvListViewHitTestInfo.HeaderHitTestInfo();
+            var hti = new OlvListViewHitTestInfo.HeaderHitTestInfo();
             hti.ColumnIndex = NativeMethods.GetColumnUnderPoint(this.Handle, pt);
             hti.IsOverCheckBox = this.IsPointOverHeaderCheckBox(hti.ColumnIndex, pt);
             hti.OverDividerIndex = NativeMethods.GetDividerUnderPoint(this.Handle, pt);

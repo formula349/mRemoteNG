@@ -38,7 +38,8 @@ using System.Collections;
 using System.Diagnostics;
 using System.Drawing.Design;
 
-namespace BrightIdeasSoftware {
+namespace BrightIdeasSoftware
+{
 
     // TODO
     //[TypeConverter(typeof(ExpandableObjectConverter))]
@@ -85,7 +86,8 @@ namespace BrightIdeasSoftware {
     /// return strings and other times integers.</para>
     /// </remarks>
     [Browsable(false)]
-    public partial class OLVColumn : ColumnHeader {
+    public partial class OLVColumn : ColumnHeader
+    {
 
         /// <summary>
         /// How should the button be sized?
@@ -113,7 +115,8 @@ namespace BrightIdeasSoftware {
         /// <summary>
         /// Create an OLVColumn
         /// </summary>
-        public OLVColumn() {
+        public OLVColumn()
+        {
         }
 
         /// <summary>
@@ -122,7 +125,8 @@ namespace BrightIdeasSoftware {
         /// <param name="title">The title of the column</param>
         /// <param name="aspect">The aspect to be shown in the column</param>
         public OLVColumn(string title, string aspect)
-            : this() {
+            : this()
+        {
             this.Text = title;
             this.AspectName = aspect;
         }
@@ -228,11 +232,13 @@ namespace BrightIdeasSoftware {
         public bool AutoCompleteEditor {
             get { return this.AutoCompleteEditorMode != AutoCompleteMode.None; }
             set {
-                if (value) {
-                    if (this.AutoCompleteEditorMode == AutoCompleteMode.None)
+                if(value) {
+                    if(this.AutoCompleteEditorMode == AutoCompleteMode.None) {
                         this.AutoCompleteEditorMode = AutoCompleteMode.Append;
-                } else
+                    }
+                } else {
                     this.AutoCompleteEditorMode = AutoCompleteMode.None;
+                }
             }
         }
 
@@ -280,8 +286,7 @@ namespace BrightIdeasSoftware {
         [Category("ObjectListView"),
          Description("When a cell is edited, should the whole cell be used?"),
          DefaultValue(null)]
-        public virtual bool? CellEditUseWholeCell
-        {
+        public virtual bool? CellEditUseWholeCell {
             get { return cellEditUseWholeCell; }
             set { cellEditUseWholeCell = value; }
         }
@@ -295,8 +300,8 @@ namespace BrightIdeasSoftware {
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public virtual bool CellEditUseWholeCellEffective {
             get {
-                bool? columnSpecificValue = this.ListView.View == View.Details ? this.CellEditUseWholeCell : (bool?) null;
-                return (columnSpecificValue ?? ((ObjectListView) this.ListView).CellEditUseWholeCell);
+                var columnSpecificValue = this.ListView.View == View.Details ? this.CellEditUseWholeCell : (bool?)null;
+                return (columnSpecificValue ?? ((ObjectListView)this.ListView).CellEditUseWholeCell);
             }
         }
 
@@ -307,8 +312,7 @@ namespace BrightIdeasSoftware {
         [Category("ObjectListView"),
          Description("How many pixels will be left blank around the cells in this column?"),
          DefaultValue(null)]
-        public Rectangle? CellPadding
-        {
+        public Rectangle? CellPadding {
             get { return this.cellPadding; }
             set { this.cellPadding = value; }
         }
@@ -347,16 +351,19 @@ namespace BrightIdeasSoftware {
         public virtual bool CheckBoxes {
             get { return checkBoxes; }
             set {
-                if (this.checkBoxes == value)
+                if(this.checkBoxes == value) {
                     return;
+                }
 
                 this.checkBoxes = value;
-                if (this.checkBoxes) {
-                    if (this.Renderer == null)
+                if(this.checkBoxes) {
+                    if(this.Renderer == null) {
                         this.Renderer = new CheckStateRenderer();
+                    }
                 } else {
-                    if (this.Renderer is CheckStateRenderer)
+                    if(this.Renderer is CheckStateRenderer) {
                         this.Renderer = null;
+                    }
                 }
             }
         }
@@ -382,14 +389,17 @@ namespace BrightIdeasSoftware {
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public IClusteringStrategy ClusteringStrategy {
             get {
-                if (this.clusteringStrategy == null)
+                if(this.clusteringStrategy == null) {
                     this.ClusteringStrategy = this.DecideDefaultClusteringStrategy();
+                }
+
                 return clusteringStrategy;
             }
             set {
                 this.clusteringStrategy = value;
-                if (this.clusteringStrategy != null)
+                if(this.clusteringStrategy != null) {
                     this.clusteringStrategy.Column = this;
+                }
             }
         }
         private IClusteringStrategy clusteringStrategy;
@@ -401,8 +411,7 @@ namespace BrightIdeasSoftware {
         [Category("ObjectListView"),
          Description("If this column contains a button, should the button be enabled even if the row is disabled?"),
          DefaultValue(false)]
-        public bool EnableButtonWhenItemIsDisabled
-        {
+        public bool EnableButtonWhenItemIsDisabled {
             get { return this.enableButtonWhenItemIsDisabled; }
             set { this.enableButtonWhenItemIsDisabled = value; }
         }
@@ -557,10 +566,11 @@ namespace BrightIdeasSoftware {
         [Browsable(false)]
         public string GroupWithItemCountFormatOrDefault {
             get {
-                if (!String.IsNullOrEmpty(this.GroupWithItemCountFormat))
+                if(!String.IsNullOrEmpty(this.GroupWithItemCountFormat)) {
                     return this.GroupWithItemCountFormat;
+                }
 
-                if (this.ListView != null) {
+                if(this.ListView != null) {
                     cachedGroupWithItemCountFormat = ((ObjectListView)this.ListView).GroupWithItemCountFormatOrDefault;
                     return cachedGroupWithItemCountFormat;
                 }
@@ -604,10 +614,11 @@ namespace BrightIdeasSoftware {
         [Browsable(false)]
         public string GroupWithItemCountSingularFormatOrDefault {
             get {
-                if (!String.IsNullOrEmpty(this.GroupWithItemCountSingularFormat))
+                if(!String.IsNullOrEmpty(this.GroupWithItemCountSingularFormat)) {
                     return this.GroupWithItemCountSingularFormat;
+                }
 
-                if (this.ListView != null) {
+                if(this.ListView != null) {
                     cachedGroupWithItemCountSingularFormat = ((ObjectListView)this.ListView).GroupWithItemCountSingularFormatOrDefault;
                     return cachedGroupWithItemCountSingularFormat;
                 }
@@ -665,11 +676,13 @@ namespace BrightIdeasSoftware {
         public Font HeaderFont {
             get { return this.HeaderFormatStyle == null ? null : this.HeaderFormatStyle.Normal.Font; }
             set {
-                if (value == null && this.HeaderFormatStyle == null)
+                if(value == null && this.HeaderFormatStyle == null) {
                     return;
+                }
 
-                if (this.HeaderFormatStyle == null)
+                if(this.HeaderFormatStyle == null) {
                     this.HeaderFormatStyle = new HeaderFormatStyle();
+                }
 
                 this.HeaderFormatStyle.SetFont(value);
             }
@@ -686,11 +699,13 @@ namespace BrightIdeasSoftware {
         public Color HeaderForeColor {
             get { return this.HeaderFormatStyle == null ? Color.Empty : this.HeaderFormatStyle.Normal.ForeColor; }
             set {
-                if (value.IsEmpty && this.HeaderFormatStyle == null)
+                if(value.IsEmpty && this.HeaderFormatStyle == null) {
                     return;
+                }
 
-                if (this.HeaderFormatStyle == null)
+                if(this.HeaderFormatStyle == null) {
                     this.HeaderFormatStyle = new HeaderFormatStyle();
+                }
 
                 this.HeaderFormatStyle.SetForeColor(value);
             }
@@ -730,8 +745,7 @@ namespace BrightIdeasSoftware {
         /// or will follow the alignment of the text in the column
         /// </summary>
         [Browsable(false)]
-        public HorizontalAlignment HeaderTextAlignOrDefault
-        {
+        public HorizontalAlignment HeaderTextAlignOrDefault {
             get { return headerTextAlign.HasValue ? headerTextAlign.Value : this.TextAlign; }
         }
 
@@ -741,7 +755,7 @@ namespace BrightIdeasSoftware {
         [Browsable(false)]
         public StringAlignment HeaderTextAlignAsStringAlignment {
             get {
-                switch (this.HeaderTextAlignOrDefault) {
+                switch(this.HeaderTextAlignOrDefault) {
                     case HorizontalAlignment.Left: return StringAlignment.Near;
                     case HorizontalAlignment.Center: return StringAlignment.Center;
                     case HorizontalAlignment.Right: return StringAlignment.Far;
@@ -768,8 +782,7 @@ namespace BrightIdeasSoftware {
         [Category("ObjectListView"),
          Description("Draw a checkbox in the header of this column"),
          DefaultValue(false)]
-        public bool HeaderCheckBox
-        {
+        public bool HeaderCheckBox {
             get { return headerCheckBox; }
             set { headerCheckBox = value; }
         }
@@ -781,8 +794,7 @@ namespace BrightIdeasSoftware {
         [Category("ObjectListView"),
         Description("Draw a tri-state checkbox in the header of this column"),
          DefaultValue(false)]
-        public bool HeaderTriStateCheckBox
-        {
+        public bool HeaderTriStateCheckBox {
             get { return headerTriStateCheckBox; }
             set { headerTriStateCheckBox = value; }
         }
@@ -794,8 +806,7 @@ namespace BrightIdeasSoftware {
         [Category("ObjectListView"),
          Description("Checkedness of the header checkbox"),
          DefaultValue(CheckState.Unchecked)]
-        public CheckState HeaderCheckState
-        {
+        public CheckState HeaderCheckState {
             get { return headerCheckState; }
             set { headerCheckState = value; }
         }
@@ -840,8 +851,7 @@ namespace BrightIdeasSoftware {
         [Category("ObjectListView"),
         Description("Is the checkbox in the header of this column disabled"),
          DefaultValue(false)]
-        public bool HeaderCheckBoxDisabled
-        {
+        public bool HeaderCheckBoxDisabled {
             get { return headerCheckBoxDisabled; }
             set { headerCheckBoxDisabled = value; }
         }
@@ -934,15 +944,16 @@ namespace BrightIdeasSoftware {
             get { return isButton; }
             set {
                 isButton = value;
-                if (value) {
-                    ColumnButtonRenderer buttonRenderer = this.Renderer as ColumnButtonRenderer;
-                    if (buttonRenderer == null) {
+                if(value) {
+                    var buttonRenderer = this.Renderer as ColumnButtonRenderer;
+                    if(buttonRenderer == null) {
                         this.Renderer = this.CreateColumnButtonRenderer();
                         this.FillInColumnButtonRenderer();
                     }
                 } else {
-                    if (this.Renderer is ColumnButtonRenderer)
+                    if(this.Renderer is ColumnButtonRenderer) {
                         this.Renderer = null;
+                    }
                 }
             }
         }
@@ -952,17 +963,20 @@ namespace BrightIdeasSoftware {
         /// Create a ColumnButtonRenderer to draw buttons in this column
         /// </summary>
         /// <returns></returns>
-        protected virtual ColumnButtonRenderer CreateColumnButtonRenderer() {
+        protected virtual ColumnButtonRenderer CreateColumnButtonRenderer()
+        {
             return new ColumnButtonRenderer();
         }
 
         /// <summary>
         /// Fill in details to our ColumnButtonRenderer based on the properties set on the column
         /// </summary>
-        protected virtual void FillInColumnButtonRenderer() {
-            ColumnButtonRenderer buttonRenderer = this.Renderer as ColumnButtonRenderer;
-            if (buttonRenderer == null)
+        protected virtual void FillInColumnButtonRenderer()
+        {
+            var buttonRenderer = this.Renderer as ColumnButtonRenderer;
+            if(buttonRenderer == null) {
                 return;
+            }
 
             buttonRenderer.SizingMode = this.ButtonSizing;
             buttonRenderer.ButtonSize = this.ButtonSize;
@@ -1042,8 +1056,7 @@ namespace BrightIdeasSoftware {
         [Category("ObjectListView"),
          Description("Can the value in this column be edited?"),
          DefaultValue(true)]
-        public bool IsEditable
-        {
+        public bool IsEditable {
             get { return isEditable; }
             set { isEditable = value; }
         }
@@ -1099,10 +1112,10 @@ namespace BrightIdeasSoftware {
          DefaultValue(true)]
         public bool IsVisible {
             get { return isVisible; }
-            set
-            {
-                if (isVisible == value)
+            set {
+                if(isVisible == value) {
                     return;
+                }
 
                 isVisible = value;
                 OnVisibilityChanged(EventArgs.Empty);
@@ -1120,7 +1133,7 @@ namespace BrightIdeasSoftware {
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int LastDisplayIndex {
             get { return this.lastDisplayIndex; }
-            set { this.lastDisplayIndex = value;  }
+            set { this.lastDisplayIndex = value; }
         }
         private int lastDisplayIndex = -1;
 
@@ -1135,8 +1148,9 @@ namespace BrightIdeasSoftware {
             get { return maxWidth; }
             set {
                 maxWidth = value;
-                if (maxWidth != -1 && this.Width > maxWidth)
+                if(maxWidth != -1 && this.Width > maxWidth) {
                     this.Width = maxWidth;
+                }
             }
         }
         private int maxWidth = -1;
@@ -1152,8 +1166,9 @@ namespace BrightIdeasSoftware {
             get { return minWidth; }
             set {
                 minWidth = value;
-                if (this.Width < minWidth)
+                if(this.Width < minWidth) {
                     this.Width = minWidth;
+                }
             }
         }
         private int minWidth = -1;
@@ -1179,7 +1194,7 @@ namespace BrightIdeasSoftware {
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public RenderDelegate RendererDelegate {
             get {
-                Version1Renderer version1Renderer = this.Renderer as Version1Renderer;
+                var version1Renderer = this.Renderer as Version1Renderer;
                 return version1Renderer != null ? version1Renderer.RenderDelegate : null;
             }
             set {
@@ -1279,15 +1294,15 @@ namespace BrightIdeasSoftware {
         [Browsable(false)]
         public StringAlignment TextStringAlign {
             get {
-                switch (this.TextAlign) {
-                case HorizontalAlignment.Center:
-                    return StringAlignment.Center;
-                case HorizontalAlignment.Left:
-                    return StringAlignment.Near;
-                case HorizontalAlignment.Right:
-                    return StringAlignment.Far;
-                default:
-                    return StringAlignment.Near;
+                switch(this.TextAlign) {
+                    case HorizontalAlignment.Center:
+                        return StringAlignment.Center;
+                    case HorizontalAlignment.Left:
+                        return StringAlignment.Near;
+                    case HorizontalAlignment.Right:
+                        return StringAlignment.Far;
+                    default:
+                        return StringAlignment.Near;
                 }
             }
         }
@@ -1320,8 +1335,9 @@ namespace BrightIdeasSoftware {
             get { return triStateCheckBoxes; }
             set {
                 triStateCheckBoxes = value;
-                if (value && !this.CheckBoxes)
+                if(value && !this.CheckBoxes) {
                     this.CheckBoxes = true;
+                }
             }
         }
         private bool triStateCheckBoxes;
@@ -1362,17 +1378,21 @@ namespace BrightIdeasSoftware {
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public IModelFilter ValueBasedFilter {
             get {
-                if (!this.UseFiltering)
+                if(!this.UseFiltering) {
                     return null;
+                }
 
-                if (valueBasedFilter != null)
+                if(valueBasedFilter != null) {
                     return valueBasedFilter;
+                }
 
-                if (this.ClusteringStrategy == null)
+                if(this.ClusteringStrategy == null) {
                     return null;
+                }
 
-                if (this.ValuesChosenForFiltering == null || this.ValuesChosenForFiltering.Count == 0)
+                if(this.ValuesChosenForFiltering == null || this.ValuesChosenForFiltering.Count == 0) {
                     return null;
+                }
 
                 return this.ClusteringStrategy.CreateFilter(this.ValuesChosenForFiltering);
             }
@@ -1403,10 +1423,11 @@ namespace BrightIdeasSoftware {
         new public int Width {
             get { return base.Width; }
             set {
-                if (this.MaximumWidth != -1 && value > this.MaximumWidth)
+                if(this.MaximumWidth != -1 && value > this.MaximumWidth) {
                     base.Width = this.MaximumWidth;
-                else
+                } else {
                     base.Width = Math.Max(this.MinimumWidth, value);
+                }
             }
         }
 
@@ -1424,19 +1445,22 @@ namespace BrightIdeasSoftware {
                 wordWrap = value;
 
                 // If there isn't a renderer and they are turning word wrap off, we don't need to do anything
-                if (this.Renderer == null && !wordWrap)
+                if(this.Renderer == null && !wordWrap) {
                     return;
+                }
 
                 // All other cases require a renderer of some sort
-                if (this.Renderer == null)
+                if(this.Renderer == null) {
                     this.Renderer = new HighlightTextRenderer();
+                }
 
-                BaseRenderer baseRenderer = this.Renderer as BaseRenderer;
+                var baseRenderer = this.Renderer as BaseRenderer;
 
                 // If there is a custom renderer (not descended from BaseRenderer), 
                 // we leave it up to them to implement wrapping
-                if (baseRenderer == null)
+                if(baseRenderer == null) {
                     return;
+                }
 
                 baseRenderer.CanWrap = wordWrap;
             }
@@ -1452,9 +1476,11 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="value">The group key that is being converted to a title</param>
         /// <returns>string</returns>
-        public string ConvertGroupKeyToTitle(object value) {
-            if (this.groupKeyToTitleConverter != null)
+        public string ConvertGroupKeyToTitle(object value)
+        {
+            if(this.groupKeyToTitleConverter != null) {
                 return this.groupKeyToTitleConverter(value);
+            }
 
             return value == null ? ObjectListView.GroupTitleDefault : this.ValueToString(value);
         }
@@ -1464,18 +1490,22 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="rowObject">The row object that is being displayed</param>
         /// <returns>The checkedness of the object</returns>
-        public CheckState GetCheckState(object rowObject) {
-            if (!this.CheckBoxes)
+        public CheckState GetCheckState(object rowObject)
+        {
+            if(!this.CheckBoxes) {
                 return CheckState.Unchecked;
+            }
 
-            bool? aspectAsBool = this.GetValue(rowObject) as bool?;
-            if (aspectAsBool.HasValue) {
-                if (aspectAsBool.Value)
+            var aspectAsBool = this.GetValue(rowObject) as bool?;
+            if(aspectAsBool.HasValue) {
+                if(aspectAsBool.Value) {
                     return CheckState.Checked;
-                else
+                } else {
                     return CheckState.Unchecked;
-            } else
+                }
+            } else {
                 return CheckState.Indeterminate;
+            }
         }
 
         /// <summary>
@@ -1484,14 +1514,16 @@ namespace BrightIdeasSoftware {
         /// <param name="rowObject">The row object that is being displayed</param>
         /// <param name="newState"></param>
         /// <returns>The checkedness of the object</returns>
-        public void PutCheckState(object rowObject, CheckState newState) {
-            if (newState == CheckState.Checked)
+        public void PutCheckState(object rowObject, CheckState newState)
+        {
+            if(newState == CheckState.Checked) {
                 this.PutValue(rowObject, true);
-            else
-                if (newState == CheckState.Unchecked)
-                    this.PutValue(rowObject, false);
-                else
-                    this.PutValue(rowObject, null);
+            } else
+                if(newState == CheckState.Unchecked) {
+                this.PutValue(rowObject, false);
+            } else {
+                this.PutValue(rowObject, null);
+            }
         }
 
         /// <summary>
@@ -1499,9 +1531,11 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="rowObject">The row object that is being displayed</param>
         /// <returns>An object, which is the aspect named by AspectName</returns>
-        public object GetAspectByName(object rowObject) {
-            if (this.aspectMunger == null)
+        public object GetAspectByName(object rowObject)
+        {
+            if(this.aspectMunger == null) {
                 this.aspectMunger = new Munger(this.AspectName);
+            }
 
             return this.aspectMunger.GetValue(rowObject);
         }
@@ -1512,17 +1546,20 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="rowObject">The row object that is being displayed</param>
         /// <returns>Group key object</returns>
-        public object GetGroupKey(object rowObject) {
-            if (this.groupKeyGetter != null)
+        public object GetGroupKey(object rowObject)
+        {
+            if(this.groupKeyGetter != null) {
                 return this.groupKeyGetter(rowObject);
+            }
 
-            object key = this.GetValue(rowObject);
+            var key = this.GetValue(rowObject);
 
-            if (this.UseInitialLetterForGroup) {
-                String keyAsString = key as String;
-                if (!String.IsNullOrEmpty(keyAsString))
+            if(this.UseInitialLetterForGroup) {
+                var keyAsString = key as String;
+                if(!String.IsNullOrEmpty(keyAsString)) {
                     return keyAsString.Substring(0, 1).ToUpper();
                 }
+            }
 
             return key;
         }
@@ -1532,23 +1569,28 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="rowObject">The row object that is being displayed</param>
         /// <returns>int or string or Image. int or string will be used as index into image list. null or -1 means no image</returns>
-        public Object GetImage(object rowObject) {
-            if (this.CheckBoxes)
+        public Object GetImage(object rowObject)
+        {
+            if(this.CheckBoxes) {
                 return this.GetCheckStateImage(rowObject);
+            }
 
-            if (this.ImageGetter != null)
+            if(this.ImageGetter != null) {
                 return this.ImageGetter(rowObject);
+            }
 
-            if (!String.IsNullOrEmpty(this.ImageAspectName)) {
-                if (this.imageAspectMunger == null)
+            if(!String.IsNullOrEmpty(this.ImageAspectName)) {
+                if(this.imageAspectMunger == null) {
                     this.imageAspectMunger = new Munger(this.ImageAspectName);
+                }
 
                 return this.imageAspectMunger.GetValue(rowObject);
             }
 
             // I think this is wrong. ImageKey is meant for the image in the header, not in the rows
-            if (!String.IsNullOrEmpty(this.ImageKey))
+            if(!String.IsNullOrEmpty(this.ImageKey)) {
                 return this.ImageKey;
+            }
 
             return this.ImageIndex;
         }
@@ -1559,14 +1601,17 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="rowObject"></param>
         /// <returns></returns>
-        public string GetCheckStateImage(Object rowObject) {
+        public string GetCheckStateImage(Object rowObject)
+        {
             CheckState checkState = this.GetCheckState(rowObject);
 
-            if (checkState == CheckState.Checked)
+            if(checkState == CheckState.Checked) {
                 return ObjectListView.CHECKED_KEY;
+            }
 
-            if (checkState == CheckState.Unchecked)
+            if(checkState == CheckState.Unchecked) {
                 return ObjectListView.UNCHECKED_KEY;
+            }
 
             return ObjectListView.INDETERMINATE_KEY;
         }
@@ -1581,14 +1626,16 @@ namespace BrightIdeasSoftware {
         /// </remarks>
         /// <param name="rowObject"></param>
         /// <returns>The array of texts to be searched. If this returns null, search will not match that object.</returns>
-        public string[] GetSearchValues(object rowObject) {
-            if (this.SearchValueGetter != null)
+        public string[] GetSearchValues(object rowObject)
+        {
+            if(this.SearchValueGetter != null) {
                 return this.SearchValueGetter(rowObject);
+            }
 
             var stringValue = this.GetStringValue(rowObject);
 
-            DescribedTaskRenderer dtr = this.Renderer as DescribedTaskRenderer;
-            if (dtr != null) {
+            var dtr = this.Renderer as DescribedTaskRenderer;
+            if(dtr != null) {
                 return new string[] { stringValue, dtr.GetDescription(rowObject) };
             }
 
@@ -1614,11 +1661,13 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="rowObject">The row object that is being displayed</param>
         /// <returns>An object, which is the aspect to be displayed</returns>
-        public object GetValue(object rowObject) {
-            if (this.AspectGetter == null)
+        public object GetValue(object rowObject)
+        {
+            if(this.AspectGetter == null) {
                 return this.GetAspectByName(rowObject);
-            else
+            } else {
                 return this.AspectGetter(rowObject);
+            }
         }
 
         /// <summary>
@@ -1627,9 +1676,11 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="rowObject">The model object to be updated</param>
         /// <param name="newValue">The value to be put into the model</param>
-        public void PutAspectByName(Object rowObject, Object newValue) {
-            if (this.aspectMunger == null)
+        public void PutAspectByName(Object rowObject, Object newValue)
+        {
+            if(this.aspectMunger == null) {
                 this.aspectMunger = new Munger(this.AspectName);
+            }
 
             this.aspectMunger.PutValue(rowObject, newValue);
         }
@@ -1639,11 +1690,13 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="rowObject">The model object to be updated</param>
         /// <param name="newValue">The value to be put into the model</param>
-        public void PutValue(Object rowObject, Object newValue) {
-            if (this.aspectPutter == null)
+        public void PutValue(Object rowObject, Object newValue)
+        {
+            if(this.aspectPutter == null) {
                 this.PutAspectByName(rowObject, newValue);
-            else
+            } else {
                 this.aspectPutter(rowObject, newValue);
+            }
         }
 
         /// <summary>
@@ -1657,20 +1710,24 @@ namespace BrightIdeasSoftware {
         /// </remarks>
         /// <param name="value">The value of the aspect that should be displayed</param>
         /// <returns>A string representation of the aspect</returns>
-        public string ValueToString(object value) {
+        public string ValueToString(object value)
+        {
             // Give the installed converter a chance to work (even if the value is null)
-            if (this.AspectToStringConverter != null)
+            if(this.AspectToStringConverter != null) {
                 return this.AspectToStringConverter(value) ?? String.Empty;
+            }
 
             // Without a converter, nulls become simple empty strings
-            if (value == null)
+            if(value == null) {
                 return String.Empty;
+            }
 
-            string fmt = this.AspectToStringFormat;
-            if (String.IsNullOrEmpty(fmt))
+            var fmt = this.AspectToStringFormat;
+            if(String.IsNullOrEmpty(fmt)) {
                 return value.ToString();
-            else
+            } else {
                 return String.Format(fmt, value);
+            }
         }
 
         #endregion
@@ -1681,12 +1738,15 @@ namespace BrightIdeasSoftware {
         /// Decide the clustering strategy that will be used for this column
         /// </summary>
         /// <returns></returns>
-        private IClusteringStrategy DecideDefaultClusteringStrategy() {
-            if (!this.UseFiltering)
+        private IClusteringStrategy DecideDefaultClusteringStrategy()
+        {
+            if(!this.UseFiltering) {
                 return null;
+            }
 
-            if (this.DataType == typeof(DateTime))
+            if(this.DataType == typeof(DateTime)) {
                 return new DateTimeClusteringStrategy();
+            }
 
             return new ClustersFromGroupsStrategy();
         }
@@ -1700,12 +1760,13 @@ namespace BrightIdeasSoftware {
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Type DataType {
             get {
-                if (this.dataType == null) {
-                    ObjectListView olv = this.ListView as ObjectListView;
-                    if (olv != null) {
-                        object value = olv.GetFirstNonNullValue(this);
-                        if (value != null)
+                if(this.dataType == null) {
+                    var olv = this.ListView as ObjectListView;
+                    if(olv != null) {
+                        var value = olv.GetFirstNonNullValue(this);
+                        if(value != null) {
                             return value.GetType(); // THINK: Should we cache this?
+                        }
                     }
                 }
                 return this.dataType;
@@ -1718,23 +1779,24 @@ namespace BrightIdeasSoftware {
 
         #region Events
 
-		/// <summary>
-		/// This event is triggered when the visibility of this column changes.
-		/// </summary>
-		[Category("ObjectListView"),
+        /// <summary>
+        /// This event is triggered when the visibility of this column changes.
+        /// </summary>
+        [Category("ObjectListView"),
         Description("This event is triggered when the visibility of the column changes.")]
-		public event EventHandler<EventArgs> VisibilityChanged;
+        public event EventHandler<EventArgs> VisibilityChanged;
 
-		/// <summary>
-		/// Tell the world when visibility of a column changes.
-		/// </summary>
-		public virtual void OnVisibilityChanged(EventArgs e)
-		{
-			if (this.VisibilityChanged != null)
-				this.VisibilityChanged(this, e);
-		}
+        /// <summary>
+        /// Tell the world when visibility of a column changes.
+        /// </summary>
+        public virtual void OnVisibilityChanged(EventArgs e)
+        {
+            if(this.VisibilityChanged != null) {
+                this.VisibilityChanged(this, e);
+            }
+        }
 
-		#endregion
+        #endregion
 
         /// <summary>
         /// Create groupies
@@ -1742,7 +1804,8 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="values"></param>
         /// <param name="descriptions"></param>
-        public void MakeGroupies(object[] values, string[] descriptions) {
+        public void MakeGroupies(object[] values, string[] descriptions)
+        {
             this.MakeGroupies(values, descriptions, null, null, null);
         }
 
@@ -1752,7 +1815,8 @@ namespace BrightIdeasSoftware {
         /// <typeparam name="T"></typeparam>
         /// <param name="values"></param>
         /// <param name="descriptions"></param>
-        public void MakeGroupies<T>(T[] values, string[] descriptions) {
+        public void MakeGroupies<T>(T[] values, string[] descriptions)
+        {
             this.MakeGroupies(values, descriptions, null, null, null);
         }
 
@@ -1763,7 +1827,8 @@ namespace BrightIdeasSoftware {
         /// <param name="values"></param>
         /// <param name="descriptions"></param>
         /// <param name="images"></param>
-        public void MakeGroupies<T>(T[] values, string[] descriptions, object[] images) {
+        public void MakeGroupies<T>(T[] values, string[] descriptions, object[] images)
+        {
             this.MakeGroupies(values, descriptions, images, null, null);
         }
 
@@ -1775,7 +1840,8 @@ namespace BrightIdeasSoftware {
         /// <param name="descriptions"></param>
         /// <param name="images"></param>
         /// <param name="subtitles"></param>
-        public void MakeGroupies<T>(T[] values, string[] descriptions, object[] images, string[] subtitles) {
+        public void MakeGroupies<T>(T[] values, string[] descriptions, object[] images, string[] subtitles)
+        {
             this.MakeGroupies(values, descriptions, images, subtitles, null);
         }
 
@@ -1799,24 +1865,33 @@ namespace BrightIdeasSoftware {
         /// <param name="images"></param>
         /// <param name="subtitles"></param>
         /// <param name="tasks"></param>
-        public void MakeGroupies<T>(T[] values, string[] descriptions, object[] images, string[] subtitles, string[] tasks) {
+        public void MakeGroupies<T>(T[] values, string[] descriptions, object[] images, string[] subtitles, string[] tasks)
+        {
             // Sanity checks
-            if (values == null)
+            if(values == null) {
                 throw new ArgumentNullException("values");
-            if (descriptions == null)
+            }
+
+            if(descriptions == null) {
                 throw new ArgumentNullException("descriptions");
-            if (values.Length + 1 != descriptions.Length)
+            }
+
+            if(values.Length + 1 != descriptions.Length) {
                 throw new ArgumentException("descriptions must have one more element than values.");
+            }
 
             // Install a delegate that returns the index of the description to be shown
-            this.GroupKeyGetter = delegate(object row) {
-                Object aspect = this.GetValue(row);
-                if (aspect == null || aspect == DBNull.Value)
+            this.GroupKeyGetter = delegate (object row) {
+                var aspect = this.GetValue(row);
+                if(aspect == null || aspect == DBNull.Value) {
                     return -1;
-                IComparable comparable = (IComparable)aspect;
-                for (int i = 0; i < values.Length; i++) {
-                    if (comparable.CompareTo(values[i]) < 0)
+                }
+
+                var comparable = (IComparable)aspect;
+                for(var i = 0; i < values.Length; i++) {
+                    if(comparable.CompareTo(values[i]) < 0) {
                         return i;
+                    }
                 }
 
                 // Display the last element in the array
@@ -1824,26 +1899,30 @@ namespace BrightIdeasSoftware {
             };
 
             // Install a delegate that simply looks up the given index in the descriptions.
-            this.GroupKeyToTitleConverter = delegate(object key) {
-                if ((int)key < 0)
+            this.GroupKeyToTitleConverter = delegate (object key) {
+                if((int)key < 0) {
                     return "";
+                }
 
                 return descriptions[(int)key];
             };
 
             // Install one delegate that does all the other formatting
-            this.GroupFormatter = delegate(OLVGroup group, GroupingParameters parms) {
-                int key = (int)group.Key; // we know this is an int since we created it in GroupKeyGetter
+            this.GroupFormatter = delegate (OLVGroup group, GroupingParameters parms) {
+                var key = (int)group.Key; // we know this is an int since we created it in GroupKeyGetter
 
-                if (key >= 0) {
-                    if (images != null && key < images.Length)
+                if(key >= 0) {
+                    if(images != null && key < images.Length) {
                         group.TitleImage = images[key];
+                    }
 
-                    if (subtitles != null && key < subtitles.Length)
+                    if(subtitles != null && key < subtitles.Length) {
                         group.Subtitle = subtitles[key];
+                    }
 
-                    if (tasks != null && key < tasks.Length)
+                    if(tasks != null && key < tasks.Length) {
                         group.Task = tasks[key];
+                    }
                 }
             };
         }
@@ -1867,41 +1946,50 @@ namespace BrightIdeasSoftware {
         /// <param name="images"></param>
         /// <param name="subtitles"></param>
         /// <param name="tasks"></param>
-        public void MakeEqualGroupies<T>(T[] values, string[] descriptions, object[] images, string[] subtitles, string[] tasks) {
+        public void MakeEqualGroupies<T>(T[] values, string[] descriptions, object[] images, string[] subtitles, string[] tasks)
+        {
             // Sanity checks
-            if (values == null)
+            if(values == null) {
                 throw new ArgumentNullException("values");
-            if (descriptions == null)
-                throw new ArgumentNullException("descriptions");
-            if (values.Length != descriptions.Length)
-                throw new ArgumentException("descriptions must have the same number of elements as values.");
+            }
 
-            ArrayList valuesArray = new ArrayList(values);
+            if(descriptions == null) {
+                throw new ArgumentNullException("descriptions");
+            }
+
+            if(values.Length != descriptions.Length) {
+                throw new ArgumentException("descriptions must have the same number of elements as values.");
+            }
+
+            var valuesArray = new ArrayList(values);
 
             // Install a delegate that returns the index of the description to be shown
-            this.GroupKeyGetter = delegate(object row) {
+            this.GroupKeyGetter = delegate (object row) {
                 return valuesArray.IndexOf(this.GetValue(row));
             };
 
             // Install a delegate that simply looks up the given index in the descriptions.
-            this.GroupKeyToTitleConverter = delegate(object key) {
-                int intKey = (int)key; // we know this is an int since we created it in GroupKeyGetter
+            this.GroupKeyToTitleConverter = delegate (object key) {
+                var intKey = (int)key; // we know this is an int since we created it in GroupKeyGetter
                 return (intKey < 0) ? "[other]" : descriptions[intKey];
             };
 
             // Install one delegate that does all the other formatting
-            this.GroupFormatter = delegate(OLVGroup group, GroupingParameters parms) {
-                int key = (int)group.Key; // we know this is an int since we created it in GroupKeyGetter
+            this.GroupFormatter = delegate (OLVGroup group, GroupingParameters parms) {
+                var key = (int)group.Key; // we know this is an int since we created it in GroupKeyGetter
 
-                if (key >= 0) {
-                    if (images != null && key < images.Length)
+                if(key >= 0) {
+                    if(images != null && key < images.Length) {
                         group.TitleImage = images[key];
+                    }
 
-                    if (subtitles != null && key < subtitles.Length)
+                    if(subtitles != null && key < subtitles.Length) {
                         group.Subtitle = subtitles[key];
+                    }
 
-                    if (tasks != null && key < tasks.Length)
+                    if(tasks != null && key < tasks.Length) {
                         group.Task = tasks[key];
+                    }
                 }
             };
         }

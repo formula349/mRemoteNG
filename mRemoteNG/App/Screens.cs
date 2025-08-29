@@ -11,18 +11,16 @@ namespace mRemoteNG.App
         public static void SendFormToScreen(Screen screen)
         {
             FrmMain frmMain = FrmMain.Default;
-            bool wasMax = false;
+            var wasMax = false;
 
-            if (frmMain.WindowState == FormWindowState.Maximized)
-            {
+            if(frmMain.WindowState == FormWindowState.Maximized) {
                 wasMax = true;
                 frmMain.WindowState = FormWindowState.Normal;
             }
 
             frmMain.Location = screen.Bounds.Location;
 
-            if (wasMax)
-            {
+            if(wasMax) {
                 frmMain.WindowState = FormWindowState.Maximized;
             }
         }
@@ -30,7 +28,10 @@ namespace mRemoteNG.App
         public static void SendPanelToScreen(DockContent panel, Screen screen)
         {
             panel.DockState = DockState.Float;
-            if (panel.ParentForm == null) return;
+            if(panel.ParentForm == null) {
+                return;
+            }
+
             panel.ParentForm.Left = screen.Bounds.Location.X;
             panel.ParentForm.Top = screen.Bounds.Location.Y;
         }

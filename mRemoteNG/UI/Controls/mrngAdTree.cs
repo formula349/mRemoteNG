@@ -22,8 +22,7 @@ namespace mRemoteNG.UI.Controls
 
         public string AdPath { get; set; }
 
-        public string Domain
-        {
+        public string Domain {
             private get => string.IsNullOrEmpty(_domain) == false ? _domain : Environment.UserDomainName;
             set => _domain = value;
         }
@@ -38,13 +37,11 @@ namespace mRemoteNG.UI.Controls
 
         private void TvActiveDirectory_AfterExpand(object sender, TreeViewEventArgs e)
         {
-            try
-            {
-                foreach (TreeNode node in e.Node.Nodes)
+            try {
+                foreach(TreeNode node in e.Node.Nodes) {
                     AddTreeNodes(node);
-            }
-            catch (Exception ex)
-            {
+                }
+            } catch(Exception ex) {
                 Console.WriteLine(ex.StackTrace);
             }
         }
@@ -71,41 +68,42 @@ namespace mRemoteNG.UI.Controls
             adhelper.GetChildEntries(tNode.Tag.ToString());
             System.Collections.IDictionaryEnumerator enumerator = adhelper.Children.GetEnumerator();
             tvActiveDirectory.BeginUpdate();
-            while (enumerator.MoveNext())
-            {
-                bool flag1 = false;
-                if (enumerator.Key == null) continue;
-                TreeNode node1 = new(enumerator.Key.ToString().Substring(3))
-                {
+            while(enumerator.MoveNext()) {
+                var flag1 = false;
+                if(enumerator.Key == null) {
+                    continue;
+                }
+
+                TreeNode node1 = new(enumerator.Key.ToString().Substring(3)) {
                     Tag = RuntimeHelpers.GetObjectValue(enumerator.Value)
                 };
-                if (!enumerator.Key.ToString().Substring(0, 2).Equals("CN") ||
+                if(!enumerator.Key.ToString().Substring(0, 2).Equals("CN") ||
                     enumerator.Key.ToString().Equals("CN=Computers") ||
-                    enumerator.Key.ToString().Equals("CN=Users"))
+                    enumerator.Key.ToString().Equals("CN=Users")) {
                     flag1 = true;
+                }
 
-                if (flag1)
-                {
-                    bool flag2 = false;
-                    try
-                    {
-                        foreach (TreeNode node2 in tNode.Nodes)
-                        {
-                            if (!node2.Text.Equals(node1.Text)) continue;
+                if(flag1) {
+                    var flag2 = false;
+                    try {
+                        foreach(TreeNode node2 in tNode.Nodes) {
+                            if(!node2.Text.Equals(node1.Text)) {
+                                continue;
+                            }
+
                             flag2 = true;
                             break;
                         }
-                    }
-                    catch (Exception ex)
-                    {
+                    } catch(Exception ex) {
                         Console.WriteLine(ex.StackTrace);
                     }
 
-                    if (!flag2)
+                    if(!flag2) {
                         tNode.Nodes.Add(node1);
+                    }
                 }
 
-                int imageIndex = GetImageIndex(enumerator.Key.ToString().Substring(0, 2));
+                var imageIndex = GetImageIndex(enumerator.Key.ToString().Substring(0, 2));
                 node1.ImageIndex = imageIndex;
                 node1.SelectedImageIndex = imageIndex;
             }
@@ -115,8 +113,10 @@ namespace mRemoteNG.UI.Controls
 
         private static int GetImageIndex(string objType)
         {
-            if (objType.Equals("CN"))
+            if(objType.Equals("CN")) {
                 return 2;
+            }
+
             return objType.Equals("OU") ? 1 : 3;
         }
 

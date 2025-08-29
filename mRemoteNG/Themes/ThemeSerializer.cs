@@ -16,9 +16,9 @@ namespace mRemoteNG.Themes
         /// <param name="baseTheme"></param>
         public static void SaveToXmlFile(ThemeInfo themeToSave, ThemeInfo baseTheme)
         {
-            string oldURI = baseTheme.URI;
-            string directoryName = Path.GetDirectoryName(oldURI);
-            string toSaveURI = directoryName + Path.DirectorySeparatorChar + themeToSave.Name + ".vstheme";
+            var oldURI = baseTheme.URI;
+            var directoryName = Path.GetDirectoryName(oldURI);
+            var toSaveURI = directoryName + Path.DirectorySeparatorChar + themeToSave.Name + ".vstheme";
             File.Copy(baseTheme.URI, toSaveURI);
             themeToSave.URI = toSaveURI;
         }
@@ -34,9 +34,9 @@ namespace mRemoteNG.Themes
         /// <param name="themeToUpdate"></param>
         public static void UpdateThemeXMLValues(ThemeInfo themeToUpdate)
         {
-            byte[] bytesIn = File.ReadAllBytes(themeToUpdate.URI);
+            var bytesIn = File.ReadAllBytes(themeToUpdate.URI);
             MremoteNGPaletteManipulator manipulator = new(bytesIn, themeToUpdate.ExtendedPalette);
-            byte[] bytesOut = manipulator.mergePalette(themeToUpdate.ExtendedPalette);
+            var bytesOut = manipulator.mergePalette(themeToUpdate.ExtendedPalette);
             File.WriteAllBytes(themeToUpdate.URI, bytesOut);
         }
 
@@ -48,7 +48,7 @@ namespace mRemoteNG.Themes
         /// <returns></returns>
         public static ThemeInfo LoadFromXmlFile(string filename, ThemeInfo defaultTheme = null)
         {
-            byte[] bytes = File.ReadAllBytes(filename);
+            var bytes = File.ReadAllBytes(filename);
             //Load the dockpanel part
             MremoteNGThemeBase themeBaseLoad = new(bytes);
             //Load the mremote part
@@ -56,11 +56,10 @@ namespace mRemoteNG.Themes
             MremoteNGPaletteManipulator extColorLoader = new(bytes, defaultTheme?.ExtendedPalette);
             ThemeInfo loadedTheme = new(Path.GetFileNameWithoutExtension(filename), themeBaseLoad, filename,
                                             VisualStudioToolStripExtender.VsVersion.Vs2015, extColorLoader.getColors());
-            if (new[] {"darcula", "vs2015blue", "vs2015dark", "vs2015light"}.Contains(
+            if(new[] { "darcula", "vs2015blue", "vs2015dark", "vs2015light" }.Contains(
                                                                                       Path
                                                                                           .GetFileNameWithoutExtension(filename))
-            )
-            {
+            ) {
                 loadedTheme.IsThemeBase = true;
             }
 

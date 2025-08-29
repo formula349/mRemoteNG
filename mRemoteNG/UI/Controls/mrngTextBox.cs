@@ -23,7 +23,10 @@ namespace mRemoteNG.UI.Controls
         {
             base.OnCreateControl();
             _themeManager = ThemeManager.getInstance();
-            if (!_themeManager.ActiveAndExtended) return;
+            if(!_themeManager.ActiveAndExtended) {
+                return;
+            }
+
             ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Foreground");
             BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor(ReadOnly
                                                                                ? "TextBox_Disabled_Background"
@@ -35,15 +38,11 @@ namespace mRemoteNG.UI.Controls
         {
             _themeManager = ThemeManager.getInstance();
             _themeManager = ThemeManager.getInstance();
-            if (_themeManager.ActiveAndExtended)
-            {
-                if (Enabled)
-                {
+            if(_themeManager.ActiveAndExtended) {
+                if(Enabled) {
                     ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Foreground");
                     BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Background");
-                }
-                else
-                {
+                } else {
                     BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Disabled_Background");
                 }
             }

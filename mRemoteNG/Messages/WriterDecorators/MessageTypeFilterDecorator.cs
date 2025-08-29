@@ -11,10 +11,13 @@ namespace mRemoteNG.Messages.WriterDecorators
 
         public MessageTypeFilterDecorator(IMessageTypeFilteringOptions filter, IMessageWriter decoratedWriter)
         {
-            if (filter == null)
+            if(filter == null) {
                 throw new ArgumentNullException(nameof(filter));
-            if (decoratedWriter == null)
+            }
+
+            if(decoratedWriter == null) {
                 throw new ArgumentNullException(nameof(decoratedWriter));
+            }
 
             _filter = filter;
             _decoratedWriter = decoratedWriter;
@@ -22,26 +25,38 @@ namespace mRemoteNG.Messages.WriterDecorators
 
         public void Write(IMessage message)
         {
-            if (WeShouldWrite(message))
+            if(WeShouldWrite(message)) {
                 _decoratedWriter.Write(message);
+            }
         }
 
         private bool WeShouldWrite(IMessage message)
         {
             // ReSharper disable once SwitchStatementMissingSomeCases
-            switch (message.Class)
-            {
+            switch(message.Class) {
                 case MessageClass.InformationMsg:
-                    if (_filter.AllowInfoMessages) return true;
+                    if(_filter.AllowInfoMessages) {
+                        return true;
+                    }
+
                     break;
                 case MessageClass.WarningMsg:
-                    if (_filter.AllowWarningMessages) return true;
+                    if(_filter.AllowWarningMessages) {
+                        return true;
+                    }
+
                     break;
                 case MessageClass.ErrorMsg:
-                    if (_filter.AllowErrorMessages) return true;
+                    if(_filter.AllowErrorMessages) {
+                        return true;
+                    }
+
                     break;
                 case MessageClass.DebugMsg:
-                    if (_filter.AllowDebugMessages) return true;
+                    if(_filter.AllowDebugMessages) {
+                        return true;
+                    }
+
                     break;
             }
 

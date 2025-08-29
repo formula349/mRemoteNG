@@ -40,14 +40,14 @@ namespace mRemoteNG.UI.TaskDialog
 
         //--------------------------------------------------------------------------------
         // Override this to make sure the control is invalidated (repainted) when 'Text' is changed
-        public override string Text
-        {
+        public override string Text {
             get => base.Text;
-            set
-            {
+            set {
                 base.Text = value;
-                if (m_autoHeight)
+                if(m_autoHeight) {
                     Height = GetBestHeight();
+                }
+
                 Invalidate();
             }
         }
@@ -61,13 +61,13 @@ namespace mRemoteNG.UI.TaskDialog
         [Browsable(true)]
         [Category("Behavior")]
         [DefaultValue(true)]
-        public bool AutoHeight
-        {
+        public bool AutoHeight {
             get => m_autoHeight;
-            set
-            {
+            set {
                 m_autoHeight = value;
-                if (m_autoHeight) Invalidate();
+                if(m_autoHeight) {
+                    Invalidate();
+                }
             }
         }
 
@@ -109,39 +109,45 @@ namespace mRemoteNG.UI.TaskDialog
         //--------------------------------------------------------------------------------
         string GetLargeText()
         {
-            string[] lines = Text.Split('\n');
+            var lines = Text.Split('\n');
             return lines[0];
         }
 
         string GetSmallText()
         {
-            if (Text.IndexOf('\n') < 0)
+            if(Text.IndexOf('\n') < 0) {
                 return "";
+            }
 
-            string s = Text;
-            string[] lines = s.Split('\n');
+            var s = Text;
+            var lines = s.Split('\n');
             s = "";
-            for (int i = 1; i < lines.Length; i++)
+            for(var i = 1; i < lines.Length; i++) {
                 s += lines[i] + "\n";
+            }
+
             return s.Trim('\n');
         }
 
         SizeF GetLargeTextSizeF()
         {
-            int x = LEFT_MARGIN + ARROW_WIDTH + 5;
+            var x = LEFT_MARGIN + ARROW_WIDTH + 5;
             SizeF mzSize = new(Width - x - LEFT_MARGIN, 5000.0F); // presume RIGHT_MARGIN = LEFT_MARGIN
-            Graphics g = Graphics.FromHwnd(Handle);
+            var g = Graphics.FromHwnd(Handle);
             SizeF textSize = g.MeasureString(GetLargeText(), Font, mzSize);
             return textSize;
         }
 
         SizeF GetSmallTextSizeF()
         {
-            string s = GetSmallText();
-            if (s == "") return new SizeF(0, 0);
-            int x = LEFT_MARGIN + ARROW_WIDTH + 8; // <- indent small text slightly more
+            var s = GetSmallText();
+            if(s == "") {
+                return new SizeF(0, 0);
+            }
+
+            var x = LEFT_MARGIN + ARROW_WIDTH + 8; // <- indent small text slightly more
             SizeF mzSize = new(Width - x - LEFT_MARGIN, 5000.0F); // presume RIGHT_MARGIN = LEFT_MARGIN
-            Graphics g = Graphics.FromHwnd(Handle);
+            var g = Graphics.FromHwnd(Handle);
             SizeF textSize = g.MeasureString(s, SmallFont, mzSize);
             return textSize;
         }
@@ -163,8 +169,7 @@ namespace mRemoteNG.UI.TaskDialog
         //--------------------------------------------------------------------------------
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (!_themeManager.ActiveAndExtended)
-            {
+            if(!_themeManager.ActiveAndExtended) {
                 base.OnPaint(e);
                 return;
             }
@@ -183,10 +188,8 @@ namespace mRemoteNG.UI.TaskDialog
             Color back;
             Color fore;
             Color border;
-            if (Enabled)
-            {
-                switch (m_State)
-                {
+            if(Enabled) {
+                switch(m_State) {
                     case eButtonState.MouseOver:
                         back = _themeManager.ActiveTheme.ExtendedPalette.getColor("Button_Hover_Background");
                         fore = _themeManager.ActiveTheme.ExtendedPalette.getColor("Button_Hover_Foreground");
@@ -203,28 +206,23 @@ namespace mRemoteNG.UI.TaskDialog
                         border = _themeManager.ActiveTheme.ExtendedPalette.getColor("Button_Border");
                         break;
                 }
-            }
-            else
-            {
+            } else {
                 back = _themeManager.ActiveTheme.ExtendedPalette.getColor("Button_Disabled_Background");
                 fore = _themeManager.ActiveTheme.ExtendedPalette.getColor("Button_Disabled_Foreground");
                 border = _themeManager.ActiveTheme.ExtendedPalette.getColor("Button_Disabled_Border");
             }
 
-            if (Enabled)
-            {
+            if(Enabled) {
                 e.Graphics.FillRectangle(new SolidBrush(back), newRect);
                 e.Graphics.DrawRectangle(new Pen(border, 1), newRect);
-            }
-            else
-            {
+            } else {
                 LinearGradientBrush brush = new(newRect, back, back, mode);
                 e.Graphics.FillRectangle(brush, newRect);
                 e.Graphics.DrawRectangle(new Pen(border, 1), newRect);
             }
 
-            string largetext = GetLargeText();
-            string smalltext = GetSmallText();
+            var largetext = GetLargeText();
+            var smalltext = GetSmallText();
 
             SizeF szL = GetLargeTextSizeF();
             //e.Graphics.DrawString(largetext, base.Font, new SolidBrush(text_color), new RectangleF(new PointF(LEFT_MARGIN + imgArrow1.Width + 5, TOP_MARGIN), szL));
@@ -233,8 +231,7 @@ namespace mRemoteNG.UI.TaskDialog
                                                 (int)szL.Height), fore,
                                   TextFormatFlags.Default);
 
-            if (smalltext != "")
-            {
+            if(smalltext != "") {
                 SizeF szS = GetSmallTextSizeF();
                 e.Graphics.DrawString(smalltext, SmallFont, new SolidBrush(fore),
                                       new
@@ -280,11 +277,9 @@ namespace mRemoteNG.UI.TaskDialog
         //--------------------------------------------------------------------------------
         protected override void OnSizeChanged(EventArgs e)
         {
-            if (m_autoHeight)
-            {
-                int h = GetBestHeight();
-                if (Height != h)
-                {
+            if(m_autoHeight) {
+                var h = GetBestHeight();
+                if(Height != h) {
                     Height = h;
                     return;
                 }

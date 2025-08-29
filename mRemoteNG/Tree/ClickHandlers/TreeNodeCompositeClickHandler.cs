@@ -13,10 +13,11 @@ namespace mRemoteNG.Tree.ClickHandlers
 
         public void Execute(ConnectionInfo clickedNode)
         {
-            if (clickedNode == null)
+            if(clickedNode == null) {
                 throw new ArgumentNullException(nameof(clickedNode));
-            foreach (ITreeNodeClickHandler<ConnectionInfo> handler in ClickHandlers)
-            {
+            }
+
+            foreach(ITreeNodeClickHandler<ConnectionInfo> handler in ClickHandlers) {
                 handler.Execute(clickedNode);
             }
         }

@@ -19,13 +19,15 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         public bool Filter(object modelObject)
         {
-            if (!(modelObject is ConnectionInfo objectAsConnectionInfo))
+            if(!(modelObject is ConnectionInfo objectAsConnectionInfo)) {
                 return false;
+            }
 
-            if (SpecialInclusionList.Contains(objectAsConnectionInfo))
+            if(SpecialInclusionList.Contains(objectAsConnectionInfo)) {
                 return true;
+            }
 
-            string filterTextLower = FilterText.ToLowerInvariant();
+            var filterTextLower = FilterText.ToLowerInvariant();
 
             return objectAsConnectionInfo.Name.ToLowerInvariant().Contains(filterTextLower) ||
                    objectAsConnectionInfo.Hostname.ToLowerInvariant().Contains(filterTextLower) ||

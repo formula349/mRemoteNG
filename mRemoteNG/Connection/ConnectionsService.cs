@@ -36,44 +36,37 @@ namespace mRemoteNG.Connection
         public string ConnectionFileName { get; private set; }
         public RemoteConnectionsSyncronizer RemoteConnectionsSyncronizer { get; set; }
         public DateTime LastSqlUpdate { get; set; }
-		public DateTime LastFileUpdate { get; set; }
+        public DateTime LastFileUpdate { get; set; }
 
         public ConnectionTreeModel ConnectionTreeModel { get; private set; }
 
         public void NewConnectionsFile(string filename)
         {
-            try
-            {
+            try {
                 filename.ThrowIfNullOrEmpty(nameof(filename));
                 ConnectionTreeModel newConnectionsModel = new();
-                newConnectionsModel.AddRootNode(new RootNodeInfo(RootNodeType.Connection));
+                newConnectionsModel.AddRootNode(new RootNodeInfo());
                 SaveConnections(newConnectionsModel, false, new SaveFilter(), filename, true);
                 LoadConnections(false, false, filename);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage(Language.CouldNotCreateNewConnectionsFile, ex);
             }
         }
 
         public ConnectionInfo CreateQuickConnect(string connectionString, ProtocolType protocol)
         {
-            try
-            {
-                UriBuilder uriBuilder = new()
-                {
+            try {
+                UriBuilder uriBuilder = new() {
                     Scheme = "dummyscheme"
                 };
 
-                if (connectionString.Contains("@"))
-                {
-                    string[] x = connectionString.Split('@');
+                if(connectionString.Contains("@")) {
+                    var x = connectionString.Split('@');
                     uriBuilder.UserName = x[0];
                     connectionString = x[1];
                 }
-                if (connectionString.Contains(":"))
-                {
-                    string[] x = connectionString.Split(':');
+                if(connectionString.Contains(":")) {
+                    var x = connectionString.Split(':');
                     connectionString = x[0];
                     uriBuilder.Port = Convert.ToInt32(x[1]);
                 }
@@ -91,24 +84,20 @@ namespace mRemoteNG.Connection
                 newConnectionInfo.Hostname = uriBuilder.Host;
                 newConnectionInfo.Username = uriBuilder.UserName;
 
-                if (uriBuilder.Port == -1)
-                {
+                if(uriBuilder.Port == -1) {
                     newConnectionInfo.SetDefaultPort();
-                }
-                else
-                {
+                } else {
                     newConnectionInfo.Port = uriBuilder.Port;
                 }
 
-                if (string.IsNullOrEmpty(newConnectionInfo.Panel))
+                if(string.IsNullOrEmpty(newConnectionInfo.Panel)) {
                     newConnectionInfo.Panel = Language.General;
+                }
 
                 newConnectionInfo.IsQuickConnect = true;
 
                 return newConnectionInfo;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage(Language.QuickConnectFailed, ex);
                 return null;
             }
@@ -124,7 +113,7 @@ namespace mRemoteNG.Connection
         public void LoadConnections(bool useDatabase, bool import, string connectionFileName)
         {
             ConnectionTreeModel oldConnectionTreeModel = ConnectionTreeModel;
-            bool oldIsUsingDatabaseValue = UsingDatabase;
+            var oldIsUsingDatabaseValue = UsingDatabase;
 
             IConnectionsLoader connectionLoader = useDatabase
                 ? (IConnectionsLoader)new SqlConnectionsLoader(_localConnectionPropertiesSerializer, _localConnectionPropertiesDataProvider)
@@ -132,11 +121,11 @@ namespace mRemoteNG.Connection
 
             ConnectionTreeModel newConnectionTreeModel = connectionLoader.Load();
 
-            if (useDatabase)
+            if(useDatabase) {
                 LastSqlUpdate = DateTime.Now.ToUniversalTime();
+            }
 
-            if (newConnectionTreeModel == null)
-            {
+            if(newConnectionTreeModel == null) {
                 DialogFactory.ShowLoadConnectionsFailedDialog(connectionFileName, "Decrypting connection file failed", IsConnectionsFileLoaded);
                 return;
             }
@@ -173,23 +162,24 @@ namespace mRemoteNG.Connection
         {
             _batchingSaves = false;
 
-            if (_saveAsyncRequested)
+            if(_saveAsyncRequested) {
                 SaveConnectionsAsync();
-            else if (_saveRequested)
+            } else if(_saveRequested) {
                 SaveConnections();
+            }
         }
 
-		/// <summary>
-		/// All calls to <see cref="SaveConnections()"/> or <see cref="SaveConnectionsAsync"/>
-		/// will be deferred until the returned <see cref="DisposableAction"/> is disposed.
-		/// Once disposed, this will immediately executes a single <see cref="SaveConnections()"/>
-		/// or <see cref="SaveConnectionsAsync"/> if one has been requested.
-		/// Place this call in a 'using' block to represent a batched saving context.
-		/// </summary>
-		/// <returns></returns>
-		public DisposableAction BatchedSavingContext()
+        /// <summary>
+        /// All calls to <see cref="SaveConnections()"/> or <see cref="SaveConnectionsAsync"/>
+        /// will be deferred until the returned <see cref="DisposableAction"/> is disposed.
+        /// Once disposed, this will immediately executes a single <see cref="SaveConnections()"/>
+        /// or <see cref="SaveConnectionsAsync"/> if one has been requested.
+        /// Place this call in a 'using' block to represent a batched saving context.
+        /// </summary>
+        /// <returns></returns>
+        public DisposableAction BatchedSavingContext()
         {
-			return new DisposableAction(BeginBatchingSaves, EndBatchingSaves);
+            return new DisposableAction(BeginBatchingSaves, EndBatchingSaves);
         }
 
         /// <summary>
@@ -216,24 +206,24 @@ namespace mRemoteNG.Connection
         /// </param>
         public void SaveConnections(ConnectionTreeModel connectionTreeModel, bool useDatabase, SaveFilter saveFilter, string connectionFileName, bool forceSave = false, string propertyNameTrigger = "")
         {
-            if (connectionTreeModel == null)
+            if(connectionTreeModel == null) {
                 return;
+            }
 
-            if (!forceSave && !IsConnectionsFileLoaded)
+            if(!forceSave && !IsConnectionsFileLoaded) {
                 return;
+            }
 
-            if (_batchingSaves)
-            {
+            if(_batchingSaves) {
                 _saveRequested = true;
                 return;
             }
 
-            try
-            {
+            try {
                 Runtime.MessageCollector.AddMessage(MessageClass.InformationMsg, "Saving connections...");
                 RemoteConnectionsSyncronizer?.Disable();
 
-                bool previouslyUsingDatabase = UsingDatabase;
+                var previouslyUsingDatabase = UsingDatabase;
 
                 ISaver<ConnectionTreeModel> saver = useDatabase
                     ? (ISaver<ConnectionTreeModel>)new SqlConnectionsSaver(saveFilter, _localConnectionPropertiesSerializer, _localConnectionPropertiesDataProvider)
@@ -241,20 +231,17 @@ namespace mRemoteNG.Connection
 
                 saver.Save(connectionTreeModel, propertyNameTrigger);
 
-                if (UsingDatabase)
+                if(UsingDatabase) {
                     LastSqlUpdate = DateTime.Now.ToUniversalTime();
+                }
 
                 UsingDatabase = useDatabase;
                 ConnectionFileName = connectionFileName;
                 RaiseConnectionsSavedEvent(connectionTreeModel, previouslyUsingDatabase, UsingDatabase, connectionFileName);
                 Runtime.MessageCollector.AddMessage(MessageClass.InformationMsg, "Successfully saved connections");
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector?.AddExceptionMessage(string.Format(Language.ConnectionsFileCouldNotSaveAs, connectionFileName), ex, logOnly: false);
-            }
-            finally
-            {
+            } finally {
                 RemoteConnectionsSyncronizer?.Enable();
             }
         }
@@ -268,16 +255,13 @@ namespace mRemoteNG.Connection
         /// </param>
         public void SaveConnectionsAsync(string propertyNameTrigger = "")
         {
-            if (_batchingSaves)
-            {
+            if(_batchingSaves) {
                 _saveAsyncRequested = true;
                 return;
             }
 
-            Thread t = new(() =>
-            {
-                lock (SaveLock)
-                {
+            Thread t = new(() => {
+                lock(SaveLock) {
                     SaveConnections(ConnectionTreeModel, UsingDatabase, new SaveFilter(), ConnectionFileName, propertyNameTrigger: propertyNameTrigger);
                 }
             });
@@ -295,12 +279,9 @@ namespace mRemoteNG.Connection
                 return GetDefaultStartupConnectionFileName();
             }
             */
-            if (Properties.OptionsConnectionsPage.Default.ConnectionFilePath != "")
-            {
+            if(Properties.OptionsConnectionsPage.Default.ConnectionFilePath != "") {
                 return Properties.OptionsConnectionsPage.Default.ConnectionFilePath;
-            }
-            else
-            {
+            } else {
                 return GetDefaultStartupConnectionFileName();
             }
         }
@@ -312,12 +293,9 @@ namespace mRemoteNG.Connection
 
         private void UpdateCustomConsPathSetting(string filename)
         {
-            if (filename == GetDefaultStartupConnectionFileName())
-            {
+            if(filename == GetDefaultStartupConnectionFileName()) {
                 Properties.OptionsBackupPage.Default.LoadConsFromCustomLocation = false;
-            }
-            else
-            {
+            } else {
                 Properties.OptionsBackupPage.Default.LoadConsFromCustomLocation = true;
                 Properties.OptionsBackupPage.Default.BackupLocation = filename;
             }
@@ -325,7 +303,7 @@ namespace mRemoteNG.Connection
 
         private string GetDefaultStartupConnectionFileNameNormalEdition()
         {
-            string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Application.ProductName, ConnectionsFileInfo.DefaultConnectionsFile);
+            var appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Application.ProductName, ConnectionsFileInfo.DefaultConnectionsFile);
             return File.Exists(appDataPath) ? appDataPath : GetDefaultStartupConnectionFileNamePortableEdition();
         }
 

@@ -21,27 +21,29 @@ using System.Runtime.Versioning;
 namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
 {
     [SupportedOSPlatform("windows")]
-    public class XmlConnectionsDeserializer(Func<Optional<SecureString>> authenticationRequestor = null) : IDeserializer<string, ConnectionTreeModel>
+    public class XmlConnectionsDeserializer(Func<Optional<SecureString>>? authenticationRequestor = null) : IDeserializer<string, ConnectionTreeModel?>
     {
         private XmlDocument _xmlDocument;
         private double _confVersion;
         private XmlConnectionsDecryptor _decryptor;
         private readonly string ConnectionFileName = "";
         private const double MaxSupportedConfVersion = 2.8;
-        private readonly RootNodeInfo _rootNodeInfo = new(RootNodeType.Connection);
+        private readonly RootNodeInfo _rootNodeInfo = new();
 
-        public Func<Optional<SecureString>> AuthenticationRequestor { get; set; } = authenticationRequestor;
+        public Func<Optional<SecureString>>? AuthenticationRequestor { get; set; } = authenticationRequestor;
 
-        public ConnectionTreeModel Deserialize(string xml)
+        public ConnectionTreeModel? Deserialize(string xml)
         {
             return Deserialize(xml, false);
         }
 
-        public ConnectionTreeModel Deserialize(string xml, bool import)
+        public ConnectionTreeModel? Deserialize(string xml, bool import)
         {
-            if (string.IsNullOrEmpty(xml)) return null;
-            try
-            {
+            if(string.IsNullOrEmpty(xml)) {
+                return null;
+            }
+
+            try {
                 LoadXmlConnectionData(xml);
                 ValidateConnectionFileVersion();
 
@@ -52,34 +54,29 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                 connectionTreeModel.AddRootNode(_rootNodeInfo);
 
 
-                if (_confVersion > 1.3)
-                {
-                    string protectedString = _xmlDocument.DocumentElement?.Attributes["Protected"]?.Value;
-                    if (!_decryptor.ConnectionsFileIsAuthentic(protectedString, _rootNodeInfo.PasswordString.ConvertToSecureString()))
-                    {
+                if(_confVersion > 1.3) {
+                    var protectedString = _xmlDocument.DocumentElement?.Attributes["Protected"]?.Value;
+                    if(!_decryptor.ConnectionsFileIsAuthentic(protectedString, _rootNodeInfo.PasswordString.ConvertToSecureString())) {
                         return null;
                     }
                 }
 
-                if (_confVersion >= 2.6)
-                {
-                    bool fullFileEncryptionValue = rootXmlElement.GetAttributeAsBool("FullFileEncryption");
-                    if (fullFileEncryptionValue)
-                    {
-                        string decryptedContent = _decryptor.Decrypt(rootXmlElement.InnerText);
+                if(_confVersion >= 2.6) {
+                    var fullFileEncryptionValue = rootXmlElement.GetAttributeAsBool("FullFileEncryption");
+                    if(fullFileEncryptionValue) {
+                        var decryptedContent = _decryptor.Decrypt(rootXmlElement.InnerText);
                         rootXmlElement.InnerXml = decryptedContent;
                     }
                 }
 
                 AddNodesFromXmlRecursive(_xmlDocument.DocumentElement, _rootNodeInfo);
 
-                if (!import)
+                if(!import) {
                     Runtime.ConnectionsService.IsConnectionsFileLoaded = true;
+                }
 
                 return connectionTreeModel;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.ConnectionsService.IsConnectionsFileLoaded = false;
                 Runtime.MessageCollector.AddExceptionStackTrace(Language.LoadFromXmlFailed, ex);
                 throw;
@@ -88,10 +85,9 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
 
         private void LoadXmlConnectionData(string connections)
         {
-            CreateDecryptor(new RootNodeInfo(RootNodeType.Connection));
+            CreateDecryptor(new RootNodeInfo());
             connections = _decryptor.LegacyFullFileDecrypt(connections);
-            if (connections != "")
-            {
+            if(connections != "") {
                 _xmlDocument = new XmlDocument();
                 _xmlDocument.LoadXml(connections);
             }
@@ -99,12 +95,16 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
 
         private void ValidateConnectionFileVersion()
         {
-            if (_xmlDocument.DocumentElement != null && _xmlDocument.DocumentElement.HasAttribute("ConfVersion"))
+            if(_xmlDocument.DocumentElement != null && _xmlDocument.DocumentElement.HasAttribute("ConfVersion")) {
                 _confVersion = Convert.ToDouble(_xmlDocument.DocumentElement.Attributes["ConfVersion"]?.Value.Replace(",", "."), CultureInfo.InvariantCulture);
-            else
+            } else {
                 Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, Language.OldConffile);
+            }
 
-            if (!(_confVersion > MaxSupportedConfVersion)) return;
+            if(!(_confVersion > MaxSupportedConfVersion)) {
+                return;
+            }
+
             ShowIncompatibleVersionDialogBox();
             throw new Exception($"Incompatible connection file format (file format version {_confVersion}).");
         }
@@ -112,34 +112,29 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
         private void ShowIncompatibleVersionDialogBox()
         {
             CTaskDialog.ShowTaskDialogBox(FrmMain.Default, Application.ProductName, "Incompatible connection file format", $"The format of this connection file is not supported. Please upgrade to a newer version of {Application.ProductName}.",
-                                          string .Format("{1}{0}File Format Version: {2}{0}Highest Supported Version: {3}", Environment.NewLine, ConnectionFileName, _confVersion, MaxSupportedConfVersion),
+                                          string.Format("{1}{0}File Format Version: {2}{0}Highest Supported Version: {3}", Environment.NewLine, ConnectionFileName, _confVersion, MaxSupportedConfVersion),
                                           "", "", "", "", ETaskDialogButtons.Ok, ESysIcons.Error, ESysIcons.Error);
         }
 
         private void InitializeRootNode(XmlElement connectionsRootElement)
         {
-            string rootNodeName = connectionsRootElement?.Attributes["Name"]?.Value.Trim();
+            var rootNodeName = connectionsRootElement?.Attributes["Name"]?.Value.Trim();
             _rootNodeInfo.Name = rootNodeName;
         }
 
         private void CreateDecryptor(RootNodeInfo rootNodeInfo, XmlElement connectionsRootElement = null)
         {
-            if (_confVersion >= 2.6)
-            {
+            if(_confVersion >= 2.6) {
                 BlockCipherEngines engine = connectionsRootElement.GetAttributeAsEnum<BlockCipherEngines>("EncryptionEngine");
                 BlockCipherModes mode = connectionsRootElement.GetAttributeAsEnum<BlockCipherModes>("BlockCipherMode");
-                int keyDerivationIterations = connectionsRootElement.GetAttributeAsInt("KdfIterations");
+                var keyDerivationIterations = connectionsRootElement.GetAttributeAsInt("KdfIterations");
 
-                _decryptor = new XmlConnectionsDecryptor(engine, mode, rootNodeInfo)
-                {
+                _decryptor = new XmlConnectionsDecryptor(engine, mode, rootNodeInfo) {
                     AuthenticationRequestor = AuthenticationRequestor,
                     KeyDerivationIterations = keyDerivationIterations
                 };
-            }
-            else
-            {
-                _decryptor = new XmlConnectionsDecryptor(_rootNodeInfo)
-                {
+            } else {
+                _decryptor = new XmlConnectionsDecryptor(_rootNodeInfo) {
                     AuthenticationRequestor = AuthenticationRequestor
                 };
             }
@@ -147,27 +142,30 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
 
         private void AddNodesFromXmlRecursive(XmlNode parentXmlNode, ContainerInfo parentContainer)
         {
-            try
-            {
-                if (!parentXmlNode.HasChildNodes) return;
-                foreach (XmlNode xmlNode in parentXmlNode.ChildNodes)
-                {
+            try {
+                if(!parentXmlNode.HasChildNodes) {
+                    return;
+                }
+
+                foreach(XmlNode xmlNode in parentXmlNode.ChildNodes) {
                     TreeNodeType nodeType = xmlNode.GetAttributeAsEnum("Type", TreeNodeType.Connection);
 
                     // ReSharper disable once SwitchStatementMissingSomeCases
-                    switch (nodeType)
-                    {
+                    switch(nodeType) {
                         case TreeNodeType.Connection:
-                            ConnectionInfo connectionInfo = GetConnectionInfoFromXml(xmlNode);
-                            parentContainer.AddChild(connectionInfo);
+                            var connectionInfo = GetConnectionInfoFromXml(xmlNode);
+                            if(connectionInfo != null) {
+                                parentContainer.AddChild(connectionInfo);
+                            }
                             break;
                         case TreeNodeType.Container:
                             ContainerInfo containerInfo = new();
 
-                            if (_confVersion >= 0.9)
+                            if(_confVersion >= 0.9) {
                                 containerInfo.CopyFrom(GetConnectionInfoFromXml(xmlNode));
-                            if (_confVersion >= 0.8)
-                            {
+                            }
+
+                            if(_confVersion >= 0.8) {
                                 containerInfo.IsExpanded = xmlNode.GetAttributeAsBool("Expanded");
                             }
 
@@ -176,28 +174,27 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                             break;
                     }
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace(Language.AddNodeFromXmlFailed, ex);
                 throw;
             }
         }
 
-        private ConnectionInfo GetConnectionInfoFromXml(XmlNode xmlnode)
+        private ConnectionInfo? GetConnectionInfoFromXml(XmlNode xmlnode)
         {
-            if (xmlnode?.Attributes == null)
+            if(xmlnode?.Attributes == null) {
                 return null;
+            }
 
-            string connectionId = xmlnode.GetAttributeAsString("Id");
-            if (string.IsNullOrWhiteSpace(connectionId))
+            var connectionId = xmlnode.GetAttributeAsString("Id");
+            if(string.IsNullOrWhiteSpace(connectionId)) {
                 connectionId = Guid.NewGuid().ToString();
+            }
+
             ConnectionInfo connectionInfo = new(connectionId);
 
-            try
-            {
-                if (_confVersion >= 0.2)
-                {
+            try {
+                if(_confVersion >= 0.2) {
                     connectionInfo.Name = xmlnode.GetAttributeAsString("Name");
                     connectionInfo.Description = xmlnode.GetAttributeAsString("Descr");
                     connectionInfo.Hostname = xmlnode.GetAttributeAsString("Hostname");
@@ -205,14 +202,14 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     connectionInfo.DisplayThemes = xmlnode.GetAttributeAsBool("DisplayThemes");
                     connectionInfo.CacheBitmaps = xmlnode.GetAttributeAsBool("CacheBitmaps");
 
-                    if (_confVersion < 1.1) //1.0 - 0.1
+                    if(_confVersion < 1.1) //1.0 - 0.1
                     {
                         connectionInfo.Resolution = xmlnode.GetAttributeAsBool("Fullscreen")
                             ? RDPResolutions.Fullscreen
                             : RDPResolutions.FitToWindow;
                     }
 
-                    if (!Runtime.UseCredentialManager || _confVersion <= 2.6) // 0.2 - 2.6
+                    if(!Runtime.UseCredentialManager || _confVersion <= 2.6) // 0.2 - 2.6
                     {
                         connectionInfo.Username = xmlnode.GetAttributeAsString("Username");
                         connectionInfo.Password = _decryptor.Decrypt(xmlnode.GetAttributeAsString("Password"));
@@ -225,42 +222,16 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                 connectionInfo.Port = xmlnode.GetAttributeAsInt("RDPPort");
                 connectionInfo.UseConsoleSession = xmlnode.GetAttributeAsBool("ConnectToConsole");
 
-                if (_confVersion >= 0.5)
-                {
-                    connectionInfo.RedirectPrinters = xmlnode.GetAttributeAsBool("RedirectPrinters");
-                    connectionInfo.RedirectPorts = xmlnode.GetAttributeAsBool("RedirectPorts");
-                    connectionInfo.RedirectSmartCards = xmlnode.GetAttributeAsBool("RedirectSmartCards");
-                }
-                else
-                {
-                    connectionInfo.RedirectDiskDrives = RDPDiskDrives.None;
-                    connectionInfo.RedirectPrinters = false;
-                    connectionInfo.RedirectPorts = false;
-                    connectionInfo.RedirectSmartCards = false;
-                }
-
-                if (_confVersion >= 0.7)
-                {
+                if(_confVersion >= 0.7) {
                     connectionInfo.Protocol = xmlnode.GetAttributeAsEnum<ProtocolType>("Protocol");
                     connectionInfo.Port = xmlnode.GetAttributeAsInt("Port");
                 }
 
-                if (_confVersion >= 1.0)
-                {
-                    connectionInfo.RedirectKeys = xmlnode.GetAttributeAsBool("RedirectKeys");
-                }
-
-                if (_confVersion >= 1.3)
-                {
+                if(_confVersion >= 1.3) {
                     connectionInfo.Colors = xmlnode.GetAttributeAsEnum<RDPColors>("Colors");
                     connectionInfo.Resolution = xmlnode.GetAttributeAsEnum<RDPResolutions>("Resolution");
-                    connectionInfo.RedirectSound = xmlnode.GetAttributeAsEnum<RDPSounds>("RedirectSound");
-                    connectionInfo.RedirectAudioCapture = xmlnode.GetAttributeAsBool("RedirectAudioCapture");
-                }
-                else
-                {
-                    connectionInfo.Colors = xmlnode.GetAttributeAsInt("Colors") switch
-                    {
+                } else {
+                    connectionInfo.Colors = xmlnode.GetAttributeAsInt("Colors") switch {
                         0 => RDPColors.Colors256,
                         1 => RDPColors.Colors16Bit,
                         2 => RDPColors.Colors24Bit,
@@ -268,12 +239,9 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                         // ReSharper disable once RedundantCaseLabel
                         _ => RDPColors.Colors15Bit,
                     };
-                    connectionInfo.RedirectSound = xmlnode.GetAttributeAsEnum<RDPSounds>("RedirectSound");
-                    connectionInfo.RedirectAudioCapture = xmlnode.GetAttributeAsBool("RedirectAudioCapture");
                 }
 
-                if (_confVersion >= 1.3)
-                {
+                if(_confVersion >= 1.3) {
                     connectionInfo.Inheritance.CacheBitmaps = xmlnode.GetAttributeAsBool("InheritCacheBitmaps");
                     connectionInfo.Inheritance.Colors = xmlnode.GetAttributeAsBool("InheritColors");
                     connectionInfo.Inheritance.Description = xmlnode.GetAttributeAsBool("InheritDescription");
@@ -283,18 +251,10 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     connectionInfo.Inheritance.Panel = xmlnode.GetAttributeAsBool("InheritPanel");
                     connectionInfo.Inheritance.Port = xmlnode.GetAttributeAsBool("InheritPort");
                     connectionInfo.Inheritance.Protocol = xmlnode.GetAttributeAsBool("InheritProtocol");
-                    connectionInfo.Inheritance.PuttySession = xmlnode.GetAttributeAsBool("InheritPuttySession");
-                    connectionInfo.Inheritance.RedirectDiskDrives = xmlnode.GetAttributeAsBool("InheritRedirectDiskDrives");
-                    connectionInfo.Inheritance.RedirectKeys = xmlnode.GetAttributeAsBool("InheritRedirectKeys");
-                    connectionInfo.Inheritance.RedirectPorts = xmlnode.GetAttributeAsBool("InheritRedirectPorts");
-                    connectionInfo.Inheritance.RedirectPrinters = xmlnode.GetAttributeAsBool("InheritRedirectPrinters");
-                    connectionInfo.Inheritance.RedirectSmartCards = xmlnode.GetAttributeAsBool("InheritRedirectSmartCards");
-                    connectionInfo.Inheritance.RedirectSound = xmlnode.GetAttributeAsBool("InheritRedirectSound");
-                    connectionInfo.Inheritance.RedirectAudioCapture = xmlnode.GetAttributeAsBool("RedirectAudioCapture");
                     connectionInfo.Inheritance.Resolution = xmlnode.GetAttributeAsBool("InheritResolution");
                     connectionInfo.Inheritance.UseConsoleSession = xmlnode.GetAttributeAsBool("InheritUseConsoleSession");
 
-                    if (!Runtime.UseCredentialManager || _confVersion <= 2.6) // 1.3 - 2.6
+                    if(!Runtime.UseCredentialManager || _confVersion <= 2.6) // 1.3 - 2.6
                     {
                         connectionInfo.Inheritance.Domain = xmlnode.GetAttributeAsBool("InheritDomain");
                         connectionInfo.Inheritance.Password = xmlnode.GetAttributeAsBool("InheritPassword");
@@ -303,56 +263,35 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
 
                     connectionInfo.Icon = xmlnode.GetAttributeAsString("Icon");
                     connectionInfo.Panel = xmlnode.GetAttributeAsString("Panel");
-                }
-                else
-                {
-                    if (xmlnode.GetAttributeAsBool("Inherit"))
+                } else {
+                    if(xmlnode.GetAttributeAsBool("Inherit")) {
                         connectionInfo.Inheritance.TurnOnInheritanceCompletely();
+                    }
+
                     connectionInfo.Icon = xmlnode.GetAttributeAsString("Icon").Replace(".ico", "");
                     connectionInfo.Panel = Language.General;
                 }
 
-                if (_confVersion >= 1.5)
-                {
+                if(_confVersion >= 1.5) {
                     connectionInfo.PleaseConnect = xmlnode.GetAttributeAsBool("Connected");
                 }
 
-                if (_confVersion >= 1.7)
-                {
-                    connectionInfo.Inheritance.VNCCompression = xmlnode.GetAttributeAsBool("InheritVNCCompression");
-                    connectionInfo.Inheritance.VNCEncoding = xmlnode.GetAttributeAsBool("InheritVNCEncoding");
-                    connectionInfo.Inheritance.VNCAuthMode = xmlnode.GetAttributeAsBool("InheritVNCAuthMode");
-                    connectionInfo.Inheritance.VNCProxyType = xmlnode.GetAttributeAsBool("InheritVNCProxyType");
-                    connectionInfo.Inheritance.VNCProxyIP = xmlnode.GetAttributeAsBool("InheritVNCProxyIP");
-                    connectionInfo.Inheritance.VNCProxyPort = xmlnode.GetAttributeAsBool("InheritVNCProxyPort");
-                    connectionInfo.Inheritance.VNCProxyUsername = xmlnode.GetAttributeAsBool("InheritVNCProxyUsername");
-                    connectionInfo.Inheritance.VNCProxyPassword = xmlnode.GetAttributeAsBool("InheritVNCProxyPassword");
-                    connectionInfo.Inheritance.VNCColors = xmlnode.GetAttributeAsBool("InheritVNCColors");
-                    connectionInfo.Inheritance.VNCSmartSizeMode = xmlnode.GetAttributeAsBool("InheritVNCSmartSizeMode");
-                    connectionInfo.Inheritance.VNCViewOnly = xmlnode.GetAttributeAsBool("InheritVNCViewOnly");
-                }
-
-                if (_confVersion >= 1.8)
-                {
+                if(_confVersion >= 1.8) {
                     connectionInfo.RDPAuthenticationLevel = xmlnode.GetAttributeAsEnum<AuthenticationLevel>("RDPAuthenticationLevel");
                     connectionInfo.Inheritance.RDPAuthenticationLevel = xmlnode.GetAttributeAsBool("InheritRDPAuthenticationLevel");
                 }
 
-                if (_confVersion >= 1.9)
-                {
+                if(_confVersion >= 1.9) {
                     connectionInfo.MacAddress = xmlnode.GetAttributeAsString("MacAddress");
-                    connectionInfo.Inheritance.RenderingEngine = xmlnode.GetAttributeAsBool("InheritRenderingEngine");
                     connectionInfo.Inheritance.MacAddress = xmlnode.GetAttributeAsBool("InheritMacAddress");
                 }
 
-                if (_confVersion >= 2.0)
-                {
+                if(_confVersion >= 2.0) {
                     connectionInfo.UserField = xmlnode.GetAttributeAsString("UserField");
                     connectionInfo.Inheritance.UserField = xmlnode.GetAttributeAsBool("InheritUserField");
                 }
 
-                if (_confVersion >= 2.2)
-                {
+                if(_confVersion >= 2.2) {
                     // Get settings
                     connectionInfo.RDGatewayUsageMethod = xmlnode.GetAttributeAsEnum<RDGatewayUsageMethod>("RDGatewayUsageMethod");
                     connectionInfo.RDGatewayHostname = xmlnode.GetAttributeAsString("RDGatewayHostname");
@@ -370,8 +309,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     connectionInfo.Inheritance.RDGatewayDomain = xmlnode.GetAttributeAsBool("InheritRDGatewayDomain");
                 }
 
-                if (_confVersion >= 2.3)
-                {
+                if(_confVersion >= 2.3) {
                     // Get settings
                     connectionInfo.EnableFontSmoothing = xmlnode.GetAttributeAsBool("EnableFontSmoothing");
                     connectionInfo.EnableDesktopComposition = xmlnode.GetAttributeAsBool("EnableDesktopComposition");
@@ -381,35 +319,27 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     connectionInfo.Inheritance.EnableDesktopComposition = xmlnode.GetAttributeAsBool("InheritEnableDesktopComposition");
                 }
 
-                if (_confVersion >= 2.4)
-                {
+                if(_confVersion >= 2.4) {
                     connectionInfo.UseCredSsp = xmlnode.GetAttributeAsBool("UseCredSsp");
                     connectionInfo.Inheritance.UseCredSsp = xmlnode.GetAttributeAsBool("InheritUseCredSsp");
                 }
 
-                if (_confVersion >= 2.5)
-                {
+                if(_confVersion >= 2.5) {
                     connectionInfo.LoadBalanceInfo = xmlnode.GetAttributeAsString("LoadBalanceInfo");
                     connectionInfo.AutomaticResize = xmlnode.GetAttributeAsBool("AutomaticResize");
                     connectionInfo.Inheritance.LoadBalanceInfo = xmlnode.GetAttributeAsBool("InheritLoadBalanceInfo");
                     connectionInfo.Inheritance.AutomaticResize = xmlnode.GetAttributeAsBool("InheritAutomaticResize");
                 }
 
-                if (_confVersion >= 2.6)
-                {
-                    connectionInfo.SoundQuality = xmlnode.GetAttributeAsEnum<RDPSoundQuality>("SoundQuality");
-                    connectionInfo.Inheritance.SoundQuality = xmlnode.GetAttributeAsBool("InheritSoundQuality");
+                if(_confVersion >= 2.6) {
                     connectionInfo.RDPMinutesToIdleTimeout = xmlnode.GetAttributeAsInt("RDPMinutesToIdleTimeout");
                     connectionInfo.Inheritance.RDPMinutesToIdleTimeout = xmlnode.GetAttributeAsBool("InheritRDPMinutesToIdleTimeout");
                     connectionInfo.RDPAlertIdleTimeout = xmlnode.GetAttributeAsBool("RDPAlertIdleTimeout");
                     connectionInfo.Inheritance.RDPAlertIdleTimeout = xmlnode.GetAttributeAsBool("InheritRDPAlertIdleTimeout");
                 }
 
-                if (_confVersion >= 2.7)
-                {
-                    connectionInfo.RedirectClipboard = xmlnode.GetAttributeAsBool("RedirectClipboard");
+                if(_confVersion >= 2.7) {
                     connectionInfo.Favorite = xmlnode.GetAttributeAsBool("Favorite");
-                    connectionInfo.UseVmId = xmlnode.GetAttributeAsBool("UseVmId");
                     connectionInfo.UseEnhancedMode = xmlnode.GetAttributeAsBool("UseEnhancedMode");
                     connectionInfo.RdpVersion = xmlnode.GetAttributeAsEnum("RdpVersion", RdpVersion.Highest);
                     connectionInfo.RDPStartProgram = xmlnode.GetAttributeAsString("StartProgram");
@@ -420,15 +350,9 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     connectionInfo.DisableCursorBlinking = xmlnode.GetAttributeAsBool("DisableCursorBlinking");
                     connectionInfo.RDPStartProgram = xmlnode.GetAttributeAsString("StartProgram");
                     connectionInfo.RDPStartProgramWorkDir = xmlnode.GetAttributeAsString("StartProgramWorkDir");
-                    connectionInfo.Inheritance.RedirectClipboard = xmlnode.GetAttributeAsBool("InheritRedirectClipboard");
                     connectionInfo.Inheritance.Favorite = xmlnode.GetAttributeAsBool("InheritFavorite");
                     connectionInfo.Inheritance.RdpVersion = xmlnode.GetAttributeAsBool("InheritRdpVersion");
-                    connectionInfo.Inheritance.UseVmId = xmlnode.GetAttributeAsBool("InheritUseVmId");
-                    connectionInfo.Inheritance.VmId = xmlnode.GetAttributeAsBool("InheritVmId");
-                    connectionInfo.Inheritance.UseEnhancedMode = xmlnode.GetAttributeAsBool("InheritUseEnhancedMode");
-                    connectionInfo.Inheritance.SSHTunnelConnectionName = xmlnode.GetAttributeAsBool("InheritSSHTunnelConnectionName");
                     connectionInfo.Inheritance.OpeningCommand = xmlnode.GetAttributeAsBool("InheritOpeningCommand");
-                    connectionInfo.Inheritance.SSHOptions = xmlnode.GetAttributeAsBool("InheritSSHOptions");
                     connectionInfo.Inheritance.DisableFullWindowDrag = xmlnode.GetAttributeAsBool("InheritDisableFullWindowDrag");
                     connectionInfo.Inheritance.DisableMenuAnimations = xmlnode.GetAttributeAsBool("InheritDisableMenuAnimations");
                     connectionInfo.Inheritance.DisableCursorShadow = xmlnode.GetAttributeAsBool("InheritDisableCursorShadow");
@@ -446,26 +370,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                     connectionInfo.Inheritance.RDGatewayExternalCredentialProvider = xmlnode.GetAttributeAsBool("InheritRDGatewayExternalCredentialProvider");
                     connectionInfo.Inheritance.RDGatewayUserViaAPI = xmlnode.GetAttributeAsBool("InheritRDGatewayUserViaAPI");
                 }
-
-                switch (_confVersion)
-                {
-                    case >= 2.8:
-                        connectionInfo.RedirectDiskDrives = xmlnode.GetAttributeAsEnum<RDPDiskDrives>("RedirectDiskDrives");
-                        connectionInfo.RedirectDiskDrivesCustom = xmlnode.GetAttributeAsString("RedirectDiskDrivesCustom");
-                        connectionInfo.Inheritance.RedirectDiskDrivesCustom = xmlnode.GetAttributeAsBool("InheritRedirectDiskDrivesCustom");
-                        break;
-
-                    case >= 0.5:
-                    {
-                        // used to be boolean
-                        bool tmpRedirect = xmlnode.GetAttributeAsBool("RedirectDiskDrives");
-                        connectionInfo.RedirectDiskDrives = tmpRedirect ? RDPDiskDrives.Local : RDPDiskDrives.None;
-                        break;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, string.Format(Language.GetConnectionInfoFromXmlFailed, connectionInfo.Name, ConnectionFileName, ex.Message));
             }
 

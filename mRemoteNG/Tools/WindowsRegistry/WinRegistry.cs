@@ -36,10 +36,11 @@ namespace mRemoteNG.Tools.WindowsRegistry
             ThrowIfPathInvalid(Path);
 
             using var key = RegistryKey.OpenBaseKey(Hive, RegistryView.Default).OpenSubKey(Path);
-            if (key != null)
+            if(key != null) {
                 return key.GetSubKeyNames();
-            else
+            } else {
                 return Array.Empty<string>();
+            }
         }
 
         #endregion
@@ -60,12 +61,14 @@ namespace mRemoteNG.Tools.WindowsRegistry
             ThrowIfPathInvalid(Path);
 
             using var key = RegistryKey.OpenBaseKey(Hive, RegistryView.Default).OpenSubKey(Path);
-            if (key == null)
+            if(key == null) {
                 return null;
+            }
 
             // Ensure name is null when null or empty to get defaults value
-            if (string.IsNullOrEmpty(Name))
+            if(string.IsNullOrEmpty(Name)) {
                 Name = null;
+            }
 
             return key.GetValue(Name)?.ToString();
         }
@@ -91,7 +94,7 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>The value data as string, or the specified default value if the value is not found.</returns>
         public string GetStringValue(RegistryHive Hive, string Path, string Name, string DefaultValue = null)
         {
-            string value = GetValue(Hive, Path, Name);
+            var value = GetValue(Hive, Path, Name);
             return value ?? DefaultValue;
         }
 
@@ -105,14 +108,16 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>The value data as bool, parsed from its REG_SZ or REG_DWORD representation if possible, or the specified default value if the value is not found or cannot be parsed.</returns>
         public bool GetBoolValue(RegistryHive Hive, string Path, string Name, bool DefaultValue = false)
         {
-            string value = GetValue(Hive, Path, Name);
+            var value = GetValue(Hive, Path, Name);
 
-            if (!string.IsNullOrEmpty(value))
-            {
-                if (int.TryParse(value, out int intValue))
+            if(!string.IsNullOrEmpty(value)) {
+                if(int.TryParse(value, out var intValue)) {
                     return intValue == 1;
-                if (bool.TryParse(value, out bool boolValue))
+                }
+
+                if(bool.TryParse(value, out var boolValue)) {
                     return boolValue;
+                }
             }
 
             return DefaultValue;
@@ -128,10 +133,11 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>The value data as integer, parsed from its REG_DWORD representation if possible, or the specified default value if the value is not found or cannot be parsed.</returns>
         public int GetIntegerValue(RegistryHive Hive, string Path, string Name, int DefaultValue = 0)
         {
-            string value = GetValue(Hive, Path, Name);
+            var value = GetValue(Hive, Path, Name);
 
-            if (int.TryParse(value, out int intValue))
+            if(int.TryParse(value, out var intValue)) {
                 return intValue;
+            }
 
             return DefaultValue;
         }
@@ -163,8 +169,9 @@ namespace mRemoteNG.Tools.WindowsRegistry
         public List<WinRegistryEntry<string>> GetEntries(RegistryHive hive, string path)
         {
             using var key = RegistryKey.OpenBaseKey(hive, RegistryView.Default).OpenSubKey(path);
-            if (key == null)
+            if(key == null) {
                 return new List<WinRegistryEntry<string>>(); // Return an empty list when no key is found
+            }
 
             return key.GetValueNames()
                 .Select(name => WinRegistryEntry<string>.New(hive, path, name)
@@ -181,14 +188,11 @@ namespace mRemoteNG.Tools.WindowsRegistry
         public List<WinRegistryEntry<string>> GetEntriesRecursive(RegistryHive hive, string path)
         {
             List<WinRegistryEntry<string>> list = new();
-            using (var baseKey = RegistryKey.OpenBaseKey(hive, RegistryView.Default))
-            using (var key = baseKey.OpenSubKey(path))
-            {
-                if (key != null)
-                {
-                    foreach (string subPathName in key.GetSubKeyNames())
-                    {
-                        string subKey = $"{path}\\{subPathName}";
+            using(var baseKey = RegistryKey.OpenBaseKey(hive, RegistryView.Default))
+            using(var key = baseKey.OpenSubKey(path)) {
+                if(key != null) {
+                    foreach(var subPathName in key.GetSubKeyNames()) {
+                        var subKey = $"{path}\\{subPathName}";
                         list.AddRange(GetEntriesRecursive(hive, subKey));
                     }
                 }
@@ -215,20 +219,17 @@ namespace mRemoteNG.Tools.WindowsRegistry
             ThrowIfHiveInvalid(Hive);
             ThrowIfPathInvalid(Path);
 
-            string name = string.IsNullOrEmpty(Name) ? null : Name;
+            var name = string.IsNullOrEmpty(Name) ? null : Name;
             RegistryValueKind valueKind = string.IsNullOrEmpty(Name) ? RegistryValueKind.String : ValueKind;
 
             ThrowIfValueKindInvalid(valueKind);
 
-            try
-            {
-                using RegistryKey baseKey = RegistryKey.OpenBaseKey(Hive, RegistryView.Default);
+            try {
+                using var baseKey = RegistryKey.OpenBaseKey(Hive, RegistryView.Default);
                 using RegistryKey registryKey = baseKey.CreateSubKey(Path, true);
 
                 registryKey.SetValue(name, Value, valueKind);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 throw new InvalidOperationException("Error writing to the Windows Registry.", ex);
             }
         }
@@ -258,13 +259,10 @@ namespace mRemoteNG.Tools.WindowsRegistry
             ThrowIfHiveInvalid(Hive);
             ThrowIfPathInvalid(Path);
 
-            try
-            {
-                using RegistryKey baseKey = RegistryKey.OpenBaseKey(Hive, RegistryView.Default);
+            try {
+                using var baseKey = RegistryKey.OpenBaseKey(Hive, RegistryView.Default);
                 baseKey.CreateSubKey(Path);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 throw new InvalidOperationException("Error creating the Windows Registry key.", ex);
             }
         }
@@ -287,22 +285,15 @@ namespace mRemoteNG.Tools.WindowsRegistry
             ThrowIfHiveInvalid(Hive);
             ThrowIfPathInvalid(Path);
             ThrowIfNameInvalid(Name);
-            try
-            {
-                using RegistryKey baseKey = RegistryKey.OpenBaseKey(Hive, RegistryView.Default);
+            try {
+                using var baseKey = RegistryKey.OpenBaseKey(Hive, RegistryView.Default);
                 using RegistryKey key = baseKey.OpenSubKey(Path, true);
                 key?.DeleteValue(Name, true);
-            }
-            catch (SecurityException ex)
-            {
+            } catch(SecurityException ex) {
                 throw new SecurityException("Insufficient permissions to delete the registry key or value.", ex);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
+            } catch(UnauthorizedAccessException ex) {
                 throw new UnauthorizedAccessException("Insufficient permissions to delete the registry key or value due to security restrictions.", ex);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 throw new Exception("An error occurred while deleting the registry key or value.", ex);
             }
         }
@@ -319,21 +310,14 @@ namespace mRemoteNG.Tools.WindowsRegistry
         {
             ThrowIfHiveInvalid(Hive);
             ThrowIfPathInvalid(Path);
-            try
-            {
-                using RegistryKey baseKey = RegistryKey.OpenBaseKey(Hive, RegistryView.Default);
+            try {
+                using var baseKey = RegistryKey.OpenBaseKey(Hive, RegistryView.Default);
                 baseKey?.DeleteSubKeyTree(Path, true);
-            }
-            catch (SecurityException ex)
-            {
+            } catch(SecurityException ex) {
                 throw new SecurityException("Insufficient permissions to delete the registry key or value.", ex);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
+            } catch(UnauthorizedAccessException ex) {
                 throw new UnauthorizedAccessException("Insufficient permissions to delete the registry key or value due to security restrictions.", ex);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 throw new Exception("An error occurred while deleting the registry key or value.", ex);
             }
         }
@@ -355,11 +339,11 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <exception cref="ArgumentException">Thrown if the provided string does not match a valid Registry Hive.</exception>
         public RegistryHive ConvertStringToRegistryHive(string HiveString)
         {
-            if (string.IsNullOrEmpty(HiveString))
+            if(string.IsNullOrEmpty(HiveString)) {
                 throw new ArgumentNullException(nameof(HiveString), "The registry hive string cannot be null or empty. Please provide a valid registry hive string.");
+            }
 
-            return HiveString.ToLower() switch
-            {
+            return HiveString.ToLower() switch {
                 "hkcr" or "hkey_classes_root" or "classesroot" => RegistryHive.ClassesRoot,
                 "hkcu" or "hkey_current_user" or "currentuser" => RegistryHive.CurrentUser,
                 "hklm" or "hkey_local_machine" or "localmachine" => RegistryHive.LocalMachine,
@@ -377,11 +361,11 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <exception cref="ArgumentException">Thrown if the provided string does not match a valid RegistryValueKind.</exception>
         public RegistryValueKind ConvertStringToRegistryValueKind(string ValueType)
         {
-            if (string.IsNullOrEmpty(ValueType))
+            if(string.IsNullOrEmpty(ValueType)) {
                 throw new ArgumentNullException(nameof(ValueType), "The registry value type string cannot be null or empty. Please provide a valid registry value type string.");
+            }
 
-            return ValueType.ToLower() switch
-            {
+            return ValueType.ToLower() switch {
                 "string" or "reg_sz" => RegistryValueKind.String,
                 "dword" or "reg_dword" => RegistryValueKind.DWord,
                 "binary" or "reg_binary" => RegistryValueKind.Binary,
@@ -400,11 +384,11 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>The corresponding RegistryValueKind.</returns>
         public RegistryValueKind ConvertTypeToRegistryValueKind(Type ValueType)
         {
-            if (ValueType == null)
+            if(ValueType == null) {
                 throw new ArgumentNullException(nameof(ValueType), "The value type argument cannot be null.");
+            }
 
-            return Type.GetTypeCode(ValueType) switch
-            {
+            return Type.GetTypeCode(ValueType) switch {
                 TypeCode.String => RegistryValueKind.String,
                 TypeCode.Int32 => RegistryValueKind.DWord,
                 TypeCode.Int64 => RegistryValueKind.QWord,
@@ -428,8 +412,7 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>The .NET Type that corresponds to the given RegistryValueKind.</returns>
         public Type ConvertRegistryValueKindToType(RegistryValueKind ValueKind)
         {
-            return ValueKind switch
-            {
+            return ValueKind switch {
                 RegistryValueKind.String or RegistryValueKind.ExpandString => typeof(string),
                 RegistryValueKind.DWord => typeof(int),
                 RegistryValueKind.QWord => typeof(long),
@@ -450,8 +433,9 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <exception cref="ArgumentException">Thrown when an unknown or unsupported RegistryHive value is provided.</exception>
         private static void ThrowIfHiveInvalid(RegistryHive Hive)
         {
-            if (!Enum.IsDefined(typeof(RegistryHive), Hive) || Hive == RegistryHive.CurrentConfig || Hive == 0)
+            if(!Enum.IsDefined(Hive) || Hive == RegistryHive.CurrentConfig || Hive == 0) {
                 throw new ArgumentException("Invalid parameter: Unknown or unsupported RegistryHive value.", nameof(Hive));
+            }
         }
 
         /// <summary>
@@ -461,8 +445,9 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>The validated parameter path.</returns>
         private static void ThrowIfPathInvalid(string Path)
         {
-            if (string.IsNullOrWhiteSpace(Path))
+            if(string.IsNullOrWhiteSpace(Path)) {
                 throw new ArgumentException("Invalid parameter: Path cannot be null, empty, or consist only of whitespace characters.", nameof(Path));
+            }
         }
 
         /// <summary>
@@ -471,8 +456,9 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <param name="name">The name to validate.</param>
         private static void ThrowIfNameInvalid(string Name)
         {
-            if (Name == null)
+            if(Name == null) {
                 throw new ArgumentNullException(nameof(Name), "Invalid parameter: Name cannot be null.");
+            }
         }
 
         /// <summary>
@@ -482,8 +468,9 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <exception cref="InvalidOperationException">Thrown when the RegistryValueKind is Unknown.</exception>
         private static void ThrowIfValueKindInvalid(RegistryValueKind ValueKind)
         {
-            if (!Enum.IsDefined(typeof(RegistryValueKind), ValueKind) || ValueKind == RegistryValueKind.Unknown || ValueKind == RegistryValueKind.None)
+            if(!Enum.IsDefined(ValueKind) || ValueKind == RegistryValueKind.Unknown || ValueKind == RegistryValueKind.None) {
                 throw new ArgumentException("Invalid parameter: Unknown or unsupported RegistryValueKind value.", nameof(ValueKind));
+            }
         }
 
         #endregion

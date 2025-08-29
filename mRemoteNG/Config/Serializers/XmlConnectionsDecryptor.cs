@@ -18,8 +18,7 @@ namespace mRemoteNG.Config.Serializers
 
         public Func<Optional<SecureString>> AuthenticationRequestor { get; set; }
 
-        public int KeyDerivationIterations
-        {
+        public int KeyDerivationIterations {
             get { return _cryptographyProvider.KeyDerivationIterations; }
             set { _cryptographyProvider.KeyDerivationIterations = value; }
         }
@@ -46,36 +45,35 @@ namespace mRemoteNG.Config.Serializers
 
         public string LegacyFullFileDecrypt(string xml)
         {
-            if (string.IsNullOrEmpty(xml)) return "";
-            if (xml.Contains("<?xml version=\"1.0\" encoding=\"utf-8\"?>")) return xml;
+            if(string.IsNullOrEmpty(xml)) {
+                return "";
+            }
 
-            string decryptedContent = "";
+            if(xml.Contains("<?xml version=\"1.0\" encoding=\"utf-8\"?>")) {
+                return xml;
+            }
+
+            var decryptedContent = "";
             bool notDecr;
 
-            try
-            {
+            try {
                 decryptedContent = _cryptographyProvider.Decrypt(xml, _rootNodeInfo.PasswordString.ConvertToSecureString());
                 notDecr = decryptedContent == xml;
-            }
-            catch (Exception)
-            {
+            } catch(Exception) {
                 notDecr = true;
             }
 
-            if (notDecr)
-            {
-                if (Authenticate(xml, _rootNodeInfo.PasswordString.ConvertToSecureString()))
-                {
+            if(notDecr) {
+                if(Authenticate(xml, _rootNodeInfo.PasswordString.ConvertToSecureString())) {
                     decryptedContent =
                         _cryptographyProvider.Decrypt(xml, _rootNodeInfo.PasswordString.ConvertToSecureString());
                     notDecr = false;
                 }
 
-                if (notDecr == false)
+                if(notDecr == false) {
                     return decryptedContent;
-            }
-            else
-            {
+                }
+            } else {
                 return decryptedContent;
             }
 
@@ -84,13 +82,10 @@ namespace mRemoteNG.Config.Serializers
 
         public bool ConnectionsFileIsAuthentic(string protectedString, SecureString password)
         {
-            bool connectionsFileIsNotEncrypted = false;
-            try
-            {
+            var connectionsFileIsNotEncrypted = false;
+            try {
                 connectionsFileIsNotEncrypted = _cryptographyProvider.Decrypt(protectedString, _rootNodeInfo.PasswordString.ConvertToSecureString()) == "ThisIsNotProtected";
-            }
-            catch (EncryptionException)
-            {
+            } catch(EncryptionException) {
             }
 
             return connectionsFileIsNotEncrypted || Authenticate(protectedString, _rootNodeInfo.PasswordString.ConvertToSecureString());
@@ -99,10 +94,11 @@ namespace mRemoteNG.Config.Serializers
         private bool Authenticate(string cipherText, SecureString password)
         {
             PasswordAuthenticator authenticator = new(_cryptographyProvider, cipherText, AuthenticationRequestor);
-            bool authenticated = authenticator.Authenticate(password);
+            var authenticated = authenticator.Authenticate(password);
 
-            if (!authenticated)
+            if(!authenticated) {
                 return false;
+            }
 
             _rootNodeInfo.PasswordString = authenticator.LastAuthenticatedPassword.ConvertToUnsecureString();
             return true;

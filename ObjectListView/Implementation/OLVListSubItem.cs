@@ -32,25 +32,29 @@ using System.Text;
 using System.Windows.Forms;
 using System.ComponentModel;
 
-namespace BrightIdeasSoftware {
+namespace BrightIdeasSoftware
+{
 
     /// <summary>
     /// A ListViewSubItem that knows which image should be drawn against it.
     /// </summary>
     [Browsable(false)]
-    public class OLVListSubItem : ListViewItem.ListViewSubItem {
+    public class OLVListSubItem : ListViewItem.ListViewSubItem
+    {
         #region Constructors
 
         /// <summary>
         /// Create a OLVListSubItem
         /// </summary>
-        public OLVListSubItem() {
+        public OLVListSubItem()
+        {
         }
 
         /// <summary>
         /// Create a OLVListSubItem that shows the given string and image
         /// </summary>
-        public OLVListSubItem(object modelValue, string text, Object image) {
+        public OLVListSubItem(object modelValue, string text, Object image)
+        {
             this.ModelValue = modelValue;
             this.Text = text;
             this.ImageSelector = image;
@@ -83,8 +87,7 @@ namespace BrightIdeasSoftware {
         /// <summary>
         /// Gets or sets the model value is being displayed by this subitem.
         /// </summary>
-        public object ModelValue
-        {
+        public object ModelValue {
             get { return modelValue; }
             private set { modelValue = value; }
         }
@@ -109,8 +112,9 @@ namespace BrightIdeasSoftware {
             }
             set {
                 this.Decorations.Clear();
-                if (value != null)
+                if(value != null) {
                     this.Decorations.Add(value);
+                }
             }
         }
 
@@ -119,8 +123,10 @@ namespace BrightIdeasSoftware {
         /// </summary>
         public IList<IDecoration> Decorations {
             get {
-                if (this.decorations == null)
+                if(this.decorations == null) {
                     this.decorations = new List<IDecoration>();
+                }
+
                 return this.decorations;
             }
         }
@@ -140,8 +146,7 @@ namespace BrightIdeasSoftware {
         /// <summary>
         /// Gets or sets the url that should be invoked when this subitem is clicked
         /// </summary>
-        public string Url
-        {
+        public string Url {
             get { return this.url; }
             set { this.url = value; }
         }
@@ -150,8 +155,7 @@ namespace BrightIdeasSoftware {
         /// <summary>
         /// Gets or sets whether this cell is selected
         /// </summary>
-        public bool Selected
-        {
+        public bool Selected {
             get { return this.selected; }
             set { this.selected = value; }
         }

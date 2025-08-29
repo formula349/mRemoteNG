@@ -10,8 +10,8 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
 
         public XDocument EncryptDocument(XDocument documentToEncrypt, SecureString encryptionKey)
         {
-            string contentToEncrypt = GetContentToEncrypt(documentToEncrypt.Root);
-            string encryptedContent = _cryptographyProvider.Encrypt(contentToEncrypt, encryptionKey);
+            var contentToEncrypt = GetContentToEncrypt(documentToEncrypt.Root);
+            var encryptedContent = _cryptographyProvider.Encrypt(contentToEncrypt, encryptionKey);
             XDocument encryptedDocument = ReplaceInnerXml(documentToEncrypt, encryptedContent);
             return encryptedDocument;
         }
@@ -33,8 +33,10 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
         private XElement ShallowCloneRootNode(XElement originalElement)
         {
             XElement newElement = new(originalElement.Name);
-            foreach (XAttribute attribute in originalElement.Attributes())
+            foreach(XAttribute attribute in originalElement.Attributes()) {
                 newElement.Add(new XAttribute(attribute));
+            }
+
             return newElement;
         }
     }

@@ -17,16 +17,14 @@ namespace mRemoteNG.Config.Serializers.Versioning
 
         public bool VerifyDatabaseVersion(Version dbVersion)
         {
-            try
-            {
+            try {
                 Version databaseVersion = dbVersion;
 
-                if (databaseVersion.Equals(_currentSupportedVersion))
-                {
+                if(databaseVersion.Equals(_currentSupportedVersion)) {
                     return true;
                 }
 
-                IVersionUpgrader[] dbUpgraders = new IVersionUpgrader[]
+                var dbUpgraders = new IVersionUpgrader[]
                 {
                     new SqlVersion22To23Upgrader(_databaseConnector),
                     new SqlVersion23To24Upgrader(_databaseConnector),
@@ -38,24 +36,19 @@ namespace mRemoteNG.Config.Serializers.Versioning
                     new SqlVersion29To30Upgrader(_databaseConnector),
                 };
 
-                foreach (IVersionUpgrader upgrader in dbUpgraders)
-                {
-                    if (upgrader.CanUpgrade(databaseVersion))
-                    {
+                foreach(IVersionUpgrader upgrader in dbUpgraders) {
+                    if(upgrader.CanUpgrade(databaseVersion)) {
                         databaseVersion = upgrader.Upgrade();
                     }
                 }
 
                 // DB is at the highest current supported version
-                if (databaseVersion.CompareTo(_currentSupportedVersion) == 0)
-                {
+                if(databaseVersion.CompareTo(_currentSupportedVersion) == 0) {
                     return true;
                 }
 
                 Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, string.Format(Language.ErrorBadDatabaseVersion, databaseVersion, GeneralAppInfo.ProductName));
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, string.Format(Language.ErrorVerifyDatabaseVersionFailed, ex.Message));
             }
 

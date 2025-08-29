@@ -31,13 +31,12 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
         /// The <see cref="ConnectionInfo"/> currently being shown by this
         /// property grid.
         /// </summary>
-        public ConnectionInfo SelectedConnectionInfo
-        {
+        public ConnectionInfo SelectedConnectionInfo {
             get => _selectedConnectionInfo;
-            set
-            {
-                if (_selectedConnectionInfo == value)
+            set {
+                if(_selectedConnectionInfo == value) {
                     return;
+                }
 
                 _selectedConnectionInfo = value;
                 RootNodeSelected = SelectedConnectionInfo is RootNodeInfo;
@@ -48,13 +47,13 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
         /// <summary>
         /// Determines which set of properties this grid will display.
         /// </summary>
-        public PropertyMode PropertyMode
-        {
+        public PropertyMode PropertyMode {
             get => _propertyMode;
-            set
-            {
-                if (_propertyMode == value)
+            set {
+                if(_propertyMode == value) {
                     return;
+                }
+
                 _propertyMode = value;
                 SetGridObject();
             }
@@ -91,8 +90,7 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
         {
             ClearFilters();
 
-            switch (PropertyMode)
-            {
+            switch(PropertyMode) {
                 case PropertyMode.Connection:
                 default:
                     SelectedObject = SelectedConnectionInfo;
@@ -108,21 +106,20 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
                     break;
             }
 
-            if (SelectedObject != null)
+            if(SelectedObject != null) {
                 ShowHideGridItems();
+            }
         }
 
         private void ShowHideGridItems()
         {
-            try
-            {
-                if (SelectedConnectionInfo == null)
+            try {
+                if(SelectedConnectionInfo == null) {
                     return;
+                }
 
-                if (RootNodeSelected && PropertyMode == PropertyMode.Connection)
-                {
-                    if (SelectedConnectionInfo is RootNodeInfo)
-                    {
+                if(RootNodeSelected && PropertyMode == PropertyMode.Connection) {
+                    if(SelectedConnectionInfo is RootNodeInfo) {
                         BrowsableProperties = new[]
                         {
                             nameof(RootNodeInfo.Name),
@@ -144,33 +141,28 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
 
                 List<string> strHide = new();
 
-                if (PropertyMode == PropertyMode.Connection)
-                {
+                if(PropertyMode == PropertyMode.Connection) {
                     // hide any inherited properties
                     strHide.AddRange(SelectedConnectionInfo.Inheritance.GetEnabledInheritanceProperties());
 
                     // ReSharper disable once SwitchStatementMissingSomeCases
-                    switch (SelectedConnectionInfo.Protocol)
-                    {
+                    switch(SelectedConnectionInfo.Protocol) {
                         case ProtocolType.RDP:
                             strHide.AddRange(SpecialRdpExclusions());
                             break;
                     }
 
-                    if (SelectedConnectionInfo.IsContainer)
+                    if(SelectedConnectionInfo.IsContainer) {
                         strHide.Add(nameof(AbstractConnectionRecord.Hostname));
-                }
-                else if (PropertyMode == PropertyMode.DefaultConnection)
-                {
+                    }
+                } else if(PropertyMode == PropertyMode.DefaultConnection) {
                     strHide.Add(nameof(AbstractConnectionRecord.Hostname));
                     strHide.Add(nameof(AbstractConnectionRecord.Name));
                 }
 
                 HiddenProperties = strHide.ToArray();
                 Refresh();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(
                     MessageClass.ErrorMsg,
                     Language.ConfigPropertyGridHideItemsFailed +
@@ -180,8 +172,9 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
 
         private IEnumerable<PropertyInfo> GetPropertiesForGridObject(object currentGridObject)
         {
-            if (_propertyCache.TryGetValue(currentGridObject.GetType(), out IEnumerable<PropertyInfo> properties))
+            if(_propertyCache.TryGetValue(currentGridObject.GetType(), out IEnumerable<PropertyInfo> properties)) {
                 return properties;
+            }
 
             Type type = currentGridObject.GetType();
             PropertyInfo[] props = type.GetProperties();
@@ -199,65 +192,35 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
                     .Contains(protocol) != false);
         }
 
-        private List<string> SpecialExternalCredentialProviderExclusions()
-        {
-            List<string> strHide = new();
-
-            if (SelectedConnectionInfo.ExternalCredentialProvider == ExternalCredentialProvider.None)
-            {
-                strHide.Add(nameof(AbstractConnectionRecord.UserViaAPI));
-            }
-            else if (SelectedConnectionInfo.ExternalCredentialProvider == ExternalCredentialProvider.DelineaSecretServer
-                || SelectedConnectionInfo.ExternalCredentialProvider == ExternalCredentialProvider.ClickstudiosPasswordState)
-            {
-                strHide.Add(nameof(AbstractConnectionRecord.Username));
-                strHide.Add(nameof(AbstractConnectionRecord.Password));
-                strHide.Add(nameof(AbstractConnectionRecord.Domain));
-            }
-
-            return strHide;
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
         private List<string> SpecialRdpExclusions()
         {
             List<string> strHide = new();
 
-            if (SelectedConnectionInfo.RDPMinutesToIdleTimeout <= 0)
-            {
+            if(SelectedConnectionInfo.RDPMinutesToIdleTimeout <= 0) {
                 strHide.Add(nameof(AbstractConnectionRecord.RDPAlertIdleTimeout));
             }
 
-            if (SelectedConnectionInfo.RDGatewayUsageMethod == RDGatewayUsageMethod.Never)
-            {
+            if(SelectedConnectionInfo.RDGatewayUsageMethod == RDGatewayUsageMethod.Never) {
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayDomain));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayHostname));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayPassword));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayUseConnectionCredentials));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayUsername));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayAccessToken));
-            }
-            else if (SelectedConnectionInfo.RDGatewayUseConnectionCredentials == RDGatewayUseConnectionCredentials.Yes ||
-                     SelectedConnectionInfo.RDGatewayUseConnectionCredentials == RDGatewayUseConnectionCredentials.SmartCard)
-            {
+            } else if(SelectedConnectionInfo.RDGatewayUseConnectionCredentials == RDGatewayUseConnectionCredentials.Yes ||
+                       SelectedConnectionInfo.RDGatewayUseConnectionCredentials == RDGatewayUseConnectionCredentials.SmartCard) {
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayDomain));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayPassword));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayUsername));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayExternalCredentialProvider));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayUserViaAPI));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayAccessToken));
-            }
-            else if (SelectedConnectionInfo.RDGatewayUseConnectionCredentials == RDGatewayUseConnectionCredentials.ExternalCredentialProvider)
-            {
+            } else if(SelectedConnectionInfo.RDGatewayUseConnectionCredentials == RDGatewayUseConnectionCredentials.ExternalCredentialProvider) {
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayDomain));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayPassword));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayUsername));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayAccessToken));
-            }
-            else if (SelectedConnectionInfo.RDGatewayUseConnectionCredentials == RDGatewayUseConnectionCredentials.AccessToken)
-            {
+            } else if(SelectedConnectionInfo.RDGatewayUseConnectionCredentials == RDGatewayUseConnectionCredentials.AccessToken) {
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayDomain));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayPassword));
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayUsername));
@@ -265,20 +228,9 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
                 strHide.Add(nameof(AbstractConnectionRecord.RDGatewayUserViaAPI));
             }
 
-            if (!(SelectedConnectionInfo.Resolution == RDPResolutions.FitToWindow ||
-                  SelectedConnectionInfo.Resolution == RDPResolutions.Fullscreen))
-            {
+            if(!(SelectedConnectionInfo.Resolution == RDPResolutions.FitToWindow ||
+                  SelectedConnectionInfo.Resolution == RDPResolutions.Fullscreen)) {
                 strHide.Add(nameof(AbstractConnectionRecord.AutomaticResize));
-            }
-
-            if (SelectedConnectionInfo.RedirectDiskDrives != RDPDiskDrives.Custom)
-            {
-                strHide.Add(nameof(AbstractConnectionRecord.RedirectDiskDrivesCustom));
-            }
-
-            if (SelectedConnectionInfo.RedirectSound != RDPSounds.BringToThisComputer)
-            {
-                strHide.Add(nameof(AbstractConnectionRecord.SoundQuality));
             }
 
             return strHide;
@@ -286,71 +238,66 @@ namespace mRemoteNG.UI.Controls.ConnectionInfoPropertyGrid
 
         private void UpdateConnectionInfoNode(PropertyValueChangedEventArgs e)
         {
-            if (IsShowingInheritance)
+            if(IsShowingInheritance) {
                 return;
-
-            if (e.ChangedItem.Label == Language.Protocol)
-            {
-                SelectedConnectionInfo.SetDefaultPort();
             }
-            else if (e.ChangedItem.Label == Language.Name)
-            {
-                if (Settings.Default.SetHostnameLikeDisplayName)
-                {
-                    if (!string.IsNullOrEmpty(SelectedConnectionInfo.Name))
+
+            if(e.ChangedItem.Label == Language.Protocol) {
+                SelectedConnectionInfo.SetDefaultPort();
+            } else if(e.ChangedItem.Label == Language.Name) {
+                if(Settings.Default.SetHostnameLikeDisplayName) {
+                    if(!string.IsNullOrEmpty(SelectedConnectionInfo.Name)) {
                         SelectedConnectionInfo.Hostname = SelectedConnectionInfo.Name;
+                    }
                 }
             }
 
-            if (IsShowingDefaultProperties)
+            if(IsShowingDefaultProperties) {
                 DefaultConnectionInfo.Instance.SaveTo(Settings.Default, a => "ConDefault" + a);
+            }
         }
 
         private void UpdateRootInfoNode(PropertyValueChangedEventArgs e)
         {
-            if (!(SelectedObject is RootNodeInfo rootInfo))
+            if(!(SelectedObject is RootNodeInfo rootInfo)) {
                 return;
+            }
 
-            if (e.ChangedItem.PropertyDescriptor?.Name != "Password")
+            if(e.ChangedItem.PropertyDescriptor?.Name != "Password") {
                 return;
+            }
 
-            if (rootInfo.Password)
-            {
-                string passwordName = Properties.OptionsDBsPage.Default.UseSQLServer ? Language.SQLServer.TrimEnd(':') : Path.GetFileName(Runtime.ConnectionsService.GetStartupConnectionFileName());
+            if(rootInfo.Password) {
+                var passwordName = Properties.OptionsDBsPage.Default.UseSQLServer ? Language.SQLServer.TrimEnd(':') : Path.GetFileName(Runtime.ConnectionsService.GetStartupConnectionFileName());
                 Optional<System.Security.SecureString> password = MiscTools.PasswordDialog(passwordName);
 
                 // operation cancelled, dont set a password
-                if (!password.Any() || password.First().Length == 0)
-                {
+                if(!password.Any() || password.First().Length == 0) {
                     rootInfo.Password = false;
                     return;
                 }
 
                 rootInfo.PasswordString = password.First().ConvertToUnsecureString();
-            }
-            else
-            {
+            } else {
                 rootInfo.PasswordString = "";
             }
         }
 
         private void UpdateInheritanceNode()
         {
-            if (IsShowingDefaultProperties && IsShowingInheritance)
+            if(IsShowingDefaultProperties && IsShowingInheritance) {
                 DefaultConnectionInheritance.Instance.SaveTo(Settings.Default, a => "InhDefault" + a);
+            }
         }
 
         private void pGrid_PropertyValueChanged(object s, PropertyValueChangedEventArgs e)
         {
-            try
-            {
+            try {
                 UpdateConnectionInfoNode(e);
                 UpdateRootInfoNode(e);
                 UpdateInheritanceNode();
                 ShowHideGridItems();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                     Language.ConfigPropertyGridValueFailed + Environment.NewLine +
                     ex.Message, true);

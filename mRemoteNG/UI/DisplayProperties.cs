@@ -68,26 +68,25 @@ namespace mRemoteNG.UI
         /// </remarks>
         public Bitmap ScaleImage(Image image)
         {
-            if (image == null)
+            if(image == null) {
                 throw new ArgumentNullException(nameof(image));
+            }
 
-            int width = ScaleWidth(image.Width);
-            int height = ScaleHeight(image.Height);
+            var width = ScaleWidth(image.Width);
+            var height = ScaleHeight(image.Height);
             Rectangle destRect = new(0, 0, width, height);
             Bitmap destImage = new(width, height);
 
             destImage.SetResolution(image.HorizontalResolution, image.VerticalResolution);
 
-            using (Graphics graphics = Graphics.FromImage(destImage))
-            {
+            using(var graphics = Graphics.FromImage(destImage)) {
                 graphics.CompositingMode = CompositingMode.SourceCopy;
                 graphics.CompositingQuality = CompositingQuality.HighQuality;
                 graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 graphics.SmoothingMode = SmoothingMode.HighQuality;
                 graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
-                using (ImageAttributes wrapMode = new())
-                {
+                using(ImageAttributes wrapMode = new()) {
                     wrapMode.SetWrapMode(WrapMode.TileFlipXY);
                     graphics.DrawImage(image, destRect, 0, 0, image.Width, image.Height, GraphicsUnit.Pixel, wrapMode);
                 }
@@ -98,8 +97,9 @@ namespace mRemoteNG.UI
 
         public Bitmap ScaleImage(Icon icon)
         {
-            if (icon == null)
+            if(icon == null) {
                 throw new ArgumentNullException(nameof(icon));
+            }
 
             return ScaleImage(icon.ToBitmap());
         }

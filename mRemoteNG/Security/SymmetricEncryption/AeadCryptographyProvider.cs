@@ -39,26 +39,21 @@ namespace mRemoteNG.Security.SymmetricEncryption
         protected virtual int MinPasswordLength { get; set; } = 1;
 
 
-        public int BlockSizeInBytes
-        {
+        public int BlockSizeInBytes {
             get { return _aeadBlockCipher.GetBlockSize(); }
         }
 
-        public BlockCipherEngines CipherEngine
-        {
-            get
-            {
-                string cipherEngine = _aeadBlockCipher.AlgorithmName.Split('/')[0];
-                return (BlockCipherEngines)Enum.Parse(typeof(BlockCipherEngines), cipherEngine);
+        public BlockCipherEngines CipherEngine {
+            get {
+                var cipherEngine = _aeadBlockCipher.AlgorithmName.Split('/')[0];
+                return Enum.Parse<BlockCipherEngines>(cipherEngine);
             }
         }
 
-        public BlockCipherModes CipherMode
-        {
-            get
-            {
-                string cipherMode = _aeadBlockCipher.AlgorithmName.Split('/')[1];
-                return (BlockCipherModes)Enum.Parse(typeof(BlockCipherModes), cipherMode);
+        public BlockCipherModes CipherMode {
+            get {
+                var cipherMode = _aeadBlockCipher.AlgorithmName.Split('/')[1];
+                return Enum.Parse<BlockCipherModes>(cipherMode);
             }
         }
 
@@ -90,23 +85,25 @@ namespace mRemoteNG.Security.SymmetricEncryption
 
         private void SetNonceForCcm()
         {
-            if (_aeadBlockCipher is CcmBlockCipher)
+            if(_aeadBlockCipher is CcmBlockCipher) {
                 NonceBitSize = 88;
+            }
         }
 
         public string Encrypt(string plainText, SecureString encryptionKey)
         {
-            string encryptedText = SimpleEncryptWithPassword(plainText, encryptionKey.ConvertToUnsecureString());
+            var encryptedText = SimpleEncryptWithPassword(plainText, encryptionKey.ConvertToUnsecureString());
             return encryptedText;
         }
 
         private string SimpleEncryptWithPassword(string secretMessage, string password, byte[] nonSecretPayload = null)
         {
-            if (string.IsNullOrEmpty(secretMessage))
+            if(string.IsNullOrEmpty(secretMessage)) {
                 return ""; //throw new ArgumentException(@"Secret Message Required!", nameof(secretMessage));
+            }
 
-            byte[] plainText = _encoding.GetBytes(secretMessage);
-            byte[] cipherText = SimpleEncryptWithPassword(plainText, password, nonSecretPayload);
+            var plainText = _encoding.GetBytes(secretMessage);
+            var cipherText = SimpleEncryptWithPassword(plainText, password, nonSecretPayload);
             return Convert.ToBase64String(cipherText);
         }
 
@@ -115,22 +112,24 @@ namespace mRemoteNG.Security.SymmetricEncryption
             nonSecretPayload ??= ""u8.ToArray();
 
             //User Error Checks
-            if (string.IsNullOrWhiteSpace(password) || password.Length < MinPasswordLength)
+            if(string.IsNullOrWhiteSpace(password) || password.Length < MinPasswordLength) {
                 throw new ArgumentException($"Must have a password of at least {MinPasswordLength} characters!",
                                             nameof(password));
+            }
 
-            if (secretMessage == null || secretMessage.Length == 0)
+            if(secretMessage == null || secretMessage.Length == 0) {
                 throw new ArgumentException(@"Secret Message Required!", nameof(secretMessage));
+            }
 
             //Use Random Salt to minimize pre-generated weak password attacks.
-            byte[] salt = GenerateSalt();
+            var salt = GenerateSalt();
 
             //Generate Key
             Pkcs5S2KeyGenerator keyDerivationFunction = new(KeyBitSize, KeyDerivationIterations);
-            byte[] key = keyDerivationFunction.DeriveKey(password, salt);
+            var key = keyDerivationFunction.DeriveKey(password, salt);
 
             //Create Full Non Secret Payload
-            byte[] payload = new byte[salt.Length + nonSecretPayload.Length];
+            var payload = new byte[salt.Length + nonSecretPayload.Length];
             Array.Copy(nonSecretPayload, payload, nonSecretPayload.Length);
             Array.Copy(salt, 0, payload, nonSecretPayload.Length, salt.Length);
 
@@ -140,31 +139,32 @@ namespace mRemoteNG.Security.SymmetricEncryption
         private byte[] SimpleEncrypt(byte[] secretMessage, byte[] key, byte[] nonSecretPayload = null)
         {
             //User Error Checks
-            if (key == null || key.Length != KeyBitSize / 8)
+            if(key == null || key.Length != KeyBitSize / 8) {
                 throw new ArgumentException($"Key needs to be {KeyBitSize} bit!", nameof(key));
+            }
 
-            if (secretMessage == null || secretMessage.Length == 0)
+            if(secretMessage == null || secretMessage.Length == 0) {
                 throw new ArgumentException(@"Secret Message Required!", nameof(secretMessage));
+            }
 
             //Non-secret Payload Optional
             nonSecretPayload ??= ""u8.ToArray();
 
             //Using random nonce large enough not to repeat
-            byte[] nonce = new byte[NonceBitSize / 8];
+            var nonce = new byte[NonceBitSize / 8];
             _random.NextBytes(nonce, 0, nonce.Length);
 
             AeadParameters parameters = new(new KeyParameter(key), MacBitSize, nonce, nonSecretPayload);
             _aeadBlockCipher.Init(true, parameters);
 
             //Generate Cipher Text With Auth Tag
-            byte[] cipherText = new byte[_aeadBlockCipher.GetOutputSize(secretMessage.Length)];
-            int len = _aeadBlockCipher.ProcessBytes(secretMessage, 0, secretMessage.Length, cipherText, 0);
+            var cipherText = new byte[_aeadBlockCipher.GetOutputSize(secretMessage.Length)];
+            var len = _aeadBlockCipher.ProcessBytes(secretMessage, 0, secretMessage.Length, cipherText, 0);
             _aeadBlockCipher.DoFinal(cipherText, len);
 
             //Assemble Message
             MemoryStream combinedStream = new();
-            using (BinaryWriter binaryWriter = new(combinedStream))
-            {
+            using(BinaryWriter binaryWriter = new(combinedStream)) {
                 //Prepend Authenticated Payload
                 binaryWriter.Write(nonSecretPayload);
                 //Prepend Nonce
@@ -179,36 +179,39 @@ namespace mRemoteNG.Security.SymmetricEncryption
 
         public string Decrypt(string cipherText, SecureString decryptionKey)
         {
-            string decryptedText = SimpleDecryptWithPassword(cipherText, decryptionKey);
+            var decryptedText = SimpleDecryptWithPassword(cipherText, decryptionKey);
             return decryptedText;
         }
 
         private string SimpleDecryptWithPassword(string encryptedMessage, SecureString decryptionKey, int nonSecretPayloadLength = 0)
         {
-            if (string.IsNullOrWhiteSpace(encryptedMessage))
+            if(string.IsNullOrWhiteSpace(encryptedMessage)) {
                 return ""; //throw new ArgumentException(@"Encrypted Message Required!", nameof(encryptedMessage));
+            }
 
-            byte[] cipherText = Convert.FromBase64String(encryptedMessage);
-            byte[] plainText = SimpleDecryptWithPassword(cipherText, decryptionKey.ConvertToUnsecureString(), nonSecretPayloadLength);
+            var cipherText = Convert.FromBase64String(encryptedMessage);
+            var plainText = SimpleDecryptWithPassword(cipherText, decryptionKey.ConvertToUnsecureString(), nonSecretPayloadLength);
             return plainText == null ? null : _encoding.GetString(plainText);
         }
 
         private byte[] SimpleDecryptWithPassword(byte[] encryptedMessage, string password, int nonSecretPayloadLength = 0)
         {
             //User Error Checks
-            if (string.IsNullOrWhiteSpace(password) || password.Length < MinPasswordLength)
+            if(string.IsNullOrWhiteSpace(password) || password.Length < MinPasswordLength) {
                 throw new ArgumentException($"Must have a password of at least {MinPasswordLength} characters!", nameof(password));
+            }
 
-            if (encryptedMessage == null || encryptedMessage.Length == 0)
+            if(encryptedMessage == null || encryptedMessage.Length == 0) {
                 throw new ArgumentException(@"Encrypted Message Required!", nameof(encryptedMessage));
+            }
 
             //Grab Salt from Payload
-            byte[] salt = new byte[SaltBitSize / 8];
+            var salt = new byte[SaltBitSize / 8];
             Array.Copy(encryptedMessage, nonSecretPayloadLength, salt, 0, salt.Length);
 
             //Generate Key
             Pkcs5S2KeyGenerator keyDerivationFunction = new(KeyBitSize, KeyDerivationIterations);
-            byte[] key = keyDerivationFunction.DeriveKey(password, salt);
+            var key = keyDerivationFunction.DeriveKey(password, salt);
 
             return SimpleDecrypt(encryptedMessage, key, salt.Length + nonSecretPayloadLength);
         }
@@ -216,35 +219,34 @@ namespace mRemoteNG.Security.SymmetricEncryption
         private byte[] SimpleDecrypt(byte[] encryptedMessage, byte[] key, int nonSecretPayloadLength = 0)
         {
             //User Error Checks
-            if (key == null || key.Length != KeyBitSize / 8)
+            if(key == null || key.Length != KeyBitSize / 8) {
                 throw new ArgumentException($"Key needs to be {KeyBitSize} bit!", nameof(key));
+            }
 
-            if (encryptedMessage == null || encryptedMessage.Length == 0)
+            if(encryptedMessage == null || encryptedMessage.Length == 0) {
                 throw new ArgumentException(@"Encrypted Message Required!", nameof(encryptedMessage));
+            }
 
             MemoryStream cipherStream = new(encryptedMessage);
             using BinaryReader cipherReader = new(cipherStream);
             //Grab Payload
-            byte[] nonSecretPayload = cipherReader.ReadBytes(nonSecretPayloadLength);
+            var nonSecretPayload = cipherReader.ReadBytes(nonSecretPayloadLength);
 
             //Grab Nonce
-            byte[] nonce = cipherReader.ReadBytes(NonceBitSize / 8);
+            var nonce = cipherReader.ReadBytes(NonceBitSize / 8);
 
             AeadParameters parameters = new(new KeyParameter(key), MacBitSize, nonce, nonSecretPayload);
             _aeadBlockCipher.Init(false, parameters);
 
             //Decrypt Cipher Text
-            byte[] cipherText =
+            var cipherText =
                 cipherReader.ReadBytes(encryptedMessage.Length - nonSecretPayloadLength - nonce.Length);
-            byte[] plainText = new byte[_aeadBlockCipher.GetOutputSize(cipherText.Length)];
+            var plainText = new byte[_aeadBlockCipher.GetOutputSize(cipherText.Length)];
 
-            try
-            {
-                int len = _aeadBlockCipher.ProcessBytes(cipherText, 0, cipherText.Length, plainText, 0);
+            try {
+                var len = _aeadBlockCipher.ProcessBytes(cipherText, 0, cipherText.Length, plainText, 0);
                 _aeadBlockCipher.DoFinal(plainText, len);
-            }
-            catch (InvalidCipherTextException e)
-            {
+            } catch(InvalidCipherTextException e) {
                 throw new EncryptionException(Language.ErrorDecryptionFailed, e);
             }
 
@@ -253,7 +255,7 @@ namespace mRemoteNG.Security.SymmetricEncryption
 
         private byte[] GenerateSalt()
         {
-            byte[] salt = new byte[SaltBitSize / 8];
+            var salt = new byte[SaltBitSize / 8];
             _random.NextBytes(salt);
             return salt;
         }

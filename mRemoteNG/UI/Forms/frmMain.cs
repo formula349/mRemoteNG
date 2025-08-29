@@ -71,7 +71,7 @@ namespace mRemoteNG.UI.Forms
             Screen targetScreen = (Screen.AllScreens.Length > 1) ? Screen.AllScreens[1] : Screen.AllScreens[0];
 
             Rectangle viewport = targetScreen.WorkingArea;
-            
+
             // normally it should be screens[1] however due DPI apply 1 size "same" as default with 100%
             this.Left = viewport.Left + (targetScreen.Bounds.Size.Width / 2) - (this.Width / 2);
             this.Top = viewport.Top + (targetScreen.Bounds.Size.Height / 2) - (this.Height / 2);
@@ -92,13 +92,10 @@ namespace mRemoteNG.UI.Forms
 
         public bool IsClosing { get; private set; }
 
-        public bool AreWeUsingSqlServerForSavingConnections
-        {
+        public bool AreWeUsingSqlServerForSavingConnections {
             get => _usingSqlServer;
-            set
-            {
-                if (_usingSqlServer == value)
-                {
+            set {
+                if(_usingSqlServer == value) {
                     return;
                 }
 
@@ -107,13 +104,10 @@ namespace mRemoteNG.UI.Forms
             }
         }
 
-        public string ConnectionsFileName
-        {
+        public string ConnectionsFileName {
             get => _connectionsFileName;
-            set
-            {
-                if (_connectionsFileName == value)
-                {
+            set {
+                if(_connectionsFileName == value) {
                     return;
                 }
 
@@ -122,13 +116,10 @@ namespace mRemoteNG.UI.Forms
             }
         }
 
-        public bool ShowFullPathInTitle
-        {
+        public bool ShowFullPathInTitle {
             get => _showFullPathInTitle;
-            set
-            {
-                if (_showFullPathInTitle == value)
-                {
+            set {
+                if(_showFullPathInTitle == value) {
                     return;
                 }
 
@@ -137,13 +128,10 @@ namespace mRemoteNG.UI.Forms
             }
         }
 
-        public ConnectionInfo SelectedConnection
-        {
+        public ConnectionInfo SelectedConnection {
             get => _selectedConnection;
-            set
-            {
-                if (_selectedConnection == value)
-                {
+            set {
+                if(_selectedConnection == value) {
                     return;
                 }
 
@@ -182,10 +170,11 @@ namespace mRemoteNG.UI.Forms
 
             Runtime.WindowList = [];
 
-            if (Properties.App.Default.ResetPanels)
+            if(Properties.App.Default.ResetPanels) {
                 SetDefaultLayout();
-            else
+            } else {
                 SetLayout();
+            }
 
             Runtime.ConnectionsService.ConnectionsLoaded += ConnectionsServiceOnConnectionsLoaded;
             Runtime.ConnectionsService.ConnectionsSaved += ConnectionsServiceOnConnectionsSaved;
@@ -207,25 +196,28 @@ namespace mRemoteNG.UI.Forms
 
             FrmSplashScreenNew.GetInstance().Close();
 
-            if (Properties.OptionsStartupExitPage.Default.StartMinimized)
-            {
+            if(Properties.OptionsStartupExitPage.Default.StartMinimized) {
                 WindowState = FormWindowState.Minimized;
-                if (Properties.OptionsAppearancePage.Default.MinimizeToTray)
+                if(Properties.OptionsAppearancePage.Default.MinimizeToTray) {
                     ShowInTaskbar = false;
+                }
             }
-            if (Properties.OptionsStartupExitPage.Default.StartFullScreen)
-            {
+            if(Properties.OptionsStartupExitPage.Default.StartFullScreen) {
                 Fullscreen.Value = true;
             }
 
             OptionsForm = new FrmOptions();
-            
-            if (!Properties.OptionsTabsPanelsPage.Default.CreateEmptyPanelOnStartUp) return;
-            string panelName = !string.IsNullOrEmpty(Properties.OptionsTabsPanelsPage.Default.StartUpPanelName) ? Properties.OptionsTabsPanelsPage.Default.StartUpPanelName : Language.NewPanel;
+
+            if(!Properties.OptionsTabsPanelsPage.Default.CreateEmptyPanelOnStartUp) {
+                return;
+            }
+
+            var panelName = !string.IsNullOrEmpty(Properties.OptionsTabsPanelsPage.Default.StartUpPanelName) ? Properties.OptionsTabsPanelsPage.Default.StartUpPanelName : Language.NewPanel;
 
             PanelAdder panelAdder = new();
-            if (!panelAdder.DoesPanelExist(panelName))
+            if(!panelAdder.DoesPanelExist(panelName)) {
                 panelAdder.AddPanel(panelName);
+            }
         }
 
         private void ApplyLanguage()
@@ -237,8 +229,7 @@ namespace mRemoteNG.UI.Forms
 
         private void OnApplicationSettingChanged(object sender, PropertyChangedEventArgs propertyChangedEventArgs)
         {
-            switch (propertyChangedEventArgs.PropertyName)
-            {
+            switch(propertyChangedEventArgs.PropertyName) {
                 case nameof(Properties.Settings.LockToolbars):
                     LockToolbarPositions(Properties.Settings.Default.LockToolbars);
                     break;
@@ -262,8 +253,7 @@ namespace mRemoteNG.UI.Forms
         private void LockToolbarPositions(bool shouldBeLocked)
         {
             ToolStrip[] toolbars = [_quickConnectToolStrip, msMain];
-            foreach (ToolStrip toolbar in toolbars)
-            {
+            foreach(ToolStrip toolbar in toolbars) {
                 toolbar.GripStyle = shouldBeLocked ? ToolStripGripStyle.Hidden : ToolStripGripStyle.Visible;
             }
         }
@@ -275,8 +265,9 @@ namespace mRemoteNG.UI.Forms
 
         private void ConnectionsServiceOnConnectionsSaved(object sender, ConnectionsSavedEventArgs connectionsSavedEventArgs)
         {
-            if (connectionsSavedEventArgs.UsingDatabase)
+            if(connectionsSavedEventArgs.UsingDatabase) {
                 return;
+            }
 
             _backupPruner.PruneBackupFiles(connectionsSavedEventArgs.ConnectionFileName, Properties.OptionsBackupPage.Default.BackupFileKeepCount);
         }
@@ -293,95 +284,47 @@ namespace mRemoteNG.UI.Forms
         //Theming support
         private void ApplyTheme()
         {
-            if (!_themeManager.ThemingActive)
-            {
+            if(!_themeManager.ThemingActive) {
                 pnlDock.Theme = _themeManager.DefaultTheme.Theme;
                 return;
             }
 
-            try
-            {
+            try {
                 // this will always throw when turning themes on from
                 // the options menu.
                 pnlDock.Theme = _themeManager.ActiveTheme.Theme;
-            }
-            catch (Exception)
-            {
+            } catch(Exception) {
                 // intentionally ignore exception
             }
 
             // Persist settings when rebuilding UI
-            try
-            {
+            try {
                 vsToolStripExtender.SetStyle(msMain, _themeManager.ActiveTheme.Version, _themeManager.ActiveTheme.Theme);
                 vsToolStripExtender.SetStyle(_quickConnectToolStrip, _themeManager.ActiveTheme.Version, _themeManager.ActiveTheme.Theme);
 
-                if (!_themeManager.ActiveAndExtended) return;
+                if(!_themeManager.ActiveAndExtended) {
+                    return;
+                }
+
                 tsContainer.TopToolStripPanel.BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("CommandBarMenuDefault_Background");
                 BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("Dialog_Background");
                 ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("Dialog_Foreground");
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("Error applying theme", ex, MessageClass.WarningMsg);
             }
         }
 
         private async void FrmMain_Shown(object sender, EventArgs e)
         {
-            PromptForUpdatesPreference();
-            await CheckForUpdates();
-        }
-
-        private void PromptForUpdatesPreference()
-        {
-            if (!CommonRegistrySettings.AllowCheckForUpdates) return;
-            if (!CommonRegistrySettings.AllowCheckForUpdatesAutomatical) return;
-
-            if (Properties.OptionsUpdatesPage.Default.CheckForUpdatesAsked) return;
-            string[] commandButtons =
-            [
-                Language.AskUpdatesCommandRecommended,
-                Language.AskUpdatesCommandCustom,
-                Language.AskUpdatesCommandAskLater
-            ];
-
-            CTaskDialog.ShowTaskDialogBox(this, GeneralAppInfo.ProductName, Language.AskUpdatesMainInstruction, string.Format(Language.AskUpdatesContent, GeneralAppInfo.ProductName), "", "", "", "", string.Join(" | ", commandButtons), ETaskDialogButtons.None, ESysIcons.Question, ESysIcons.Question);
-
-            if (CTaskDialog.CommandButtonResult == 0 | CTaskDialog.CommandButtonResult == 1)
-            {
-                Properties.OptionsUpdatesPage.Default.CheckForUpdatesAsked = true;
-            }
-
-            if (CTaskDialog.CommandButtonResult != 1) return;
-
-            OptionsForm.SetActivatedPage(Language.Updates);
-            OptionsForm.ShowDialog(this);
-        }
-
-        private async Task CheckForUpdates()
-        {
-            if (!CommonRegistrySettings.AllowCheckForUpdates) return;
-            if (!CommonRegistrySettings.AllowCheckForUpdatesAutomatical) return;
-
-            if (!Properties.OptionsUpdatesPage.Default.CheckForUpdatesOnStartup) return;
-            if (Properties.OptionsUpdatesPage.Default.CheckForUpdatesFrequencyDays == 0) return;
-
-            DateTime nextUpdateCheck = Convert.ToDateTime(Properties.OptionsUpdatesPage.Default.CheckForUpdatesLastCheck.Add(TimeSpan.FromDays(Convert.ToDouble(Properties.OptionsUpdatesPage.Default.CheckForUpdatesFrequencyDays))));
-
-            if (!Properties.OptionsUpdatesPage.Default.UpdatePending && DateTime.UtcNow <= nextUpdateCheck) return;
-            if (!IsHandleCreated)
+            if(!IsHandleCreated) {
                 CreateHandle(); // Make sure the handle is created so that InvokeRequired returns the correct result
-
-            await Startup.Instance.CheckForUpdate();
+            }
         }
 
         private void FrmMain_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (Runtime.WindowList != null)
-            {
-                foreach (BaseWindow window in Runtime.WindowList)
-                {
+            if(Runtime.WindowList != null) {
+                foreach(BaseWindow window in Runtime.WindowList) {
                     window.Close();
                 }
             }
@@ -390,12 +333,10 @@ namespace mRemoteNG.UI.Forms
 
             Hide();
 
-            if (Properties.OptionsAppearancePage.Default.CloseToTray)
-            {
+            if(Properties.OptionsAppearancePage.Default.CloseToTray) {
                 Runtime.NotificationAreaIcon ??= new NotificationAreaIcon();
 
-                if (WindowState == FormWindowState.Normal || WindowState == FormWindowState.Maximized)
-                {
+                if(WindowState == FormWindowState.Normal || WindowState == FormWindowState.Maximized) {
                     Hide();
                     WindowState = FormWindowState.Minimized;
                     e.Cancel = true;
@@ -403,34 +344,38 @@ namespace mRemoteNG.UI.Forms
                 }
             }
 
-            if (!(Runtime.WindowList == null || Runtime.WindowList.Count == 0))
-            {
-                int openConnections = 0;
-                if (pnlDock.Contents.Count > 0)
-                {
-                    foreach (IDockContent dc in pnlDock.Contents)
-                    {
-                        if (dc is not ConnectionWindow cw) continue;
-                        if (cw.Controls.Count < 1) continue;
-                        if (cw.Controls[0] is not DockPanel dp) continue;
-                        if (dp.Contents.Count > 0)
+            if(!(Runtime.WindowList == null || Runtime.WindowList.Count == 0)) {
+                var openConnections = 0;
+                if(pnlDock.Contents.Count > 0) {
+                    foreach(IDockContent dc in pnlDock.Contents) {
+                        if(dc is not ConnectionWindow cw) {
+                            continue;
+                        }
+
+                        if(cw.Controls.Count < 1) {
+                            continue;
+                        }
+
+                        if(cw.Controls[0] is not DockPanel dp) {
+                            continue;
+                        }
+
+                        if(dp.Contents.Count > 0) {
                             openConnections += dp.Contents.Count;
+                        }
                     }
                 }
 
-                if (openConnections > 0 &&
+                if(openConnections > 0 &&
                     (Properties.Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.All |
                      (Properties.Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.Multiple &
-                      openConnections > 1) || Properties.Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.Exit))
-                {
+                      openConnections > 1) || Properties.Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.Exit)) {
                     DialogResult result = CTaskDialog.MessageBox(this, Application.ProductName, Language.ConfirmExitMainInstruction, "", "", "", Language.CheckboxDoNotShowThisMessageAgain, ETaskDialogButtons.YesNo, ESysIcons.Question, ESysIcons.Question);
-                    if (CTaskDialog.VerificationChecked)
-                    {
+                    if(CTaskDialog.VerificationChecked) {
                         Properties.Settings.Default.ConfirmCloseConnection--; //--?
                     }
 
-                    if (result == DialogResult.No)
-                    {
+                    if(result == DialogResult.No) {
                         e.Cancel = true;
                         return;
                     }
@@ -466,15 +411,15 @@ namespace mRemoteNG.UI.Forms
 
         private void FrmMain_Resize(object sender, EventArgs e)
         {
-            if (WindowState == FormWindowState.Minimized)
-            {
-                if (!Properties.OptionsAppearancePage.Default.MinimizeToTray) return;
+            if(WindowState == FormWindowState.Minimized) {
+                if(!Properties.OptionsAppearancePage.Default.MinimizeToTray) {
+                    return;
+                }
+
                 Runtime.NotificationAreaIcon ??= new NotificationAreaIcon();
 
                 Hide();
-            }
-            else
-            {
+            } else {
                 PreviousWindowState = WindowState;
             }
         }
@@ -489,50 +434,42 @@ namespace mRemoteNG.UI.Forms
         protected override void WndProc(ref System.Windows.Forms.Message m)
         {
             // Listen for and handle operating system messages
-            try
-            {
+            try {
                 // ReSharper disable once SwitchStatementMissingSomeCases
-                switch (m.Msg)
-                {
+                switch(m.Msg) {
                     case NativeMethods.WM_MOUSEACTIVATE:
                         _inMouseActivate = true;
                         break;
                     case NativeMethods.WM_ACTIVATEAPP:
                         Control candidateTabToFocus = FromChildHandle(NativeMethods.WindowFromPoint(MousePosition))
                                                ?? GetChildAtPoint(MousePosition);
-                        if (candidateTabToFocus is InterfaceControl) candidateTabToFocus.Parent.Focus();
+                        if(candidateTabToFocus is InterfaceControl) {
+                            candidateTabToFocus.Parent.Focus();
+                        }
+
                         _inMouseActivate = false;
                         break;
                     case NativeMethods.WM_ACTIVATE:
                         // Only handle this msg if it was triggered by a click
-                        if (NativeMethods.LOWORD(m.WParam) == NativeMethods.WA_CLICKACTIVE)
-                        {
+                        if(NativeMethods.LOWORD(m.WParam) == NativeMethods.WA_CLICKACTIVE) {
                             Control controlThatWasClicked = FromChildHandle(NativeMethods.WindowFromPoint(MousePosition))
                                                      ?? GetChildAtPoint(MousePosition);
-                            if (controlThatWasClicked != null)
-                            {
-                                if (controlThatWasClicked is TreeView ||
+                            if(controlThatWasClicked != null) {
+                                if(controlThatWasClicked is TreeView ||
                                     controlThatWasClicked is ComboBox ||
                                     controlThatWasClicked is MrngTextBox ||
-                                    controlThatWasClicked is FrmMain)
-                                {
+                                    controlThatWasClicked is FrmMain) {
                                     controlThatWasClicked.Focus();
-                                }
-                                else if (controlThatWasClicked.CanSelect ||
-                                         controlThatWasClicked is MenuStrip ||
-                                         controlThatWasClicked is ToolStrip)
-                                {
+                                } else if(controlThatWasClicked.CanSelect ||
+                                           controlThatWasClicked is MenuStrip ||
+                                           controlThatWasClicked is ToolStrip) {
                                     // Simulate a mouse event since one wasn't generated by Windows
                                     SimulateClick(controlThatWasClicked);
                                     controlThatWasClicked.Focus();
-                                }
-                                else if (controlThatWasClicked is AutoHideStripBase)
-                                {
+                                } else if(controlThatWasClicked is AutoHideStripBase) {
                                     // only focus the autohide toolstrip
                                     controlThatWasClicked.Focus();
-                                }
-                                else
-                                {
+                                } else {
                                     // This handles activations from clicks that did not start a size/move operation
                                     ActivateConnection();
                                 }
@@ -542,19 +479,20 @@ namespace mRemoteNG.UI.Forms
                     case NativeMethods.WM_WINDOWPOSCHANGED:
                         // Ignore this message if the window wasn't activated
                         NativeMethods.WINDOWPOS windowPos =
-                            (NativeMethods.WINDOWPOS)Marshal.PtrToStructure(m.LParam, typeof(NativeMethods.WINDOWPOS));
-                        if ((windowPos.flags & NativeMethods.SWP_NOACTIVATE) == 0)
-                        {
-                            if (!_inMouseActivate && !_inSizeMove)
+                            Marshal.PtrToStructure<NativeMethods.WINDOWPOS>(m.LParam);
+                        if((windowPos.flags & NativeMethods.SWP_NOACTIVATE) == 0) {
+                            if(!_inMouseActivate && !_inSizeMove) {
                                 ActivateConnection();
+                            }
                         }
                         break;
                     case NativeMethods.WM_SYSCOMMAND:
-                        if (m.WParam == new IntPtr(0))
+                        if(m.WParam == new IntPtr(0)) {
                             ShowHideMenu();
+                        }
+
                         Screen screen = _advancedWindowMenu.GetScreenById(m.WParam.ToInt32());
-                        if (screen != null)
-                        {
+                        if(screen != null) {
                             Screens.SendFormToScreen(screen);
                             Console.WriteLine(_advancedWindowMenu.GetScreenById(m.WParam.ToInt32()).ToString());
                         }
@@ -574,7 +512,7 @@ namespace mRemoteNG.UI.Forms
                         // the clipboard viewer chain 
                         // lParam is the Handle to the next window in the chain 
                         // following the window being removed. 
-                        if (m.WParam == _fpChainedWindowHandle) {
+                        if(m.WParam == _fpChainedWindowHandle) {
                             // If wParam is the next clipboard viewer then it
                             // is being removed so update pointer to the next
                             // window in the clipboard chain
@@ -585,9 +523,7 @@ namespace mRemoteNG.UI.Forms
                         }
                         break;
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("frmMain WndProc failed", ex);
             }
 
@@ -597,8 +533,8 @@ namespace mRemoteNG.UI.Forms
         private static void SimulateClick(Control control)
         {
             Point clientMousePosition = control.PointToClient(MousePosition);
-            int temp_wLow = clientMousePosition.X;
-            int temp_wHigh = clientMousePosition.Y;
+            var temp_wLow = clientMousePosition.X;
+            var temp_wHigh = clientMousePosition.Y;
             NativeMethods.SendMessage(control.Handle, NativeMethods.WM_LBUTTONDOWN, (IntPtr)NativeMethods.MK_LBUTTON,
                                       (IntPtr)NativeMethods.MAKELPARAM(ref temp_wLow, ref temp_wHigh));
             clientMousePosition.X = temp_wLow;
@@ -607,12 +543,17 @@ namespace mRemoteNG.UI.Forms
 
         private void ActivateConnection()
         {
-            ConnectionWindow cw = pnlDock.ActiveDocument as ConnectionWindow;
-            DockPane dp = cw?.ActiveControl as DockPane;
+            var cw = pnlDock.ActiveDocument as ConnectionWindow;
+            var dp = cw?.ActiveControl as DockPane;
 
-            if (dp?.ActiveContent is not ConnectionTab tab) return;
-            InterfaceControl ifc = InterfaceControl.FindInterfaceControl(tab);
-            if (ifc == null) return;
+            if(dp?.ActiveContent is not ConnectionTab tab) {
+                return;
+            }
+
+            var ifc = InterfaceControl.FindInterfaceControl(tab);
+            if(ifc == null) {
+                return;
+            }
 
             ifc.Protocol.Focus();
         }
@@ -624,8 +565,7 @@ namespace mRemoteNG.UI.Forms
 
         internal void UpdateWindowTitle()
         {
-            if (InvokeRequired)
-            {
+            if(InvokeRequired) {
                 Invoke(new MethodInvoker(UpdateWindowTitle));
                 return;
             }
@@ -633,30 +573,25 @@ namespace mRemoteNG.UI.Forms
             StringBuilder titleBuilder = new(Application.ProductName);
             const string separator = " - ";
 
-            if (Runtime.ConnectionsService.IsConnectionsFileLoaded)
-            {
-                if (Runtime.ConnectionsService.UsingDatabase)
-                {
+            if(Runtime.ConnectionsService.IsConnectionsFileLoaded) {
+                if(Runtime.ConnectionsService.UsingDatabase) {
                     titleBuilder.Append(separator);
                     titleBuilder.Append(Language.SQLServer.TrimEnd(':'));
-                }
-                else
-                {
-                    if (!string.IsNullOrEmpty(Runtime.ConnectionsService.ConnectionFileName))
-                    {
+                } else {
+                    if(!string.IsNullOrEmpty(Runtime.ConnectionsService.ConnectionFileName)) {
                         titleBuilder.Append(separator);
                         titleBuilder.Append(Properties.OptionsAppearancePage.Default.ShowCompleteConsPathInTitle ? Runtime.ConnectionsService.ConnectionFileName : Path.GetFileName(Runtime.ConnectionsService.ConnectionFileName));
                     }
                 }
             }
 
-            if (!string.IsNullOrEmpty(SelectedConnection?.Name))
-            {
+            if(!string.IsNullOrEmpty(SelectedConnection?.Name)) {
                 titleBuilder.Append(separator);
                 titleBuilder.Append(SelectedConnection.Name);
 
-                if (Properties.Settings.Default.TrackActiveConnectionInConnectionTree)
+                if(Properties.Settings.Default.TrackActiveConnectionInConnectionTree) {
                     App.Windows.TreeForm.JumpToNode(SelectedConnection);
+                }
             }
 
             Text = titleBuilder.ToString();
@@ -666,18 +601,13 @@ namespace mRemoteNG.UI.Forms
         {
             DocumentStyle newDocumentStyle;
 
-            if (Properties.OptionsTabsPanelsPage.Default.AlwaysShowPanelTabs)
-            {
+            if(Properties.OptionsTabsPanelsPage.Default.AlwaysShowPanelTabs) {
                 newDocumentStyle = DocumentStyle.DockingWindow; // Show the panel tabs
-            }
-            else
-            {
-                int nonConnectionPanelCount = 0;
-                foreach (IDockContent dockContent in pnlDock.Documents)
-                {
-                    DockContent document = (DockContent)dockContent;
-                    if ((closingDocument == null || document != closingDocument) && document is not ConnectionWindow)
-                    {
+            } else {
+                var nonConnectionPanelCount = 0;
+                foreach(IDockContent dockContent in pnlDock.Documents) {
+                    var document = (DockContent)dockContent;
+                    if((closingDocument == null || document != closingDocument) && document is not ConnectionWindow) {
                         nonConnectionPanelCount++;
                     }
                 }
@@ -707,7 +637,10 @@ namespace mRemoteNG.UI.Forms
 			}
 #endif
 
-            if (pnlDock.DocumentStyle == newDocumentStyle) return;
+            if(pnlDock.DocumentStyle == newDocumentStyle) {
+                return;
+            }
+
             pnlDock.DocumentStyle = newDocumentStyle;
             pnlDock.Size = new Size(1, 1);
         }
@@ -743,33 +676,25 @@ namespace mRemoteNG.UI.Forms
         {
             pnlDock.Visible = false;
 
-            if (Properties.Settings.Default.ViewMenuMessages == true)
-            {
+            if(Properties.Settings.Default.ViewMenuMessages == true) {
                 App.Windows.ErrorsForm.Show(pnlDock, DockState.DockBottomAutoHide);
                 viewMenu._mMenViewErrorsAndInfos.Checked = true;
-            }
-            else
+            } else {
                 viewMenu._mMenViewErrorsAndInfos.Checked = false;
+            }
 
-
-            if (Properties.Settings.Default.ViewMenuQuickConnect == true)
-            {
+            if(Properties.Settings.Default.ViewMenuQuickConnect == true) {
                 viewMenu.TsQuickConnect.Visible = true;
                 viewMenu._mMenViewQuickConnectToolbar.Checked = true;
-            }
-            else
-            {
+            } else {
                 viewMenu.TsQuickConnect.Visible = false;
                 viewMenu._mMenViewQuickConnectToolbar.Checked = false;
             }
 
-            if (Properties.Settings.Default.LockToolbars == true)
-            {
+            if(Properties.Settings.Default.LockToolbars == true) {
                 Properties.Settings.Default.LockToolbars = true;
-                viewMenu._mMenViewLockToolbars.Checked = true;                
-            }
-            else
-            {
+                viewMenu._mMenViewLockToolbars.Checked = true;
+            } else {
                 Properties.Settings.Default.LockToolbars = false;
                 viewMenu._mMenViewLockToolbars.Checked = false;
             }
@@ -785,8 +710,7 @@ namespace mRemoteNG.UI.Forms
 
         public delegate void ClipboardchangeEventHandler();
 
-        public static event ClipboardchangeEventHandler ClipboardChanged
-        {
+        public static event ClipboardchangeEventHandler ClipboardChanged {
             add =>
                 _clipboardChangedEvent =
                     (ClipboardchangeEventHandler)Delegate.Combine(_clipboardChangedEvent, value);

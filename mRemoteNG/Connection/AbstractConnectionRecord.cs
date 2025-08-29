@@ -13,50 +13,38 @@ namespace mRemoteNG.Connection
     [SupportedOSPlatform("windows")]
     public abstract class AbstractConnectionRecord(string uniqueId) : INotifyPropertyChanged
     {
-        #region Fields
+        private string _name = "";
+        private string _description = "";
+        private string _icon = "";
+        private string _panel = "";
 
-        private string _name;
-        private string _description;
-        private string _icon;
-        private string _panel;
-
-        private string _hostname;
-        private ExternalAddressProvider _externalAddressProvider;
-        private string _ec2InstanceId = "";
-        private string _ec2Region = "";
+        private string? _hostname;
         private ExternalCredentialProvider _externalCredentialProvider;
         private string _userViaAPI = "";
-        private string _username = "";
-        //private SecureString _password = null;
-        private string _password = null;
-        private string _domain = "";
-        private string _vmId = "";
+        private string? _username;
+        private string? _password = null;
+        private string? _domain;
         private bool _useEnhancedMode;
-        
-        private string _sshTunnelConnectionName = "";
+
         private ProtocolType _protocol;
         private RdpVersion _rdpProtocolVersion;
-        private string _extApp;
         private int _port;
-        private string _sshOptions = "";
-        private string _puttySession;
         private bool _useConsoleSession;
         private AuthenticationLevel _rdpAuthenticationLevel;
         private int _rdpMinutesToIdleTimeout;
         private bool _rdpAlertIdleTimeout;
-        private string _loadBalanceInfo;
+        private string? _loadBalanceInfo;
         private bool _useCredSsp;
         private bool _useRestrictedAdmin;
         private bool _useRCG;
-        private bool _useVmId;
 
         private RDGatewayUsageMethod _rdGatewayUsageMethod;
-        private string _rdGatewayHostname;
+        private string _rdGatewayHostname = "";
         private RDGatewayUseConnectionCredentials _rdGatewayUseConnectionCredentials;
-        private string _rdGatewayUsername;
-        private string _rdGatewayPassword;
-        private string _rdGatewayDomain;
-        private string _rdGatewayAccessToken;
+        private string _rdGatewayUsername = "";
+        private string _rdGatewayPassword = "";
+        private string _rdGatewayDomain = "";
+        private string _rdGatewayAccessToken = "";
         private ExternalCredentialProvider _rdGatewayExternalCredentialProvider;
         private string _rdGatewayUserViaAPI = "";
 
@@ -76,7 +64,7 @@ namespace mRemoteNG.Connection
 
         private bool _redirectKeys;
         private RDPDiskDrives _redirectDiskDrives;
-        private string _redirectDiskDrivesCustom;
+        private string _redirectDiskDrivesCustom = "";
         private bool _redirectPrinters;
         private bool _redirectClipboard;
         private bool _redirectPorts;
@@ -85,16 +73,11 @@ namespace mRemoteNG.Connection
         private RDPSoundQuality _soundQuality;
         private bool _redirectAudioCapture;
 
-        private string _preExtApp;
-        private string _postExtApp;
-        private string _macAddress;
-        private string _openingCommand;
-        private string _userField;
-        private string _rdpStartProgram;
-        private string _rdpStartProgramWorkDir;
+        private string _macAddress = "";
+        private string _userField = "";
+        private string _rdpStartProgram = "";
+        private string _rdpStartProgramWorkDir = "";
         private bool _favorite;
-
-        #endregion
 
         #region Properties
 
@@ -103,17 +86,15 @@ namespace mRemoteNG.Connection
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Display)),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.Name)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionName))]
-        public virtual string Name
-        {
+        public virtual string Name {
             get => _name;
-            set => SetField(ref _name, value, "Name");
+            set => SetField(ref _name, value, nameof(Name));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Display)),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.Description)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionDescription))]
-        public virtual string Description
-        {
+        public virtual string Description {
             get => GetPropertyValue(nameof(Description), _description);
             set => SetField(ref _description, value, nameof(Description));
         }
@@ -122,19 +103,17 @@ namespace mRemoteNG.Connection
          TypeConverter(typeof(ConnectionIcon)),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.Icon)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionIcon))]
-        public virtual string Icon
-        {
-            get => GetPropertyValue("Icon", _icon);
-            set => SetField(ref _icon, value, "Icon");
+        public virtual string Icon {
+            get => GetPropertyValue(nameof(Icon), _icon);
+            set => SetField(ref _icon, value, nameof(Icon));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Display)),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.Panel)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionPanel))]
-        public virtual string Panel
-        {
-            get => GetPropertyValue("Panel", _panel);
-            set => SetField(ref _panel, value, "Panel");
+        public virtual string Panel {
+            get => GetPropertyValue(nameof(Panel), _panel);
+            set => SetField(ref _panel, value, nameof(Panel));
         }
 
         #endregion
@@ -145,20 +124,18 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.HostnameIp)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionHostnameIp)),
          AttributeUsedInAllProtocolsExcept()]
-        public virtual string Hostname
-        {
-            get => _hostname.Trim();
-            set => SetField(ref _hostname, value?.Trim(), "Hostname");
+        public virtual string Hostname {
+            get => _hostname?.Trim() ?? "";
+            set => SetField(ref _hostname, value?.Trim(), nameof(Hostname));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.Port)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionPort)),
          AttributeUsedInAllProtocolsExcept()]
-        public virtual int Port
-        {
-            get => GetPropertyValue("Port", _port);
-            set => SetField(ref _port, value, "Port");
+        public virtual int Port {
+            get => GetPropertyValue(nameof(Port), _port);
+            set => SetField(ref _port, value, nameof(Port));
         }
 
         // external credential provider selector
@@ -167,10 +144,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionExternalCredentialProvider)),
          TypeConverter(typeof(MiscTools.EnumTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public ExternalCredentialProvider ExternalCredentialProvider
-        {
-            get => GetPropertyValue("ExternalCredentialProvider", _externalCredentialProvider);
-            set => SetField(ref _externalCredentialProvider, value, "ExternalCredentialProvider");
+        public ExternalCredentialProvider ExternalCredentialProvider {
+            get => GetPropertyValue(nameof(ExternalCredentialProvider), _externalCredentialProvider);
+            set => SetField(ref _externalCredentialProvider, value, nameof(ExternalCredentialProvider));
         }
 
         // credential record identifier for external credential provider
@@ -178,20 +154,18 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.UserViaAPI)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionUserViaAPI)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public virtual string UserViaAPI
-        {
-            get => GetPropertyValue("UserViaAPI", _userViaAPI);
-            set => SetField(ref _userViaAPI, value, "UserViaAPI");
+        public virtual string UserViaAPI {
+            get => GetPropertyValue(nameof(UserViaAPI), _userViaAPI);
+            set => SetField(ref _userViaAPI, value, nameof(UserViaAPI));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.Username)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionUsername)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public virtual string Username
-        {
-            get => GetPropertyValue("Username", _username);
-            set => SetField(ref _username, Settings.Default.DoNotTrimUsername ? value : value?.Trim(), "Username");
+        public virtual string? Username {
+            get => GetPropertyValue(nameof(Username), _username);
+            set => SetField(ref _username, Settings.Default.DoNotTrimUsername ? value : value?.Trim(), nameof(Username));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
@@ -200,20 +174,18 @@ namespace mRemoteNG.Connection
          PasswordPropertyText(true),
          AttributeUsedInAllProtocolsExcept()]
         //public virtual SecureString Password
-        public virtual string Password
-        {
-            get => GetPropertyValue("Password", _password);
-            set => SetField(ref _password, value, "Password");
+        public virtual string? Password {
+            get => GetPropertyValue(nameof(Password), _password);
+            set => SetField(ref _password, value, nameof(Password));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 2),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.Domain)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionDomain)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public string Domain
-        {
-            get => GetPropertyValue("Domain", _domain).Trim();
-            set => SetField(ref _domain, value?.Trim(), "Domain");
+        public string? Domain {
+            get => GetPropertyValue(nameof(Domain), _domain)?.Trim() ?? "";
+            set => SetField(ref _domain, value?.Trim(), nameof(Domain));
         }
 
 
@@ -225,10 +197,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.Protocol)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionProtocol)),
          TypeConverter(typeof(MiscTools.EnumTypeConverter))]
-        public virtual ProtocolType Protocol
-        {
-            get => GetPropertyValue("Protocol", _protocol);
-            set => SetField(ref _protocol, value, "Protocol");
+        public virtual ProtocolType Protocol {
+            get => GetPropertyValue(nameof(Protocol), _protocol);
+            set => SetField(ref _protocol, value, nameof(Protocol));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
@@ -236,9 +207,8 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRdpVersion)),
          TypeConverter(typeof(MiscTools.EnumTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public virtual RdpVersion RdpVersion
-        {
-            get => GetPropertyValue("RdpVersion", _rdpProtocolVersion);
+        public virtual RdpVersion RdpVersion {
+            get => GetPropertyValue(nameof(RdpVersion), _rdpProtocolVersion);
             set => SetField(ref _rdpProtocolVersion, value, nameof(RdpVersion));
         }
 
@@ -247,10 +217,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionUseConsoleSession)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool UseConsoleSession
-        {
-            get => GetPropertyValue("UseConsoleSession", _useConsoleSession);
-            set => SetField(ref _useConsoleSession, value, "UseConsoleSession");
+        public bool UseConsoleSession {
+            get => GetPropertyValue(nameof(UseConsoleSession), _useConsoleSession);
+            set => SetField(ref _useConsoleSession, value, nameof(UseConsoleSession));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
@@ -258,26 +227,25 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionAuthenticationLevel)),
          TypeConverter(typeof(MiscTools.EnumTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public AuthenticationLevel RDPAuthenticationLevel
-        {
-            get => GetPropertyValue("RDPAuthenticationLevel", _rdpAuthenticationLevel);
-            set => SetField(ref _rdpAuthenticationLevel, value, "RDPAuthenticationLevel");
+        public AuthenticationLevel RDPAuthenticationLevel {
+            get => GetPropertyValue(nameof(RDPAuthenticationLevel), _rdpAuthenticationLevel);
+            set => SetField(ref _rdpAuthenticationLevel, value, nameof(RDPAuthenticationLevel));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.MinutesToIdleTimeout)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRDPMinutesToIdleTimeout)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public virtual int RDPMinutesToIdleTimeout
-        {
-            get => GetPropertyValue("RDPMinutesToIdleTimeout", _rdpMinutesToIdleTimeout);
-            set
-            {
-                if (value < 0)
+        public virtual int RDPMinutesToIdleTimeout {
+            get => GetPropertyValue(nameof(RDPMinutesToIdleTimeout), _rdpMinutesToIdleTimeout);
+            set {
+                if(value < 0) {
                     value = 0;
-                else if (value > 240)
+                } else if(value > 240) {
                     value = 240;
-                SetField(ref _rdpMinutesToIdleTimeout, value, "RDPMinutesToIdleTimeout");
+                }
+
+                SetField(ref _rdpMinutesToIdleTimeout, value, nameof(RDPMinutesToIdleTimeout));
             }
         }
 
@@ -285,20 +253,18 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.MinutesToIdleTimeout)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRDPAlertIdleTimeout)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool RDPAlertIdleTimeout
-        {
-            get => GetPropertyValue("RDPAlertIdleTimeout", _rdpAlertIdleTimeout);
-            set => SetField(ref _rdpAlertIdleTimeout, value, "RDPAlertIdleTimeout");
+        public bool RDPAlertIdleTimeout {
+            get => GetPropertyValue(nameof(RDPAlertIdleTimeout), _rdpAlertIdleTimeout);
+            set => SetField(ref _rdpAlertIdleTimeout, value, nameof(RDPAlertIdleTimeout));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.LoadBalanceInfo)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionLoadBalanceInfo)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public string LoadBalanceInfo
-        {
-            get => GetPropertyValue("LoadBalanceInfo", _loadBalanceInfo).Trim();
-            set => SetField(ref _loadBalanceInfo, value?.Trim(), "LoadBalanceInfo");
+        public string? LoadBalanceInfo {
+            get => GetPropertyValue(nameof(LoadBalanceInfo), _loadBalanceInfo).Trim();
+            set => SetField(ref _loadBalanceInfo, value?.Trim(), nameof(LoadBalanceInfo));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
@@ -306,10 +272,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionUseCredSsp)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool UseCredSsp
-        {
-            get => GetPropertyValue("UseCredSsp", _useCredSsp);
-            set => SetField(ref _useCredSsp, value, "UseCredSsp");
+        public bool UseCredSsp {
+            get => GetPropertyValue(nameof(UseCredSsp), _useCredSsp);
+            set => SetField(ref _useCredSsp, value, nameof(UseCredSsp));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
@@ -317,10 +282,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionUseRestrictedAdmin)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool UseRestrictedAdmin
-        {
-            get => GetPropertyValue("UseRestrictedAdmin", _useRestrictedAdmin);
-            set => SetField(ref _useRestrictedAdmin, value, "UseRestrictedAdmin");
+        public bool UseRestrictedAdmin {
+            get => GetPropertyValue(nameof(UseRestrictedAdmin), _useRestrictedAdmin);
+            set => SetField(ref _useRestrictedAdmin, value, nameof(UseRestrictedAdmin));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
@@ -328,21 +292,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionUseRCG)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool UseRCG
-        {
-            get => GetPropertyValue("UseRCG", _useRCG);
-            set => SetField(ref _useRCG, value, "UseRCG");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.UseVmId)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionUseVmId)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool UseVmId
-        {
-            get => GetPropertyValue("UseVmId", _useVmId);
-            set => SetField(ref _useVmId, value, "UseVmId");
+        public bool UseRCG {
+            get => GetPropertyValue(nameof(UseRCG), _useRCG);
+            set => SetField(ref _useRCG, value, nameof(UseRCG));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 3),
@@ -350,10 +302,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionUseEnhancedMode)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool UseEnhancedMode
-        {
-            get => GetPropertyValue("UseEnhancedMode", _useEnhancedMode);
-            set => SetField(ref _useEnhancedMode, value, "UseEnhancedMode");
+        public bool UseEnhancedMode {
+            get => GetPropertyValue(nameof(UseEnhancedMode), _useEnhancedMode);
+            set => SetField(ref _useEnhancedMode, value, nameof(UseEnhancedMode));
         }
         #endregion
 
@@ -364,20 +315,18 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRdpGatewayUsageMethod)),
          TypeConverter(typeof(MiscTools.EnumTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public RDGatewayUsageMethod RDGatewayUsageMethod
-        {
-            get => GetPropertyValue("RDGatewayUsageMethod", _rdGatewayUsageMethod);
-            set => SetField(ref _rdGatewayUsageMethod, value, "RDGatewayUsageMethod");
+        public RDGatewayUsageMethod RDGatewayUsageMethod {
+            get => GetPropertyValue(nameof(RDGatewayUsageMethod), _rdGatewayUsageMethod);
+            set => SetField(ref _rdGatewayUsageMethod, value, nameof(RDGatewayUsageMethod));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.RDPGateway), 4),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.RdpGatewayHostname)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRDGatewayHostname)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public string RDGatewayHostname
-        {
-            get => GetPropertyValue("RDGatewayHostname", _rdGatewayHostname).Trim();
-            set => SetField(ref _rdGatewayHostname, value?.Trim(), "RDGatewayHostname");
+        public string RDGatewayHostname {
+            get => GetPropertyValue(nameof(RDGatewayHostname), _rdGatewayHostname).Trim();
+            set => SetField(ref _rdGatewayHostname, value?.Trim(), nameof(RDGatewayHostname));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.RDPGateway), 4),
@@ -385,20 +334,18 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRDGatewayUseConnectionCredentials)),
          TypeConverter(typeof(MiscTools.EnumTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public RDGatewayUseConnectionCredentials RDGatewayUseConnectionCredentials
-        {
-            get => GetPropertyValue("RDGatewayUseConnectionCredentials", _rdGatewayUseConnectionCredentials);
-            set => SetField(ref _rdGatewayUseConnectionCredentials, value, "RDGatewayUseConnectionCredentials");
+        public RDGatewayUseConnectionCredentials RDGatewayUseConnectionCredentials {
+            get => GetPropertyValue(nameof(RDGatewayUseConnectionCredentials), _rdGatewayUseConnectionCredentials);
+            set => SetField(ref _rdGatewayUseConnectionCredentials, value, nameof(RDGatewayUseConnectionCredentials));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.RDPGateway), 4),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.RdpGatewayUsername)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRDGatewayUsername)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public string RDGatewayUsername
-        {
-            get => GetPropertyValue("RDGatewayUsername", _rdGatewayUsername).Trim();
-            set => SetField(ref _rdGatewayUsername, value?.Trim(), "RDGatewayUsername");
+        public string RDGatewayUsername {
+            get => GetPropertyValue(nameof(RDGatewayUsername), _rdGatewayUsername).Trim();
+            set => SetField(ref _rdGatewayUsername, value?.Trim(), nameof(RDGatewayUsername));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.RDPGateway), 4),
@@ -406,10 +353,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRdpGatewayPassword)),
          PasswordPropertyText(true),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public string RDGatewayPassword
-        {
-            get => GetPropertyValue("RDGatewayPassword", _rdGatewayPassword);
-            set => SetField(ref _rdGatewayPassword, value, "RDGatewayPassword");
+        public string RDGatewayPassword {
+            get => GetPropertyValue(nameof(RDGatewayPassword), _rdGatewayPassword);
+            set => SetField(ref _rdGatewayPassword, value, nameof(RDGatewayPassword));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.RDPGateway), 4),
@@ -417,20 +363,18 @@ namespace mRemoteNG.Connection
         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRdpGatewayAccessToken)),
         PasswordPropertyText(true),
         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public string RDGatewayAccessToken
-        {
-            get => GetPropertyValue("RDGatewayAccessToken", _rdGatewayAccessToken);
-            set => SetField(ref _rdGatewayAccessToken, value, "RDGatewayAccessToken");
+        public string RDGatewayAccessToken {
+            get => GetPropertyValue(nameof(RDGatewayAccessToken), _rdGatewayAccessToken);
+            set => SetField(ref _rdGatewayAccessToken, value, nameof(RDGatewayAccessToken));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.RDPGateway), 4),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.RdpGatewayDomain)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRDGatewayDomain)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public string RDGatewayDomain
-        {
-            get => GetPropertyValue("RDGatewayDomain", _rdGatewayDomain).Trim();
-            set => SetField(ref _rdGatewayDomain, value?.Trim(), "RDGatewayDomain");
+        public string RDGatewayDomain {
+            get => GetPropertyValue(nameof(RDGatewayDomain), _rdGatewayDomain).Trim();
+            set => SetField(ref _rdGatewayDomain, value?.Trim(), nameof(RDGatewayDomain));
         }
         // external credential provider selector for rd gateway
         [LocalizedAttributes.LocalizedCategory(nameof(Language.RDPGateway), 4),
@@ -438,10 +382,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionExternalCredentialProvider)),
          TypeConverter(typeof(MiscTools.EnumTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public ExternalCredentialProvider RDGatewayExternalCredentialProvider
-        {
-            get => GetPropertyValue("RDGatewayExternalCredentialProvider", _rdGatewayExternalCredentialProvider);
-            set => SetField(ref _rdGatewayExternalCredentialProvider, value, "RDGatewayExternalCredentialProvider");
+        public ExternalCredentialProvider RDGatewayExternalCredentialProvider {
+            get => GetPropertyValue(nameof(RDGatewayExternalCredentialProvider), _rdGatewayExternalCredentialProvider);
+            set => SetField(ref _rdGatewayExternalCredentialProvider, value, nameof(RDGatewayExternalCredentialProvider));
         }
 
         // credential record identifier for external credential provider
@@ -449,10 +392,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.UserViaAPI)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionUserViaAPI)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public virtual string RDGatewayUserViaAPI
-        {
-            get => GetPropertyValue("RDGatewayUserViaAPI", _rdGatewayUserViaAPI);
-            set => SetField(ref _rdGatewayUserViaAPI, value, "RDGatewayUserViaAPI");
+        public virtual string RDGatewayUserViaAPI {
+            get => GetPropertyValue(nameof(RDGatewayUserViaAPI), _rdGatewayUserViaAPI);
+            set => SetField(ref _rdGatewayUserViaAPI, value, nameof(RDGatewayUserViaAPI));
         }
         #endregion
 
@@ -463,10 +405,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionResolution)),
          TypeConverter(typeof(MiscTools.EnumTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public RDPResolutions Resolution
-        {
-            get => GetPropertyValue("Resolution", _resolution);
-            set => SetField(ref _resolution, value, "Resolution");
+        public RDPResolutions Resolution {
+            get => GetPropertyValue(nameof(Resolution), _resolution);
+            set => SetField(ref _resolution, value, nameof(Resolution));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
@@ -474,10 +415,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionAutomaticResize)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool AutomaticResize
-        {
-            get => GetPropertyValue("AutomaticResize", _automaticResize);
-            set => SetField(ref _automaticResize, value, "AutomaticResize");
+        public bool AutomaticResize {
+            get => GetPropertyValue(nameof(AutomaticResize), _automaticResize);
+            set => SetField(ref _automaticResize, value, nameof(AutomaticResize));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
@@ -485,10 +425,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionColors)),
          TypeConverter(typeof(MiscTools.EnumTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public RDPColors Colors
-        {
-            get => GetPropertyValue("Colors", _colors);
-            set => SetField(ref _colors, value, "Colors");
+        public RDPColors Colors {
+            get => GetPropertyValue(nameof(Colors), _colors);
+            set => SetField(ref _colors, value, nameof(Colors));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
@@ -496,10 +435,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionCacheBitmaps)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool CacheBitmaps
-        {
-            get => GetPropertyValue("CacheBitmaps", _cacheBitmaps);
-            set => SetField(ref _cacheBitmaps, value, "CacheBitmaps");
+        public bool CacheBitmaps {
+            get => GetPropertyValue(nameof(CacheBitmaps), _cacheBitmaps);
+            set => SetField(ref _cacheBitmaps, value, nameof(CacheBitmaps));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
@@ -507,10 +445,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionDisplayWallpaper)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool DisplayWallpaper
-        {
-            get => GetPropertyValue("DisplayWallpaper", _displayWallpaper);
-            set => SetField(ref _displayWallpaper, value, "DisplayWallpaper");
+        public bool DisplayWallpaper {
+            get => GetPropertyValue(nameof(DisplayWallpaper), _displayWallpaper);
+            set => SetField(ref _displayWallpaper, value, nameof(DisplayWallpaper));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
@@ -518,10 +455,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionDisplayThemes)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool DisplayThemes
-        {
-            get => GetPropertyValue("DisplayThemes", _displayThemes);
-            set => SetField(ref _displayThemes, value, "DisplayThemes");
+        public bool DisplayThemes {
+            get => GetPropertyValue(nameof(DisplayThemes), _displayThemes);
+            set => SetField(ref _displayThemes, value, nameof(DisplayThemes));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
@@ -529,10 +465,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionEnableFontSmoothing)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool EnableFontSmoothing
-        {
-            get => GetPropertyValue("EnableFontSmoothing", _enableFontSmoothing);
-            set => SetField(ref _enableFontSmoothing, value, "EnableFontSmoothing");
+        public bool EnableFontSmoothing {
+            get => GetPropertyValue(nameof(EnableFontSmoothing), _enableFontSmoothing);
+            set => SetField(ref _enableFontSmoothing, value, nameof(EnableFontSmoothing));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
@@ -540,10 +475,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionEnableDesktopComposition)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool EnableDesktopComposition
-        {
-            get => GetPropertyValue("EnableDesktopComposition", _enableDesktopComposition);
-            set => SetField(ref _enableDesktopComposition, value, "EnableDesktopComposition");
+        public bool EnableDesktopComposition {
+            get => GetPropertyValue(nameof(EnableDesktopComposition), _enableDesktopComposition);
+            set => SetField(ref _enableDesktopComposition, value, nameof(EnableDesktopComposition));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
@@ -551,10 +485,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionDisableFullWindowDrag)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool DisableFullWindowDrag
-        {
-            get => GetPropertyValue("DisableFullWindowDrag", _disableFullWindowDrag);
-            set => SetField(ref _disableFullWindowDrag, value, "DisableFullWindowDrag");
+        public bool DisableFullWindowDrag {
+            get => GetPropertyValue(nameof(DisableFullWindowDrag), _disableFullWindowDrag);
+            set => SetField(ref _disableFullWindowDrag, value, nameof(DisableFullWindowDrag));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
@@ -562,10 +495,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionDisableMenuAnimations)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool DisableMenuAnimations
-        {
-            get => GetPropertyValue("DisableMenuAnimations", _disableMenuAnimations);
-            set => SetField(ref _disableMenuAnimations, value, "DisableMenuAnimations");
+        public bool DisableMenuAnimations {
+            get => GetPropertyValue(nameof(DisableMenuAnimations), _disableMenuAnimations);
+            set => SetField(ref _disableMenuAnimations, value, nameof(DisableMenuAnimations));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
@@ -573,10 +505,9 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionDisableCursorShadow)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool DisableCursorShadow
-        {
-            get => GetPropertyValue("DisableCursorShadow", _disableCursorShadow);
-            set => SetField(ref _disableCursorShadow, value, "DisableCursorShadow");
+        public bool DisableCursorShadow {
+            get => GetPropertyValue(nameof(DisableCursorShadow), _disableCursorShadow);
+            set => SetField(ref _disableCursorShadow, value, nameof(DisableCursorShadow));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 5),
@@ -584,125 +515,10 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionDisableCursorShadow)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool DisableCursorBlinking
-        {
-            get => GetPropertyValue("DisableCursorBlinking", _disableCursorBlinking);
-            set => SetField(ref _disableCursorBlinking, value, "DisableCursorBlinking");
+        public bool DisableCursorBlinking {
+            get => GetPropertyValue(nameof(DisableCursorBlinking), _disableCursorBlinking);
+            set => SetField(ref _disableCursorBlinking, value, nameof(DisableCursorBlinking));
         }
-        #endregion
-
-        #region Redirect
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 6),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.RedirectKeys)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRedirectKeys)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool RedirectKeys
-        {
-            get => GetPropertyValue("RedirectKeys", _redirectKeys);
-            set => SetField(ref _redirectKeys, value, "RedirectKeys");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 6),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.DiskDrives)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRedirectDrives)),
-         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public RDPDiskDrives RedirectDiskDrives
-        {
-            get => GetPropertyValue("RedirectDiskDrives", _redirectDiskDrives);
-            set => SetField(ref _redirectDiskDrives, value, "RedirectDiskDrives");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 6),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.RedirectDiskDrivesCustom)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRedirectDiskDrivesCustom)),
-         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public string RedirectDiskDrivesCustom
-        {
-            get => GetPropertyValue("RedirectDiskDrivesCustom", _redirectDiskDrivesCustom);
-            set => SetField(ref _redirectDiskDrivesCustom, value, "RedirectDiskDrivesCustom");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 6),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.Printers)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRedirectPrinters)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool RedirectPrinters
-        {
-            get => GetPropertyValue("RedirectPrinters", _redirectPrinters);
-            set => SetField(ref _redirectPrinters, value, "RedirectPrinters");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 6),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.Clipboard)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRedirectClipboard)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool RedirectClipboard
-        {
-            get => GetPropertyValue("RedirectClipboard", _redirectClipboard);
-            set => SetField(ref _redirectClipboard, value, "RedirectClipboard");
-        }
-
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 6),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.Ports)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRedirectPorts)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool RedirectPorts
-        {
-            get => GetPropertyValue("RedirectPorts", _redirectPorts);
-            set => SetField(ref _redirectPorts, value, "RedirectPorts");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 6),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.SmartCard)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRedirectSmartCards)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool RedirectSmartCards
-        {
-            get => GetPropertyValue("RedirectSmartCards", _redirectSmartCards);
-            set => SetField(ref _redirectSmartCards, value, "RedirectSmartCards");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 6),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.Sounds)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRedirectSounds)),
-         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public RDPSounds RedirectSound
-        {
-            get => GetPropertyValue("RedirectSound", _redirectSound);
-            set => SetField(ref _redirectSound, value, "RedirectSound");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 6),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.SoundQuality)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionSoundQuality)),
-         TypeConverter(typeof(MiscTools.EnumTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public RDPSoundQuality SoundQuality
-        {
-            get => GetPropertyValue("SoundQuality", _soundQuality);
-            set => SetField(ref _soundQuality, value, "SoundQuality");
-        }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 6),
-         LocalizedAttributes.LocalizedDisplayName(nameof(Language.AudioCapture)),
-         LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRedirectAudioCapture)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter)),
-         AttributeUsedInProtocol(ProtocolType.RDP)]
-        public bool RedirectAudioCapture
-        {
-            get => GetPropertyValue("RedirectAudioCapture", _redirectAudioCapture);
-            set => SetField(ref _redirectAudioCapture, value, nameof(RedirectAudioCapture));
-        }
-
         #endregion
 
         #region Misc
@@ -712,49 +528,44 @@ namespace mRemoteNG.Connection
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Miscellaneous), 7),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.MacAddress)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionMACAddress))]
-        public virtual string MacAddress
-        {
-            get => GetPropertyValue("MacAddress", _macAddress);
-            set => SetField(ref _macAddress, value, "MacAddress");
+        public virtual string MacAddress {
+            get => GetPropertyValue(nameof(MacAddress), _macAddress);
+            set => SetField(ref _macAddress, value, nameof(MacAddress));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Miscellaneous), 7),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.UserField)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionUser1))]
-        public virtual string UserField
-        {
-            get => GetPropertyValue("UserField", _userField);
-            set => SetField(ref _userField, value, "UserField");
+        public virtual string UserField {
+            get => GetPropertyValue(nameof(UserField), _userField);
+            set => SetField(ref _userField, value, nameof(UserField));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Miscellaneous), 7),
             LocalizedAttributes.LocalizedDisplayName(nameof(Language.Favorite)),
             LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionFavorite)),
             TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public virtual bool Favorite
-        {
-            get => GetPropertyValue("Favorite", _favorite);
-            set => SetField(ref _favorite, value, "Favorite");
+        public virtual bool Favorite {
+            get => GetPropertyValue(nameof(Favorite), _favorite);
+            set => SetField(ref _favorite, value, nameof(Favorite));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Miscellaneous), 7),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.RDPStartProgram)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRDPStartProgram)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public virtual string RDPStartProgram
-        {
-            get => GetPropertyValue("RDPStartProgram", _rdpStartProgram);
-            set => SetField(ref _rdpStartProgram, value, "RDPStartProgram");
+        public virtual string RDPStartProgram {
+            get => GetPropertyValue(nameof(RDPStartProgram), _rdpStartProgram);
+            set => SetField(ref _rdpStartProgram, value, nameof(RDPStartProgram));
         }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Miscellaneous), 7),
          LocalizedAttributes.LocalizedDisplayName(nameof(Language.RDPStartProgramWorkDir)),
          LocalizedAttributes.LocalizedDescription(nameof(Language.PropertyDescriptionRDPStartProgramWorkDir)),
          AttributeUsedInProtocol(ProtocolType.RDP)]
-        public virtual string RDPStartProgramWorkDir
-        {
-            get => GetPropertyValue("RDPStartProgramWorkDir", _rdpStartProgramWorkDir);
-            set => SetField(ref _rdpStartProgramWorkDir, value, "RDPStartProgramWorkDir");
+        public virtual string RDPStartProgramWorkDir {
+            get => GetPropertyValue(nameof(RDPStartProgramWorkDir), _rdpStartProgramWorkDir);
+            set => SetField(ref _rdpStartProgramWorkDir, value, nameof(RDPStartProgramWorkDir));
         }
 
         #endregion
@@ -775,7 +586,10 @@ namespace mRemoteNG.Connection
 
         protected void SetField<T>(ref T field, T value, string propertyName = null)
         {
-            if (EqualityComparer<T>.Default.Equals(field, value)) return;
+            if(EqualityComparer<T>.Default.Equals(field, value)) {
+                return;
+            }
+
             field = value;
             RaisePropertyChangedEvent(this, new PropertyChangedEventArgs(propertyName));
         }

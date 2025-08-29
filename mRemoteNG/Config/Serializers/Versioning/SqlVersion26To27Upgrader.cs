@@ -21,8 +21,7 @@ namespace mRemoteNG.Config.Serializers.Versioning
         {
             Runtime.MessageCollector.AddMessage(MessageClass.InformationMsg,
                                                 "Upgrading database from version 2.6 to version 2.7.");
-            try
-            {
+            try {
                 const string sqlText = @"
 ALTER TABLE tblCons
 ADD RedirectClipboard bit NOT NULL,
@@ -41,9 +40,7 @@ UPDATE tblRoot
     SET ConfVersion='2.7'";
                 System.Data.Common.DbCommand dbCommand = _databaseConnector.DbCommand(sqlText);
                 dbCommand.ExecuteNonQuery();
-            }
-            catch (SqlException)
-            {
+            } catch(SqlException) {
                 // no-op
             }
 

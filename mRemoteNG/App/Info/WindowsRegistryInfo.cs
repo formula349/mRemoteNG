@@ -58,12 +58,6 @@ namespace mRemoteNG.App.Info
         public const string SQLServer = RootKey + "\\SQLServer";
         public const string SQLServerOptions = SQLServer + "\\" + OptionsSubKey;
 
-        // Updates
-        // Registry subkey for general application update settings
-        // Registry subkey for updates options page settings
-        public const string Update = RootKey + "\\Updates";
-        public const string UpdateOptions = Update + "\\" + OptionsSubKey;
-
         // Security
         // Registry subkey for general application security settings
         // Registry subkey for security options page settings

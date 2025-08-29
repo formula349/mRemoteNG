@@ -27,14 +27,16 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             InitializeComponent();
             PageIcon = Resources.ImageConverter.GetImageAsIcon(Properties.Resources.AppearanceEditor_16x);
             _themeManager = ThemeManager.getInstance();
-            if (!_themeManager.ThemingActive) return;
+            if(!_themeManager.ThemingActive) {
+                return;
+            }
+
             _themeManager = ThemeManager.getInstance();
             _themeManager.ThemeChanged += ApplyTheme;
             _oriActiveTheming = _themeManager.ThemingActive;
         }
 
-        public override string PageName
-        {
+        public override string PageName {
             get => Language.Theme;
             set { }
         }
@@ -50,8 +52,10 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private new void ApplyTheme()
         {
-            if (!_themeManager.ThemingActive)
+            if(!_themeManager.ThemingActive) {
                 return;
+            }
+
             base.ApplyTheme();
         }
 
@@ -73,8 +77,11 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private void ListPalette_FormatCell(object sender, FormatCellEventArgs e)
         {
-            if (e.ColumnIndex != ColorCol.Index) return;
-            PseudoKeyColor colorElem = (PseudoKeyColor)e.Model;
+            if(e.ColumnIndex != ColorCol.Index) {
+                return;
+            }
+
+            var colorElem = (PseudoKeyColor)e.Model;
             e.SubItem.BackColor = colorElem.Value;
         }
 
@@ -87,18 +94,16 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
             // Save the theme settings form close so we don't run into unexpected results while modifying...
             // Prompt the user that a restart is required to apply the new theme...
-            if (cboTheme.SelectedItem != null
+            if(cboTheme.SelectedItem != null
             ) // LoadSettings calls SaveSettings, so these might be null the first time around
             {
-                if (!Properties.OptionsThemePage.Default.ThemeName.Equals(((ThemeInfo)cboTheme.SelectedItem).Name))
-                {
+                if(!Properties.OptionsThemePage.Default.ThemeName.Equals(((ThemeInfo)cboTheme.SelectedItem).Name)) {
                     Properties.OptionsThemePage.Default.ThemeName = ((ThemeInfo)cboTheme.SelectedItem).Name;
                     CTaskDialog.MessageBox("Theme Changed", "Restart Required.", "Please restart mRemoteNG to apply the selected theme.", ETaskDialogButtons.Ok, ESysIcons.Information);
                 }
             }
 
-            foreach (ThemeInfo updatedTheme in modifiedThemes)
-            {
+            foreach(ThemeInfo updatedTheme in modifiedThemes) {
                 _themeManager.updateTheme(updatedTheme);
             }
         }
@@ -123,14 +128,15 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             listPalette.Enabled = false;
             listPalette.Visible = false;
 
-            if (!_themeManager.ThemingActive) return;
+            if(!_themeManager.ThemingActive) {
+                return;
+            }
 
             btnThemeNew.Enabled = true;
 
-            ThemeInfo selectedTheme = (ThemeInfo)cboTheme.SelectedItem;
+            var selectedTheme = (ThemeInfo)cboTheme.SelectedItem;
 
-            if (selectedTheme != null && selectedTheme.IsExtendable)
-            {
+            if(selectedTheme != null && selectedTheme.IsExtendable) {
                 // it's Extendable, so now we can do this more expensive operations...
                 listPalette.ClearObjects();
                 ColorMeList(selectedTheme);
@@ -139,7 +145,9 @@ namespace mRemoteNG.UI.Forms.OptionsPages
                 listPalette.CellClick += ListPalette_CellClick;
             }
 
-            if (selectedTheme != null && selectedTheme.IsThemeBase) return;
+            if(selectedTheme != null && selectedTheme.IsThemeBase) {
+                return;
+            }
 
             btnThemeDelete.Enabled = true;
         }
@@ -152,10 +160,9 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         /// <param name="e"></param>
         private void ListPalette_CellClick(object sender, CellClickEventArgs e)
         {
-            PseudoKeyColor colorElem = (PseudoKeyColor)e.Model;
+            var colorElem = (PseudoKeyColor)e.Model;
 
-            ColorDialog colorDlg = new()
-            {
+            ColorDialog colorDlg = new() {
                 AllowFullOpen = true,
                 FullOpen = true,
                 AnyColor = true,
@@ -163,7 +170,10 @@ namespace mRemoteNG.UI.Forms.OptionsPages
                 Color = colorElem.Value
             };
 
-            if (colorDlg.ShowDialog() != DialogResult.OK) return;
+            if(colorDlg.ShowDialog() != DialogResult.OK) {
+                return;
+            }
+
             modifiedThemes.Add(_themeManager.ActiveTheme);
             _themeManager.ActiveTheme.ExtendedPalette.replaceColor(colorElem.Key, colorDlg.Color);
             colorElem.Value = colorDlg.Color;
@@ -173,24 +183,24 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private void ColorMeList(ThemeInfo ti)
         {
-            foreach (KeyValuePair<string, System.Drawing.Color> colorElem in ti.ExtendedPalette.ExtColorPalette)
+            foreach(KeyValuePair<string, System.Drawing.Color> colorElem in ti.ExtendedPalette.ExtColorPalette) {
                 listPalette.AddObject(new PseudoKeyColor(colorElem.Key, colorElem.Value));
+            }
         }
 
         private void btnThemeNew_Click(object sender, EventArgs e)
         {
-            using (FrmInputBox frmInputBox = new(Language.OptionsThemeNewThemeCaption, Language.OptionsThemeNewThemeText, _themeManager.ActiveTheme.Name))
-            {
+            using(FrmInputBox frmInputBox = new(Language.OptionsThemeNewThemeCaption, Language.OptionsThemeNewThemeText, _themeManager.ActiveTheme.Name)) {
                 DialogResult dr = frmInputBox.ShowDialog();
-                if (dr != DialogResult.OK) return;
-                if (_themeManager.isThemeNameOk(frmInputBox.returnValue))
-                {
+                if(dr != DialogResult.OK) {
+                    return;
+                }
+
+                if(_themeManager.isThemeNameOk(frmInputBox.returnValue)) {
                     ThemeInfo addedTheme = _themeManager.addTheme(_themeManager.ActiveTheme, frmInputBox.returnValue);
                     _themeManager.ActiveTheme = addedTheme;
                     LoadSettings();
-                }
-                else
-                {
+                } else {
                     CTaskDialog.ShowTaskDialogBox(this, Language.Errors, Language.OptionsThemeNewThemeError, "", "", "", "", "", "", ETaskDialogButtons.Ok, ESysIcons.Error, ESysIcons.Information, 0);
                 }
             }
@@ -203,9 +213,14 @@ namespace mRemoteNG.UI.Forms.OptionsPages
                                                     ETaskDialogButtons.YesNo,
                                                     ESysIcons.Question, ESysIcons.Information, 0);
 
-            if (res != DialogResult.Yes) return;
-            if (modifiedThemes.Contains(_themeManager.ActiveTheme))
+            if(res != DialogResult.Yes) {
+                return;
+            }
+
+            if(modifiedThemes.Contains(_themeManager.ActiveTheme)) {
                 modifiedThemes.Remove(_themeManager.ActiveTheme);
+            }
+
             _themeManager.deleteTheme(_themeManager.ActiveTheme);
             LoadSettings();
         }

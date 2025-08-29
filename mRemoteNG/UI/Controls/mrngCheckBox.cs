@@ -44,26 +44,28 @@ namespace mRemoteNG.UI.Controls
         {
             base.OnCreateControl();
             _themeManager = ThemeManager.getInstance();
-            if (!_themeManager.ThemingActive) return;
+            if(!_themeManager.ThemingActive) {
+                return;
+            }
+
             _mice = MouseState.OUT;
-            MouseEnter += (sender, args) =>
-            {
+            MouseEnter += (sender, args) => {
                 _mice = MouseState.HOVER;
                 Invalidate();
             };
-            MouseLeave += (sender, args) =>
-            {
+            MouseLeave += (sender, args) => {
                 _mice = MouseState.OUT;
                 Invalidate();
             };
-            MouseDown += (sender, args) =>
-            {
-                if (args.Button != MouseButtons.Left) return;
+            MouseDown += (sender, args) => {
+                if(args.Button != MouseButtons.Left) {
+                    return;
+                }
+
                 _mice = MouseState.DOWN;
                 Invalidate();
             };
-            MouseUp += (sender, args) =>
-            {
+            MouseUp += (sender, args) => {
                 _mice = MouseState.OUT;
 
                 Invalidate();
@@ -75,8 +77,7 @@ namespace mRemoteNG.UI.Controls
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (!_themeManager.ActiveAndExtended)
-            {
+            if(!_themeManager.ActiveAndExtended) {
                 base.OnPaint(e);
                 return;
             }
@@ -87,13 +88,11 @@ namespace mRemoteNG.UI.Controls
             Color checkBorder;
 
             Color back = _themeManager.ActiveTheme.ExtendedPalette.getColor("CheckBox_Background");
-            if (Enabled)
-            {
+            if(Enabled) {
                 glyph = _themeManager.ActiveTheme.ExtendedPalette.getColor("CheckBox_Glyph");
                 fore = _themeManager.ActiveTheme.ExtendedPalette.getColor("CheckBox_Text");
                 // ReSharper disable once SwitchStatementMissingSomeCases
-                switch (_mice)
-                {
+                switch(_mice) {
                     case MouseState.HOVER:
                         checkBorder = _themeManager.ActiveTheme.ExtendedPalette.getColor("CheckBox_Border_Hover");
                         break;
@@ -104,9 +103,7 @@ namespace mRemoteNG.UI.Controls
                         checkBorder = _themeManager.ActiveTheme.ExtendedPalette.getColor("CheckBox_Border");
                         break;
                 }
-            }
-            else
-            {
+            } else {
                 fore = _themeManager.ActiveTheme.ExtendedPalette.getColor("CheckBox_Text_Disabled");
                 glyph = _themeManager.ActiveTheme.ExtendedPalette.getColor("CheckBox_Glyph_Disabled");
                 checkBorder = _themeManager.ActiveTheme.ExtendedPalette.getColor("CheckBox_Border_Disabled");
@@ -114,15 +111,13 @@ namespace mRemoteNG.UI.Controls
 
             e.Graphics.Clear(Parent.BackColor);
 
-            using (Pen p = new(checkBorder))
-            {
+            using(Pen p = new(checkBorder)) {
                 Rectangle boxRect = new(0, _checkboxYCoord, _checkboxSize.Width, _checkboxSize.Height);
                 e.Graphics.FillRectangle(new SolidBrush(back), boxRect);
                 e.Graphics.DrawRectangle(p, boxRect);
             }
 
-            if (Checked)
-            {
+            if(Checked) {
                 // | \uE001 | &#xE001; |  |  is the tick/check mark and it exists in Segoe UI Symbol at least...
                 e.Graphics.DrawString("\uE001", new Font("Segoe UI Symbol", 7.75f), new SolidBrush(glyph), -4, 0);
             }

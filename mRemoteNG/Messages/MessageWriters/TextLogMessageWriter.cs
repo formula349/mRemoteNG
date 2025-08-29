@@ -11,8 +11,7 @@ namespace mRemoteNG.Messages.MessageWriters
 
         public void Write(IMessage message)
         {
-            switch (message.Class)
-            {
+            switch(message.Class) {
                 case MessageClass.InformationMsg:
                     _logger.Log.Info(message.Text);
                     break;

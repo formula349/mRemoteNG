@@ -7,24 +7,25 @@ namespace mRemoteNG.Config.DataProviders
     {
         public void PruneBackupFiles(string filePath, int maxBackupsToKeep)
         {
-            string fileName = Path.GetFileName(filePath);
-            string directoryName = Path.GetDirectoryName(filePath);
+            var fileName = Path.GetFileName(filePath);
+            var directoryName = Path.GetDirectoryName(filePath);
 
-            if (string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(directoryName))
+            if(string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(directoryName)) {
                 return;
+            }
 
-            string searchPattern = string.Format(Properties.OptionsBackupPage.Default.BackupFileNameFormat, fileName, "*");
-            string[] files = Directory.GetFiles(directoryName, searchPattern);
+            var searchPattern = string.Format(Properties.OptionsBackupPage.Default.BackupFileNameFormat, fileName, "*");
+            var files = Directory.GetFiles(directoryName, searchPattern);
 
-            if (files.Length <= maxBackupsToKeep)
+            if(files.Length <= maxBackupsToKeep) {
                 return;
+            }
 
             System.Collections.Generic.IEnumerable<string> filesToDelete = files
                                 .OrderByDescending(s => s)
                                 .Skip(maxBackupsToKeep);
 
-            foreach (string file in filesToDelete)
-            {
+            foreach(var file in filesToDelete) {
                 File.Delete(file);
             }
         }

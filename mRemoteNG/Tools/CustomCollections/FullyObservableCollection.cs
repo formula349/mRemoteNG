@@ -15,8 +15,7 @@ namespace mRemoteNG.Tools.CustomCollections
         public int Count => _list.Count;
         public bool IsReadOnly => _list.IsReadOnly;
 
-        public T this[int index]
-        {
+        public T this[int index] {
             get => _list[index];
             set => _list[index] = value;
         }
@@ -34,8 +33,9 @@ namespace mRemoteNG.Tools.CustomCollections
         {
             _list.Add(item);
             SubscribeToChildEvents(item);
-            if (_eventsAllowed)
-                RaiseCollectionChangedEvent(ActionType.Added, new[] {item});
+            if(_eventsAllowed) {
+                RaiseCollectionChangedEvent(ActionType.Added, new[] { item });
+            }
         }
 
         /// <summary>
@@ -46,11 +46,12 @@ namespace mRemoteNG.Tools.CustomCollections
         /// <param name="items"></param>
         public void AddRange(IEnumerable<T> items)
         {
-            List<T> itemsAsList = items.ToList();
+            var itemsAsList = items.ToList();
             _eventsAllowed = false;
 
-            foreach (T item in itemsAsList)
+            foreach(T item in itemsAsList) {
                 Add(item);
+            }
 
             _eventsAllowed = true;
             RaiseCollectionChangedEvent(ActionType.Added, itemsAsList);
@@ -60,15 +61,18 @@ namespace mRemoteNG.Tools.CustomCollections
         {
             _list.Insert(index, item);
             SubscribeToChildEvents(item);
-            RaiseCollectionChangedEvent(ActionType.Added, new[] {item});
+            RaiseCollectionChangedEvent(ActionType.Added, new[] { item });
         }
 
         public bool Remove(T item)
         {
-            bool worked = _list.Remove(item);
-            if (!worked) return worked;
+            var worked = _list.Remove(item);
+            if(!worked) {
+                return worked;
+            }
+
             UnsubscribeFromChildEvents(item);
-            RaiseCollectionChangedEvent(ActionType.Removed, new[] {item});
+            RaiseCollectionChangedEvent(ActionType.Removed, new[] { item });
             return worked;
         }
 
@@ -77,15 +81,17 @@ namespace mRemoteNG.Tools.CustomCollections
             T item = _list[index];
             _list.RemoveAt(index);
             UnsubscribeFromChildEvents(item);
-            RaiseCollectionChangedEvent(ActionType.Removed, new[] {item});
+            RaiseCollectionChangedEvent(ActionType.Removed, new[] { item });
         }
 
         public void Clear()
         {
             T[] oldItems = _list.ToArray();
             _list.Clear();
-            foreach (T item in oldItems)
+            foreach(T item in oldItems) {
                 UnsubscribeFromChildEvents(item);
+            }
+
             RaiseCollectionChangedEvent(ActionType.Removed, oldItems);
         }
 
@@ -101,8 +107,9 @@ namespace mRemoteNG.Tools.CustomCollections
 
         private void ItemOnPropertyChanged(object sender, PropertyChangedEventArgs propertyChangedEventArgs)
         {
-            if (sender is T)
-                RaiseCollectionChangedEvent(ActionType.Updated, new[] {(T)sender});
+            if(sender is T) {
+                RaiseCollectionChangedEvent(ActionType.Updated, new[] { (T)sender });
+            }
         }
 
         public event EventHandler<CollectionUpdatedEventArgs<T>> CollectionUpdated;

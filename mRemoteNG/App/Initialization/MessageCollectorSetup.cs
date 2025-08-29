@@ -13,16 +13,15 @@ namespace mRemoteNG.App.Initialization
     {
         public static void SetupMessageCollector(MessageCollector messageCollector, IList<IMessageWriter> messageWriterList)
         {
-            messageCollector.CollectionChanged += (o, args) =>
-            {
-                if (args.NewItems == null) return;
+            messageCollector.CollectionChanged += (o, args) => {
+                if(args.NewItems == null) {
+                    return;
+                }
 
                 IMessage[] messages = args.NewItems.Cast<IMessage>().ToArray();
 
-                foreach (IMessageWriter printer in messageWriterList)
-                {
-                    foreach (IMessage message in messages)
-                    {
+                foreach(IMessageWriter printer in messageWriterList) {
+                    foreach(IMessage message in messages) {
                         printer.Write(message);
                     }
                 }

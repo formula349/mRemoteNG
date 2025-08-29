@@ -16,7 +16,7 @@ public class LocalDBManager
     private readonly string _mRIdentifier;
     private readonly bool? _useEncryption;
 
-  
+
     /// <summary>
     /// Creates a new local DB, encrypt it or decrypt it.
     /// </summary>
@@ -28,47 +28,35 @@ public class LocalDBManager
         _dbPath = string.IsNullOrWhiteSpace(dbPath) ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mRemoteNG.appSettings") : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, dbPath);
         _schemaPath = string.IsNullOrWhiteSpace(schemaFilePath) ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Schemas\\mremoteng_default_settings_v1_0.json") : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, schemaFilePath);
         _useEncryption = useEncryption;
-        
+
         /// <summary>
         /// Generate a unique identifier for the machine
         /// </summary>
-        
-        try
-        {
+
+        try {
             // Generate the machine identifier
             _mRIdentifier = MachineIdentifierGenerator.GenerateMachineIdentifier();
             Console.WriteLine($"Generated Identifier: {_mRIdentifier}");
-        }
-        catch (PlatformNotSupportedException ex)
-        {
+        } catch(PlatformNotSupportedException ex) {
             Console.WriteLine(ex.Message);
-        }
-        catch (Exception ex)
-        {
+        } catch(Exception ex) {
             Console.WriteLine($"An error occurred: {ex.Message}");
         }
 
 
         // Check if disk identifier is empty and prevent database creation if true
-        if (string.IsNullOrEmpty(_mRIdentifier))
-        {
+        if(string.IsNullOrEmpty(_mRIdentifier)) {
             Console.WriteLine("Calculated identifier is empty. Database creation aborted.");
             return;
         }
 
         // Check if the database exists and handle accordingly
-        if (!File.Exists(_dbPath))
-        {
+        if(!File.Exists(_dbPath)) {
             CreateDatabase(_schemaPath);
-        }
-        else if (_useEncryption.HasValue)
-        {
-            if (_useEncryption.Value)
-            {
+        } else if(_useEncryption.HasValue) {
+            if(_useEncryption.Value) {
                 EncryptDatabase();
-            }
-            else
-            {
+            } else {
                 DecryptDatabase();
             }
         }
@@ -85,15 +73,11 @@ public class LocalDBManager
             ? $"Filename={_dbPath};Password={_mRIdentifier}"
             : $"Filename={_dbPath}";
 
-        using (var db = new LiteDatabase(connectionString))
-        {
-            if (db.GetCollectionNames().All(name => db.GetCollection<Setting>(name).Count() == 0))
-            {
+        using(var db = new LiteDatabase(connectionString)) {
+            if(db.GetCollectionNames().All(name => db.GetCollection<Setting>(name).Count() == 0)) {
                 Console.WriteLine("No settings found in database. Importing default settings...");
                 ImportSettings(importFilePath);
-            }
-            else
-            {
+            } else {
                 Console.WriteLine("Database already contains settings. Skipping import.");
             }
         }
@@ -105,16 +89,12 @@ public class LocalDBManager
     /// <returns>True if the database is encrypted, otherwise false.</returns>
     private bool IsDatabaseEncrypted()
     {
-        try
-        {
-            using (var db = new LiteDatabase($"Filename={_dbPath}"))
-            {
+        try {
+            using(var db = new LiteDatabase($"Filename={_dbPath}")) {
                 // If we can open the database without a password, it means it is not encrypted.
                 return false;
             }
-        }
-        catch (LiteException)
-        {
+        } catch(LiteException) {
             // If an exception is thrown, it means the database is likely encrypted.
             return true;
         }
@@ -129,26 +109,19 @@ public class LocalDBManager
         var connectionString = _useEncryption.HasValue && _useEncryption.Value
             ? $"Filename={_dbPath};Password={_mRIdentifier}"
             : $"Filename={_dbPath}";
-        using (var db = new LiteDatabase(connectionString))
-        {
-            if (!string.IsNullOrWhiteSpace(schemaFilePath) && File.Exists(schemaFilePath))
-            {
+        using(var db = new LiteDatabase(connectionString)) {
+            if(!string.IsNullOrWhiteSpace(schemaFilePath) && File.Exists(schemaFilePath)) {
                 var schemaJson = File.ReadAllText(schemaFilePath);
-                using (JsonDocument doc = JsonDocument.Parse(schemaJson))
-                {
-                    foreach (JsonElement table in doc.RootElement.GetProperty("tables").EnumerateArray())
-                    {
-                        string tableName = table.GetProperty("name").GetString();
+                using(var doc = JsonDocument.Parse(schemaJson)) {
+                    foreach(JsonElement table in doc.RootElement.GetProperty("tables").EnumerateArray()) {
+                        var tableName = table.GetProperty("name").GetString();
                         var collection = db.GetCollection<Setting>(tableName);
                         Console.WriteLine($"Table '{tableName}' created with structure from schema.");
 
                         // Insert default data into the collection if defined in the schema
-                        if (table.TryGetProperty("columns", out JsonElement columnsElement))
-                        {
-                            foreach (JsonElement column in columnsElement.EnumerateArray())
-                            {
-                                var settingsData = new Setting
-                                {
+                        if(table.TryGetProperty("columns", out JsonElement columnsElement)) {
+                            foreach(JsonElement column in columnsElement.EnumerateArray()) {
+                                var settingsData = new Setting {
                                     Id = Guid.NewGuid(),
                                     Timestamp = DateTime.UtcNow,
                                     Group = "default",
@@ -158,7 +131,8 @@ public class LocalDBManager
                                 collection.Insert(settingsData);
                                 Console.WriteLine($"Inserted default setting '{settingsData.Key}' for table '{tableName}'.");
                             }
-                        };
+                        }
+                        ;
                         Console.WriteLine($"Inserted default settings for table '{tableName}'.");
                     }
                 }
@@ -168,31 +142,26 @@ public class LocalDBManager
     }
 
 
-/// <summary>
-/// Encrypts an existing database if it is not encrypted.
-/// </summary>
-public void EncryptDatabase()
+    /// <summary>
+    /// Encrypts an existing database if it is not encrypted.
+    /// </summary>
+    public void EncryptDatabase()
     {
-        try
-        {
-            using (var db = new LiteDatabase($"Filename={_dbPath}"))
-            {
+        try {
+            using(var db = new LiteDatabase($"Filename={_dbPath}")) {
                 Console.WriteLine("Encrypting database...");
                 var backupPath = _dbPath + ".backup";
                 db.Checkpoint();
                 File.Copy(_dbPath, backupPath, true);
 
-                using (var encryptedDb = new LiteDatabase($"Filename={_dbPath};Password={_mRIdentifier}"))
-                {
+                using(var encryptedDb = new LiteDatabase($"Filename={_dbPath};Password={_mRIdentifier}")) {
                     encryptedDb.Checkpoint();
                 }
 
                 File.Delete(backupPath);
                 Console.WriteLine("Database successfully encrypted.");
             }
-        }
-        catch (LiteException ex)
-        {
+        } catch(LiteException ex) {
             Console.WriteLine($"Error encrypting database: {ex.Message}");
         }
     }
@@ -202,32 +171,26 @@ public void EncryptDatabase()
     /// </summary>
     public void DecryptDatabase()
     {
-        try
-        {
-            if (!IsDatabaseEncrypted())
-            {
+        try {
+            if(!IsDatabaseEncrypted()) {
                 Console.WriteLine("Database is not encrypted. Skipping decryption.");
                 return;
             }
             var encryptedConnectionString = $"Filename={_dbPath};Password={_mRIdentifier}";
-            using (var db = new LiteDatabase(encryptedConnectionString))
-            {
+            using(var db = new LiteDatabase(encryptedConnectionString)) {
                 Console.WriteLine("Decrypting database...");
                 var backupPath = _dbPath + ".backup";
                 db.Checkpoint();
                 File.Copy(_dbPath, backupPath, true);
 
-                using (var decryptedDb = new LiteDatabase($"Filename={_dbPath}"))
-                {
+                using(var decryptedDb = new LiteDatabase($"Filename={_dbPath}")) {
                     decryptedDb.Checkpoint();
                 }
 
                 File.Delete(backupPath);
                 Console.WriteLine("Database successfully decrypted.");
             }
-        }
-        catch (LiteException ex)
-        {
+        } catch(LiteException ex) {
             Console.WriteLine($"Error decrypting database: {ex.Message}");
         }
     }
@@ -245,11 +208,9 @@ public void EncryptDatabase()
             ? $"Filename={_dbPath};Password={_mRIdentifier}"
             : $"Filename={_dbPath}";
 
-        using (var db = new LiteDatabase(connectionString))
-        {
+        using(var db = new LiteDatabase(connectionString)) {
             var settings = db.GetCollection<Setting>(table);
-            var setting = new Setting
-            {
+            var setting = new Setting {
                 Id = Guid.NewGuid(),
                 Timestamp = DateTime.UtcNow,
                 Group = group,
@@ -267,22 +228,17 @@ public void EncryptDatabase()
     /// <param name="jsonFilePath">Path to the JSON file.</param>
     public void ImportSettings(string jsonFilePath)
     {
-        if (File.Exists(jsonFilePath))
-        {
+        if(File.Exists(jsonFilePath)) {
             var json = File.ReadAllText(jsonFilePath);
             var settingsData = JsonSerializer.Deserialize<Dictionary<string, List<Setting>>>(json);
 
-            foreach (var table in settingsData.Keys)
-            {
-                foreach (var setting in settingsData[table])
-                {
+            foreach(var table in settingsData.Keys) {
+                foreach(var setting in settingsData[table]) {
                     AddSetting(table, setting.Group, setting.Key, setting.Value);
                 }
             }
             Console.WriteLine("Settings successfully imported from JSON file.");
-        }
-        else
-        {
+        } else {
             Console.WriteLine("JSON file not found.");
         }
     }
@@ -297,12 +253,10 @@ public void EncryptDatabase()
             ? $"Filename={_dbPath};Password={_mRIdentifier}"
             : $"Filename={_dbPath}";
 
-        using (var db = new LiteDatabase(connectionString))
-        {
+        using(var db = new LiteDatabase(connectionString)) {
             var settingsData = new Dictionary<string, List<Setting>>();
 
-            foreach (var tableName in db.GetCollectionNames())
-            {
+            foreach(var tableName in db.GetCollectionNames()) {
                 var settings = db.GetCollection<Setting>(tableName).FindAll();
                 settingsData[tableName] = new List<Setting>(settings);
             }
@@ -326,8 +280,7 @@ public void EncryptDatabase()
             ? $"Filename={_dbPath};Password={_mRIdentifier}"
             : $"Filename={_dbPath}";
 
-        using (var db = new LiteDatabase(connectionString))
-        {
+        using(var db = new LiteDatabase(connectionString)) {
             var settings = db.GetCollection<Setting>(table);
             var setting = settings.FindOne(s => s.Group == group && s.Key == key);
             return setting != null ? setting.Value : "Not Found";
@@ -347,19 +300,15 @@ public void EncryptDatabase()
             ? $"Filename={_dbPath};Password={_mRIdentifier}"
             : $"Filename={_dbPath}";
 
-        using (var db = new LiteDatabase(connectionString))
-        {
+        using(var db = new LiteDatabase(connectionString)) {
             var settings = db.GetCollection<Setting>(table);
             var setting = settings.FindOne(s => s.Group == group && s.Key == key);
-            if (setting != null)
-            {
+            if(setting != null) {
                 setting.Value = newValue;
                 setting.Timestamp = DateTime.UtcNow;
                 settings.Update(setting);
                 Console.WriteLine($"Setting '{group}.{key}' updated in table '{table}'.");
-            }
-            else
-            {
+            } else {
                 Console.WriteLine($"Setting '{group}.{key}' not found in table '{table}'.");
             }
         }
@@ -377,15 +326,11 @@ public void EncryptDatabase()
             ? $"Filename={_dbPath};Password={_mRIdentifier}"
             : $"Filename={_dbPath}";
 
-        using (var db = new LiteDatabase(connectionString))
-        {
+        using(var db = new LiteDatabase(connectionString)) {
             var settings = db.GetCollection<Setting>(table);
-            if (settings.DeleteMany(s => s.Group == group && s.Key == key) > 0)
-            {
+            if(settings.DeleteMany(s => s.Group == group && s.Key == key) > 0) {
                 Console.WriteLine($"Setting '{group}.{key}' deleted from table '{table}'.");
-            }
-            else
-            {
+            } else {
                 Console.WriteLine($"Setting '{group}.{key}' not found in table '{table}'.");
             }
         }

@@ -8,10 +8,12 @@ namespace mRemoteNG.Config.Serializers
     {
         public void EnsureElementsHaveIds(XDocument xdoc)
         {
-            foreach (XElement element in xdoc.Descendants("Node"))
-            {
-                if (element.Attribute("Id") != null) continue;
-                Guid id = Guid.NewGuid();
+            foreach(XElement element in xdoc.Descendants("Node")) {
+                if(element.Attribute("Id") != null) {
+                    continue;
+                }
+
+                var id = Guid.NewGuid();
                 element.Add(new XAttribute("Id", id));
             }
         }

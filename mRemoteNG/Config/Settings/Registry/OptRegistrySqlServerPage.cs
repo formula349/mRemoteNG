@@ -48,7 +48,7 @@ namespace mRemoteNG.Config.Settings.Registry
         public OptRegistrySqlServerPage()
         {
             RegistryHive hive = WindowsRegistryInfo.Hive;
-            string subKey = WindowsRegistryInfo.SQLServerOptions;
+            var subKey = WindowsRegistryInfo.SQLServerOptions;
 
             UseSQLServer = new WinRegistryEntry<bool>(hive, subKey, nameof(UseSQLServer)).Read();
             SQLServerType = new WinRegistryEntry<string>(hive, subKey, nameof(SQLServerType)).Read();
@@ -79,11 +79,11 @@ namespace mRemoteNG.Config.Settings.Registry
         /// </summary>
         private void Apply()
         {
-            if (!UseSQLServer.IsSet) { return; }
+            if(!UseSQLServer.IsSet) { return; }
 
             ApplyUseSQLServer();
 
-            if (!Properties.OptionsDBsPage.Default.UseSQLServer) { return; }
+            if(!Properties.OptionsDBsPage.Default.UseSQLServer) { return; }
 
             ApplySQLServerType();
             ApplySQLHost();
@@ -100,46 +100,44 @@ namespace mRemoteNG.Config.Settings.Registry
 
         private void ApplySQLServerType()
         {
-            if (SQLServerType.IsValid)
+            if(SQLServerType.IsValid) {
                 Properties.OptionsDBsPage.Default.SQLServerType = SQLServerType.Value;
-            
+            }
         }
 
         private void ApplySQLHost()
         {
-            if (SQLHost.IsSet)
+            if(SQLHost.IsSet) {
                 Properties.OptionsDBsPage.Default.SQLHost = SQLHost.Value;
+            }
         }
 
         private void ApplySQLDatabaseName()
         {
-            if (SQLDatabaseName.IsSet)
+            if(SQLDatabaseName.IsSet) {
                 Properties.OptionsDBsPage.Default.SQLDatabaseName = SQLDatabaseName.Value;
-            
+            }
         }
 
         private void ApplySQLUser()
         {
-            if (SQLUser.IsSet)
+            if(SQLUser.IsSet) {
                 Properties.OptionsDBsPage.Default.SQLUser = SQLUser.Value;
+            }
         }
 
         private void ApplySQLPassword()
         {
-            if (SQLPassword.IsSet)
-            {
+            if(SQLPassword.IsSet) {
                 // Prevents potential issues when using SQLPass later.
-                try
-                {
+                try {
                     LegacyRijndaelCryptographyProvider cryptographyProvider = new();
                     string decryptedPassword;
-                    string sqlPassword = SQLPassword.Value;
+                    var sqlPassword = SQLPassword.Value;
                     decryptedPassword = cryptographyProvider.Decrypt(sqlPassword, Runtime.EncryptionKey);
 
                     Properties.OptionsDBsPage.Default.SQLPass = sqlPassword;
-                }
-                catch
-                {
+                } catch {
                     // Fire-and-forget: The password in the registry is not encrypted.
                 }
             }
@@ -147,8 +145,9 @@ namespace mRemoteNG.Config.Settings.Registry
 
         private void ApplySQLReadOnly()
         {
-            if (SQLReadOnly.IsSet)
+            if(SQLReadOnly.IsSet) {
                 Properties.OptionsDBsPage.Default.SQLReadOnly = SQLReadOnly.Value;
+            }
         }
     }
 }

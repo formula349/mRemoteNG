@@ -24,7 +24,7 @@ namespace mRemoteNG.Config.DatabaseConnectors
 
         public DbCommand DbCommand(string dbCommand)
         {
-            return new MySqlCommand(dbCommand, (MySqlConnection) _dbConnection);
+            return new MySqlCommand(dbCommand, (MySqlConnection)_dbConnection);
         }
 
         public bool IsConnected => (_dbConnection.State == ConnectionState.Open);
@@ -32,9 +32,9 @@ namespace mRemoteNG.Config.DatabaseConnectors
         public MySqlDatabaseConnector(string host, string database, string username, string password)
         {
             // TODO: add custom port handling?
-            string[] hostParts = host.Split(new char[]{':'}, 2);
+            var hostParts = host.Split(new char[] { ':' }, 2);
             _dbHost = hostParts[0];
-            _dbPort = (hostParts.Length == 2)?hostParts[1]:"3306";
+            _dbPort = (hostParts.Length == 2) ? hostParts[1] : "3306";
             _dbName = database;
             _dbUsername = username;
             _dbPassword = password;
@@ -51,7 +51,7 @@ namespace mRemoteNG.Config.DatabaseConnectors
         {
             _dbConnectionString = $"server={_dbHost};user={_dbUsername};database={_dbName};port={_dbPort};password={_dbPassword};";
         }
-        
+
         public void Connect()
         {
             _dbConnection.Open();
@@ -69,7 +69,7 @@ namespace mRemoteNG.Config.DatabaseConnectors
 
         public void AssociateItemToThisConnector(DbCommand dbCommand)
         {
-            dbCommand.Connection = (MySqlConnection) _dbConnection;
+            dbCommand.Connection = (MySqlConnection)_dbConnection;
         }
 
         public void Dispose()
@@ -78,7 +78,10 @@ namespace mRemoteNG.Config.DatabaseConnectors
         }
         private void Dispose(bool itIsSafeToFreeManagedObjects)
         {
-            if (!itIsSafeToFreeManagedObjects) return;
+            if(!itIsSafeToFreeManagedObjects) {
+                return;
+            }
+
             _dbConnection.Close();
             _dbConnection.Dispose();
         }

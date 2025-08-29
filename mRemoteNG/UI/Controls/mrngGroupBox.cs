@@ -22,16 +22,14 @@ namespace mRemoteNG.UI.Controls
         {
             base.OnCreateControl();
             _themeManager = ThemeManager.getInstance();
-            if (_themeManager.ThemingActive)
-            {
+            if(_themeManager.ThemingActive) {
                 Invalidate();
             }
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (!_themeManager.ActiveAndExtended)
-            {
+            if(!_themeManager.ActiveAndExtended) {
                 base.OnPaint(e);
                 return;
             }
@@ -41,8 +39,7 @@ namespace mRemoteNG.UI.Controls
             //var backColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("GroupBox_Backgorund");
             Color lineColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("GroupBox_Line");
 
-            if (!Enabled)
-            {
+            if(!Enabled) {
                 titleColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("GroupBox_Disabled_Foreground");
                 //backColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("GroupBox_Disabled_Background");
                 lineColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("GroupBox_Disabled_Line");
@@ -53,10 +50,13 @@ namespace mRemoteNG.UI.Controls
             TextFormatFlags flags = TextFormatFlags.PreserveGraphicsTranslateTransform | TextFormatFlags.PreserveGraphicsClipping |
                         TextFormatFlags.TextBoxControl | TextFormatFlags.WordBreak;
 
-            if (!ShowKeyboardCues)
+            if(!ShowKeyboardCues) {
                 flags |= TextFormatFlags.HidePrefix;
-            if (RightToLeft == RightToLeft.Yes)
+            }
+
+            if(RightToLeft == RightToLeft.Yes) {
                 flags |= TextFormatFlags.RightToLeft | TextFormatFlags.Right;
+            }
 
             //No clear backgorund, this control is transparently
             //e.Graphics.FillRectangle(new SolidBrush(backColor), 0, 0, Width, Height);
@@ -68,17 +68,20 @@ namespace mRemoteNG.UI.Controls
                                                 flags);
             rectangle.Width = size.Width;
             rectangle.Height = size.Height;
-            if ((flags & TextFormatFlags.Right) == TextFormatFlags.Right)
+            if((flags & TextFormatFlags.Right) == TextFormatFlags.Right) {
                 rectangle.X = (bounds.Right - rectangle.Width) - 8;
-            else
+            } else {
                 rectangle.X += 8;
+            }
+
             TextRenderer.DrawText(e.Graphics, Text, Font, rectangle, titleColor, flags);
 
-            if (rectangle.Width > 0)
+            if(rectangle.Width > 0) {
                 rectangle.Inflate(2, 0);
-            using (Pen pen = new(lineColor))
-            {
-                int num = bounds.Top + (Font.Height / 2);
+            }
+
+            using(Pen pen = new(lineColor)) {
+                var num = bounds.Top + (Font.Height / 2);
                 //Left line
                 e.Graphics.DrawLine(pen, bounds.Left + Padding.Left, num - Padding.Top, bounds.Left + Padding.Left,
                                     bounds.Height - Padding.Bottom);

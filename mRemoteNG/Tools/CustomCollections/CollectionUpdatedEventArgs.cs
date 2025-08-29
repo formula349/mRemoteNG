@@ -10,8 +10,9 @@ namespace mRemoteNG.Tools.CustomCollections
 
         public CollectionUpdatedEventArgs(ActionType action, IEnumerable<T> changedItems)
         {
-            if (changedItems == null)
+            if(changedItems == null) {
                 throw new ArgumentNullException(nameof(changedItems));
+            }
 
             Action = action;
             ChangedItems = changedItems;

@@ -11,10 +11,11 @@ namespace mRemoteNG.UI.Controls
         protected override void WndProc(ref Message m)
         {
             // Hide tabs by trapping the TCM_ADJUSTRECT message
-            if (m.Msg == NativeMethods.TCM_ADJUSTRECT && !DesignMode)
+            if(m.Msg == NativeMethods.TCM_ADJUSTRECT && !DesignMode) {
                 m.Result = (IntPtr)1;
-            else
+            } else {
                 base.WndProc(ref m);
+            }
         }
 
         private void InitializeComponent()

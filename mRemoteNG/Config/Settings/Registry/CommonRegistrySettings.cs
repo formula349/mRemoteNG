@@ -8,35 +8,6 @@ namespace mRemoteNG.Config.Settings.Registry
     [SupportedOSPlatform("windows")]
     public static class CommonRegistrySettings
     {
-        #region general update registry settings
-
-        /// <summary>
-        /// Indicates whether searching for updates is allowed. If false, there is no way to update directly from mRemoteNG.
-        /// </summary>
-        /// <remarks>
-        /// Default value is true, which allows check for updates.
-        /// </remarks>
-        public static bool AllowCheckForUpdates { get; }
-
-        /// <summary>
-        /// Indicates whether automatic search for updates is allowed.
-        /// </summary>
-        /// <remarks>
-        /// Default value is true, which allows check for updates automatically.
-        /// </remarks>
-        public static bool AllowCheckForUpdatesAutomatical { get; }
-
-        /// <summary>
-        /// Indicates whether a manual search for updates is allowed.
-        /// </summary>
-        /// <remarks>
-        /// The default value is true, enabling the manual check for updates.
-        /// </remarks>
-        public static bool AllowCheckForUpdatesManual { get; }
-
-
-        #endregion
-
         #region general credential registry settings
 
         /// <summary>
@@ -85,20 +56,9 @@ namespace mRemoteNG.Config.Settings.Registry
             IRegistryRead regValueUtility = new WinRegistry();
             RegistryHive hive = WindowsRegistryInfo.Hive;
 
-            #region update registry settings
-
-            string updateSubkey = WindowsRegistryInfo.Update;
-
-            AllowCheckForUpdates = regValueUtility.GetBoolValue(hive, updateSubkey, nameof(AllowCheckForUpdates), true);
-            AllowCheckForUpdatesAutomatical = regValueUtility.GetBoolValue(hive, updateSubkey, nameof(AllowCheckForUpdatesAutomatical), AllowCheckForUpdates);
-            AllowCheckForUpdatesManual = regValueUtility.GetBoolValue(hive, updateSubkey, nameof(AllowCheckForUpdatesManual), AllowCheckForUpdates);
-            
-
-            #endregion
-
             #region credential registry settings
 
-            string credentialSubkey = WindowsRegistryInfo.Credential;
+            var credentialSubkey = WindowsRegistryInfo.Credential;
 
             AllowExportPasswords = regValueUtility.GetBoolValue(hive, credentialSubkey, nameof(AllowExportPasswords), true);
             AllowExportUsernames = regValueUtility.GetBoolValue(hive, credentialSubkey, nameof(AllowExportUsernames), true);
@@ -109,7 +69,7 @@ namespace mRemoteNG.Config.Settings.Registry
 
             #region notification registry settings
 
-            string notificationSubkey = WindowsRegistryInfo.Notification;
+            var notificationSubkey = WindowsRegistryInfo.Notification;
 
             AllowLogging = regValueUtility.GetBoolValue(hive, notificationSubkey, nameof(AllowLogging), true);
             AllowNotifications = regValueUtility.GetBoolValue(hive, notificationSubkey, nameof(AllowNotifications), true);

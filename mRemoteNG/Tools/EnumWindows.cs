@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System;
 using System.Runtime.InteropServices;
 
@@ -11,7 +11,7 @@ namespace mRemoteNG.Tools
             List<IntPtr> handleList = new();
 
             HandleLists.Add(handleList);
-            IntPtr handleIndex = (IntPtr)HandleLists.IndexOf(handleList);
+            var handleIndex = (IntPtr)HandleLists.IndexOf(handleList);
             NativeMethods.EnumWindows(EnumCallback, handleIndex);
             HandleLists.Remove(handleList);
 
@@ -23,7 +23,7 @@ namespace mRemoteNG.Tools
             List<IntPtr> handleList = new();
 
             HandleLists.Add(handleList);
-            IntPtr handleIndex = (IntPtr)HandleLists.IndexOf(handleList);
+            var handleIndex = (IntPtr)HandleLists.IndexOf(handleList);
             NativeMethods.EnumChildWindows(hWndParent, EnumCallback, handleIndex);
             HandleLists.Remove(handleList);
 

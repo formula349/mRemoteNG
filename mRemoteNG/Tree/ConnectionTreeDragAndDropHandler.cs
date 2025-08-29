@@ -22,12 +22,14 @@ namespace mRemoteNG.Tree
 
         public void HandleEvent_ModelDropped(object sender, ModelDropEventArgs e)
         {
-            if (!(e.TargetModel is ConnectionInfo dropTarget)) return;
-            foreach(ConnectionInfo dropSource in e.SourceModels.Cast<ConnectionInfo>())
-            {
+            if(!(e.TargetModel is ConnectionInfo dropTarget)) {
+                return;
+            }
+
+            foreach(ConnectionInfo dropSource in e.SourceModels.Cast<ConnectionInfo>()) {
                 DropModel(dropSource, dropTarget, e.DropTargetLocation);
-            }           
-            
+            }
+
             e.Handled = true;
         }
 
@@ -35,8 +37,7 @@ namespace mRemoteNG.Tree
                               ConnectionInfo dropTarget,
                               DropTargetLocation dropTargetLocation)
         {
-            switch (dropTargetLocation)
-            {
+            switch(dropTargetLocation) {
                 case DropTargetLocation.Item:
                     DropModelOntoTarget(dropSource, dropTarget);
                     break;
@@ -51,24 +52,29 @@ namespace mRemoteNG.Tree
 
         private void DropModelOntoTarget(ConnectionInfo dropSource, ConnectionInfo dropTarget)
         {
-            if (!(dropTarget is ContainerInfo dropTargetAsContainer)) return;
+            if(!(dropTarget is ContainerInfo dropTargetAsContainer)) {
+                return;
+            }
+
             dropSource.SetParent(dropTargetAsContainer);
         }
 
         private void DropModelAboveTarget(ConnectionInfo dropSource, ConnectionInfo dropTarget)
         {
-            if (!dropSource.Parent.Equals(dropTarget.Parent))
+            if(!dropSource.Parent.Equals(dropTarget.Parent)) {
                 dropTarget.Parent.AddChildAbove(dropSource, dropTarget);
-            else
+            } else {
                 dropTarget.Parent.SetChildAbove(dropSource, dropTarget);
+            }
         }
 
         private void DropModelBelowTarget(ConnectionInfo dropSource, ConnectionInfo dropTarget)
         {
-            if (!dropSource.Parent.Equals(dropTarget.Parent))
+            if(!dropSource.Parent.Equals(dropTarget.Parent)) {
                 dropTarget.Parent.AddChildBelow(dropSource, dropTarget);
-            else
+            } else {
                 dropTarget.Parent.SetChildBelow(dropSource, dropTarget);
+            }
         }
 
         public void HandleEvent_ModelCanDrop(object sender, ModelDropEventArgs e)
@@ -76,9 +82,8 @@ namespace mRemoteNG.Tree
             _enableFeedback = true;
             _currentFeedbackColor = DropDeniedFeedbackColor;
             _infoMessage = null;
-            foreach (ConnectionInfo dropSource in e.SourceModels.Cast<ConnectionInfo>())
-            {
-                ConnectionInfo dropTarget = e.TargetModel as ConnectionInfo;
+            foreach(ConnectionInfo dropSource in e.SourceModels.Cast<ConnectionInfo>()) {
+                var dropTarget = e.TargetModel as ConnectionInfo;
 
                 e.Effect = CanModelDrop(dropSource, dropTarget, e.DropTargetLocation);
                 e.InfoMessage = _infoMessage;
@@ -93,14 +98,11 @@ namespace mRemoteNG.Tree
                                             DropTargetLocation dropTargetLocation)
         {
             DragDropEffects dragDropEffect = DragDropEffects.None;
-            if (!NodeIsDraggable(dropSource))
-            {
+            if(!NodeIsDraggable(dropSource)) {
                 _infoMessage = Language.NodeNotDraggable;
                 _enableFeedback = false;
-            }
-            else
-                switch (dropTargetLocation)
-                {
+            } else {
+                switch(dropTargetLocation) {
                     case DropTargetLocation.Item:
                         dragDropEffect = HandleCanDropOnItem(dropSource, dropTarget);
                         break;
@@ -109,6 +111,7 @@ namespace mRemoteNG.Tree
                         dragDropEffect = HandleCanDropBetweenItems(dropSource, dropTarget);
                         break;
                 }
+            }
 
             return dragDropEffect;
         }
@@ -116,14 +119,14 @@ namespace mRemoteNG.Tree
         private DragDropEffects HandleCanDropOnItem(ConnectionInfo dropSource, ConnectionInfo dropTarget)
         {
             DragDropEffects dragDropEffect = DragDropEffects.None;
-            if (dropTarget is ContainerInfo)
-            {
-                if (!IsValidDrag(dropSource, dropTarget)) return dragDropEffect;
+            if(dropTarget is ContainerInfo) {
+                if(!IsValidDrag(dropSource, dropTarget)) {
+                    return dragDropEffect;
+                }
+
                 dragDropEffect = DragDropEffects.Move;
                 _currentFeedbackColor = DropAllowedFeedbackColor;
-            }
-            else
-            {
+            } else {
                 _enableFeedback = false;
             }
 
@@ -133,12 +136,11 @@ namespace mRemoteNG.Tree
         private DragDropEffects HandleCanDropBetweenItems(ConnectionInfo dropSource, ConnectionInfo dropTarget)
         {
             DragDropEffects dragDropEffect = DragDropEffects.None;
-            if (AncestorDraggingOntoChild(dropSource, dropTarget))
+            if(AncestorDraggingOntoChild(dropSource, dropTarget)) {
                 _infoMessage = Language.NodeCannotDragParentOnChild;
-            else if (dropTarget is RootNodeInfo)
+            } else if(dropTarget is RootNodeInfo) {
                 _enableFeedback = false;
-            else
-            {
+            } else {
                 dragDropEffect = DragDropEffects.Move;
                 _currentFeedbackColor = DropAllowedFeedbackColor;
             }
@@ -148,15 +150,17 @@ namespace mRemoteNG.Tree
 
         private bool IsValidDrag(ConnectionInfo dropSource, ConnectionInfo dropTarget)
         {
-            bool validDrag = false;
-            if (NodeDraggingOntoSelf(dropSource, dropTarget))
+            var validDrag = false;
+            if(NodeDraggingOntoSelf(dropSource, dropTarget)) {
                 _infoMessage = Language.NodeCannotDragOnSelf;
-            else if (AncestorDraggingOntoChild(dropSource, dropTarget))
+            } else if(AncestorDraggingOntoChild(dropSource, dropTarget)) {
                 _infoMessage = Language.NodeCannotDragParentOnChild;
-            else if (DraggingOntoCurrentParent(dropSource, dropTarget))
+            } else if(DraggingOntoCurrentParent(dropSource, dropTarget)) {
                 _infoMessage = Language.NodeAlreadyInFolder;
-            else
+            } else {
                 validDrag = true;
+            }
+
             return validDrag;
         }
 

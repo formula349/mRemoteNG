@@ -27,8 +27,7 @@ namespace mRemoteNG.App
         {
             XmlConfigurator.Configure(LogManager.CreateRepository("mRemoteNG"));
 
-            if (string.IsNullOrEmpty(Properties.OptionsNotificationsPage.Default.LogFilePath))
-            {
+            if(string.IsNullOrEmpty(Properties.OptionsNotificationsPage.Default.LogFilePath)) {
                 Properties.OptionsNotificationsPage.Default.LogFilePath = BuildLogFilePath();
             }
 
@@ -43,10 +42,12 @@ namespace mRemoteNG.App
 
             IAppender[] appenders = repository.GetAppenders();
 
-            foreach (IAppender appender in appenders)
-            {
-                RollingFileAppender fileAppender = (RollingFileAppender)appender;
-                if (fileAppender is not { Name: "LogFileAppender" }) continue;
+            foreach(IAppender appender in appenders) {
+                var fileAppender = (RollingFileAppender)appender;
+                if(fileAppender is not { Name: "LogFileAppender" }) {
+                    continue;
+                }
+
                 fileAppender.File = path;
                 fileAppender.ActivateOptions();
             }
@@ -56,13 +57,15 @@ namespace mRemoteNG.App
 
         private static string BuildLogFilePath()
         {
-            string logFilePath = Runtime.IsPortableEdition ? GetLogPathPortableEdition() : GetLogPathNormalEdition();
+            var logFilePath = Runtime.IsPortableEdition ? GetLogPathPortableEdition() : GetLogPathNormalEdition();
 
-            string logFileName = Path.ChangeExtension(Application.ProductName, ".log");
+            var logFileName = Path.ChangeExtension(Application.ProductName, ".log");
 
-            if (logFileName == null) return "mRemoteNG.log";
+            if(logFileName == null) {
+                return "mRemoteNG.log";
+            }
 
-            string logFile = Path.Combine(logFilePath, logFileName);
+            var logFile = Path.Combine(logFilePath, logFileName);
 
             return logFile;
         }

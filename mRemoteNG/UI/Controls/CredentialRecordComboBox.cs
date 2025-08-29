@@ -16,10 +16,14 @@ namespace mRemoteNG.UI.Controls
 
         private void PopulateItems(IEnumerable<ICredentialRecord> credentialRecords)
         {
-            if (credentialRecords == null) return;
+            if(credentialRecords == null) {
+                return;
+            }
+
             Items.Clear();
-            foreach (ICredentialRecord credential in credentialRecords)
+            foreach(ICredentialRecord credential in credentialRecords) {
                 Items.Add(credential);
+            }
         }
     }
 }

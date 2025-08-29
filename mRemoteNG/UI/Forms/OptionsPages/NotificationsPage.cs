@@ -24,8 +24,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             PageIcon = Resources.ImageConverter.GetImageAsIcon(Properties.Resources.LogError_16x);
         }
 
-        public override string PageName
-        {
+        public override string PageName {
             get => Language.Notifications;
             set { }
         }
@@ -162,8 +161,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private void LoadRegistryNotificationPanelSettings()
         {
-            if (!CommonRegistrySettings.AllowNotifications)
-            {
+            if(!CommonRegistrySettings.AllowNotifications) {
                 DisableControl(groupBoxNotifications);
                 return;
             }
@@ -171,33 +169,38 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             // ***
             // Disable controls based on the registry settings.
             //
-            if (pageRegSettingsInstance.NfpWriteDebugMsgs.IsSet)
+            if(pageRegSettingsInstance.NfpWriteDebugMsgs.IsSet) {
                 DisableControl(chkShowDebugInMC);
+            }
 
-            if (pageRegSettingsInstance.NfpWriteInfoMsgs.IsSet)
+            if(pageRegSettingsInstance.NfpWriteInfoMsgs.IsSet) {
                 DisableControl(chkShowInfoInMC);
+            }
 
-            if (pageRegSettingsInstance.NfpWriteWarningMsgs.IsSet)
+            if(pageRegSettingsInstance.NfpWriteWarningMsgs.IsSet) {
                 DisableControl(chkShowWarningInMC);
+            }
 
-            if (pageRegSettingsInstance.NfpWriteErrorMsgs.IsSet)
+            if(pageRegSettingsInstance.NfpWriteErrorMsgs.IsSet) {
                 DisableControl(chkShowErrorInMC);
+            }
 
-            if (pageRegSettingsInstance.SwitchToMCOnInformation.IsSet)
+            if(pageRegSettingsInstance.SwitchToMCOnInformation.IsSet) {
                 DisableControl(chkSwitchToMCInformation);
+            }
 
-            if (pageRegSettingsInstance.SwitchToMCOnWarning.IsSet)
+            if(pageRegSettingsInstance.SwitchToMCOnWarning.IsSet) {
                 DisableControl(chkSwitchToMCWarnings);
+            }
 
-            if (pageRegSettingsInstance.SwitchToMCOnError.IsSet)
+            if(pageRegSettingsInstance.SwitchToMCOnError.IsSet) {
                 DisableControl(chkSwitchToMCErrors);
-            
+            }
         }
 
         private void LoadRegistryLoggingSettings()
         {
-            if (!CommonRegistrySettings.AllowLogging)
-            {
+            if(!CommonRegistrySettings.AllowLogging) {
                 DisableControl(groupBoxLogging);
                 return;
             }
@@ -205,34 +208,37 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             // ***
             // Disable controls based on the registry settings.
             //
-            if (pageRegSettingsInstance.LogToApplicationDirectory.IsSet)
+            if(pageRegSettingsInstance.LogToApplicationDirectory.IsSet) {
                 DisableControl(chkLogToCurrentDir);
+            }
 
-            if (pageRegSettingsInstance.LogFilePath.IsSet)
-            {
+            if(pageRegSettingsInstance.LogFilePath.IsSet) {
                 DisableControl(textBoxLogPath);
                 DisableControl(buttonRestoreDefaultLogPath);
                 DisableControl(buttonSelectLogPath);
                 DisableControl(chkLogToCurrentDir);
             }
 
-            if (pageRegSettingsInstance.LfWriteDebugMsgs.IsSet)
+            if(pageRegSettingsInstance.LfWriteDebugMsgs.IsSet) {
                 DisableControl(chkLogDebugMsgs);
+            }
 
-            if (pageRegSettingsInstance.LfWriteInfoMsgs.IsSet)
+            if(pageRegSettingsInstance.LfWriteInfoMsgs.IsSet) {
                 DisableControl(chkLogInfoMsgs);
+            }
 
-            if (pageRegSettingsInstance.LfWriteWarningMsgs.IsSet)
+            if(pageRegSettingsInstance.LfWriteWarningMsgs.IsSet) {
                 DisableControl(chkLogWarningMsgs);
+            }
 
-            if (pageRegSettingsInstance.LfWriteErrorMsgs.IsSet)
+            if(pageRegSettingsInstance.LfWriteErrorMsgs.IsSet) {
                 DisableControl(chkLogErrorMsgs);
+            }
         }
 
         private void LoadRegistryPopupSettings()
         {
-            if (!CommonRegistrySettings.AllowPopups)
-            {
+            if(!CommonRegistrySettings.AllowPopups) {
                 DisableControl(groupBoxPopups);
                 return;
             }
@@ -240,27 +246,31 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             // ***
             // Disable controls based on the registry settings.
             //
-            if (pageRegSettingsInstance.PuWriteDebugMsgs.IsSet)
+            if(pageRegSettingsInstance.PuWriteDebugMsgs.IsSet) {
                 DisableControl(chkPopupDebug);
+            }
 
-            if (pageRegSettingsInstance.PuWriteInfoMsgs.IsSet)
+            if(pageRegSettingsInstance.PuWriteInfoMsgs.IsSet) {
                 DisableControl(chkPopupInfo);
+            }
 
-            if (pageRegSettingsInstance.PuWriteWarningMsgs.IsSet)
+            if(pageRegSettingsInstance.PuWriteWarningMsgs.IsSet) {
                 DisableControl(chkPopupWarning);
+            }
 
-            if (pageRegSettingsInstance.PuWriteErrorMsgs.IsSet)
+            if(pageRegSettingsInstance.PuWriteErrorMsgs.IsSet) {
                 DisableControl(chkPopupError);
+            }
         }
 
         public bool ShowRegistrySettingsUsedInfo()
         {
-            bool CommonSettings =
+            var CommonSettings =
                    !CommonRegistrySettings.AllowNotifications
                 || !CommonRegistrySettings.AllowLogging
                 || !CommonRegistrySettings.AllowPopups;
 
-            bool NotificationPanelSettings =
+            var NotificationPanelSettings =
                    pageRegSettingsInstance.NfpWriteDebugMsgs.IsSet
                 || pageRegSettingsInstance.NfpWriteInfoMsgs.IsSet
                 || pageRegSettingsInstance.NfpWriteWarningMsgs.IsSet
@@ -269,7 +279,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
                 || pageRegSettingsInstance.SwitchToMCOnWarning.IsSet
                 || pageRegSettingsInstance.SwitchToMCOnError.IsSet;
 
-            bool LoggingSettings =
+            var LoggingSettings =
                    pageRegSettingsInstance.LogToApplicationDirectory.IsSet
                 || pageRegSettingsInstance.LogFilePath.IsSet
                 || pageRegSettingsInstance.LfWriteDebugMsgs.IsSet
@@ -277,7 +287,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
                 || pageRegSettingsInstance.LfWriteWarningMsgs.IsSet
                 || pageRegSettingsInstance.LfWriteErrorMsgs.IsSet;
 
-            bool PopupSettings =
+            var PopupSettings =
                    pageRegSettingsInstance.PuWriteDebugMsgs.IsSet
                 || pageRegSettingsInstance.PuWriteInfoMsgs.IsSet
                 || pageRegSettingsInstance.PuWriteWarningMsgs.IsSet
@@ -288,14 +298,17 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private void buttonSelectLogPath_Click(object sender, System.EventArgs e)
         {
-            string currentFile = textBoxLogPath.Text;
-            string currentDirectory = Path.GetDirectoryName(currentFile);
+            var currentFile = textBoxLogPath.Text;
+            var currentDirectory = Path.GetDirectoryName(currentFile);
             saveFileDialogLogging.Title = Language.ChooseLogPath;
             saveFileDialogLogging.Filter = @"Log file|*.log";
             saveFileDialogLogging.InitialDirectory = currentDirectory;
             saveFileDialogLogging.FileName = currentFile;
             DialogResult dialogResult = saveFileDialogLogging.ShowDialog();
-            if (dialogResult != DialogResult.OK) return;
+            if(dialogResult != DialogResult.OK) {
+                return;
+            }
+
             textBoxLogPath.Text = saveFileDialogLogging.FileName;
         }
 
@@ -306,13 +319,14 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private void buttonOpenLogFile_Click(object sender, System.EventArgs e)
         {
-            string logFile = textBoxLogPath.Text;
-            bool doesExist = File.Exists(logFile);
+            var logFile = textBoxLogPath.Text;
+            var doesExist = File.Exists(logFile);
 
-            if (doesExist && OpenLogAssociated(logFile))
+            if(doesExist && OpenLogAssociated(logFile)) {
                 return;
-            else if (doesExist && OpenLogNotepad(logFile))
+            } else if(doesExist && OpenLogNotepad(logFile)) {
                 return;
+            }
 
             OpenLogLocation(logFile);
         }
@@ -333,14 +347,11 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         /// <returns>True if the operation was successful; otherwise, false.</returns>
         private static bool OpenLogAssociated(string path)
         {
-            try
-            {
+            try {
                 // Open the file using the default application associated with its file type based on the user's preference
                 Process.Start(path);
                 return true;
-            }
-            catch
-        {
+            } catch {
                 // If necessary, the error can be logged here.
                 return false;
             }
@@ -353,15 +364,12 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         /// <returns>True if the operation was successful; otherwise, false.</returns>
         private static bool OpenLogNotepad(string path)
         {
-            try
-            {
+            try {
                 // Open it in "Notepad" (Windows default editor).
                 // Usually available on all Windows systems
                 Process.Start("notepad.exe", path);
                 return true;
-            }
-            catch
-            {
+            } catch {
                 // If necessary, the error can be logged here.
                 return false;
             }
@@ -374,15 +382,12 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         /// <returns>True if the operation was successful; otherwise, false.</returns>
         private static bool OpenLogLocation(string path)
         {
-            try
-            {
+            try {
                 // when all fails open filelocation to logfile...
                 // Open Windows Explorer to the directory containing the file
                 Process.Start("explorer.exe", $"/select,\"{path}\"");
-            return true;
-        }
-            catch
-            {
+                return true;
+            } catch {
                 // If necessary, the error can be logged here.
                 return false;
             }

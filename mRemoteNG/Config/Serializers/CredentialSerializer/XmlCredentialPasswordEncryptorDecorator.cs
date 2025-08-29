@@ -14,10 +14,13 @@ namespace mRemoteNG.Config.Serializers.CredentialSerializer
 
         public XmlCredentialPasswordEncryptorDecorator(ICryptographyProvider cryptographyProvider, ISerializer<IEnumerable<ICredentialRecord>, string> baseSerializer)
         {
-            if (baseSerializer == null)
+            if(baseSerializer == null) {
                 throw new ArgumentNullException(nameof(baseSerializer));
-            if (cryptographyProvider == null)
+            }
+
+            if(cryptographyProvider == null) {
                 throw new ArgumentNullException(nameof(cryptographyProvider));
+            }
 
             _baseSerializer = baseSerializer;
             _cryptographyProvider = cryptographyProvider;
@@ -26,23 +29,26 @@ namespace mRemoteNG.Config.Serializers.CredentialSerializer
 
         public string Serialize(IEnumerable<ICredentialRecord> credentialRecords, SecureString key)
         {
-            if (credentialRecords == null)
+            if(credentialRecords == null) {
                 throw new ArgumentNullException(nameof(credentialRecords));
+            }
 
-            string baseReturn = _baseSerializer.Serialize(credentialRecords);
-            string encryptedReturn = EncryptPasswordAttributes(baseReturn, key);
+            var baseReturn = _baseSerializer.Serialize(credentialRecords);
+            var encryptedReturn = EncryptPasswordAttributes(baseReturn, key);
             return encryptedReturn;
         }
 
         private string EncryptPasswordAttributes(string xml, SecureString encryptionKey)
         {
-            XDocument xdoc = XDocument.Parse(xml);
+            var xdoc = XDocument.Parse(xml);
             SetEncryptionAttributes(xdoc, encryptionKey);
-            foreach (XElement element in xdoc.Descendants())
-            {
+            foreach(XElement element in xdoc.Descendants()) {
                 XAttribute passwordAttribute = element.Attribute("Password");
-                if (passwordAttribute == null) continue;
-                string encryptedPassword = _cryptographyProvider.Encrypt(passwordAttribute.Value, encryptionKey);
+                if(passwordAttribute == null) {
+                    continue;
+                }
+
+                var encryptedPassword = _cryptographyProvider.Encrypt(passwordAttribute.Value, encryptionKey);
                 passwordAttribute.Value = encryptedPassword;
             }
 

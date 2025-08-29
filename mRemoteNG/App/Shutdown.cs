@@ -17,8 +17,7 @@ namespace mRemoteNG.App
     {
         private static string _updateFilePath;
 
-        private static bool UpdatePending
-        {
+        private static bool UpdatePending {
             get { return !string.IsNullOrEmpty(_updateFilePath); }
         }
 
@@ -31,23 +30,21 @@ namespace mRemoteNG.App
 
         public static void Cleanup(Control quickConnectToolStrip, FrmMain frmMain)
         {
-            try
-            {
+            try {
                 DisposeNotificationAreaIcon();
                 SaveConnections();
                 SaveSettings(quickConnectToolStrip, frmMain);
                 UnregisterBrowsers();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace(Language.SettingsCouldNotBeSavedOrTrayDispose, ex);
             }
         }
 
         private static void DisposeNotificationAreaIcon()
         {
-            if (Runtime.NotificationAreaIcon != null && Runtime.NotificationAreaIcon.Disposed == false)
+            if(Runtime.NotificationAreaIcon != null && Runtime.NotificationAreaIcon.Disposed == false) {
                 Runtime.NotificationAreaIcon.Dispose();
+            }
         }
 
         private static void SaveConnections()
@@ -56,15 +53,13 @@ namespace mRemoteNG.App
             DateTime updateDate;
             DateTime currentDate = DateTime.Now;
 
-            if ((Properties.OptionsBackupPage.Default.SaveConnectionsFrequency == (int)ConnectionsBackupFrequencyEnum.OnExit))
-            {
+            if((Properties.OptionsBackupPage.Default.SaveConnectionsFrequency == (int)ConnectionsBackupFrequencyEnum.OnExit)) {
                 Runtime.ConnectionsService.SaveConnections();
-				return;
-            }	
-			lastUpdate = Runtime.ConnectionsService.UsingDatabase ? Runtime.ConnectionsService.LastSqlUpdate : Runtime.ConnectionsService.LastFileUpdate;
+                return;
+            }
+            lastUpdate = Runtime.ConnectionsService.UsingDatabase ? Runtime.ConnectionsService.LastSqlUpdate : Runtime.ConnectionsService.LastFileUpdate;
 
-            switch (Properties.OptionsBackupPage.Default.SaveConnectionsFrequency)
-            {
+            switch(Properties.OptionsBackupPage.Default.SaveConnectionsFrequency) {
                 case (int)ConnectionsBackupFrequencyEnum.Daily:
                     updateDate = lastUpdate.AddDays(1);
                     break;
@@ -75,8 +70,7 @@ namespace mRemoteNG.App
                     return;
             }
 
-            if (currentDate >= updateDate)
-            {
+            if(currentDate >= updateDate) {
                 Runtime.ConnectionsService.SaveConnections();
             }
         }
@@ -94,20 +88,18 @@ namespace mRemoteNG.App
 
         public static void StartUpdate()
         {
-            try
-            {
+            try {
                 RunUpdateFile();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("The update could not be started.", ex);
             }
         }
 
         private static void RunUpdateFile()
         {
-            if (UpdatePending)
+            if(UpdatePending) {
                 Process.Start(new ProcessStartInfo(_updateFilePath) { UseShellExecute = true });
+            }
         }
     }
 }

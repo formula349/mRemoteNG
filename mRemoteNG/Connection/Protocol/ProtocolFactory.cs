@@ -11,8 +11,7 @@ namespace mRemoteNG.Connection.Protocol
         public ProtocolBase CreateProtocol(ConnectionInfo connectionInfo)
         {
             // ReSharper disable once SwitchStatementMissingSomeCases
-            switch (connectionInfo.Protocol)
-            {
+            switch(connectionInfo.Protocol) {
                 case ProtocolType.RDP:
                     RdpProtocol rdp = _rdpProtocolFactory.Build(connectionInfo.RdpVersion);
                     rdp.LoadBalanceInfoUseUtf8 = Properties.OptionsAdvancedPage.Default.RdpLoadBalanceInfoUseUtf8;

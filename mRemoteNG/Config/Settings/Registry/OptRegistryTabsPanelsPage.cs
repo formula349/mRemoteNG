@@ -51,7 +51,7 @@ namespace mRemoteNG.Config.Settings.Registry
         public OptRegistryTabsPanelsPage()
         {
             RegistryHive hive = WindowsRegistryInfo.Hive;
-            string subKey = WindowsRegistryInfo.TabsAndPanelsOptions;
+            var subKey = WindowsRegistryInfo.TabsAndPanelsOptions;
 
             AlwaysShowPanelTabs = new WinRegistryEntry<bool>(hive, subKey, nameof(AlwaysShowPanelTabs)).Read();
             ShowLogonInfoOnTabs = new WinRegistryEntry<bool>(hive, subKey, nameof(ShowLogonInfoOnTabs)).Read();
@@ -91,50 +91,58 @@ namespace mRemoteNG.Config.Settings.Registry
 
         private void ApplyAlwaysShowPanelTabs()
         {
-            if (AlwaysShowPanelTabs.IsSet)
+            if(AlwaysShowPanelTabs.IsSet) {
                 Properties.OptionsTabsPanelsPage.Default.AlwaysShowPanelTabs = AlwaysShowPanelTabs.Value;
+            }
         }
 
         private void ApplyShowLogonInfoOnTabs()
         {
-            if (ShowLogonInfoOnTabs.IsSet)
+            if(ShowLogonInfoOnTabs.IsSet) {
                 Properties.OptionsTabsPanelsPage.Default.ShowLogonInfoOnTabs = ShowLogonInfoOnTabs.Value;
+            }
         }
 
         private void ApplyShowProtocolOnTabs()
         {
-            if (ShowProtocolOnTabs.IsSet)
+            if(ShowProtocolOnTabs.IsSet) {
                 Properties.OptionsTabsPanelsPage.Default.ShowProtocolOnTabs = ShowProtocolOnTabs.Value;
+            }
         }
 
         private void ApplyIdentifyQuickConnectTabs()
         {
-            if (IdentifyQuickConnectTabs.IsSet)
+            if(IdentifyQuickConnectTabs.IsSet) {
                 Properties.OptionsTabsPanelsPage.Default.IdentifyQuickConnectTabs = IdentifyQuickConnectTabs.Value;
+            }
         }
 
         private void ApplyDoubleClickOnTabClosesIt()
         {
-            if (DoubleClickOnTabClosesIt.IsSet)
+            if(DoubleClickOnTabClosesIt.IsSet) {
                 Properties.OptionsTabsPanelsPage.Default.DoubleClickOnTabClosesIt = DoubleClickOnTabClosesIt.Value;
+            }
         }
 
         private void ApplyAlwaysShowPanelSelectionDlg()
         {
-            if (AlwaysShowPanelSelectionDlg.IsSet)
+            if(AlwaysShowPanelSelectionDlg.IsSet) {
                 Properties.OptionsTabsPanelsPage.Default.AlwaysShowPanelSelectionDlg = AlwaysShowPanelSelectionDlg.Value;
+            }
         }
 
         private void ApplyCreateEmptyPanelOnStartUp()
         {
-            if (CreateEmptyPanelOnStartUp.IsSet)
+            if(CreateEmptyPanelOnStartUp.IsSet) {
                 Properties.OptionsTabsPanelsPage.Default.CreateEmptyPanelOnStartUp = CreateEmptyPanelOnStartUp.Value;
+            }
         }
 
         private void ApplyStartUpPanelName()
         {
-            if (StartUpPanelName.IsSet)
+            if(StartUpPanelName.IsSet) {
                 Properties.OptionsTabsPanelsPage.Default.StartUpPanelName = StartUpPanelName.Value;
+            }
         }
     }
 }

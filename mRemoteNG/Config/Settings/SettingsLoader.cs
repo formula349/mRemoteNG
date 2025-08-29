@@ -35,8 +35,7 @@ namespace mRemoteNG.Config.Settings
 
         public void LoadSettings()
         {
-            try
-            {
+            try {
                 EnsureSettingsAreSavedInNewestVersion();
 
                 SetSupportedCulture();
@@ -47,27 +46,30 @@ namespace mRemoteNG.Config.Settings
                 SetAutoSave();
                 SetAlwaysShowPanelTabs();
 
-                if (Properties.App.Default.ResetToolbars)
+                if(Properties.App.Default.ResetToolbars) {
                     SetToolbarsDefault();
-                else
+                } else {
                     LoadToolbarsFromSettings();
-            }
-            catch (Exception ex)
-            {
+                }
+            } catch(Exception ex) {
                 _messageCollector.AddExceptionMessage("Loading settings failed", ex);
             }
         }
 
         private static void SetAlwaysShowPanelTabs()
         {
-            if (Properties.OptionsTabsPanelsPage.Default.AlwaysShowPanelTabs)
+            if(Properties.OptionsTabsPanelsPage.Default.AlwaysShowPanelTabs) {
                 FrmMain.Default.pnlDock.DocumentStyle = DocumentStyle.DockingWindow;
+            }
         }
 
 
         private void SetSupportedCulture()
         {
-            if (Properties.Settings.Default.OverrideUICulture == "" || !SupportedCultures.IsNameSupported(Properties.Settings.Default.OverrideUICulture)) return;
+            if(Properties.Settings.Default.OverrideUICulture == "" || !SupportedCultures.IsNameSupported(Properties.Settings.Default.OverrideUICulture)) {
+                return;
+            }
+
             Thread.CurrentThread.CurrentUICulture = new CultureInfo(Properties.Settings.Default.OverrideUICulture);
             _messageCollector.AddMessage(MessageClass.InformationMsg, $"Override Culture: {Thread.CurrentThread.CurrentUICulture.Name}/{Thread.CurrentThread.CurrentUICulture.NativeName}", true);
         }
@@ -75,23 +77,25 @@ namespace mRemoteNG.Config.Settings
         private void SetApplicationWindowPositionAndSize()
         {
             MainForm.WindowState = FormWindowState.Normal;
-            if (Properties.App.Default.MainFormState == FormWindowState.Normal)
-            {
-                if (!Properties.App.Default.MainFormLocation.IsEmpty)
+            if(Properties.App.Default.MainFormState == FormWindowState.Normal) {
+                if(!Properties.App.Default.MainFormLocation.IsEmpty) {
                     MainForm.Location = Properties.App.Default.MainFormLocation;
-                if (!Properties.App.Default.MainFormSize.IsEmpty)
+                }
+
+                if(!Properties.App.Default.MainFormSize.IsEmpty) {
                     MainForm.Size = Properties.App.Default.MainFormSize;
-            }
-            else
-            {
-                if (!Properties.App.Default.MainFormRestoreLocation.IsEmpty)
+                }
+            } else {
+                if(!Properties.App.Default.MainFormRestoreLocation.IsEmpty) {
                     MainForm.Location = Properties.App.Default.MainFormRestoreLocation;
-                if (!Properties.App.Default.MainFormRestoreSize.IsEmpty)
+                }
+
+                if(!Properties.App.Default.MainFormRestoreSize.IsEmpty) {
                     MainForm.Size = Properties.App.Default.MainFormRestoreSize;
+                }
             }
 
-            if (Properties.App.Default.MainFormState == FormWindowState.Maximized)
-            {
+            if(Properties.App.Default.MainFormState == FormWindowState.Maximized) {
                 MainForm.WindowState = FormWindowState.Maximized;
             }
 
@@ -101,62 +105,69 @@ namespace mRemoteNG.Config.Settings
             Rectangle screenBounds = Screen.FromHandle(MainForm.Handle).Bounds;
             Rectangle newBounds = MainForm.Bounds;
 
-            if (newBounds.Right < screenBounds.Left + minHorizontal)
+            if(newBounds.Right < screenBounds.Left + minHorizontal) {
                 newBounds.X = screenBounds.Left + minHorizontal - newBounds.Width;
-            if (newBounds.Left > screenBounds.Right - minHorizontal)
+            }
+
+            if(newBounds.Left > screenBounds.Right - minHorizontal) {
                 newBounds.X = screenBounds.Right - minHorizontal;
-            if (newBounds.Bottom < screenBounds.Top + minVertical)
+            }
+
+            if(newBounds.Bottom < screenBounds.Top + minVertical) {
                 newBounds.Y = screenBounds.Top + minVertical - newBounds.Height;
-            if (newBounds.Top > screenBounds.Bottom - minVertical)
+            }
+
+            if(newBounds.Top > screenBounds.Bottom - minVertical) {
                 newBounds.Y = screenBounds.Bottom - minVertical;
+            }
 
             MainForm.Location = newBounds.Location;
         }
 
         private void SetAutoSave()
         {
-            if (Properties.OptionsConnectionsPage.Default.AutoSaveEveryMinutes <= 0) return;
+            if(Properties.OptionsConnectionsPage.Default.AutoSaveEveryMinutes <= 0) {
+                return;
+            }
+
             MainForm.tmrAutoSave.Interval = Properties.OptionsConnectionsPage.Default.AutoSaveEveryMinutes * 60000;
             MainForm.tmrAutoSave.Enabled = true;
         }
 
         private void SetKioskMode()
         {
-            if (!Properties.App.Default.MainFormKiosk) return;
+            if(!Properties.App.Default.MainFormKiosk) {
+                return;
+            }
+
             MainForm.Fullscreen.Value = true;
         }
 
         private static void SetShowSystemTrayIcon()
         {
-            if (Properties.OptionsAppearancePage.Default.ShowSystemTrayIcon)
+            if(Properties.OptionsAppearancePage.Default.ShowSystemTrayIcon) {
                 Runtime.NotificationAreaIcon = new NotificationAreaIcon();
+            }
         }
 
         private void EnsureSettingsAreSavedInNewestVersion()
         {
             // TODO: is this ever true and run?
-            if (Properties.App.Default.DoUpgrade)
+            if(Properties.App.Default.DoUpgrade) {
                 UpgradeSettingsVersion();
+            }
         }
 
         private void UpgradeSettingsVersion()
         {
-            try
-            {
+            try {
                 Properties.Settings.Default.Save();
                 Properties.Settings.Default.Upgrade();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 _messageCollector.AddExceptionMessage("Settings.Upgrade() failed", ex);
             }
 
             Properties.App.Default.DoUpgrade = false;
-
-            // Clear pending update flag
-            // This is used for automatic updates, not for settings migration, but it
-            // needs to be cleared here because we know that we just updated.
-            Properties.OptionsUpdatesPage.Default.UpdatePending = false;
         }
 
         private void SetToolbarsDefault()
@@ -206,8 +217,7 @@ namespace mRemoteNG.Config.Settings
 
         private ToolStripPanel ToolStripPanelFromString(string panel)
         {
-            switch (panel.ToLower())
-            {
+            switch(panel.ToLower()) {
                 case "top":
                     return MainForm.tsContainer.TopToolStripPanel;
                 case "bottom":

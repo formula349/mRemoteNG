@@ -23,8 +23,7 @@ namespace mRemoteNG.Config.Serializers.Versioning
             Runtime.MessageCollector.AddMessage(MessageClass.InformationMsg,
                                                 "Upgrading database from version 2.7 to version 2.8.");
 
-            try
-            {
+            try {
                 const string mySqlText1 = @"
 ALTER TABLE tblCons MODIFY COLUMN ID INT;
 ALTER TABLE tblCons DROP PRIMARY KEY, ADD PRIMARY KEY (ConstantID);
@@ -42,23 +41,18 @@ UPDATE tblRoot SET ConfVersion='2.8';";
 
                 DbCommand dbCommand;
 
-                if (_databaseConnector.GetType() == typeof(MSSqlDatabaseConnector))
-                {
+                if(_databaseConnector.GetType() == typeof(MSSqlDatabaseConnector)) {
                     dbCommand = _databaseConnector.DbCommand(msSqlText1);
                     dbCommand.ExecuteNonQuery();
                     dbCommand = _databaseConnector.DbCommand(msSqlText2);
-                } else if (_databaseConnector.GetType() == typeof(MySqlDatabaseConnector))
-                {
+                } else if(_databaseConnector.GetType() == typeof(MySqlDatabaseConnector)) {
                     dbCommand = _databaseConnector.DbCommand(mySqlText1);
-                } else
-                {
+                } else {
                     throw new Exception("Unknown database backend");
                 }
-            
+
                 dbCommand.ExecuteNonQuery();
-            }
-            catch (SqlException)
-            {
+            } catch(SqlException) {
                 // no-op
             }
             return new Version(2, 8);

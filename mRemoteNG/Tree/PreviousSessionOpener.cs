@@ -14,8 +14,10 @@ namespace mRemoteNG.Tree
 
         public PreviousSessionOpener(IConnectionInitiator connectionInitiator)
         {
-            if (connectionInitiator == null)
+            if(connectionInitiator == null) {
                 throw new ArgumentNullException(nameof(connectionInitiator));
+            }
+
             _connectionInitiator = connectionInitiator;
         }
 
@@ -29,8 +31,7 @@ namespace mRemoteNG.Tree
                            //ignore items that have already connected
                            !_connectionInitiator.ActiveConnections.Contains(item.ConstantID));
 
-            foreach (ConnectionInfo connectionInfo in previouslyOpenedConnections)
-            {
+            foreach(ConnectionInfo connectionInfo in previouslyOpenedConnections) {
                 _connectionInitiator.OpenConnection(connectionInfo);
             }
         }

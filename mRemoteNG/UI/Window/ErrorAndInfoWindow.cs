@@ -65,7 +65,10 @@ namespace mRemoteNG.UI.Window
 
         private new void ApplyTheme()
         {
-            if (!_themeManager.ActiveAndExtended) return;
+            if(!_themeManager.ActiveAndExtended) {
+                return;
+            }
+
             lvErrorCollector.BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Background");
             lvErrorCollector.ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Foreground");
 
@@ -88,8 +91,7 @@ namespace mRemoteNG.UI.Window
 
         private void LayoutVertical()
         {
-            try
-            {
+            try {
                 pnlErrorMsg.Location = new Point(0, Height - _display.ScaleHeight(200));
                 pnlErrorMsg.Size = new Size(Width, Height - pnlErrorMsg.Top);
                 pnlErrorMsg.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -102,9 +104,7 @@ namespace mRemoteNG.UI.Window
                     AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
 
                 _layout = ControlLayout.Vertical;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     "LayoutVertical (UI.Window.ErrorsAndInfos) failed" +
                                                     Environment.NewLine + ex.Message, true);
@@ -113,8 +113,7 @@ namespace mRemoteNG.UI.Window
 
         private void LayoutHorizontal()
         {
-            try
-            {
+            try {
                 pnlErrorMsg.Location = new Point(0, 0);
                 pnlErrorMsg.Size = new Size(_display.ScaleWidth(200), Height);
                 pnlErrorMsg.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Top;
@@ -128,9 +127,7 @@ namespace mRemoteNG.UI.Window
                     AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
 
                 _layout = ControlLayout.Horizontal;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     "LayoutHorizontal (UI.Window.ErrorsAndInfos) failed" +
                                                     Environment.NewLine + ex.Message, true);
@@ -139,23 +136,19 @@ namespace mRemoteNG.UI.Window
 
         private void ErrorsAndInfos_Resize(object sender, EventArgs e)
         {
-            try
-            {
-                if (Width > Height)
-                {
-                    if (_layout == ControlLayout.Vertical)
+            try {
+                if(Width > Height) {
+                    if(_layout == ControlLayout.Vertical) {
                         LayoutHorizontal();
-                }
-                else
-                {
-                    if (_layout == ControlLayout.Horizontal)
+                    }
+                } else {
+                    if(_layout == ControlLayout.Horizontal) {
                         LayoutVertical();
+                    }
                 }
 
                 lvErrorCollector.Columns[0].Width = lvErrorCollector.Width - 20;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     "ErrorsAndInfos_Resize (UI.Window.ErrorsAndInfos) failed" +
                                                     Environment.NewLine + ex.Message, true);
@@ -164,17 +157,14 @@ namespace mRemoteNG.UI.Window
 
         private void SetStyleWhenNoMessageSelected()
         {
-            try
-            {
+            try {
                 pnlErrorMsg.BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("Dialog_Background");
                 pbError.Image = null;
                 txtMsgText.BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Background");
                 txtMsgText.Text = "";
                 lblMsgDate.BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("Dialog_Background");
                 lblMsgDate.Text = "";
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     "pnlErrorMsg_ResetDefaultStyle (UI.Window.ErrorsAndInfos) failed" +
                                                     Environment.NewLine +
@@ -184,23 +174,21 @@ namespace mRemoteNG.UI.Window
 
         private void MC_KeyDown(object sender, KeyEventArgs e)
         {
-            try
-            {
-                if (e.KeyCode != Keys.Escape) return;
-                try
-                {
-                    if (PreviousActiveForm != null)
-                        PreviousActiveForm.Show(FrmMain.Default.pnlDock);
-                    else
-                        App.Windows.TreeForm.Show(FrmMain.Default.pnlDock);
+            try {
+                if(e.KeyCode != Keys.Escape) {
+                    return;
                 }
-                catch (Exception)
-                {
+
+                try {
+                    if(PreviousActiveForm != null) {
+                        PreviousActiveForm.Show(FrmMain.Default.pnlDock);
+                    } else {
+                        App.Windows.TreeForm.Show(FrmMain.Default.pnlDock);
+                    }
+                } catch(Exception) {
                     // ignored
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     "MC_KeyDown (UI.Window.ErrorsAndInfos) failed" +
                                                     Environment.NewLine + ex.Message, true);
@@ -209,22 +197,18 @@ namespace mRemoteNG.UI.Window
 
         private void lvErrorCollector_SelectedIndexChanged(object sender, EventArgs e)
         {
-            try
-            {
-                if (lvErrorCollector.SelectedItems.Count == 0 | lvErrorCollector.SelectedItems.Count > 1)
-                {
+            try {
+                if(lvErrorCollector.SelectedItems.Count == 0 | lvErrorCollector.SelectedItems.Count > 1) {
                     SetStyleWhenNoMessageSelected();
                     return;
                 }
 
                 ListViewItem sItem = lvErrorCollector.SelectedItems[0];
-                Message eMsg = (Message)sItem.Tag;
-                switch (eMsg.Class)
-                {
+                var eMsg = (Message)sItem.Tag;
+                switch(eMsg.Class) {
                     case MessageClass.DebugMsg:
                         pbError.Image = _display.ScaleImage(Properties.Resources.Test_16x);
-                        if (_themeManager.ThemingActive)
-                        {
+                        if(_themeManager.ThemingActive) {
                             pnlErrorMsg.BackColor = Color.LightSteelBlue;
                             txtMsgText.BackColor = Color.LightSteelBlue;
                             lblMsgDate.BackColor = Color.LightSteelBlue;
@@ -233,8 +217,7 @@ namespace mRemoteNG.UI.Window
                         break;
                     case MessageClass.InformationMsg:
                         pbError.Image = _display.ScaleImage(Properties.Resources.StatusInformation_16x);
-                        if (_themeManager.ThemingActive)
-                        {
+                        if(_themeManager.ThemingActive) {
                             pnlErrorMsg.BackColor = Color.LightSteelBlue;
                             txtMsgText.BackColor = Color.LightSteelBlue;
                             lblMsgDate.BackColor = Color.LightSteelBlue;
@@ -243,8 +226,7 @@ namespace mRemoteNG.UI.Window
                         break;
                     case MessageClass.WarningMsg:
                         pbError.Image = _display.ScaleImage(Properties.Resources.LogWarning_16x);
-                        if (_themeManager.ActiveAndExtended)
-                        {
+                        if(_themeManager.ActiveAndExtended) {
                             //Inverse colors for dramatic effect
                             pnlErrorMsg.BackColor =
                                 _themeManager.ActiveTheme.ExtendedPalette.getColor("WarningText_Foreground");
@@ -263,8 +245,7 @@ namespace mRemoteNG.UI.Window
                         break;
                     case MessageClass.ErrorMsg:
                         pbError.Image = _display.ScaleImage(Properties.Resources.LogError_16x);
-                        if (_themeManager.ActiveAndExtended)
-                        {
+                        if(_themeManager.ActiveAndExtended) {
                             pnlErrorMsg.BackColor =
                                 _themeManager.ActiveTheme.ExtendedPalette.getColor("ErrorText_Foreground");
                             pnlErrorMsg.ForeColor =
@@ -284,9 +265,7 @@ namespace mRemoteNG.UI.Window
 
                 lblMsgDate.Text = eMsg.Date.ToString(CultureInfo.InvariantCulture);
                 txtMsgText.Text = eMsg.Text;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     "lvErrorCollector_SelectedIndexChanged (UI.Window.ErrorsAndInfos) failed" +
                                                     Environment.NewLine +
@@ -296,25 +275,19 @@ namespace mRemoteNG.UI.Window
 
         private void cMenMC_Opening(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            if (lvErrorCollector.Items.Count > 0)
-            {
+            if(lvErrorCollector.Items.Count > 0) {
                 cMenMCCopy.Enabled = true;
                 cMenMCDelete.Enabled = true;
                 pbError.Visible = true;
-            }
-            else
-            {
+            } else {
                 cMenMCCopy.Enabled = false;
                 cMenMCDelete.Enabled = false;
             }
 
-            if (lvErrorCollector.SelectedItems.Count > 0)
-            {
+            if(lvErrorCollector.SelectedItems.Count > 0) {
                 cMenMCCopy.Text = Language.Copy;
                 cMenMCDelete.Text = Language.Delete;
-            }
-            else
-            {
+            } else {
                 cMenMCCopy.Text = Language.CopyAll;
                 cMenMCDelete.Text = Language.DeleteAll;
             }
@@ -327,15 +300,11 @@ namespace mRemoteNG.UI.Window
 
         private void CopyMessagesToClipboard()
         {
-            try
-            {
+            try {
                 IEnumerable items;
-                if (lvErrorCollector.SelectedItems.Count > 0)
-                {
+                if(lvErrorCollector.SelectedItems.Count > 0) {
                     items = lvErrorCollector.SelectedItems;
-                }
-                else
-                {
+                } else {
                     items = lvErrorCollector.Items;
                 }
 
@@ -344,10 +313,8 @@ namespace mRemoteNG.UI.Window
 
                 lvErrorCollector.BeginUpdate();
 
-                foreach (ListViewItem item in items)
-                {
-                    if (!(item.Tag is Message message))
-                    {
+                foreach(ListViewItem item in items) {
+                    if(!(item.Tag is Message message)) {
                         continue;
                     }
 
@@ -358,16 +325,12 @@ namespace mRemoteNG.UI.Window
                 }
 
                 Clipboard.SetText(stringBuilder.ToString());
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     "UI.Window.ErrorsAndInfos.CopyMessagesToClipboard() failed." +
                                                     Environment.NewLine + ex.Message,
                                                     true);
-            }
-            finally
-            {
+            } finally {
                 lvErrorCollector.EndUpdate();
             }
         }
@@ -379,34 +342,26 @@ namespace mRemoteNG.UI.Window
 
         private void DeleteMessages()
         {
-            try
-            {
+            try {
                 lvErrorCollector.BeginUpdate();
 
-                if (lvErrorCollector.SelectedItems.Count > 0)
-                {
-                    foreach (ListViewItem item in lvErrorCollector.SelectedItems)
+                if(lvErrorCollector.SelectedItems.Count > 0) {
+                    foreach(ListViewItem item in lvErrorCollector.SelectedItems) {
                         item.Remove();
-                }
-                else
-                {
+                    }
+                } else {
                     lvErrorCollector.Items.Clear();
                 }
 
-                if (lvErrorCollector.Items.Count == 0)
-                {
+                if(lvErrorCollector.Items.Count == 0) {
                     pbError.Visible = false;
                     txtMsgText.Visible = false;
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     "UI.Window.ErrorsAndInfos.DeleteMessages() failed" +
                                                     Environment.NewLine + ex.Message, true);
-            }
-            finally
-            {
+            } finally {
                 lvErrorCollector.EndUpdate();
             }
         }

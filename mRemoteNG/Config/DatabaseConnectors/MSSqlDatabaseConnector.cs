@@ -24,7 +24,7 @@ namespace mRemoteNG.Config.DatabaseConnectors
 
         public DbCommand DbCommand(string dbCommand)
         {
-            return new SqlCommand(dbCommand, (SqlConnection) _dbConnection);
+            return new SqlCommand(dbCommand, (SqlConnection)_dbConnection);
         }
 
         public bool IsConnected => (_dbConnection.State == ConnectionState.Open);
@@ -46,19 +46,19 @@ namespace mRemoteNG.Config.DatabaseConnectors
 
         private void BuildSqlConnectionString()
         {
-            if (_dbUsername != "")
+            if(_dbUsername != "") {
                 BuildDbConnectionStringWithCustomCredentials();
-            else
+            } else {
                 BuildDbConnectionStringWithDefaultCredentials();
+            }
         }
 
         private void BuildDbConnectionStringWithCustomCredentials()
         {
-            string[] hostParts = _dbHost.Split(new char[] { ':' }, 2);
-            string _dbPort = (hostParts.Length == 2) ? hostParts[1] : "1433";
+            var hostParts = _dbHost.Split(new char[] { ':' }, 2);
+            var _dbPort = (hostParts.Length == 2) ? hostParts[1] : "1433";
 
-            _dbConnectionString = new SqlConnectionStringBuilder
-            {
+            _dbConnectionString = new SqlConnectionStringBuilder {
                 ApplicationName = "mRemoteNG",
                 ApplicationIntent = ApplicationIntent.ReadOnly,
                 DataSource = $"{hostParts[0]},{_dbPort}",
@@ -75,8 +75,7 @@ namespace mRemoteNG.Config.DatabaseConnectors
 
         private void BuildDbConnectionStringWithDefaultCredentials()
         {
-            _dbConnectionString = new SqlConnectionStringBuilder
-            {
+            _dbConnectionString = new SqlConnectionStringBuilder {
                 DataSource = _dbHost,
                 InitialCatalog = _dbCatalog,
                 IntegratedSecurity = true
@@ -100,7 +99,7 @@ namespace mRemoteNG.Config.DatabaseConnectors
 
         public void AssociateItemToThisConnector(DbCommand dbCommand)
         {
-            dbCommand.Connection = (SqlConnection) _dbConnection;
+            dbCommand.Connection = (SqlConnection)_dbConnection;
         }
 
         public void Dispose()
@@ -110,7 +109,10 @@ namespace mRemoteNG.Config.DatabaseConnectors
 
         private void Dispose(bool itIsSafeToFreeManagedObjects)
         {
-            if (!itIsSafeToFreeManagedObjects) return;
+            if(!itIsSafeToFreeManagedObjects) {
+                return;
+            }
+
             _dbConnection.Close();
             _dbConnection.Dispose();
         }

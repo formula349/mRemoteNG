@@ -77,7 +77,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="modelObject">The model object to consider</param>
         /// <returns>Returns true if the model will be included by the filter</returns>
-        virtual public bool Filter(object modelObject) {
+        virtual public bool Filter(object modelObject)
+        {
             return true;
         }
     }
@@ -91,7 +92,8 @@ namespace BrightIdeasSoftware
         /// Create a filter based on the given predicate
         /// </summary>
         /// <param name="predicate">The function that will filter objects</param>
-        public ModelFilter(Predicate<object> predicate) {
+        public ModelFilter(Predicate<object> predicate)
+        {
             this.Predicate = predicate;
         }
 
@@ -109,7 +111,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="modelObject"></param>
         /// <returns></returns>
-        virtual public bool Filter(object modelObject) {
+        virtual public bool Filter(object modelObject)
+        {
             return this.Predicate == null ? true : this.Predicate(modelObject);
         }
     }
@@ -118,22 +121,26 @@ namespace BrightIdeasSoftware
     /// A CompositeFilter joins several other filters together.
     /// If there are no filters, all model objects are included
     /// </summary>
-    abstract public class CompositeFilter : IModelFilter {
+    abstract public class CompositeFilter : IModelFilter
+    {
 
         /// <summary>
         /// Create an empty filter
         /// </summary>
-        public CompositeFilter() {
+        public CompositeFilter()
+        {
         }
 
         /// <summary>
         /// Create a composite filter from the given list of filters
         /// </summary>
         /// <param name="filters">A list of filters</param>
-        public CompositeFilter(IEnumerable<IModelFilter> filters) {
-            foreach (IModelFilter filter in filters) {
-                if (filter != null)
+        public CompositeFilter(IEnumerable<IModelFilter> filters)
+        {
+            foreach(IModelFilter filter in filters) {
+                if(filter != null) {
                     Filters.Add(filter);
+                }
             }
         }
 
@@ -151,10 +158,11 @@ namespace BrightIdeasSoftware
         /// </summary>
         public IEnumerable<TextMatchFilter> TextFilters {
             get {
-                foreach (IModelFilter filter in this.Filters) {
-                    TextMatchFilter textFilter = filter as TextMatchFilter;
-                    if (textFilter != null)
+                foreach(IModelFilter filter in this.Filters) {
+                    var textFilter = filter as TextMatchFilter;
+                    if(textFilter != null) {
                         yield return textFilter;
+                    }
                 }
             }
         }
@@ -164,9 +172,11 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="modelObject"></param>
         /// <returns>True if the object is included by the filter</returns>
-        virtual public bool Filter(object modelObject) {
-            if (this.Filters == null || this.Filters.Count == 0)
+        virtual public bool Filter(object modelObject)
+        {
+            if(this.Filters == null || this.Filters.Count == 0) {
                 return true;
+            }
 
             return this.FilterObject(modelObject);
         }
@@ -189,7 +199,8 @@ namespace BrightIdeasSoftware
     /// Create a filter
     /// </remarks>
     /// <param name="filters"></param>
-    public class CompositeAllFilter(List<IModelFilter> filters) : CompositeFilter(filters) {
+    public class CompositeAllFilter(List<IModelFilter> filters) : CompositeFilter(filters)
+    {
 
         /// <summary>
         /// Decide whether or not the given model should be included by the filter
@@ -197,10 +208,13 @@ namespace BrightIdeasSoftware
         /// <remarks>Filters is guaranteed to be non-empty when this method is called</remarks>
         /// <param name="modelObject">The model object under consideration</param>
         /// <returns>True if the object is included by the filter</returns>
-        override public bool FilterObject(object modelObject) {
-            foreach (IModelFilter filter in this.Filters)
-                if (!filter.Filter(modelObject))
+        override public bool FilterObject(object modelObject)
+        {
+            foreach(IModelFilter filter in this.Filters) {
+                if(!filter.Filter(modelObject)) {
                     return false;
+                }
+            }
 
             return true;
         }
@@ -215,7 +229,8 @@ namespace BrightIdeasSoftware
     /// Create a filter from the given filters
     /// </remarks>
     /// <param name="filters"></param>
-    public class CompositeAnyFilter(List<IModelFilter> filters) : CompositeFilter(filters) {
+    public class CompositeAnyFilter(List<IModelFilter> filters) : CompositeFilter(filters)
+    {
 
         /// <summary>
         /// Decide whether or not the given model should be included by the filter
@@ -223,10 +238,13 @@ namespace BrightIdeasSoftware
         /// <remarks>Filters is guaranteed to be non-empty when this method is called</remarks>
         /// <param name="modelObject">The model object under consideration</param>
         /// <returns>True if the object is included by the filter</returns>
-        override public bool FilterObject(object modelObject) {
-            foreach (IModelFilter filter in this.Filters)
-                if (filter.Filter(modelObject))
+        override public bool FilterObject(object modelObject)
+        {
+            foreach(IModelFilter filter in this.Filters) {
+                if(filter.Filter(modelObject)) {
                     return true;
+                }
+            }
 
             return false;
         }
@@ -239,14 +257,16 @@ namespace BrightIdeasSoftware
     /// </summary>
     /// <remarks>If there is no delegate installed or there are
     /// no values to match, no model objects will be matched</remarks>
-    public class OneOfFilter : IModelFilter {
+    public class OneOfFilter : IModelFilter
+    {
 
         /// <summary>
         /// Create a filter that will use the given delegate to extract values
         /// </summary>
         /// <param name="valueGetter"></param>
         public OneOfFilter(AspectGetterDelegate valueGetter) :
-            this(valueGetter, new ArrayList()) {
+            this(valueGetter, new ArrayList())
+        {
         }
 
         /// <summary>
@@ -255,7 +275,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="valueGetter"></param>
         /// <param name="possibleValues"></param>
-        public OneOfFilter(AspectGetterDelegate valueGetter, ICollection possibleValues) {
+        public OneOfFilter(AspectGetterDelegate valueGetter, ICollection possibleValues)
+        {
             this.ValueGetter = valueGetter;
             this.PossibleValues = new ArrayList(possibleValues);
         }
@@ -285,18 +306,22 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="modelObject"></param>
         /// <returns></returns>
-        public virtual bool Filter(object modelObject) {
-            if (this.ValueGetter == null || this.PossibleValues == null || this.PossibleValues.Count == 0)
+        public virtual bool Filter(object modelObject)
+        {
+            if(this.ValueGetter == null || this.PossibleValues == null || this.PossibleValues.Count == 0) {
                 return false;
+            }
 
-            object result = this.ValueGetter(modelObject);
-            IEnumerable enumerable = result as IEnumerable;
-            if (result is string || enumerable == null)
+            var result = this.ValueGetter(modelObject);
+            var enumerable = result as IEnumerable;
+            if(result is string || enumerable == null) {
                 return this.DoesValueMatch(result);
+            }
 
-            foreach (object x in enumerable) {
-                if (this.DoesValueMatch(x))
+            foreach(var x in enumerable) {
+                if(this.DoesValueMatch(x)) {
                     return true;
+                }
             }
             return false;
         }
@@ -306,7 +331,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="result"></param>
         /// <returns></returns>
-        protected virtual bool DoesValueMatch(object result) {
+        protected virtual bool DoesValueMatch(object result)
+        {
             return this.PossibleValues.Contains(result);
         }
     }
@@ -318,14 +344,16 @@ namespace BrightIdeasSoftware
     /// </summary>
     /// <remarks>Both the property compared and the list of possible values 
     /// must be convertible to ulongs.</remarks>
-    public class FlagBitSetFilter : OneOfFilter {
+    public class FlagBitSetFilter : OneOfFilter
+    {
 
         /// <summary>
         /// Create an instance
         /// </summary>
         /// <param name="valueGetter"></param>
         /// <param name="possibleValues"></param>
-        public FlagBitSetFilter(AspectGetterDelegate valueGetter, ICollection possibleValues) : base(valueGetter, possibleValues) {
+        public FlagBitSetFilter(AspectGetterDelegate valueGetter, ICollection possibleValues) : base(valueGetter, possibleValues)
+        {
             this.ConvertPossibleValues();
         }
 
@@ -341,10 +369,12 @@ namespace BrightIdeasSoftware
             }
         }
 
-        private void ConvertPossibleValues() {
+        private void ConvertPossibleValues()
+        {
             this.possibleValuesAsUlongs = new List<UInt64>();
-            foreach (object x in this.PossibleValues)
+            foreach(var x in this.PossibleValues) {
                 this.possibleValuesAsUlongs.Add(Convert.ToUInt64(x));
+            }
         }
 
         /// <summary>
@@ -352,19 +382,19 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="result"></param>
         /// <returns></returns>
-        protected override bool DoesValueMatch(object result) {
+        protected override bool DoesValueMatch(object result)
+        {
             try {
-                UInt64 value = Convert.ToUInt64(result);
-                foreach (ulong flag in this.possibleValuesAsUlongs) {
-                    if ((value & flag) == flag)
+                var value = Convert.ToUInt64(result);
+                foreach(var flag in this.possibleValuesAsUlongs) {
+                    if((value & flag) == flag) {
                         return true;
+                    }
                 }
                 return false;
-            }
-            catch (InvalidCastException) {
+            } catch(InvalidCastException) {
                 return false;
-            }
-            catch (FormatException) {
+            } catch(FormatException) {
                 return false;
             }
         }
@@ -383,7 +413,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="modelObjects">The collection of model objects that the list will possibly display</param>
         /// <returns>The filtered collection that holds the model objects that will be displayed.</returns>
-        virtual public IEnumerable Filter(IEnumerable modelObjects) {
+        virtual public IEnumerable Filter(IEnumerable modelObjects)
+        {
             return modelObjects;
         }
     }
@@ -404,7 +435,8 @@ namespace BrightIdeasSoftware
         /// Create a ListFilter
         /// </summary>
         /// <param name="function"></param>
-        public ListFilter(ListFilterDelegate function) {
+        public ListFilter(ListFilterDelegate function)
+        {
             this.Function = function;
         }
 
@@ -422,9 +454,11 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="modelObjects"></param>
         /// <returns></returns>
-        public override IEnumerable Filter(IEnumerable modelObjects) {
-            if (this.Function == null)
+        public override IEnumerable Filter(IEnumerable modelObjects)
+        {
+            if(this.Function == null) {
                 return modelObjects;
+            }
 
             return this.Function(modelObjects);
         }
@@ -438,14 +472,16 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Create a no-op tail filter
         /// </summary>
-        public TailFilter() {
+        public TailFilter()
+        {
         }
 
         /// <summary>
         /// Create a filter that includes on the last N model objects
         /// </summary>
         /// <param name="numberOfObjects"></param>
-        public TailFilter(int numberOfObjects) {
+        public TailFilter(int numberOfObjects)
+        {
             this.Count = numberOfObjects;
         }
 
@@ -464,16 +500,19 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="modelObjects"></param>
         /// <returns></returns>
-        public override IEnumerable Filter(IEnumerable modelObjects) {
-            if (this.Count <= 0)
+        public override IEnumerable Filter(IEnumerable modelObjects)
+        {
+            if(this.Count <= 0) {
                 return modelObjects;
+            }
 
             ArrayList list = ObjectListView.EnumerableToArray(modelObjects, false);
 
-            if (this.Count > list.Count)
+            if(this.Count > list.Count) {
                 return list;
+            }
 
-            object[] tail = new object[this.Count];
+            var tail = new object[this.Count];
             list.CopyTo(list.Count - this.Count, tail, 0, this.Count);
             return new ArrayList(tail);
         }

@@ -18,10 +18,13 @@ namespace mRemoteNG.Config.Serializers.CredentialProviderSerializer
             ISecureSerializer<IEnumerable<ICredentialRecord>, string> serializer,
             ISecureDeserializer<string, IEnumerable<ICredentialRecord>> deserializer)
         {
-            if (serializer == null)
+            if(serializer == null) {
                 throw new ArgumentNullException(nameof(serializer));
-            if (deserializer == null)
+            }
+
+            if(deserializer == null) {
                 throw new ArgumentNullException(nameof(deserializer));
+            }
 
             _serializer = serializer;
             _deserializer = deserializer;
@@ -29,8 +32,11 @@ namespace mRemoteNG.Config.Serializers.CredentialProviderSerializer
 
         public IEnumerable<ICredentialRepository> Deserialize(string xml)
         {
-            if (string.IsNullOrEmpty(xml)) return new ICredentialRepository[0];
-            XDocument xdoc = XDocument.Parse(xml);
+            if(string.IsNullOrEmpty(xml)) {
+                return new ICredentialRepository[0];
+            }
+
+            var xdoc = XDocument.Parse(xml);
             IEnumerable<XElement> repoEntries = xdoc.Descendants("CredentialRepository");
             XmlCredentialRepositoryFactory xmlRepoFactory = new(_serializer, _deserializer);
             return repoEntries.Select(xmlRepoFactory.Build);

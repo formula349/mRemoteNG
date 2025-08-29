@@ -66,7 +66,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Make a FastObjectListView
         /// </summary>
-        public FastObjectListView() {
+        public FastObjectListView()
+        {
             this.VirtualListDataSource = new FastObjectListDataSource(this);
             this.GroupingStrategy = new FastListGroupingStrategy();
         }
@@ -111,19 +112,21 @@ namespace BrightIdeasSoftware
         /// <remarks>This operation only makes sense on non-grouped ObjectListViews.</remarks>
         /// <param name="index"></param>
         /// <param name="modelObjects"></param>
-        public override void MoveObjects(int index, ICollection modelObjects) {
-            if (this.InvokeRequired) {
-                this.Invoke((MethodInvoker)delegate() { this.MoveObjects(index, modelObjects); });
+        public override void MoveObjects(int index, ICollection modelObjects)
+        {
+            if(this.InvokeRequired) {
+                this.Invoke((MethodInvoker)delegate () { this.MoveObjects(index, modelObjects); });
                 return;
             }
 
             // If any object that is going to be moved is before the point where the insertion 
             // will occur, then we have to reduce the location of our insertion point
-            int displacedObjectCount = 0;
-            foreach (object modelObject in modelObjects) {
-                int i = this.IndexOf(modelObject);
-                if (i >= 0 && i <= index)
+            var displacedObjectCount = 0;
+            foreach(var modelObject in modelObjects) {
+                var i = this.IndexOf(modelObject);
+                if(i >= 0 && i <= index) {
                     displacedObjectCount++;
+                }
             }
             index -= displacedObjectCount;
 
@@ -131,8 +134,7 @@ namespace BrightIdeasSoftware
             try {
                 this.RemoveObjects(modelObjects);
                 this.InsertObjects(index, modelObjects);
-            }
-            finally {
+            } finally {
                 this.EndUpdate();
             }
         }
@@ -143,7 +145,8 @@ namespace BrightIdeasSoftware
         /// <remarks>To be really honest, Unsort() doesn't work on FastObjectListViews since
         /// the original ordering of model objects is lost when Sort() is called. So this method
         /// effectively just turns off sorting.</remarks>
-        public override void Unsort() {
+        public override void Unsort()
+        {
             this.ShowGroups = false;
             this.PrimarySortColumn = null;
             this.PrimarySortOrder = SortOrder.None;
@@ -172,10 +175,12 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="n"></param>
         /// <returns></returns>
-        public override object GetNthObject(int n) {
-            if (n >= 0 && n < this.filteredObjectList.Count)
+        public override object GetNthObject(int n)
+        {
+            if(n >= 0 && n < this.filteredObjectList.Count) {
                 return this.filteredObjectList[n];
-            
+            }
+
             return null;
         }
 
@@ -183,7 +188,8 @@ namespace BrightIdeasSoftware
         /// How many items are in the data source
         /// </summary>
         /// <returns></returns>
-        public override int GetObjectCount() {
+        public override int GetObjectCount()
+        {
             return this.filteredObjectList.Count;
         }
 
@@ -192,12 +198,14 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public override int GetObjectIndex(object model) {
+        public override int GetObjectIndex(object model)
+        {
             int index;
 
-            if (model != null && this.objectsToIndexMap.TryGetValue(model, out index))
+            if(model != null && this.objectsToIndexMap.TryGetValue(model, out index)) {
                 return index;
-            
+            }
+
             return -1;
         }
 
@@ -209,18 +217,21 @@ namespace BrightIdeasSoftware
         /// <param name="last"></param>
         /// <param name="column"></param>
         /// <returns></returns>
-        public override int SearchText(string text, int first, int last, OLVColumn column) {
-            if (first <= last) {
-                for (int i = first; i <= last; i++) {
-                    string data = column.GetStringValue(this.listView.GetNthItemInDisplayOrder(i).RowObject);
-                    if (data.StartsWith(text, StringComparison.CurrentCultureIgnoreCase))
+        public override int SearchText(string text, int first, int last, OLVColumn column)
+        {
+            if(first <= last) {
+                for(var i = first; i <= last; i++) {
+                    var data = column.GetStringValue(this.listView.GetNthItemInDisplayOrder(i).RowObject);
+                    if(data.StartsWith(text, StringComparison.CurrentCultureIgnoreCase)) {
                         return i;
+                    }
                 }
             } else {
-                for (int i = first; i >= last; i--) {
-                    string data = column.GetStringValue(this.listView.GetNthItemInDisplayOrder(i).RowObject);
-                    if (data.StartsWith(text, StringComparison.CurrentCultureIgnoreCase))
+                for(var i = first; i >= last; i--) {
+                    var data = column.GetStringValue(this.listView.GetNthItemInDisplayOrder(i).RowObject);
+                    if(data.StartsWith(text, StringComparison.CurrentCultureIgnoreCase)) {
                         return i;
+                    }
                 }
             }
 
@@ -232,9 +243,10 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="column"></param>
         /// <param name="sortOrder"></param>
-        public override void Sort(OLVColumn column, SortOrder sortOrder) {
-            if (sortOrder != SortOrder.None) {
-                ModelObjectComparer comparer = new ModelObjectComparer(column, sortOrder, this.listView.SecondarySortColumn, this.listView.SecondarySortOrder);
+        public override void Sort(OLVColumn column, SortOrder sortOrder)
+        {
+            if(sortOrder != SortOrder.None) {
+                var comparer = new ModelObjectComparer(column, sortOrder, this.listView.SecondarySortColumn, this.listView.SecondarySortOrder);
                 this.fullObjectList.Sort(comparer);
                 this.filteredObjectList.Sort(comparer);
             }
@@ -245,10 +257,12 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         /// <param name="modelObjects"></param>
-        public override void AddObjects(ICollection modelObjects) {
-            foreach (object modelObject in modelObjects) {
-                if (modelObject != null)
+        public override void AddObjects(ICollection modelObjects)
+        {
+            foreach(var modelObject in modelObjects) {
+                if(modelObject != null) {
                     this.fullObjectList.Add(modelObject);
+                }
             }
             this.FilterObjects();
             this.RebuildIndexMap();
@@ -259,7 +273,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="index"></param>
         /// <param name="modelObjects"></param>
-        public override void InsertObjects(int index, ICollection modelObjects) {
+        public override void InsertObjects(int index, ICollection modelObjects)
+        {
             this.fullObjectList.InsertRange(index, modelObjects);
             this.FilterObjects();
             this.RebuildIndexMap();
@@ -269,14 +284,16 @@ namespace BrightIdeasSoftware
         /// Remove the given collection of models from this source.
         /// </summary>
         /// <param name="modelObjects"></param>
-        public override void RemoveObjects(ICollection modelObjects) {
+        public override void RemoveObjects(ICollection modelObjects)
+        {
 
             // We have to unselect any object that is about to be deleted
-            List<int> indicesToRemove = new List<int>();
-            foreach (object modelObject in modelObjects) {
-                int i = this.GetObjectIndex(modelObject);
-                if (i >= 0)
+            var indicesToRemove = new List<int>();
+            foreach(var modelObject in modelObjects) {
+                var i = this.GetObjectIndex(modelObject);
+                if(i >= 0) {
                     indicesToRemove.Add(i);
+                }
             }
 
             // Sort the indices from highest to lowest so that we
@@ -285,12 +302,14 @@ namespace BrightIdeasSoftware
             indicesToRemove.Sort();
             indicesToRemove.Reverse();
 
-            foreach (int i in indicesToRemove) 
+            foreach(var i in indicesToRemove) {
                 this.listView.SelectedIndices.Remove(i);
+            }
 
             // Remove the objects from the unfiltered list
-            foreach (object modelObject in modelObjects)
+            foreach(var modelObject in modelObjects) {
                 this.fullObjectList.Remove(modelObject);
+            }
 
             this.FilterObjects();
             this.RebuildIndexMap();
@@ -300,7 +319,8 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         /// <param name="collection"></param>
-        public override void SetObjects(IEnumerable collection) {
+        public override void SetObjects(IEnumerable collection)
+        {
             ArrayList newObjects = ObjectListView.EnumerableToArray(collection, true);
 
             this.fullObjectList = newObjects;
@@ -313,16 +333,20 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="index"></param>
         /// <param name="modelObject"></param>
-        public override void UpdateObject(int index, object modelObject) {
-            if (index < 0 || index >= this.filteredObjectList.Count)
+        public override void UpdateObject(int index, object modelObject)
+        {
+            if(index < 0 || index >= this.filteredObjectList.Count) {
                 return;
+            }
 
-            int i = this.fullObjectList.IndexOf(this.filteredObjectList[index]);
-            if (i < 0)
+            var i = this.fullObjectList.IndexOf(this.filteredObjectList[index]);
+            if(i < 0) {
                 return;
+            }
 
-            if (ReferenceEquals(this.fullObjectList[i], modelObject))
+            if(ReferenceEquals(this.fullObjectList[i], modelObject)) {
                 return;
+            }
 
             this.fullObjectList[i] = modelObject;
             this.filteredObjectList[index] = modelObject;
@@ -343,7 +367,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="iModelFilter"></param>
         /// <param name="iListFilter"></param>
-        public override void ApplyFilters(IModelFilter iModelFilter, IListFilter iListFilter) {
+        public override void ApplyFilters(IModelFilter iModelFilter, IListFilter iListFilter)
+        {
             this.modelFilter = iModelFilter;
             this.listFilter = iListFilter;
             this.SetObjects(this.fullObjectList);
@@ -371,29 +396,32 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Rebuild the map that remembers which model object is displayed at which line
         /// </summary>
-        protected void RebuildIndexMap() {
+        protected void RebuildIndexMap()
+        {
             this.objectsToIndexMap.Clear();
-            for (int i = 0; i < this.filteredObjectList.Count; i++)
+            for(var i = 0; i < this.filteredObjectList.Count; i++) {
                 this.objectsToIndexMap[this.filteredObjectList[i]] = i;
+            }
         }
         readonly Dictionary<Object, int> objectsToIndexMap = new Dictionary<Object, int>();
 
         /// <summary>
         /// Build our filtered list from our full list.
         /// </summary>
-        protected void FilterObjects() {
+        protected void FilterObjects()
+        {
 
             // If this list isn't filtered, we don't need to do anything else
-            if (!this.listView.UseFiltering) {
+            if(!this.listView.UseFiltering) {
                 this.filteredObjectList = new ArrayList(this.fullObjectList);
                 return;
             }
 
             // Tell the world to filter the objects. If they do so, don't do anything else
             // ReSharper disable PossibleMultipleEnumeration
-            FilterEventArgs args = new FilterEventArgs(this.fullObjectList);
+            var args = new FilterEventArgs(this.fullObjectList);
             this.listView.OnFilter(args);
-            if (args.FilteredObjects != null) {
+            if(args.FilteredObjects != null) {
                 this.filteredObjectList = ObjectListView.EnumerableToArray(args.FilteredObjects, false);
                 return;
             }
@@ -402,13 +430,14 @@ namespace BrightIdeasSoftware
                 this.fullObjectList : this.listFilter.Filter(this.fullObjectList);
 
             // Apply the object filter if there is one
-            if (this.modelFilter == null) {
+            if(this.modelFilter == null) {
                 this.filteredObjectList = ObjectListView.EnumerableToArray(objects, false);
             } else {
                 this.filteredObjectList = new ArrayList();
-                foreach (object model in objects) {
-                    if (this.modelFilter.Filter(model))
+                foreach(var model in objects) {
+                    if(this.modelFilter.Filter(model)) {
                         this.filteredObjectList.Add(model);
+                    }
                 }
             }
         }

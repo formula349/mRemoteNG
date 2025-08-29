@@ -46,16 +46,13 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         public ITreeNodeClickHandler<ConnectionInfo> SingleClickHandler { get; set; } = new TreeNodeCompositeClickHandler();
 
-        public ConnectionTreeModel ConnectionTreeModel
-        {
+        public ConnectionTreeModel ConnectionTreeModel {
             get { return _connectionTreeModel; }
-            set
-            {
-                if (_connectionTreeModel == value)
-                {
+            set {
+                if(_connectionTreeModel == value) {
                     return;
                 }
-                
+
                 UnregisterModelUpdateHandlers(_connectionTreeModel);
                 _connectionTreeModel = value;
                 PopulateTreeView(value);
@@ -79,8 +76,9 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         private void ApplyTheme()
         {
-            if (!_themeManager.ActiveAndExtended)
+            if(!_themeManager.ActiveAndExtended) {
                 return;
+            }
 
             ExtendedColorPalette themePalette = _themeManager.ActiveTheme.ExtendedPalette;
 
@@ -94,8 +92,7 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
-            {
+            if(disposing) {
                 components?.Dispose();
                 _statusImageList?.Dispose();
 
@@ -125,9 +122,8 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         private void LinkModelToView()
         {
-            CanExpandGetter = item =>
-            {
-                ContainerInfo itemAsContainer = item as ContainerInfo;
+            CanExpandGetter = item => {
+                var itemAsContainer = item as ContainerInfo;
                 return itemAsContainer?.Children.Count > 0;
             };
             ChildrenGetter = item => ((ContainerInfo)item).Children;
@@ -135,23 +131,26 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         private void SetupDropSink()
         {
-            DropSink = new SimpleDropSink
-            {
+            DropSink = new SimpleDropSink {
                 CanDropBetween = true
             };
         }
 
         private void SetEventHandlers()
         {
-            Collapsed += (sender, args) =>
-            {
-                if (args.Model is not ContainerInfo container) return;
+            Collapsed += (sender, args) => {
+                if(args.Model is not ContainerInfo container) {
+                    return;
+                }
+
                 container.IsExpanded = false;
                 AutoResizeColumn(Columns[0]);
             };
-            Expanded += (sender, args) =>
-            {
-                if (args.Model is not ContainerInfo container) return;
+            Expanded += (sender, args) => {
+                if(args.Model is not ContainerInfo container) {
+                    return;
+                }
+
                 container.IsExpanded = true;
                 AutoResizeColumn(Columns[0]);
             };
@@ -170,20 +169,18 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
         /// </summary>
         private void AutoResizeColumn(ColumnHeader column)
         {
-            if (InvokeRequired)
-            {
+            if(InvokeRequired) {
                 Invoke((MethodInvoker)(() => AutoResizeColumn(column)));
                 return;
             }
 
-            int longestIndentationAndTextWidth = int.MinValue;
-            int horizontalScrollOffset = LowLevelScrollPosition.X;
+            var longestIndentationAndTextWidth = int.MinValue;
+            var horizontalScrollOffset = LowLevelScrollPosition.X;
             const int padding = 10;
 
-            for (int i = 0; i < Items.Count; i++)
-            {
-                int rowIndentation = Items[i].Position.X;
-                int rowTextWidth = TextRenderer.MeasureText(Items[i].Text, Font).Width;
+            for(var i = 0; i < Items.Count; i++) {
+                var rowIndentation = Items[i].Position.X;
+                var rowTextWidth = TextRenderer.MeasureText(Items[i].Text, Font).Width;
 
                 longestIndentationAndTextWidth = Math.Max(rowIndentation + rowTextWidth, longestIndentationAndTextWidth);
             }
@@ -208,27 +205,28 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         private void UnregisterModelUpdateHandlers(ConnectionTreeModel oldConnectionTreeModel)
         {
-            if (oldConnectionTreeModel == null)
+            if(oldConnectionTreeModel == null) {
                 return;
+            }
 
             oldConnectionTreeModel.CollectionChanged -= HandleCollectionChanged;
             oldConnectionTreeModel.PropertyChanged -= HandleCollectionPropertyChanged;
         }
 
-        private void HandleCollectionPropertyChanged(object sender, PropertyChangedEventArgs propertyChangedEventArgs)
+        private void HandleCollectionPropertyChanged(object? sender, PropertyChangedEventArgs propertyChangedEventArgs)
         {
             // for some reason property changed events are getting triggered twice for each changed property. should be just once. cant find source of duplication
             // Removed "TO DO" from above comment. Per #142 it apperas that this no longer occurs with ObjectListView 2.9.1
-            string property = propertyChangedEventArgs.PropertyName;
-            if (property != nameof(ConnectionInfo.Name)
+            var property = propertyChangedEventArgs.PropertyName;
+            if(property != nameof(ConnectionInfo.Name)
              && property != nameof(ConnectionInfo.OpenConnections)
-             && property != nameof(ConnectionInfo.Icon))
-            {
+             && property != nameof(ConnectionInfo.Icon)) {
                 return;
             }
 
-            if (sender is not ConnectionInfo senderAsConnectionInfo)
+            if(sender is not ConnectionInfo senderAsConnectionInfo) {
                 return;
+            }
 
             RefreshObject(senderAsConnectionInfo);
             AutoResizeColumn(Columns[0]);
@@ -236,8 +234,7 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         private void ExecutePostSetupActions()
         {
-            foreach (IConnectionTreeDelegate action in PostSetupActions)
-            {
+            foreach(IConnectionTreeDelegate action in PostSetupActions) {
                 action.Execute(this);
             }
         }
@@ -268,34 +265,24 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         public void AddConnection()
         {
-            try
-            {
+            try {
                 AddNode(new ConnectionInfo());
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("UI.Window.Tree.AddConnection() failed.", ex);
             }
         }
 
         public void AddFolder()
         {
-            try
-            {
+            try {
                 AddNode(new ContainerInfo());
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace(Language.ErrorAddFolderFailed, ex);
             }
         }
 
         private void AddNode(ConnectionInfo newNode)
         {
-            if (SelectedNode?.GetTreeNodeType() == TreeNodeType.PuttyRoot ||
-                SelectedNode?.GetTreeNodeType() == TreeNodeType.PuttySession)
-                return;
-
             // the new node will survive filtering if filtering is active
             _connectionTreeSearchTextFilter.SpecialInclusionList.Add(newNode);
 
@@ -303,8 +290,8 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
             ConnectionInfo parentNode = SelectedNode ?? GetRootConnectionNode();
             DefaultConnectionInfo.Instance.SaveTo(newNode);
             DefaultConnectionInheritance.Instance.SaveTo(newNode.Inheritance);
-            ContainerInfo selectedContainer = parentNode as ContainerInfo;
-            ContainerInfo parent = selectedContainer ?? parentNode?.Parent;
+            var selectedContainer = parentNode as ContainerInfo;
+            var parent = selectedContainer ?? parentNode?.Parent;
             newNode.SetParent(parent);
             Expand(parent);
             SelectObject(newNode, true);
@@ -315,12 +302,14 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         public void DuplicateSelectedNode()
         {
-            if (SelectedNode == null)
+            if(SelectedNode == null) {
                 return;
+            }
 
             TreeNodeType selectedNodeType = SelectedNode.GetTreeNodeType();
-            if (selectedNodeType != TreeNodeType.Connection && selectedNodeType != TreeNodeType.Container)
+            if(selectedNodeType != TreeNodeType.Connection && selectedNodeType != TreeNodeType.Container) {
                 return;
+            }
 
             ConnectionInfo newNode = SelectedNode.Clone();
             SelectedNode.Parent.AddChildBelow(newNode, SelectedNode);
@@ -329,15 +318,24 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
         public void RenameSelectedNode()
         {
-            if (SelectedItem == null) return;
+            if(SelectedItem == null) {
+                return;
+            }
+
             _allowEdit = true;
             SelectedItem.BeginEdit();
         }
 
         public void DeleteSelectedNode()
         {
-            if (SelectedNode is RootNodeInfo) return;
-            if (!NodeDeletionConfirmer.Confirm(SelectedNode)) return;
+            if(SelectedNode is RootNodeInfo) {
+                return;
+            }
+
+            if(!NodeDeletionConfirmer.Confirm(SelectedNode)) {
+                return;
+            }
+
             ConnectionTreeModel.DeleteNode(SelectedNode);
         }
 
@@ -348,13 +346,15 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
         /// <param name="clipboard"></param>
         public void CopyHostnameSelectedNode(IClipboard clipboard)
         {
-            if (SelectedNode == null)
+            if(SelectedNode == null) {
                 return;
+            }
 
-            string textToCopy = SelectedNode.IsContainer ? SelectedNode.Name : SelectedNode.Hostname;
+            var textToCopy = SelectedNode.IsContainer ? SelectedNode.Name : SelectedNode.Hostname;
 
-            if (string.IsNullOrEmpty(textToCopy))
+            if(string.IsNullOrEmpty(textToCopy)) {
                 return;
+            }
 
             clipboard.SetText(textToCopy);
         }
@@ -365,10 +365,11 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
 
             Runtime.ConnectionsService.BeginBatchingSaves();
 
-            if (sortTarget is ContainerInfo sortTargetAsContainer)
+            if(sortTarget is ContainerInfo sortTargetAsContainer) {
                 sortTargetAsContainer.SortRecursive(sortDirection);
-            else
+            } else {
                 SelectedNode.Parent.SortRecursive(sortDirection);
+            }
 
             Runtime.ConnectionsService.EndBatchingSaves();
         }
@@ -403,14 +404,13 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
             ResetColumnFiltering();
         }
 
-        private void HandleCollectionChanged(object sender, NotifyCollectionChangedEventArgs args)
+        private void HandleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
         {
             // disable filtering if necessary. prevents RefreshObjects from
             // throwing an exception
-            bool filteringEnabled = IsFiltering;
+            var filteringEnabled = IsFiltering;
             IModelFilter filter = ModelFilter;
-            if (filteringEnabled)
-            {
+            if(filteringEnabled) {
                 ResetColumnFiltering();
             }
 
@@ -418,7 +418,10 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
             AutoResizeColumn(Columns[0]);
 
             // turn filtering back on
-            if (!filteringEnabled) return;
+            if(!filteringEnabled) {
+                return;
+            }
+
             ModelFilter = filter;
             UpdateFiltering();
         }
@@ -429,65 +432,68 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
             AutoResizeColumn(Columns[0]);
         }
 
-        private void TvConnections_AfterSelect(object sender, EventArgs e)
+        private void TvConnections_AfterSelect(object? sender, EventArgs e)
         {
-            try
-            {
+            try {
                 App.Windows.ConfigForm.SelectedTreeNode = SelectedNode;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("tvConnections_AfterSelect (UI.Window.ConnectionTreeWindow) failed", ex);
             }
         }
 
-        private void OnMouse_DoubleClick(object sender, MouseEventArgs mouseEventArgs)
+        private void OnMouse_DoubleClick(object? sender, MouseEventArgs mouseEventArgs)
         {
-            if (mouseEventArgs.Clicks < 2) return;
+            if(mouseEventArgs.Clicks < 2) {
+                return;
+            }
             // ReSharper disable once NotAccessedVariable
             OLVListItem listItem = GetItemAt(mouseEventArgs.X, mouseEventArgs.Y, out _);
-            if (listItem?.RowObject is not ConnectionInfo clickedNode) return;
+            if(listItem?.RowObject is not ConnectionInfo clickedNode) {
+                return;
+            }
+
             DoubleClickHandler.Execute(clickedNode);
         }
 
-        private void OnMouse_SingleClick(object sender, MouseEventArgs mouseEventArgs)
+        private void OnMouse_SingleClick(object? sender, MouseEventArgs mouseEventArgs)
         {
-            if (mouseEventArgs.Clicks > 1) return;
+            if(mouseEventArgs.Clicks > 1) {
+                return;
+            }
             // ReSharper disable once NotAccessedVariable
             OLVListItem listItem = GetItemAt(mouseEventArgs.X, mouseEventArgs.Y, out _);
-            if (listItem?.RowObject is not ConnectionInfo clickedNode) return;
+            if(listItem?.RowObject is not ConnectionInfo clickedNode) {
+                return;
+            }
+
             SingleClickHandler.Execute(clickedNode);
         }
 
-        private void TvConnections_CellToolTipShowing(object sender, ToolTipShowingEventArgs e)
+        private void TvConnections_CellToolTipShowing(object? sender, ToolTipShowingEventArgs e)
         {
-            try
-            {
-                if (!Properties.OptionsAppearancePage.Default.ShowDescriptionTooltipsInTree)
-                {
+            try {
+                if(!Properties.OptionsAppearancePage.Default.ShowDescriptionTooltipsInTree) {
                     // setting text to null prevents the tooltip from being shown
                     e.Text = null;
                     return;
                 }
 
-                ConnectionInfo nodeProducingTooltip = (ConnectionInfo)e.Model;
+                var nodeProducingTooltip = (ConnectionInfo)e.Model;
                 e.Text = nodeProducingTooltip.Description;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace(
                                                                 "tvConnections_MouseMove (UI.Window.ConnectionTreeWindow) failed",
                                                                 ex);
             }
         }
 
-        private void OnBeforeLabelEdit(object sender, LabelEditEventArgs e)
+        private void OnBeforeLabelEdit(object? sender, LabelEditEventArgs e)
         {
-            if (_nodeInEditMode || sender is not ConnectionTree)
+            if(_nodeInEditMode || sender is not ConnectionTree) {
                 return;
+            }
 
-            if (!_allowEdit)
-            {
+            if(!_allowEdit) {
                 e.CancelEdit = true;
                 return;
             }
@@ -496,13 +502,13 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
             _contextMenu.DisableShortcutKeys();
         }
 
-        private void OnAfterLabelEdit(object sender, LabelEditEventArgs e)
+        private void OnAfterLabelEdit(object? sender, LabelEditEventArgs e)
         {
-            if (!_nodeInEditMode)
+            if(!_nodeInEditMode) {
                 return;
+            }
 
-            try
-            {
+            try {
                 _contextMenu.EnableShortcutKeys();
                 ConnectionTreeModel.RenameNode(SelectedNode, e.Label);
                 _nodeInEditMode = false;
@@ -511,9 +517,7 @@ namespace mRemoteNG.UI.Controls.ConnectionTree
                 _connectionTreeSearchTextFilter.SpecialInclusionList.Clear();
                 UpdateFiltering();
                 App.Windows.ConfigForm.SelectedTreeNode = SelectedNode;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("tvConnections_AfterLabelEdit (UI.Window.ConnectionTreeWindow) failed", ex);
             }
         }

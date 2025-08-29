@@ -42,36 +42,30 @@ namespace mRemoteNG.UI.TaskDialog
         public ESysIcons MainIcon { get; set; } = ESysIcons.Question;
         public ESysIcons FooterIcon { get; set; } = ESysIcons.Warning;
 
-        public string Title
-        {
+        public string Title {
             get => Text;
             set => Text = value;
         }
 
-        public string MainInstruction
-        {
+        public string MainInstruction {
             get => _mainInstruction;
-            set
-            {
+            set {
                 _mainInstruction = value;
                 Invalidate();
             }
         }
 
-        public string Content
-        {
+        public string Content {
             get => lbContent.Text;
             set => lbContent.Text = value;
         }
 
-        public string ExpandedInfo
-        {
+        public string ExpandedInfo {
             get => lbExpandedInfo.Text;
             set => lbExpandedInfo.Text = value;
         }
 
-        public string Footer
-        {
+        public string Footer {
             get => lbFooter.Text;
             set => lbFooter.Text = value;
         }
@@ -80,13 +74,14 @@ namespace mRemoteNG.UI.TaskDialog
 
         public string RadioButtons { get; set; } = "";
 
-        public int RadioButtonIndex
-        {
-            get
-            {
-                foreach (MrngRadioButton rb in _radioButtonCtrls)
-                    if (rb.Checked)
+        public int RadioButtonIndex {
+            get {
+                foreach(MrngRadioButton rb in _radioButtonCtrls) {
+                    if(rb.Checked) {
                         return (int)rb.Tag;
+                    }
+                }
+
                 return -1;
             }
         }
@@ -96,14 +91,12 @@ namespace mRemoteNG.UI.TaskDialog
 
         public ETaskDialogButtons Buttons { get; set; } = ETaskDialogButtons.YesNoCancel;
 
-        public string VerificationText
-        {
+        public string VerificationText {
             get => cbVerify.Text;
             set => cbVerify.Text = value;
         }
 
-        public bool VerificationCheckBoxChecked
-        {
+        public bool VerificationCheckBoxChecked {
             get => cbVerify.Checked;
             set => cbVerify.Checked = value;
         }
@@ -122,8 +115,10 @@ namespace mRemoteNG.UI.TaskDialog
             InitializeComponent();
 
             // _isVista = VistaTaskDialog.IsAvailableOnThisOS;
-            if (!_isVista && CTaskDialog.UseToolWindowOnXp) // <- shall we use the smaller toolbar?
+            if(!_isVista && CTaskDialog.UseToolWindowOnXp) // <- shall we use the smaller toolbar?
+{
                 FormBorderStyle = FormBorderStyle.FixedToolWindow;
+            }
 
             MainInstruction = "Main Instruction";
             Content = "";
@@ -144,13 +139,12 @@ namespace mRemoteNG.UI.TaskDialog
 
         public void BuildForm()
         {
-            int formHeight = 0;
+            var formHeight = 0;
             imgMain.Width = _display.ScaleWidth(imgMain.Width);
             imgMain.Height = _display.ScaleHeight(imgMain.Height);
 
             // Setup Main Instruction
-            switch (MainIcon)
-            {
+            switch(MainIcon) {
                 case ESysIcons.Information:
                     imgMain.Image = SystemIcons.Information.ToBitmap();
                     break;
@@ -178,46 +172,43 @@ namespace mRemoteNG.UI.TaskDialog
 
             // Setup Content
             pnlContent.Visible = Content != "";
-            if (Content != "")
-            {
+            if(Content != "") {
                 AdjustLabelHeight(lbContent);
                 pnlContent.Height = lbContent.Height + _display.ScaleHeight(4);
                 formHeight += pnlContent.Height;
             }
 
-            bool showVerifyCheckbox = cbVerify.Text != "";
+            var showVerifyCheckbox = cbVerify.Text != "";
             cbVerify.Visible = showVerifyCheckbox;
 
             // Setup Expanded Info and Buttons panels
-            if (ExpandedInfo == "")
-            {
+            if(ExpandedInfo == "") {
                 pnlExpandedInfo.Visible = false;
                 lbShowHideDetails.Visible = false;
                 cbVerify.Top = _display.ScaleHeight(12);
                 pnlButtons.Height = _display.ScaleHeight(40);
-            }
-            else
-            {
+            } else {
                 AdjustLabelHeight(lbExpandedInfo);
                 pnlExpandedInfo.Height = lbExpandedInfo.Height + _display.ScaleHeight(4);
                 pnlExpandedInfo.Visible = Expanded;
                 lbShowHideDetails.Text = Expanded ? "        Hide details" : "        Show details";
                 lbShowHideDetails.ImageIndex = Expanded ? 0 : 3;
-                if (!showVerifyCheckbox)
+                if(!showVerifyCheckbox) {
                     pnlButtons.Height = _display.ScaleHeight(40);
-                if (Expanded)
+                }
+
+                if(Expanded) {
                     formHeight += pnlExpandedInfo.Height;
+                }
             }
 
             // Setup RadioButtons
             pnlRadioButtons.Visible = RadioButtons != "";
-            if (RadioButtons != "")
-            {
-                string[] arr = RadioButtons.Split('|');
-                int pnlHeight = _display.ScaleHeight(12);
-                for (int i = 0; i < arr.Length; i++)
-                {
-                    MrngRadioButton rb = new() { Parent = pnlRadioButtons};
+            if(RadioButtons != "") {
+                var arr = RadioButtons.Split('|');
+                var pnlHeight = _display.ScaleHeight(12);
+                for(var i = 0; i < arr.Length; i++) {
+                    MrngRadioButton rb = new() { Parent = pnlRadioButtons };
                     rb.Location = new Point(_display.ScaleWidth(60), _display.ScaleHeight(4) + i * rb.Height);
                     rb.Text = arr[i];
                     rb.Tag = i;
@@ -233,27 +224,28 @@ namespace mRemoteNG.UI.TaskDialog
 
             // Setup CommandButtons
             pnlCommandButtons.Visible = CommandButtons != "";
-            if (CommandButtons != "")
-            {
-                string[] arr = CommandButtons.Split('|');
-                int t = _display.ScaleHeight(8);
-                int pnlHeight = _display.ScaleHeight(16);
-                for (int i = 0; i < arr.Length; i++)
-                {
-                    CommandButton btn = new()
-                    {
+            if(CommandButtons != "") {
+                var arr = CommandButtons.Split('|');
+                var t = _display.ScaleHeight(8);
+                var pnlHeight = _display.ScaleHeight(16);
+                for(var i = 0; i < arr.Length; i++) {
+                    CommandButton btn = new() {
                         Parent = pnlCommandButtons, Location = new Point(_display.ScaleWidth(50), t)
                     };
-                    if (_isVista) // <- tweak font if vista
+                    if(_isVista) // <- tweak font if vista
+{
                         btn.Font = new Font(btn.Font, FontStyle.Regular);
+                    }
+
                     btn.Text = arr[i];
                     btn.Size = new Size(Width - btn.Left - _display.ScaleWidth(15), btn.GetBestHeight());
                     t += btn.Height;
                     pnlHeight += btn.Height;
                     btn.Tag = i;
                     btn.Click += CommandButton_Click;
-                    if (i == DefaultButtonIndex)
+                    if(i == DefaultButtonIndex) {
                         _focusControl = btn;
+                    }
                 }
 
                 pnlCommandButtons.Height = pnlHeight;
@@ -261,8 +253,7 @@ namespace mRemoteNG.UI.TaskDialog
             }
 
             // Setup Buttons
-            switch (Buttons)
-            {
+            switch(Buttons) {
                 case ETaskDialogButtons.YesNo:
                     bt1.Visible = false;
                     bt2.Text = Language.Yes;
@@ -327,18 +318,17 @@ namespace mRemoteNG.UI.TaskDialog
                          Buttons == ETaskDialogButtons.OkCancel ||
                          Buttons == ETaskDialogButtons.YesNoCancel;
 
-            if (!showVerifyCheckbox && ExpandedInfo == "" && Buttons == ETaskDialogButtons.None)
+            if(!showVerifyCheckbox && ExpandedInfo == "" && Buttons == ETaskDialogButtons.None) {
                 pnlButtons.Visible = false;
-            else
+            } else {
                 formHeight += pnlButtons.Height;
+            }
 
             pnlFooter.Visible = Footer != "";
-            if (Footer != "")
-            {
+            if(Footer != "") {
                 AdjustLabelHeight(lbFooter);
                 pnlFooter.Height = Math.Max(_display.ScaleHeight(28), lbFooter.Height + _display.ScaleHeight(16));
-                switch (FooterIcon)
-                {
+                switch(FooterIcon) {
                     case ESysIcons.Information:
                         imgFooter.Image = ResizeBitmap(SystemIcons.Information.ToBitmap(), 16, 16);
                         break;
@@ -367,7 +357,9 @@ namespace mRemoteNG.UI.TaskDialog
 
         private void ApplyTheme()
         {
-            if (!ThemeManager.getInstance().ActiveAndExtended) return;
+            if(!ThemeManager.getInstance().ActiveAndExtended) {
+                return;
+            }
 
             pnlButtons.BackColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("Dialog_Background");
             pnlButtons.ForeColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("Dialog_Foreground");
@@ -402,17 +394,16 @@ namespace mRemoteNG.UI.TaskDialog
         //--------------------------------------------------------------------------------
         private Image ResizeBitmap(Image srcImg, int newWidth, int newHeight)
         {
-            float percentWidth = _display.ScaleWidth(newWidth) / (float)srcImg.Width;
-            float percentHeight = _display.ScaleHeight(newHeight) / (float)srcImg.Height;
+            var percentWidth = _display.ScaleWidth(newWidth) / (float)srcImg.Width;
+            var percentHeight = _display.ScaleHeight(newHeight) / (float)srcImg.Height;
 
-            float resizePercent = percentHeight < percentWidth ? percentHeight : percentWidth;
+            var resizePercent = percentHeight < percentWidth ? percentHeight : percentWidth;
 
-            int w = (int)(srcImg.Width * resizePercent);
-            int h = (int)(srcImg.Height * resizePercent);
+            var w = (int)(srcImg.Width * resizePercent);
+            var h = (int)(srcImg.Height * resizePercent);
             Bitmap b = new(w, h);
 
-            using (Graphics g = Graphics.FromImage(b))
-            {
+            using(var g = Graphics.FromImage(b)) {
                 g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
                 g.DrawImage(srcImg, 0, 0, w, h);
             }
@@ -424,12 +415,11 @@ namespace mRemoteNG.UI.TaskDialog
         // utility function for setting a Label's height
         private static void AdjustLabelHeight(Control lb)
         {
-            string text = lb.Text;
+            var text = lb.Text;
             Font textFont = lb.Font;
             SizeF layoutSize = new(lb.ClientSize.Width, 5000.0F);
 
-            using (Graphics g = Graphics.FromHwnd(lb.Handle))
-            {
+            using(var g = Graphics.FromHwnd(lb.Handle)) {
                 SizeF stringSize = g.MeasureString(text, textFont, layoutSize);
                 lb.Height = (int)stringSize.Height + 4;
             }
@@ -452,8 +442,10 @@ namespace mRemoteNG.UI.TaskDialog
         //--------------------------------------------------------------------------------
         protected override void OnShown(EventArgs e)
         {
-            if (!_formBuilt)
+            if(!_formBuilt) {
                 throw new Exception("frmTaskDialog : Please call .BuildForm() before showing the TaskDialog");
+            }
+
             base.OnShown(e);
         }
 
@@ -487,19 +479,18 @@ namespace mRemoteNG.UI.TaskDialog
             Expanded = !Expanded;
             pnlExpandedInfo.Visible = Expanded;
             lbShowHideDetails.Text = Expanded ? "        Hide details" : "        Show details";
-            if (Expanded)
+            if(Expanded) {
                 Height += pnlExpandedInfo.Height;
-            else
+            } else {
                 Height -= pnlExpandedInfo.Height;
+            }
         }
 
         //--------------------------------------------------------------------------------
         private void frmTaskDialog_Shown(object sender, EventArgs e)
         {
-            if (CTaskDialog.PlaySystemSounds)
-            {
-                switch (MainIcon)
-                {
+            if(CTaskDialog.PlaySystemSounds) {
+                switch(MainIcon) {
                     case ESysIcons.Error:
                         System.Media.SystemSounds.Hand.Play();
                         break;

@@ -19,15 +19,13 @@ namespace mRemoteNG.Container
         [Browsable(false)] public List<ConnectionInfo> Children { get; } = [];
 
         [Category(""), Browsable(false), ReadOnly(false), Bindable(false), DefaultValue(""), DesignOnly(false)]
-        public bool IsExpanded
-        {
+        public bool IsExpanded {
             get => _isExpanded;
             set => SetField(ref _isExpanded, value, "IsExpanded");
         }
 
         [Browsable(false)]
-        public override bool IsContainer
-        {
+        public override bool IsContainer {
             get => true;
             set { }
         }
@@ -60,23 +58,30 @@ namespace mRemoteNG.Container
 
         public void AddChildAbove(ConnectionInfo newChildItem, ConnectionInfo reference)
         {
-            int newChildIndex = Children.IndexOf(reference);
-            if (newChildIndex < 0)
+            var newChildIndex = Children.IndexOf(reference);
+            if(newChildIndex < 0) {
                 newChildIndex = Children.Count;
+            }
+
             AddChildAt(newChildItem, newChildIndex);
         }
 
         public void AddChildBelow(ConnectionInfo newChildItem, ConnectionInfo reference)
         {
-            int newChildIndex = Children.IndexOf(reference) + 1;
-            if (newChildIndex > Children.Count || newChildIndex < 1)
+            var newChildIndex = Children.IndexOf(reference) + 1;
+            if(newChildIndex > Children.Count || newChildIndex < 1) {
                 newChildIndex = Children.Count;
+            }
+
             AddChildAt(newChildItem, newChildIndex);
         }
 
         public virtual void AddChildAt(ConnectionInfo newChildItem, int index)
         {
-            if (Children.Contains(newChildItem)) return;
+            if(Children.Contains(newChildItem)) {
+                return;
+            }
+
             newChildItem.Parent?.RemoveChild(newChildItem);
             newChildItem.Parent = this;
             Children.Insert(index, newChildItem);
@@ -86,15 +91,17 @@ namespace mRemoteNG.Container
 
         public void AddChildRange(IEnumerable<ConnectionInfo> newChildren)
         {
-            foreach (ConnectionInfo child in newChildren)
-            {
+            foreach(ConnectionInfo child in newChildren) {
                 AddChild(child);
             }
         }
 
         public virtual void RemoveChild(ConnectionInfo removalTarget)
         {
-            if (!Children.Contains(removalTarget)) return;
+            if(!Children.Contains(removalTarget)) {
+                return;
+            }
+
             removalTarget.Parent = null;
             Children.Remove(removalTarget);
             UnsubscribeToChildEvents(removalTarget);
@@ -103,61 +110,70 @@ namespace mRemoteNG.Container
 
         public void RemoveChildRange(IEnumerable<ConnectionInfo> removalTargets)
         {
-            foreach (ConnectionInfo child in removalTargets)
-            {
+            foreach(ConnectionInfo child in removalTargets) {
                 RemoveChild(child);
             }
         }
 
         public void SetChildPosition(ConnectionInfo child, int newIndex)
         {
-            int originalIndex = Children.IndexOf(child);
-            if (originalIndex < 0 || originalIndex == newIndex || newIndex < 0) return;
+            var originalIndex = Children.IndexOf(child);
+            if(originalIndex < 0 || originalIndex == newIndex || newIndex < 0) {
+                return;
+            }
+
             Children.Remove(child);
-            if (newIndex > Children.Count) newIndex = Children.Count;
+            if(newIndex > Children.Count) {
+                newIndex = Children.Count;
+            }
+
             Children.Insert(newIndex, child);
             RaiseCollectionChangedEvent(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Move, child, newIndex, originalIndex));
         }
 
         public void SetChildAbove(ConnectionInfo childToPromote, ConnectionInfo reference)
         {
-            int newIndex = GetNewChildIndexAboveReference(childToPromote, reference);
+            var newIndex = GetNewChildIndexAboveReference(childToPromote, reference);
             SetChildPosition(childToPromote, newIndex);
         }
 
         private int GetNewChildIndexAboveReference(ConnectionInfo childToPromote, ConnectionInfo reference)
         {
-            int originalIndex = Children.IndexOf(childToPromote);
-            int newIndex = Children.IndexOf(reference);
-            if (originalIndex < newIndex)
+            var originalIndex = Children.IndexOf(childToPromote);
+            var newIndex = Children.IndexOf(reference);
+            if(originalIndex < newIndex) {
                 newIndex -= 1;
+            }
+
             return newIndex < 0 ? 0 : newIndex;
         }
 
         public void SetChildBelow(ConnectionInfo childToPromote, ConnectionInfo reference)
         {
-            int newIndex = GetNewChildIndexBelowReference(childToPromote, reference);
+            var newIndex = GetNewChildIndexBelowReference(childToPromote, reference);
             SetChildPosition(childToPromote, newIndex);
         }
 
         private int GetNewChildIndexBelowReference(ConnectionInfo childToPromote, ConnectionInfo reference)
         {
-            int originalIndex = Children.IndexOf(childToPromote);
-            int newIndex = Children.IndexOf(reference);
-            if (originalIndex > newIndex)
+            var originalIndex = Children.IndexOf(childToPromote);
+            var newIndex = Children.IndexOf(reference);
+            if(originalIndex > newIndex) {
                 newIndex += 1;
+            }
+
             return newIndex < 0 ? 0 : newIndex;
         }
 
         public void PromoteChild(ConnectionInfo child)
         {
-            int originalIndex = Children.IndexOf(child);
+            var originalIndex = Children.IndexOf(child);
             SetChildPosition(child, originalIndex - 1);
         }
 
         public void DemoteChild(ConnectionInfo child)
         {
-            int originalIndex = Children.IndexOf(child);
+            var originalIndex = Children.IndexOf(child);
             SetChildPosition(child, originalIndex + 1);
         }
 
@@ -169,8 +185,7 @@ namespace mRemoteNG.Container
         public void SortOn<TProperty>(Func<ConnectionInfo, TProperty> propertyToCompare, ListSortDirection sortDirection = ListSortDirection.Ascending)
             where TProperty : IComparable<TProperty>
         {
-            ConnectionInfoComparer<TProperty> connectionComparer = new(propertyToCompare)
-            {
+            ConnectionInfoComparer<TProperty> connectionComparer = new(propertyToCompare) {
                 SortDirection = sortDirection
             };
             Children.Sort(connectionComparer);
@@ -185,8 +200,10 @@ namespace mRemoteNG.Container
         public void SortOnRecursive<TProperty>(Func<ConnectionInfo, TProperty> propertyToCompare, ListSortDirection sortDirection = ListSortDirection.Ascending)
             where TProperty : IComparable<TProperty>
         {
-            foreach (ContainerInfo child in Children.OfType<ContainerInfo>())
+            foreach(ContainerInfo child in Children.OfType<ContainerInfo>()) {
                 child.SortOnRecursive(propertyToCompare, sortDirection);
+            }
+
             SortOn(propertyToCompare, sortDirection);
         }
 
@@ -197,8 +214,7 @@ namespace mRemoteNG.Container
             newContainer.CopyFrom(this);
             newContainer.OpenConnections = [];
             newContainer.Inheritance = Inheritance.Clone(newContainer);
-            foreach (ConnectionInfo child in Children.ToArray())
-            {
+            foreach(ConnectionInfo child in Children.ToArray()) {
                 ConnectionInfo newChild = child.Clone();
                 newChild.RemoveParent();
                 newContainer.AddChild(newChild);
@@ -216,12 +232,12 @@ namespace mRemoteNG.Container
         public IEnumerable<ConnectionInfo> GetRecursiveChildList()
         {
             List<ConnectionInfo> childList = new();
-            foreach (ConnectionInfo child in Children)
-            {
+            foreach(ConnectionInfo child in Children) {
                 childList.Add(child);
-                ContainerInfo childContainer = child as ContainerInfo;
-                if (childContainer != null)
+                var childContainer = child as ContainerInfo;
+                if(childContainer != null) {
                     childList.AddRange(GetRecursiveChildList(childContainer));
+                }
             }
 
             return childList;
@@ -230,12 +246,12 @@ namespace mRemoteNG.Container
         private IEnumerable<ConnectionInfo> GetRecursiveChildList(ContainerInfo container)
         {
             List<ConnectionInfo> childList = new();
-            foreach (ConnectionInfo child in container.Children)
-            {
+            foreach(ConnectionInfo child in container.Children) {
                 childList.Add(child);
-                ContainerInfo childContainer = child as ContainerInfo;
-                if (childContainer != null)
+                var childContainer = child as ContainerInfo;
+                if(childContainer != null) {
                     childList.AddRange(GetRecursiveChildList(childContainer));
+                }
             }
 
             return childList;
@@ -244,13 +260,15 @@ namespace mRemoteNG.Container
         public IEnumerable<ConnectionInfo> GetRecursiveFavoriteChildList()
         {
             List<ConnectionInfo> childList = new();
-            foreach (ConnectionInfo child in Children)
-            {
-                if (child.Favorite && child.GetTreeNodeType() == TreeNodeType.Connection)
+            foreach(ConnectionInfo child in Children) {
+                if(child.Favorite && child.GetTreeNodeType() == TreeNodeType.Connection) {
                     childList.Add(child);
-                ContainerInfo childContainer = child as ContainerInfo;
-                if (childContainer != null)
+                }
+
+                var childContainer = child as ContainerInfo;
+                if(childContainer != null) {
                     childList.AddRange(GetRecursiveFavoritChildList(childContainer));
+                }
             }
             return childList;
         }
@@ -263,8 +281,7 @@ namespace mRemoteNG.Container
         {
             IEnumerable<ConnectionInfo> children = GetRecursiveChildList();
 
-            foreach (ConnectionInfo child in children)
-            {
+            foreach(ConnectionInfo child in children) {
                 child.CopyFrom(this);
             }
         }
@@ -277,8 +294,7 @@ namespace mRemoteNG.Container
         {
             IEnumerable<ConnectionInfo> children = GetRecursiveChildList();
 
-            foreach (ConnectionInfo child in children)
-            {
+            foreach(ConnectionInfo child in children) {
                 child.Inheritance = Inheritance.Clone(child);
             }
         }
@@ -286,13 +302,15 @@ namespace mRemoteNG.Container
         private IEnumerable<ConnectionInfo> GetRecursiveFavoritChildList(ContainerInfo container)
         {
             List<ConnectionInfo> childList = new();
-            foreach (ConnectionInfo child in container.Children)
-            {
-                if (child.Favorite && child.GetTreeNodeType() == TreeNodeType.Connection)
+            foreach(ConnectionInfo child in container.Children) {
+                if(child.Favorite && child.GetTreeNodeType() == TreeNodeType.Connection) {
                     childList.Add(child);
-                ContainerInfo childContainer = child as ContainerInfo;
-                if (childContainer != null)
+                }
+
+                var childContainer = child as ContainerInfo;
+                if(childContainer != null) {
                     childList.AddRange(GetRecursiveFavoritChildList(childContainer));
+                }
             }
             return childList;
         }
@@ -300,16 +318,22 @@ namespace mRemoteNG.Container
         protected virtual void SubscribeToChildEvents(ConnectionInfo child)
         {
             child.PropertyChanged += RaisePropertyChangedEvent;
-            ContainerInfo childAsContainer = child as ContainerInfo;
-            if (childAsContainer == null) return;
+            var childAsContainer = child as ContainerInfo;
+            if(childAsContainer == null) {
+                return;
+            }
+
             childAsContainer.CollectionChanged += RaiseCollectionChangedEvent;
         }
 
         protected virtual void UnsubscribeToChildEvents(ConnectionInfo child)
         {
             child.PropertyChanged -= RaisePropertyChangedEvent;
-            ContainerInfo childAsContainer = child as ContainerInfo;
-            if (childAsContainer == null) return;
+            var childAsContainer = child as ContainerInfo;
+            if(childAsContainer == null) {
+                return;
+            }
+
             childAsContainer.CollectionChanged -= RaiseCollectionChangedEvent;
         }
 

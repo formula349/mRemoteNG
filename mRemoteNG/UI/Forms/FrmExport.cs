@@ -18,45 +18,43 @@ namespace mRemoteNG.UI.Forms
 
         #region Public Properties
 
-        public string FileName
-        {
+        public string FileName {
             get => txtFileName.Text;
             set => txtFileName.Text = value;
         }
 
-        public SaveFormat SaveFormat
-        {
-            get
-            {
-                ExportFormat exportFormat = cboFileFormat.SelectedItem as ExportFormat;
+        public SaveFormat SaveFormat {
+            get {
+                var exportFormat = cboFileFormat.SelectedItem as ExportFormat;
                 return exportFormat?.Format ?? SaveFormat.mRXML;
             }
-            set
-            {
-                foreach (object item in cboFileFormat.Items)
-                {
-                    ExportFormat exportFormat = item as ExportFormat;
-                    if (exportFormat?.Format != value) continue;
+            set {
+                foreach(var item in cboFileFormat.Items) {
+                    var exportFormat = item as ExportFormat;
+                    if(exportFormat?.Format != value) {
+                        continue;
+                    }
+
                     cboFileFormat.SelectedItem = item;
                     break;
                 }
             }
         }
 
-        public ExportScope Scope
-        {
-            get
-            {
-                if (rdoExportSelectedFolder.Checked)
+        public ExportScope Scope {
+            get {
+                if(rdoExportSelectedFolder.Checked) {
                     return ExportScope.SelectedFolder;
-                if (rdoExportSelectedConnection.Checked)
+                }
+
+                if(rdoExportSelectedConnection.Checked) {
                     return ExportScope.SelectedConnection;
+                }
+
                 return ExportScope.Everything;
             }
-            set
-            {
-                switch (value)
-                {
+            set {
+                switch(value) {
                     case ExportScope.Everything:
                         rdoExportEverything.Checked = true;
                         break;
@@ -72,11 +70,9 @@ namespace mRemoteNG.UI.Forms
 
         private ContainerInfo _selectedFolder;
 
-        public ContainerInfo SelectedFolder
-        {
+        public ContainerInfo SelectedFolder {
             get => _selectedFolder;
-            set
-            {
+            set {
                 _selectedFolder = value;
                 lblSelectedFolder.Text = value?.Name;
                 rdoExportSelectedFolder.Enabled = value != null;
@@ -85,43 +81,36 @@ namespace mRemoteNG.UI.Forms
 
         private ConnectionInfo _selectedConnection;
 
-        public ConnectionInfo SelectedConnection
-        {
+        public ConnectionInfo SelectedConnection {
             get => _selectedConnection;
-            set
-            {
+            set {
                 _selectedConnection = value;
                 lblSelectedConnection.Text = value?.Name;
                 rdoExportSelectedConnection.Enabled = value != null;
             }
         }
 
-        public bool IncludeUsername
-        {
+        public bool IncludeUsername {
             get => chkUsername.Checked;
             set => chkUsername.Checked = value;
         }
 
-        public bool IncludePassword
-        {
+        public bool IncludePassword {
             get => chkPassword.Checked;
             set => chkPassword.Checked = value;
         }
 
-        public bool IncludeDomain
-        {
+        public bool IncludeDomain {
             get => chkDomain.Checked;
             set => chkDomain.Checked = value;
         }
 
-        public bool IncludeAssignedCredential
-        {
+        public bool IncludeAssignedCredential {
             get => chkAssignedCredential.Checked;
             set => chkAssignedCredential.Checked = value;
         }
 
-        public bool IncludeInheritance
-        {
+        public bool IncludeInheritance {
             get => chkInheritance.Checked;
             set => chkInheritance.Checked = value;
         }
@@ -164,22 +153,22 @@ namespace mRemoteNG.UI.Forms
 
         private void btnBrowse_Click(object sender, EventArgs e)
         {
-            using (SaveFileDialog saveFileDialog = new())
-            {
+            using(SaveFileDialog saveFileDialog = new()) {
                 saveFileDialog.CheckPathExists = true;
                 saveFileDialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Personal);
                 saveFileDialog.OverwritePrompt = true;
 
                 List<string> fileTypes = new();
-                fileTypes.AddRange(new[] {Language.FiltermRemoteXML, "*.xml"});
-                fileTypes.AddRange(new[] {Language.FiltermRemoteCSV, "*.csv"});
-                fileTypes.AddRange(new[] {Language.FilterAll, "*.*"});
+                fileTypes.AddRange(new[] { Language.FiltermRemoteXML, "*.xml" });
+                fileTypes.AddRange(new[] { Language.FiltermRemoteCSV, "*.csv" });
+                fileTypes.AddRange(new[] { Language.FilterAll, "*.*" });
 
                 saveFileDialog.Filter = string.Join("|", fileTypes.ToArray());
                 SelectFileTypeBasedOnSaveFormat(saveFileDialog);
 
-                if (saveFileDialog.ShowDialog(this) != DialogResult.OK)
+                if(saveFileDialog.ShowDialog(this) != DialogResult.OK) {
                     return;
+                }
 
                 txtFileName.Text = saveFileDialog.FileName;
             }
@@ -224,7 +213,10 @@ namespace mRemoteNG.UI.Forms
         private void ApplyTheme()
         {
             _themeManager = ThemeManager.getInstance();
-            if (!_themeManager.ActiveAndExtended) return;
+            if(!_themeManager.ActiveAndExtended) {
+                return;
+            }
+
             BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("Dialog_Background");
             ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("Dialog_Foreground");
         }
@@ -287,8 +279,7 @@ namespace mRemoteNG.UI.Forms
 
             public override string ToString()
             {
-                switch (Format)
-                {
+                switch(Format) {
                     case SaveFormat.mRXML:
                         return Language.MremoteNgXml;
                     case SaveFormat.mRCSV:

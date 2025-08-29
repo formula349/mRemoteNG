@@ -1,28 +1,22 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Windows.Forms;
-using mRemoteNG.App;
 using mRemoteNG.App.Info;
 using mRemoteNG.UI.Forms;
 using mRemoteNG.Resources.Language;
 using System.Runtime.Versioning;
-using mRemoteNG.Config.Settings.Registry;
 
 namespace mRemoteNG.UI.Menu
 {
     [SupportedOSPlatform("windows")]
     public class HelpMenu : ToolStripMenuItem
     {
-        private ToolStripMenuItem _mMenInfoHelp;
-        private ToolStripMenuItem _mMenInfoWebsite;
-        private ToolStripSeparator _mMenInfoSep1;
-        private ToolStripMenuItem _mMenInfoAbout;
-        private ToolStripMenuItem _mMenInfoDonate;
-        private ToolStripSeparator _mMenInfoSep2;
-        private ToolStripSeparator _mMenInfoSep3;
-        private ToolStripSeparator _mMenInfoSep4;
-        private ToolStripMenuItem _mMenInfoForum;
-        private ToolStripMenuItem _mMenToolsUpdate;
+        private ToolStripMenuItem _mMenInfoHelp = new();
+        private ToolStripMenuItem _mMenInfoWebsite = new();
+        private ToolStripSeparator _mMenInfoSep1 = new();
+        private ToolStripMenuItem _mMenInfoAbout = new();
+        private ToolStripSeparator _mMenInfoSep2 = new();
+        private ToolStripMenuItem _mMenInfoForum = new();
 
         public HelpMenu()
         {
@@ -31,17 +25,6 @@ namespace mRemoteNG.UI.Menu
 
         private void Initialize()
         {
-            _mMenInfoHelp = new ToolStripMenuItem();
-            _mMenInfoSep1 = new ToolStripSeparator();
-            _mMenInfoWebsite = new ToolStripMenuItem();
-            _mMenInfoDonate = new ToolStripMenuItem();
-            _mMenInfoForum = new ToolStripMenuItem();
-            _mMenToolsUpdate = new ToolStripMenuItem();
-            _mMenInfoSep2 = new ToolStripSeparator();
-            _mMenInfoSep3 = new ToolStripSeparator();
-            _mMenInfoSep4 = new ToolStripSeparator();
-            _mMenInfoAbout = new ToolStripMenuItem();
-
             // 
             // mMenInfo
             // 
@@ -52,10 +35,6 @@ namespace mRemoteNG.UI.Menu
                 _mMenInfoWebsite,
                 _mMenInfoForum,
                 _mMenInfoSep2,
-                _mMenToolsUpdate,
-                _mMenInfoSep3,
-                _mMenInfoDonate,
-                _mMenInfoSep4,
                 _mMenInfoAbout
             });
             Name = "mMenInfo";
@@ -72,16 +51,6 @@ namespace mRemoteNG.UI.Menu
             _mMenInfoHelp.Text = Language.HelpContents;
             _mMenInfoHelp.Click += mMenInfoHelp_Click;
             // 
-            // mMenToolsUpdate
-            // 
-            _mMenToolsUpdate.Image = Properties.Resources.RunUpdate_16x;
-            _mMenToolsUpdate.Name = "mMenToolsUpdate";
-            _mMenToolsUpdate.Size = new System.Drawing.Size(190, 22);
-            _mMenToolsUpdate.Text = Language.CheckForUpdates;
-            _mMenToolsUpdate.Click += mMenToolsUpdate_Click;
-            _mMenToolsUpdate.Enabled = CommonRegistrySettings.AllowCheckForUpdates
-                && CommonRegistrySettings.AllowCheckForUpdatesManual;
-            // 
             // mMenInfoSep1
             // 
             _mMenInfoSep1.Name = "mMenInfoSep1";
@@ -94,13 +63,6 @@ namespace mRemoteNG.UI.Menu
             _mMenInfoWebsite.Text = Language.Website;
             _mMenInfoWebsite.Click += mMenInfoWebsite_Click;
             // 
-            // mMenInfoDonate
-            // 
-            _mMenInfoDonate.Name = "mMenInfoDonate";
-            _mMenInfoDonate.Size = new System.Drawing.Size(190, 22);
-            _mMenInfoDonate.Text = Language.Donate;
-            _mMenInfoDonate.Click += mMenInfoDonate_Click;
-            // 
             // mMenInfoForum
             // 
             _mMenInfoForum.Name = "mMenInfoForum";
@@ -112,16 +74,6 @@ namespace mRemoteNG.UI.Menu
             // 
             _mMenInfoSep2.Name = "mMenInfoSep2";
             _mMenInfoSep2.Size = new System.Drawing.Size(187, 6);
-            // 
-            // mMenInfoSep3
-            // 
-            _mMenInfoSep3.Name = "mMenInfoSep2";
-            _mMenInfoSep3.Size = new System.Drawing.Size(187, 6);
-            // 
-            // mMenInfoSep4
-            // 
-            _mMenInfoSep4.Name = "mMenInfoSep2";
-            _mMenInfoSep4.Size = new System.Drawing.Size(187, 6);
             // 
             // mMenInfoAbout
             // 
@@ -137,26 +89,16 @@ namespace mRemoteNG.UI.Menu
             Text = Language._Help;
             _mMenInfoHelp.Text = Language.HelpContents;
             _mMenInfoWebsite.Text = Language.Website;
-            _mMenInfoDonate.Text = Language.Donate;
             _mMenInfoForum.Text = Language.SupportForum;
             _mMenInfoAbout.Text = Language.About;
-            _mMenToolsUpdate.Text = Language.CheckForUpdates;
         }
 
-        #region Info
+        private void mMenInfoHelp_Click(object? sender, EventArgs e) => Process.Start("explorer.exe", GeneralAppInfo.UrlDocumentation);
 
-        private void mMenToolsUpdate_Click(object sender, EventArgs e) => App.Windows.Show(WindowType.Update);
+        private void mMenInfoForum_Click(object? sender, EventArgs e) => Process.Start("explorer.exe", GeneralAppInfo.UrlForum);
 
-        private void mMenInfoHelp_Click(object sender, EventArgs e) => Process.Start("explorer.exe", GeneralAppInfo.UrlDocumentation);
+        private void mMenInfoWebsite_Click(object? sender, EventArgs e) => Process.Start("explorer.exe", GeneralAppInfo.UrlHome);
 
-        private void mMenInfoForum_Click(object sender, EventArgs e) => Process.Start("explorer.exe", GeneralAppInfo.UrlForum);
-
-        private void mMenInfoWebsite_Click(object sender, EventArgs e) => Process.Start("explorer.exe", GeneralAppInfo.UrlHome);
-
-        private void mMenInfoDonate_Click(object sender, EventArgs e) => Process.Start("explorer.exe", GeneralAppInfo.UrlDonate);
-
-        private void mMenInfoAbout_Click(object sender, EventArgs e) => frmAbout.Instance.Show();
-
-        #endregion
+        private void mMenInfoAbout_Click(object? sender, EventArgs e) => frmAbout.Instance.Show();
     }
 }

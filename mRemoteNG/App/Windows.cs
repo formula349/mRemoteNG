@@ -15,42 +15,33 @@ namespace mRemoteNG.App
         private static ActiveDirectoryImportWindow _adimportForm;
         private static ConnectionTreeWindow _treeForm;
 
-        internal static ConnectionTreeWindow TreeForm
-        {
+        internal static ConnectionTreeWindow TreeForm {
             get => _treeForm ?? (_treeForm = new ConnectionTreeWindow());
             set => _treeForm = value;
         }
 
         internal static ConfigWindow ConfigForm { get; set; } = new ConfigWindow();
         internal static ErrorAndInfoWindow ErrorsForm { get; set; } = new ErrorAndInfoWindow();
-        private static UpdateWindow UpdateForm { get; set; } = new UpdateWindow();
 
         public static void Show(WindowType windowType)
         {
-            try
-            {
+            try {
                 WeifenLuo.WinFormsUI.Docking.DockPanel dockPanel = FrmMain.Default.pnlDock;
                 // ReSharper disable once SwitchStatementMissingSomeCases
-                switch (windowType)
-                {
+                switch(windowType) {
                     case WindowType.ActiveDirectoryImport:
-                        if (_adimportForm == null || _adimportForm.IsDisposed)
+                        if(_adimportForm == null || _adimportForm.IsDisposed) {
                             _adimportForm = new ActiveDirectoryImportWindow();
+                        }
+
                         _adimportForm.Show(dockPanel);
                         break;
                     case WindowType.Options:
                         FrmMain.OptionsForm.SetActivatedPage(Language.StartupExit);
                         FrmMain.OptionsForm.Visible = true;
                         break;
-                    case WindowType.Update:
-                        if (UpdateForm == null || UpdateForm.IsDisposed)
-                            UpdateForm = new UpdateWindow();
-                        UpdateForm.Show(dockPanel);
-                        break;
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("App.Runtime.Windows.Show() failed.", ex);
             }
         }

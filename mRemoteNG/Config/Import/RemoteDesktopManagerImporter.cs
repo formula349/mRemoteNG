@@ -18,29 +18,26 @@ namespace mRemoteNG.Config.Import
     {
         public void Import(string filePath, ContainerInfo destinationContainer)
         {
-            if (string.IsNullOrEmpty(filePath))
-            {
+            if(string.IsNullOrEmpty(filePath)) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, $"Unable to import file. File path is null.");
                 return;
             }
 
-            if (!File.Exists(filePath))
+            if(!File.Exists(filePath)) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, $"Unable to import file. File does not exist. Path: {filePath}");
+            }
 
             FileDataProvider dataProvider = new(filePath);
-            string csvString = dataProvider.Load();
+            var csvString = dataProvider.Load();
 
-            if (!string.IsNullOrEmpty(csvString))
-            {
+            if(!string.IsNullOrEmpty(csvString)) {
                 CsvConnectionsDeserializerRdmFormat csvDeserializer = new();
                 Tree.ConnectionTreeModel connectionTreeModel = csvDeserializer.Deserialize(csvString);
 
                 ContainerInfo rootContainer = new() { Name = Path.GetFileNameWithoutExtension(filePath) };
                 rootContainer.AddChildRange(connectionTreeModel.RootNodes);
                 destinationContainer.AddChild(rootContainer);
-            }
-            else
-            {
+            } else {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, "Unable to import file. File is empty.");
                 return;
             }

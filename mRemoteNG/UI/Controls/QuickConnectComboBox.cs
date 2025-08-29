@@ -18,7 +18,10 @@ namespace mRemoteNG.UI.Controls
         public QuickConnectComboBox()
         {
             _comboBox = ComboBox;
-            if (_comboBox == null) return;
+            if(_comboBox == null) {
+                return;
+            }
+
             _comboBox.PreviewKeyDown += ComboBox_PreviewKeyDown;
             _comboBox.SelectedIndexChanged += ComboBox_SelectedIndexChanged;
             _comboBox.DrawItem += ComboBox_DrawItem;
@@ -31,8 +34,7 @@ namespace mRemoteNG.UI.Controls
 
         private void ComboBox_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
         {
-            if (e.KeyCode == Keys.Enter & _comboBox.DroppedDown)
-            {
+            if(e.KeyCode == Keys.Enter & _comboBox.DroppedDown) {
                 _ignoreEnter = true;
             }
         }
@@ -40,30 +42,24 @@ namespace mRemoteNG.UI.Controls
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (e.KeyCode == Keys.Enter)
-            {
+            if(e.KeyCode == Keys.Enter) {
                 // Only connect if Enter was not pressed while the combo box was dropped down
-                if (!_ignoreEnter)
-                {
+                if(!_ignoreEnter) {
                     OnConnectRequested(new ConnectRequestedEventArgs(_comboBox.Text));
                 }
 
                 _ignoreEnter = false;
                 e.Handled = true;
-            }
-            else if (e.KeyCode == Keys.Delete & _comboBox.DroppedDown)
-            {
-                if (_comboBox.SelectedIndex != -1)
-                {
+            } else if(e.KeyCode == Keys.Delete & _comboBox.DroppedDown) {
+                if(_comboBox.SelectedIndex != -1) {
                     // Items can't be removed from the ComboBox while it is dropped down without possibly causing
                     // an exception so we must close it, delete the item, and then drop it down again. When we
                     // close it programmatically, the SelectedItem may revert to Nothing, so we must save it first.
-                    object item = _comboBox.SelectedItem;
+                    var item = _comboBox.SelectedItem;
                     _comboBox.DroppedDown = false;
                     _comboBox.Items.Remove(item);
                     _comboBox.SelectedIndex = -1;
-                    if (_comboBox.Items.Count != 0)
-                    {
+                    if(_comboBox.Items.Count != 0) {
                         _comboBox.DroppedDown = true;
                     }
                 }
@@ -74,33 +70,28 @@ namespace mRemoteNG.UI.Controls
 
         private void ComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (!(_comboBox.SelectedItem is HistoryItem))
-            {
+            if(!(_comboBox.SelectedItem is HistoryItem)) {
                 return;
             }
 
-            HistoryItem historyItem = (HistoryItem)_comboBox.SelectedItem;
+            var historyItem = (HistoryItem)_comboBox.SelectedItem;
             OnProtocolChanged(new ProtocolChangedEventArgs(historyItem.ConnectionInfo.Protocol));
         }
 
         private static void ComboBox_DrawItem(object sender, DrawItemEventArgs e)
         {
-            ComboBox comboBox = sender as ComboBox;
-            if (comboBox == null)
-            {
+            var comboBox = sender as ComboBox;
+            if(comboBox == null) {
                 return;
             }
 
-            object drawItem = comboBox.Items[e.Index];
+            var drawItem = comboBox.Items[e.Index];
 
             string drawString;
-            if (drawItem is HistoryItem)
-            {
-                HistoryItem historyItem = (HistoryItem)drawItem;
+            if(drawItem is HistoryItem) {
+                var historyItem = (HistoryItem)drawItem;
                 drawString = historyItem.ToString(true);
-            }
-            else
-            {
+            } else {
                 drawString = drawItem.ToString();
             }
 
@@ -116,13 +107,11 @@ namespace mRemoteNG.UI.Controls
 
             public bool Equals(HistoryItem other)
             {
-                if (ConnectionInfo.Hostname != other.ConnectionInfo.Hostname)
-                {
+                if(ConnectionInfo.Hostname != other.ConnectionInfo.Hostname) {
                     return false;
                 }
 
-                if (ConnectionInfo.Port != other.ConnectionInfo.Port)
-                {
+                if(ConnectionInfo.Port != other.ConnectionInfo.Port) {
                     return false;
                 }
 
@@ -136,9 +125,8 @@ namespace mRemoteNG.UI.Controls
 
             public string ToString(bool includeProtocol)
             {
-                string port = string.Empty;
-                if (ConnectionInfo.Port != ConnectionInfo.GetDefaultPort())
-                {
+                var port = string.Empty;
+                if(ConnectionInfo.Port != ConnectionInfo.GetDefaultPort()) {
                     port = $":{ConnectionInfo.Port}";
                 }
 
@@ -150,16 +138,13 @@ namespace mRemoteNG.UI.Controls
 
         private bool Exists(HistoryItem searchItem)
         {
-            foreach (object item in _comboBox.Items)
-            {
-                if (!(item is HistoryItem))
-                {
+            foreach(var item in _comboBox.Items) {
+                if(!(item is HistoryItem)) {
                     continue;
                 }
 
-                HistoryItem historyItem = (HistoryItem)item;
-                if (historyItem.Equals(searchItem))
-                {
+                var historyItem = (HistoryItem)item;
+                if(historyItem.Equals(searchItem)) {
                     return true;
                 }
             }
@@ -169,16 +154,12 @@ namespace mRemoteNG.UI.Controls
 
         public void Add(ConnectionInfo connectionInfo)
         {
-            try
-            {
-                HistoryItem historyItem = new() { ConnectionInfo = connectionInfo};
-                if (!Exists(historyItem))
-                {
+            try {
+                HistoryItem historyItem = new() { ConnectionInfo = connectionInfo };
+                if(!Exists(historyItem)) {
                     _comboBox.Items.Insert(0, historyItem);
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage(Language.QuickConnectAddFailed, ex);
             }
         }
@@ -194,8 +175,7 @@ namespace mRemoteNG.UI.Controls
 
         private ConnectRequestedEventHandler ConnectRequestedEvent;
 
-        public event ConnectRequestedEventHandler ConnectRequested
-        {
+        public event ConnectRequestedEventHandler ConnectRequested {
             add => ConnectRequestedEvent = (ConnectRequestedEventHandler)Delegate.Combine(ConnectRequestedEvent, value);
             remove => ConnectRequestedEvent = (ConnectRequestedEventHandler)Delegate.Remove(ConnectRequestedEvent, value);
         }
@@ -216,8 +196,7 @@ namespace mRemoteNG.UI.Controls
 
         private ProtocolChangedEventHandler ProtocolChangedEvent;
 
-        public event ProtocolChangedEventHandler ProtocolChanged
-        {
+        public event ProtocolChangedEventHandler ProtocolChanged {
             add => ProtocolChangedEvent = (ProtocolChangedEventHandler)Delegate.Combine(ProtocolChangedEvent, value);
             remove => ProtocolChangedEvent = (ProtocolChangedEventHandler)Delegate.Remove(ProtocolChangedEvent, value);
         }

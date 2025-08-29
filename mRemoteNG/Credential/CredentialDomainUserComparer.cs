@@ -10,9 +10,17 @@ namespace mRemoteNG.Credential
     {
         public int Compare(ICredentialRecord? x, ICredentialRecord? y)
         {
-            if (x == null && y == null) return 0;
-            if (x == null) return -1;
-            if (y == null) return 1;
+            if(x == null && y == null) {
+                return 0;
+            }
+
+            if(x == null) {
+                return -1;
+            }
+
+            if(y == null) {
+                return 1;
+            }
 
             CaseInsensitiveComparer comparer = new();
             return comparer.Compare($"{x.Domain}\\{x.Username}", $"{y.Domain}\\{y.Username}");

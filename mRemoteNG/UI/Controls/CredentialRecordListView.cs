@@ -14,11 +14,9 @@ namespace mRemoteNG.UI.Controls
     {
         private ICredentialRepositoryList _credentialRepositoryList = new CredentialRepositoryList();
 
-        public ICredentialRepositoryList CredentialRepositoryList
-        {
+        public ICredentialRepositoryList CredentialRepositoryList {
             get => _credentialRepositoryList;
-            set
-            {
+            set {
                 _credentialRepositoryList.RepositoriesUpdated -= CredentialRepositoryListOnRepositoriesUpdated;
                 _credentialRepositoryList.CredentialsUpdated -= CredentialRepositoryListOnCredentialsUpdated;
                 _credentialRepositoryList = value;
@@ -63,10 +61,10 @@ namespace mRemoteNG.UI.Controls
         private void SetObjectList()
         {
             Dictionary<ICredentialRecord, ICredentialRepository> objects = new();
-            foreach (ICredentialRepository repository in _credentialRepositoryList.CredentialProviders)
-            {
-                foreach (ICredentialRecord credential in repository.CredentialRecords)
+            foreach(ICredentialRepository repository in _credentialRepositoryList.CredentialProviders) {
+                foreach(ICredentialRecord credential in repository.CredentialRecords) {
                     objects.Add(credential, repository);
+                }
             }
 
             objectListView1.SetObjects(objects, true);
@@ -117,9 +115,11 @@ namespace mRemoteNG.UI.Controls
 
         private KeyValuePair<ICredentialRecord, ICredentialRepository> CastRowObject(object model)
         {
-            if (!(model is KeyValuePair<ICredentialRecord, ICredentialRepository>))
+            if(!(model is KeyValuePair<ICredentialRecord, ICredentialRepository>)) {
                 return default(KeyValuePair<ICredentialRecord, ICredentialRepository>);
-            KeyValuePair<ICredentialRecord, ICredentialRepository> keyValuePair = (KeyValuePair<ICredentialRecord, ICredentialRepository>)model;
+            }
+
+            var keyValuePair = (KeyValuePair<ICredentialRecord, ICredentialRepository>)model;
             return keyValuePair;
         }
 

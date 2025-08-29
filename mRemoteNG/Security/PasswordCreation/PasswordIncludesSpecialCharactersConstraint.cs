@@ -11,14 +11,15 @@ namespace mRemoteNG.Security.PasswordCreation
     {
         private readonly int _minimumCount;
 
-        public IEnumerable<char> SpecialCharacters { get; } = new[] {'!', '@', '#', '$', '%', '^', '&', '*'};
+        public IEnumerable<char> SpecialCharacters { get; } = new[] { '!', '@', '#', '$', '%', '^', '&', '*' };
 
         public string ConstraintHint { get; }
 
         public PasswordIncludesSpecialCharactersConstraint(int minimumCount = 1)
         {
-            if (minimumCount < 0)
+            if(minimumCount < 0) {
                 throw new ArgumentException($"{nameof(minimumCount)} must be a positive value");
+            }
 
             _minimumCount = minimumCount;
         }
@@ -26,8 +27,9 @@ namespace mRemoteNG.Security.PasswordCreation
         public PasswordIncludesSpecialCharactersConstraint(IEnumerable<char> specialCharacters, int minimumCount = 1)
             : this(minimumCount)
         {
-            if (specialCharacters == null)
+            if(specialCharacters == null) {
                 throw new ArgumentNullException(nameof(specialCharacters));
+            }
 
             SpecialCharacters = specialCharacters;
             ConstraintHint = string.Format(Language.PasswordConstainsSpecialCharactersConstraintHint, _minimumCount,

@@ -26,18 +26,20 @@ namespace mRemoteNG.UI.Controls
         protected override void OnCreateControl()
         {
             base.OnCreateControl();
-            if (!_themeManager.ActiveAndExtended) return;
+            if(!_themeManager.ActiveAndExtended) {
+                return;
+            }
+
             ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Foreground");
             BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Background");
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
 
-            if (Controls.Count > 0)
-            {
-                for (int i = 0; i < Controls.Count; i++)
-                {
+            if(Controls.Count > 0) {
+                for(var i = 0; i < Controls.Count; i++) {
                     //Remove those non-themable buttons
-                    if (Controls[i].GetType().ToString().Equals("System.Windows.Forms.UpDownBase+UpDownButtons"))
+                    if(Controls[i].GetType().ToString().Equals("System.Windows.Forms.UpDownBase+UpDownButtons")) {
                         Controls.Remove(Controls[i]);
+                    }
 
                     /* This is a bit of a hack.
                      * But if we have the buttons that we created already, redraw/return and don't add any more...
@@ -45,23 +47,27 @@ namespace mRemoteNG.UI.Controls
                      * OptionsPages are an example where the control is potentially created twice:
                      * AddOptionsPagesToListView and then LstOptionPages_SelectedIndexChanged
                      */
-                    if (!(Controls[i] is MrngButton)) continue;
-                    if (!Controls[i].Text.Equals("\u25B2") && !Controls[i].Text.Equals("\u25BC")) continue;
+                    if(!(Controls[i] is MrngButton)) {
+                        continue;
+                    }
+
+                    if(!Controls[i].Text.Equals("\u25B2") && !Controls[i].Text.Equals("\u25BC")) {
+                        continue;
+                    }
+
                     Invalidate();
                     return;
                 }
             }
 
             //Add new themable buttons
-            Up = new MrngButton
-            {
+            Up = new MrngButton {
                 Text = "\u25B2",
                 Font = new Font(Font.FontFamily, 5f)
             };
             Up.SetBounds(Controls.Owner.Width - 17, 2, 16, Controls.Owner.Height / 2 - 1);
             Up.Click += Up_Click;
-            Down = new MrngButton
-            {
+            Down = new MrngButton {
                 Text = "\u25BC",
                 Font = new Font(Font.FontFamily, 5f)
             };
@@ -84,15 +90,11 @@ namespace mRemoteNG.UI.Controls
 
         protected override void OnEnabledChanged(EventArgs e)
         {
-            if (_themeManager.ActiveAndExtended)
-            {
-                if (Enabled)
-                {
+            if(_themeManager.ActiveAndExtended) {
+                if(Enabled) {
                     ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Foreground");
                     BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Background");
-                }
-                else
-                {
+                } else {
                     BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Disabled_Background");
                 }
             }
@@ -106,13 +108,16 @@ namespace mRemoteNG.UI.Controls
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            if (!_themeManager.ActiveAndExtended) return;
+            if(!_themeManager.ActiveAndExtended) {
+                return;
+            }
             //Fix Border
-            if (BorderStyle != BorderStyle.None)
+            if(BorderStyle != BorderStyle.None) {
                 e.Graphics.DrawRectangle(
                                          new Pen(_themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Border"),
                                                  1), 0, 0, Width - 1,
                                          Height - 1);
+            }
         }
 
         private void InitializeComponent()

@@ -16,9 +16,8 @@ namespace mRemoteNG.Tools
 
             protected override string GetLocalizedString(string value)
             {
-                string OrderPrefix = "";
-                for (int x = 0; x <= MaxOrder - Order; x++)
-                {
+                var OrderPrefix = "";
+                for(var x = 0; x <= MaxOrder - Order; x++) {
                     OrderPrefix += Convert.ToString("\t");
                 }
 
@@ -31,12 +30,9 @@ namespace mRemoteNG.Tools
         {
             private bool Localized = false;
 
-            public override string DisplayName
-            {
-                get
-                {
-                    if (!Localized)
-                    {
+            public override string DisplayName {
+                get {
+                    if(!Localized) {
                         Localized = true;
                         DisplayNameValue = Language.ResourceManager.GetString(DisplayNameValue);
                     }
@@ -51,12 +47,9 @@ namespace mRemoteNG.Tools
         {
             private bool Localized = false;
 
-            public override string Description
-            {
-                get
-                {
-                    if (!Localized)
-                    {
+            public override string Description {
+                get {
+                    if(!Localized) {
                         Localized = true;
                         DescriptionValue = Language.ResourceManager.GetString(DescriptionValue);
                     }
@@ -82,12 +75,9 @@ namespace mRemoteNG.Tools
         {
             private bool Localized = false;
 
-            public override string DisplayName
-            {
-                get
-                {
-                    if (!Localized)
-                    {
+            public override string DisplayName {
+                get {
+                    if(!Localized) {
                         Localized = true;
                         DisplayNameValue = string.Format(Language.FormatInherit,
                                                          Language.ResourceManager.GetString(DisplayNameValue));
@@ -103,12 +93,9 @@ namespace mRemoteNG.Tools
         {
             private bool Localized = false;
 
-            public override string Description
-            {
-                get
-                {
-                    if (!Localized)
-                    {
+            public override string Description {
+                get {
+                    if(!Localized) {
                         Localized = true;
                         DescriptionValue = string.Format(Language.FormatInheritDescription,
                                                          Language.ResourceManager.GetString(DescriptionValue));

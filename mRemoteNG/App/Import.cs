@@ -17,111 +17,95 @@ namespace mRemoteNG.App
     {
         public static void ImportFromFile(ContainerInfo importDestinationContainer)
         {
-            try
-            {
-                using (OpenFileDialog openFileDialog = new())
-                {
+            try {
+                using(OpenFileDialog openFileDialog = new()) {
                     openFileDialog.CheckFileExists = true;
                     openFileDialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Personal);
                     openFileDialog.Multiselect = true;
 
                     List<string> fileTypes = new();
-                    fileTypes.AddRange(new[] {Language.FilterAllImportable, "*.xml;*.rdp;*.rdg;*.dat;*.csv"});
-                    fileTypes.AddRange(new[] {Language.FiltermRemoteXML, "*.xml"});
-                    fileTypes.AddRange(new[] {Language.FiltermRemoteCSV, "*.csv"});
-                    fileTypes.AddRange(new[] {Language.FilterRDP, "*.rdp"});
-                    fileTypes.AddRange(new[] {Language.FilterRdgFiles, "*.rdg"});
-                    fileTypes.AddRange(new[] {Language.FilterPuttyConnectionManager, "*.dat"});
-                    fileTypes.AddRange(new[] {Language.FilterAll, "*.*"});
+                    fileTypes.AddRange(new[] { Language.FilterAllImportable, "*.xml;*.rdp;*.rdg;*.dat;*.csv" });
+                    fileTypes.AddRange(new[] { Language.FiltermRemoteXML, "*.xml" });
+                    fileTypes.AddRange(new[] { Language.FiltermRemoteCSV, "*.csv" });
+                    fileTypes.AddRange(new[] { Language.FilterRDP, "*.rdp" });
+                    fileTypes.AddRange(new[] { Language.FilterRdgFiles, "*.rdg" });
+                    fileTypes.AddRange(new[] { Language.FilterPuttyConnectionManager, "*.dat" });
+                    fileTypes.AddRange(new[] { Language.FilterAll, "*.*" });
                     fileTypes.AddRange(new[] { Language.FilterSecureCRT, "*.crt" });
 
                     openFileDialog.Filter = string.Join("|", fileTypes.ToArray());
 
-                    if (openFileDialog.ShowDialog() != DialogResult.OK)
+                    if(openFileDialog.ShowDialog() != DialogResult.OK) {
                         return;
+                    }
 
-					HeadlessFileImport(
-						openFileDialog.FileNames,
-						importDestinationContainer,
-						Runtime.ConnectionsService,
-						fileName => MessageBox.Show(string.Format(Language.ImportFileFailedContent, fileName), Language.AskUpdatesMainInstruction,
-							MessageBoxButtons.OK, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button1));
+                    HeadlessFileImport(
+                        openFileDialog.FileNames,
+                        importDestinationContainer,
+                        Runtime.ConnectionsService,
+                        fileName => MessageBox.Show(string.Format(Language.ImportFileFailedContent, fileName), Language.ImportFromFile,
+                            MessageBoxButtons.OK, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button1));
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("Unable to import file.", ex);
             }
         }
 
         public static void ImportFromRemoteDesktopManagerCsv(ContainerInfo importDestinationContainer)
         {
-            try
-            {
-                using (Runtime.ConnectionsService.BatchedSavingContext())
-                {
-                    using (OpenFileDialog openFileDialog = new())
-                    {
+            try {
+                using(Runtime.ConnectionsService.BatchedSavingContext()) {
+                    using(OpenFileDialog openFileDialog = new()) {
                         openFileDialog.CheckFileExists = true;
                         openFileDialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Personal);
                         openFileDialog.Multiselect = false;
 
                         List<string> fileTypes = new();
-                        fileTypes.AddRange(new[] {Language.FiltermRemoteRemoteDesktopManagerCSV, "*.csv"});
+                        fileTypes.AddRange(new[] { Language.FiltermRemoteRemoteDesktopManagerCSV, "*.csv" });
 
                         openFileDialog.Filter = string.Join("|", fileTypes.ToArray());
 
-                        if (openFileDialog.ShowDialog() != DialogResult.OK)
+                        if(openFileDialog.ShowDialog() != DialogResult.OK) {
                             return;
+                        }
 
                         RemoteDesktopManagerImporter importer = new();
                         importer.Import(openFileDialog.FileName, importDestinationContainer);
                     }
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("App.Import.ImportFromRemoteDesktopManagerCsv() failed.", ex);
             }
         }
 
         public static void HeadlessFileImport(
-	        IEnumerable<string> filePaths,
-	        ContainerInfo importDestinationContainer,
-	        ConnectionsService connectionsService,
-	        Action<string> exceptionAction = null)
+            IEnumerable<string> filePaths,
+            ContainerInfo importDestinationContainer,
+            ConnectionsService connectionsService,
+            Action<string> exceptionAction = null)
         {
-	        using (connectionsService.BatchedSavingContext())
-	        {
-		        foreach (string fileName in filePaths)
-		        {
-			        try
-			        {
+            using(connectionsService.BatchedSavingContext()) {
+                foreach(var fileName in filePaths) {
+                    try {
                         IConnectionImporter<string> importer = BuildConnectionImporterFromFileExtension(fileName);
-				        importer.Import(fileName, importDestinationContainer);
-			        }
-			        catch (Exception ex)
-			        {
-				        exceptionAction?.Invoke(fileName);
-				        Runtime.MessageCollector.AddExceptionMessage($"Error occurred while importing file '{fileName}'.", ex);
-			        }
-		        }
-	        }
-		}
+                        importer.Import(fileName, importDestinationContainer);
+                    } catch(Exception ex) {
+                        exceptionAction?.Invoke(fileName);
+                        Runtime.MessageCollector.AddExceptionMessage($"Error occurred while importing file '{fileName}'.", ex);
+                    }
+                }
+            }
+        }
 
         public static void ImportFromActiveDirectory(string ldapPath,
                                                      ContainerInfo importDestinationContainer,
                                                      bool importSubOu)
         {
-            try
-            {
-	            using (Runtime.ConnectionsService.BatchedSavingContext())
-	            {
-					ActiveDirectoryImporter.Import(ldapPath, importDestinationContainer, importSubOu);
-	            }
-            }
-            catch (Exception ex)
-            {
+            try {
+                using(Runtime.ConnectionsService.BatchedSavingContext()) {
+                    ActiveDirectoryImporter.Import(ldapPath, importDestinationContainer, importSubOu);
+                }
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("App.Import.ImportFromActiveDirectory() failed.", ex);
             }
         }
@@ -129,9 +113,8 @@ namespace mRemoteNG.App
         private static IConnectionImporter<string> BuildConnectionImporterFromFileExtension(string fileName)
         {
             // TODO: Use the file contents to determine the file type instead of trusting the extension
-            string extension = Path.GetExtension(fileName) ?? "";
-            switch (extension.ToLowerInvariant())
-            {
+            var extension = Path.GetExtension(fileName) ?? "";
+            switch(extension.ToLowerInvariant()) {
                 case ".xml":
                     return new MRemoteNGXmlImporter();
                 case ".csv":

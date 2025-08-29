@@ -16,23 +16,18 @@ namespace mRemoteNG.App
     {
         private static SupportedCultures _Instance;
 
-        private static SupportedCultures SingletonInstance
-        {
+        private static SupportedCultures SingletonInstance {
             get { return _Instance ?? (_Instance = new SupportedCultures()); }
         }
 
 
         private SupportedCultures()
         {
-            foreach (string CultureName in Properties.AppUI.Default.SupportedUICultures.Split(','))
-            {
-                try
-                {
+            foreach(var CultureName in Properties.AppUI.Default.SupportedUICultures.Split(',')) {
+                try {
                     CultureInfo CultureInfo = new(CultureName.Trim());
                     Add(CultureInfo.Name, CultureInfo.TextInfo.ToTitleCase(CultureInfo.NativeName));
-                }
-                catch (Exception ex)
-                {
+                } catch(Exception ex) {
                     Debug.Print(
                                 $"An exception occurred while adding the culture {CultureName} to the list of supported cultures. {ex.StackTrace}");
                 }
@@ -57,16 +52,14 @@ namespace mRemoteNG.App
 
         public static string get_CultureName(string CultureNativeName)
         {
-            string[] Names = new string[SingletonInstance.Count + 1];
-            string[] NativeNames = new string[SingletonInstance.Count + 1];
+            var Names = new string[SingletonInstance.Count + 1];
+            var NativeNames = new string[SingletonInstance.Count + 1];
 
             SingletonInstance.Keys.CopyTo(Names, 0);
             SingletonInstance.Values.CopyTo(NativeNames, 0);
 
-            for (int Index = 0; Index <= SingletonInstance.Count; Index++)
-            {
-                if (NativeNames[Index] == CultureNativeName)
-                {
+            for(var Index = 0; Index <= SingletonInstance.Count; Index++) {
+                if(NativeNames[Index] == CultureNativeName) {
                     return Names[Index];
                 }
             }
@@ -79,13 +72,10 @@ namespace mRemoteNG.App
             return SingletonInstance[CultureName];
         }
 
-        public static List<string> CultureNativeNames
-        {
-            get
-            {
+        public static List<string> CultureNativeNames {
+            get {
                 List<string> ValueList = new();
-                foreach (string Value in SingletonInstance.Values)
-                {
+                foreach(var Value in SingletonInstance.Values) {
                     ValueList.Add(Value);
                 }
 

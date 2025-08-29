@@ -96,9 +96,10 @@ namespace BrightIdeasSoftware
         public virtual IList<T> CheckedObjects {
             get {
                 IList checkedObjects = this.olv.CheckedObjects;
-                List<T> objects = new List<T>(checkedObjects.Count);
-                foreach (object x in checkedObjects)
+                var objects = new List<T>(checkedObjects.Count);
+                foreach(var x in checkedObjects) {
                     objects.Add((T)x);
+                }
 
                 return objects;
             }
@@ -119,9 +120,10 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual IList<T> Objects {
             get {
-                List<T> objects = new List<T>(this.olv.GetItemCount());
-                for (int i = 0; i < this.olv.GetItemCount(); i++)
+                var objects = new List<T>(this.olv.GetItemCount());
+                for(var i = 0; i < this.olv.GetItemCount(); i++) {
                     objects.Add(this.GetModelObject(i));
+                }
 
                 return objects;
             }
@@ -142,9 +144,10 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual IList<T> SelectedObjects {
             get {
-                List<T> objects = new List<T>(this.olv.SelectedIndices.Count);
-                foreach (int index in this.olv.SelectedIndices)
+                var objects = new List<T>(this.olv.SelectedIndices.Count);
+                foreach(int index in this.olv.SelectedIndices) {
                     objects.Add((T)this.olv.GetModelObject(index));
+                }
 
                 return objects;
             }
@@ -159,7 +162,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="i">The index of the column</param>
         /// <returns>A typed column or null</returns>
-        public virtual TypedColumn<T> GetColumn(int i) {
+        public virtual TypedColumn<T> GetColumn(int i)
+        {
             return new TypedColumn<T>(this.olv.GetColumn(i));
         }
 
@@ -168,7 +172,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="name">The name of the column</param>
         /// <returns>A typed column or null</returns>
-        public virtual TypedColumn<T> GetColumn(string name) {
+        public virtual TypedColumn<T> GetColumn(string name)
+        {
             return new TypedColumn<T>(this.olv.GetColumn(name));
         }
 
@@ -177,7 +182,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="index">The index of the model object</param>
         /// <returns>The model object or null</returns>
-        public virtual T GetModelObject(int index) {
+        public virtual T GetModelObject(int index)
+        {
             return (T)this.olv.GetModelObject(index);
         }
 
@@ -198,12 +204,13 @@ namespace BrightIdeasSoftware
             get { return checkStateGetter; }
             set {
                 this.checkStateGetter = value;
-                if (value == null)
+                if(value == null) {
                     this.olv.CheckStateGetter = null;
-                else
-                    this.olv.CheckStateGetter = delegate(object x) {
+                } else {
+                    this.olv.CheckStateGetter = delegate (object x) {
                         return this.checkStateGetter((T)x);
                     };
+                }
             }
         }
         private TypedCheckStateGetterDelegate checkStateGetter;
@@ -220,12 +227,13 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual TypedBooleanCheckStateGetterDelegate BooleanCheckStateGetter {
             set {
-                if (value == null)
+                if(value == null) {
                     this.olv.BooleanCheckStateGetter = null;
-                else
-                    this.olv.BooleanCheckStateGetter = delegate(object x) {
+                } else {
+                    this.olv.BooleanCheckStateGetter = delegate (object x) {
                         return value((T)x);
                     };
+                }
             }
         }
 
@@ -244,12 +252,13 @@ namespace BrightIdeasSoftware
             get { return checkStatePutter; }
             set {
                 this.checkStatePutter = value;
-                if (value == null)
+                if(value == null) {
                     this.olv.CheckStatePutter = null;
-                else
-                    this.olv.CheckStatePutter = delegate(object x, CheckState newValue) {
+                } else {
+                    this.olv.CheckStatePutter = delegate (object x, CheckState newValue) {
                         return this.checkStatePutter((T)x, newValue);
                     };
+                }
             }
         }
         private TypedCheckStatePutterDelegate checkStatePutter;
@@ -267,12 +276,13 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual TypedBooleanCheckStatePutterDelegate BooleanCheckStatePutter {
             set {
-                if (value == null)
+                if(value == null) {
                     this.olv.BooleanCheckStatePutter = null;
-                else
-                    this.olv.BooleanCheckStatePutter = delegate(object x, bool newValue) {
+                } else {
+                    this.olv.BooleanCheckStatePutter = delegate (object x, bool newValue) {
                         return value((T)x, newValue);
                     };
+                }
             }
         }
 
@@ -289,12 +299,13 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual TypedCellToolTipGetterDelegate CellToolTipGetter {
             set {
-                if (value == null)
+                if(value == null) {
                     this.olv.CellToolTipGetter = null;
-                else
-                    this.olv.CellToolTipGetter = delegate(OLVColumn col, Object x) {
+                } else {
+                    this.olv.CellToolTipGetter = delegate (OLVColumn col, Object x) {
                         return value(col, (T)x);
                     };
+                }
             }
         }
 
@@ -312,9 +323,11 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// This method will generate AspectGetters for any column that has an AspectName.
         /// </summary>
-        public virtual void GenerateAspectGetters() {
-            for (int i = 0; i < this.ListView.Columns.Count; i++)
+        public virtual void GenerateAspectGetters()
+        {
+            for(var i = 0; i < this.ListView.Columns.Count; i++) {
                 this.GetColumn(i).GenerateAspectGetter();
+            }
         }
     }
 
@@ -365,12 +378,13 @@ namespace BrightIdeasSoftware
             get { return this.aspectGetter; }
             set {
                 this.aspectGetter = value;
-                if (value == null)
+                if(value == null) {
                     this.column.AspectGetter = null;
-                else
-                    this.column.AspectGetter = delegate(object x) {
+                } else {
+                    this.column.AspectGetter = delegate (object x) {
                         return x == null ? null : this.aspectGetter((T)x);
                     };
+                }
             }
         }
         private TypedAspectGetterDelegate aspectGetter;
@@ -382,12 +396,13 @@ namespace BrightIdeasSoftware
             get { return aspectPutter; }
             set {
                 this.aspectPutter = value;
-                if (value == null)
+                if(value == null) {
                     this.column.AspectPutter = null;
-                else
-                    this.column.AspectPutter = delegate(object x, object newValue) {
+                } else {
+                    this.column.AspectPutter = delegate (object x, object newValue) {
                         this.aspectPutter((T)x, newValue);
                     };
+                }
             }
         }
         private TypedAspectPutterDelegate aspectPutter;
@@ -399,12 +414,13 @@ namespace BrightIdeasSoftware
             get { return imageGetter; }
             set {
                 this.imageGetter = value;
-                if (value == null)
+                if(value == null) {
                     this.column.ImageGetter = null;
-                else
-                    this.column.ImageGetter = delegate(object x) {
+                } else {
+                    this.column.ImageGetter = delegate (object x) {
                         return this.imageGetter((T)x);
                     };
+                }
             }
         }
         private TypedImageGetterDelegate imageGetter;
@@ -416,12 +432,13 @@ namespace BrightIdeasSoftware
             get { return groupKeyGetter; }
             set {
                 this.groupKeyGetter = value;
-                if (value == null)
+                if(value == null) {
                     this.column.GroupKeyGetter = null;
-                else
-                    this.column.GroupKeyGetter = delegate(object x) {
+                } else {
+                    this.column.GroupKeyGetter = delegate (object x) {
                         return this.groupKeyGetter((T)x);
                     };
+                }
             }
         }
         private TypedGroupKeyGetterDelegate groupKeyGetter;
@@ -445,9 +462,11 @@ namespace BrightIdeasSoftware
         /// this will replace any existing AspectGetter.
         /// </para>
         /// </remarks>
-        public void GenerateAspectGetter() {
-            if (!String.IsNullOrEmpty(this.column.AspectName))
+        public void GenerateAspectGetter()
+        {
+            if(!String.IsNullOrEmpty(this.column.AspectName)) {
                 this.AspectGetter = this.GenerateAspectGetter(typeof(T), this.column.AspectName);
+            }
         }
 
         /// <summary>
@@ -458,8 +477,9 @@ namespace BrightIdeasSoftware
         /// <param name="path">A dotted chain of selectors. Each selector can be the name of a 
         /// field, property or parameter-less method.</param>
         /// <returns>A typed delegate</returns>
-        private TypedAspectGetterDelegate GenerateAspectGetter(Type type, string path) {
-            DynamicMethod getter = new DynamicMethod(String.Empty,
+        private TypedAspectGetterDelegate GenerateAspectGetter(Type type, string path)
+        {
+            var getter = new DynamicMethod(String.Empty,
                 typeof(Object), new Type[] { type }, type, true);
             this.GenerateIL(type, path, getter.GetILGenerator());
             return (TypedAspectGetterDelegate)getter.CreateDelegate(typeof(TypedAspectGetterDelegate));
@@ -471,69 +491,80 @@ namespace BrightIdeasSoftware
         /// <param name="type"></param>
         /// <param name="path"></param>
         /// <param name="il"></param>
-        private void GenerateIL(Type type, string path, ILGenerator il) {
+        private void GenerateIL(Type type, string path, ILGenerator il)
+        {
             // Push our model object onto the stack
             il.Emit(OpCodes.Ldarg_0);
 
             // Generate the IL to access each part of the dotted chain
-            string[] parts = path.Split('.');
-            for (int i = 0; i < parts.Length; i++) {
+            var parts = path.Split('.');
+            for(var i = 0; i < parts.Length; i++) {
                 type = this.GeneratePart(il, type, parts[i], (i == parts.Length - 1));
-                if (type == null)
+                if(type == null) {
                     break;
+                }
             }
 
             // If the object to be returned is a value type (e.g. int, bool), it
             // must be boxed, since the delegate returns an Object
-            if (type != null && type.IsValueType && !typeof(T).IsValueType)
+            if(type != null && type.IsValueType && !typeof(T).IsValueType) {
                 il.Emit(OpCodes.Box, type);
+            }
 
             il.Emit(OpCodes.Ret);
         }
 
-        private Type GeneratePart(ILGenerator il, Type type, string pathPart, bool isLastPart) {
+        private Type GeneratePart(ILGenerator il, Type type, string pathPart, bool isLastPart)
+        {
             // TODO: Generate check for null
 
             // Find the first member with the given nam that is a field, property, or parameter-less method
-            List<MemberInfo> infos = new List<MemberInfo>(type.GetMember(pathPart));
-            MemberInfo info = infos.Find(delegate(MemberInfo x) {
-                if (x.MemberType == MemberTypes.Field || x.MemberType == MemberTypes.Property)
+            var infos = new List<MemberInfo>(type.GetMember(pathPart));
+            MemberInfo info = infos.Find(delegate (MemberInfo x) {
+                if(x.MemberType == MemberTypes.Field || x.MemberType == MemberTypes.Property) {
                     return true;
-                if (x.MemberType == MemberTypes.Method)
+                }
+
+                if(x.MemberType == MemberTypes.Method) {
                     return ((MethodInfo)x).GetParameters().Length == 0;
-                else
+                } else {
                     return false;
+                }
             });
 
             // If we couldn't find anything with that name, pop the current result and return an error
-            if (info == null) {
+            if(info == null) {
                 il.Emit(OpCodes.Pop);
-                if (Munger.IgnoreMissingAspects)
+                if(Munger.IgnoreMissingAspects) {
                     il.Emit(OpCodes.Ldnull);
-                else
+                } else {
                     il.Emit(OpCodes.Ldstr, String.Format("'{0}' is not a parameter-less method, property or field of type '{1}'", pathPart, type.FullName));
+                }
+
                 return null;
             }
 
             // Generate the correct IL to access the member. We remember the type of object that is going to be returned
             // so that we can do a method lookup on it at the next iteration
             Type resultType = null;
-            switch (info.MemberType) {
+            switch(info.MemberType) {
                 case MemberTypes.Method:
-                    MethodInfo mi = (MethodInfo)info;
-                    if (mi.IsVirtual)
+                    var mi = (MethodInfo)info;
+                    if(mi.IsVirtual) {
                         il.Emit(OpCodes.Callvirt, mi);
-                    else
+                    } else {
                         il.Emit(OpCodes.Call, mi);
+                    }
+
                     resultType = mi.ReturnType;
                     break;
                 case MemberTypes.Property:
-                    PropertyInfo pi = (PropertyInfo)info;
+                    var pi = (PropertyInfo)info;
                     il.Emit(OpCodes.Call, pi.GetGetMethod());
                     resultType = pi.PropertyType;
                     break;
                 case MemberTypes.Field:
-                    FieldInfo fi = (FieldInfo)info;
+                    var fi = (FieldInfo)info;
                     il.Emit(OpCodes.Ldfld, fi);
                     resultType = fi.FieldType;
                     break;
@@ -541,7 +572,7 @@ namespace BrightIdeasSoftware
 
             // If the method returned a value type, and something is going to call a method on that value,
             // we need to load its address onto the stack, rather than the object itself.
-            if (resultType.IsValueType && !isLastPart) {
+            if(resultType.IsValueType && !isLastPart) {
                 LocalBuilder lb = il.DeclareLocal(resultType);
                 il.Emit(OpCodes.Stloc, lb);
                 il.Emit(OpCodes.Ldloca, lb);

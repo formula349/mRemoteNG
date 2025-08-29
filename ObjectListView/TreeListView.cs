@@ -182,19 +182,20 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Make a default TreeListView
         /// </summary>
-        public TreeListView() {
+        public TreeListView()
+        {
             this.OwnerDraw = true;
             this.View = View.Details;
             this.CheckedObjectsMustStillExistInList = false;
 
-// ReSharper disable DoNotCallOverridableMethodsInConstructor
+            // ReSharper disable DoNotCallOverridableMethodsInConstructor
             this.RegenerateTree();
             this.TreeColumnRenderer = new TreeRenderer();
-// ReSharper restore DoNotCallOverridableMethodsInConstructor
+            // ReSharper restore DoNotCallOverridableMethodsInConstructor
 
             // This improves hit detection even if we don't have any state image
             this.SetSmallImageList(new ImageList());
-           // this.StateImageList.ImageSize = new Size(6, 6);
+            // this.StateImageList.ImageSize = new Size(6, 6);
         }
 
         //------------------------------------------------------------------------------------------
@@ -291,14 +292,16 @@ namespace BrightIdeasSoftware
                 return base.CheckedObjects;
             }
             set {
-                ArrayList objectsToRecalculate = new ArrayList(this.CheckedObjects);
-                if (value != null)
+                var objectsToRecalculate = new ArrayList(this.CheckedObjects);
+                if(value != null) {
                     objectsToRecalculate.AddRange(value);
+                }
 
                 base.CheckedObjects = value;
 
-                if (this.HierarchicalCheckboxes)
+                if(this.HierarchicalCheckboxes) {
                     RecalculateHierarchicalCheckBoxGraph(objectsToRecalculate);
+                }
             }
         }
 
@@ -320,9 +323,10 @@ namespace BrightIdeasSoftware
             }
             set {
                 this.TreeModel.mapObjectToExpanded.Clear();
-                if (value != null) {
-                    foreach (object x in value)
+                if(value != null) {
+                    foreach(var x in value) {
                         this.TreeModel.SetModelExpanded(x, true);
+                    }
                 }
             }
         }
@@ -360,13 +364,15 @@ namespace BrightIdeasSoftware
         public virtual bool HierarchicalCheckboxes {
             get { return this.hierarchicalCheckboxes; }
             set {
-                if (this.hierarchicalCheckboxes == value)
+                if(this.hierarchicalCheckboxes == value) {
                     return;
+                }
 
                 this.hierarchicalCheckboxes = value;
                 this.SetCheckBoxes(value);
-                if (value)
+                if(value) {
                     this.TriStateCheckBoxes = false;
+                }
             }
         }
         private bool hierarchicalCheckboxes;
@@ -389,8 +395,9 @@ namespace BrightIdeasSoftware
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public override IEnumerable ObjectsForClustering {
             get {
-                for (int i = 0; i < this.TreeModel.GetObjectCount(); i++)
+                for(var i = 0; i < this.TreeModel.GetObjectCount(); i++) {
                     yield return this.TreeModel.GetNthObject(i);
+                }
             }
         }
 
@@ -427,12 +434,14 @@ namespace BrightIdeasSoftware
         /// Make sure that at least one column is displaying a tree. 
         /// If no columns is showing the tree, make column 0 do it.
         /// </summary>
-        protected virtual void EnsureTreeRendererPresent(TreeRenderer renderer) {
-            if (this.Columns.Count == 0) 
+        protected virtual void EnsureTreeRendererPresent(TreeRenderer renderer)
+        {
+            if(this.Columns.Count == 0) {
                 return;
+            }
 
-            foreach (OLVColumn col in this.Columns) {
-                if (col.Renderer is TreeRenderer) {
+            foreach(OLVColumn col in this.Columns) {
+                if(col.Renderer is TreeRenderer) {
                     col.Renderer = renderer;
                     return;
                 }
@@ -505,7 +514,7 @@ namespace BrightIdeasSoftware
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Tree TreeModel {
             get { return this.treeModel; }
-            protected set { this.treeModel = value; } 
+            protected set { this.treeModel = value; }
         }
         private Tree treeModel;
 
@@ -517,7 +526,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        public virtual bool IsExpanded(Object model) {
+        public virtual bool IsExpanded(Object model)
+        {
             Branch br = this.TreeModel.GetBranch(model);
             return (br != null && br.IsExpanded);
         }
@@ -529,23 +539,28 @@ namespace BrightIdeasSoftware
         /// Collapse the subtree underneath the given model
         /// </summary>
         /// <param name="model"></param>
-        public virtual void Collapse(Object model) {
-            if (this.GetItemCount() == 0)
+        public virtual void Collapse(Object model)
+        {
+            if(this.GetItemCount() == 0) {
                 return;
-            
+            }
+
             OLVListItem item = this.ModelToItem(model);
-            TreeBranchCollapsingEventArgs args = new TreeBranchCollapsingEventArgs(model, item);
+            var args = new TreeBranchCollapsingEventArgs(model, item);
             this.OnCollapsing(args);
-            if (args.Canceled)
+            if(args.Canceled) {
                 return;
+            }
 
             IList selection = this.SelectedObjects;
-            int index = this.TreeModel.Collapse(model);
-            if (index >= 0) {
+            var index = this.TreeModel.Collapse(model);
+            if(index >= 0) {
                 this.UpdateVirtualListSize();
                 this.SelectedObjects = selection;
-                if (index < this.GetItemCount())
+                if(index < this.GetItemCount()) {
                     this.RedrawItems(index, this.GetItemCount() - 1, true);
+                }
+
                 this.OnCollapsed(new TreeBranchCollapsedEventArgs(model, item));
             }
         }
@@ -553,22 +568,27 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Collapse all subtrees within this control
         /// </summary>
-        public virtual void CollapseAll() {
-            if (this.GetItemCount() == 0)
+        public virtual void CollapseAll()
+        {
+            if(this.GetItemCount() == 0) {
                 return;
+            }
 
-            TreeBranchCollapsingEventArgs args = new TreeBranchCollapsingEventArgs(null, null);
+            var args = new TreeBranchCollapsingEventArgs(null, null);
             this.OnCollapsing(args);
-            if (args.Canceled)
+            if(args.Canceled) {
                 return;
+            }
 
             IList selection = this.SelectedObjects;
-            int index = this.TreeModel.CollapseAll();
-            if (index >= 0) {
+            var index = this.TreeModel.CollapseAll();
+            if(index >= 0) {
                 this.UpdateVirtualListSize();
                 this.SelectedObjects = selection;
-                if (index < this.GetItemCount())
+                if(index < this.GetItemCount()) {
                     this.RedrawItems(index, this.GetItemCount() - 1, true);
+                }
+
                 this.OnCollapsed(new TreeBranchCollapsedEventArgs(null, null));
             }
         }
@@ -577,10 +597,11 @@ namespace BrightIdeasSoftware
         /// Remove all items from this list
         /// </summary>
         /// <remark>This method can safely be called from background threads.</remark>
-        public override void ClearObjects() {
-            if (this.InvokeRequired)
+        public override void ClearObjects()
+        {
+            if(this.InvokeRequired) {
                 this.Invoke(new MethodInvoker(this.ClearObjects));
-            else {
+            } else {
                 this.Roots = null;
                 this.DiscardAllState();
             }
@@ -589,7 +610,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Collapse all roots and forget everything we know about all models
         /// </summary>
-        public virtual void DiscardAllState() {
+        public virtual void DiscardAllState()
+        {
             this.CheckStateMap.Clear();
             this.RebuildAll(false);
         }
@@ -598,51 +620,55 @@ namespace BrightIdeasSoftware
         /// Expand the subtree underneath the given model object
         /// </summary>
         /// <param name="model"></param>
-        public virtual void Expand(Object model) {
-            if (this.GetItemCount() == 0)
+        public virtual void Expand(Object model)
+        {
+            if(this.GetItemCount() == 0) {
                 return;
+            }
 
             // Give the world a chance to cancel the expansion
             OLVListItem item = this.ModelToItem(model);
-            TreeBranchExpandingEventArgs args = new TreeBranchExpandingEventArgs(model, item);
+            var args = new TreeBranchExpandingEventArgs(model, item);
             this.OnExpanding(args);
-            if (args.Canceled)
+            if(args.Canceled) {
                 return;
+            }
 
             // Remember the selection so we can put it back later
             IList selection = this.SelectedObjects;
 
             // Expand the model first
-            int index = this.TreeModel.Expand(model);
-            if (index < 0)
+            var index = this.TreeModel.Expand(model);
+            if(index < 0) {
                 return;
+            }
 
             // Update the size of the list and restore the selection
             this.UpdateVirtualListSize();
-            using (this.SuspendSelectionEventsDuring())
+            using(this.SuspendSelectionEventsDuring()) {
                 this.SelectedObjects = selection;
+            }
 
             // Redraw the items that were changed by the expand operation
             this.RedrawItems(index, this.GetItemCount() - 1, true);
 
             this.OnExpanded(new TreeBranchExpandedEventArgs(model, item));
 
-            if (this.RevealAfterExpand && index > 0) {
+            if(this.RevealAfterExpand && index > 0) {
                 // TODO: This should be a separate method
                 this.BeginUpdate();
                 try {
-                    int countPerPage = NativeMethods.GetCountPerPage(this);
-                    int descedentCount = this.TreeModel.GetVisibleDescendentCount(model);
+                    var countPerPage = NativeMethods.GetCountPerPage(this);
+                    var descedentCount = this.TreeModel.GetVisibleDescendentCount(model);
                     // If all of the descendents can be shown in the window, make sure that last one is visible.
                     // If all the descendents can't fit into the window, move the model to the top of the window
                     // (which will show as many of the descendents as possible)
-                    if (descedentCount < countPerPage) {
+                    if(descedentCount < countPerPage) {
                         this.EnsureVisible(index + descedentCount);
                     } else {
                         this.TopItemIndex = index;
                     }
-                }
-                finally {
+                } finally {
                     this.EndUpdate();
                 }
             }
@@ -652,24 +678,30 @@ namespace BrightIdeasSoftware
         /// Expand all the branches within this tree recursively.
         /// </summary>
         /// <remarks>Be careful: this method could take a long time for large trees.</remarks>
-        public virtual void ExpandAll() {
-            if (this.GetItemCount() == 0)
+        public virtual void ExpandAll()
+        {
+            if(this.GetItemCount() == 0) {
                 return;
+            }
 
             // Give the world a chance to cancel the expansion
-            TreeBranchExpandingEventArgs args = new TreeBranchExpandingEventArgs(null, null);
+            var args = new TreeBranchExpandingEventArgs(null, null);
             this.OnExpanding(args);
-            if (args.Canceled)
+            if(args.Canceled) {
                 return;
+            }
 
             IList selection = this.SelectedObjects;
-            int index = this.TreeModel.ExpandAll();
-            if (index < 0) 
+            var index = this.TreeModel.ExpandAll();
+            if(index < 0) {
                 return;
+            }
 
             this.UpdateVirtualListSize();
-            using (this.SuspendSelectionEventsDuring())
+            using(this.SuspendSelectionEventsDuring()) {
                 this.SelectedObjects = selection;
+            }
+
             this.RedrawItems(index, this.GetItemCount() - 1, true);
             this.OnExpanded(new TreeBranchExpandedEventArgs(null, null));
         }
@@ -678,16 +710,18 @@ namespace BrightIdeasSoftware
         /// Completely rebuild the tree structure
         /// </summary>
         /// <param name="preserveState">If true, the control will try to preserve selection and expansion</param>
-        public virtual void RebuildAll(bool preserveState) {
-            int previousTopItemIndex = preserveState ? this.TopItemIndex : -1;
+        public virtual void RebuildAll(bool preserveState)
+        {
+            var previousTopItemIndex = preserveState ? this.TopItemIndex : -1;
 
             this.RebuildAll(
                 preserveState ? this.SelectedObjects : null,
                 preserveState ? this.ExpandedObjects : null,
                 preserveState ? this.CheckedObjects : null);
 
-            if (preserveState)
+            if(preserveState) {
                 this.TopItemIndex = previousTopItemIndex;
+            }
         }
 
         /// <summary>
@@ -696,7 +730,8 @@ namespace BrightIdeasSoftware
         /// <param name="selected">If not null, this list of objects will be selected after the tree is rebuilt</param>
         /// <param name="expanded">If not null, this collection of objects will be expanded after the tree is rebuilt</param>
         /// <param name="checkedObjects">If not null, this collection of objects will be checked after the tree is rebuilt</param>
-        protected virtual void RebuildAll(IList selected, IEnumerable expanded, IList checkedObjects) {
+        protected virtual void RebuildAll(IList selected, IEnumerable expanded, IList checkedObjects)
+        {
             // Remember the bits of info we don't want to forget (anyone ever see Memento?)
             IEnumerable roots = this.Roots;
             CanExpandGetterDelegate canExpand = this.CanExpandGetter;
@@ -711,15 +746,19 @@ namespace BrightIdeasSoftware
                 // Put back the bits we didn't want to forget
                 this.CanExpandGetter = canExpand;
                 this.ChildrenGetter = childrenGetter;
-                if (expanded != null)
+                if(expanded != null) {
                     this.ExpandedObjects = expanded;
+                }
+
                 this.Roots = roots;
-                if (selected != null)
+                if(selected != null) {
                     this.SelectedObjects = selected;
-                if (checkedObjects != null)
+                }
+
+                if(checkedObjects != null) {
                     this.CheckedObjects = checkedObjects;
-            }
-            finally {
+                }
+            } finally {
                 this.EndUpdate();
             }
         }
@@ -731,23 +770,27 @@ namespace BrightIdeasSoftware
         /// <param name="modelToReveal">The object to be revealed</param>
         /// <param name="selectAfterReveal">If true, the model will be selected and focused after being revealed</param>
         /// <returns>True if the object was found and revealed. False if it was not found.</returns>
-        public virtual void Reveal(object modelToReveal, bool selectAfterReveal) {
+        public virtual void Reveal(object modelToReveal, bool selectAfterReveal)
+        {
             // Collect all the ancestors of the model
-            ArrayList ancestors = new ArrayList();
-            foreach (object ancestor in this.GetAncestors(modelToReveal))
+            var ancestors = new ArrayList();
+            foreach(var ancestor in this.GetAncestors(modelToReveal)) {
                 ancestors.Add(ancestor);
+            }
 
             // Arrange them from root down to the model's immediate parent
             ancestors.Reverse();
             try {
                 this.BeginUpdate();
-                foreach (object ancestor in ancestors)
+                foreach(var ancestor in ancestors) {
                     this.Expand(ancestor);
+                }
+
                 this.EnsureModelVisible(modelToReveal);
-                if (selectAfterReveal)
+                if(selectAfterReveal) {
                     this.SelectObject(modelToReveal, true);
-            }
-            finally {
+                }
+            } finally {
                 this.EndUpdate();
             }
         }
@@ -755,28 +798,32 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Update the rows that are showing the given objects
         /// </summary>
-        public override void RefreshObjects(IList modelObjects) {
-            if (this.InvokeRequired) {
-                this.Invoke((MethodInvoker) delegate { this.RefreshObjects(modelObjects); });
+        public override void RefreshObjects(IList modelObjects)
+        {
+            if(this.InvokeRequired) {
+                this.Invoke((MethodInvoker)delegate { this.RefreshObjects(modelObjects); });
                 return;
             }
             // There is no point in refreshing anything if the list is empty
-            if (this.GetItemCount() == 0)
+            if(this.GetItemCount() == 0) {
                 return;
+            }
 
             // Remember the selection so we can put it back later
             IList selection = this.SelectedObjects;
 
             // We actually need to refresh the parents.
             // Refreshes on root objects have to be handled differently
-            ArrayList updatedRoots = new ArrayList();
-            Hashtable modelsAndParents = new Hashtable();
-            foreach (Object model in modelObjects) {
-                if (model == null)
+            var updatedRoots = new ArrayList();
+            var modelsAndParents = new Hashtable();
+            foreach(var model in modelObjects) {
+                if(model == null) {
                     continue;
+                }
+
                 modelsAndParents[model] = true;
-                object parent = GetParent(model);
-                if (parent == null) {
+                var parent = GetParent(model);
+                if(parent == null) {
                     updatedRoots.Add(model);
                 } else {
                     modelsAndParents[parent] = true;
@@ -784,33 +831,36 @@ namespace BrightIdeasSoftware
             }
 
             // Update any changed roots
-            if (updatedRoots.Count > 0) {
+            if(updatedRoots.Count > 0) {
                 ArrayList newRoots = ObjectListView.EnumerableToArray(this.Roots, false);
-                bool changed = false;
-                foreach (Object model in updatedRoots) {
-                    int index = newRoots.IndexOf(model);
-                    if (index >= 0 && !ReferenceEquals(newRoots[index], model)) {
+                var changed = false;
+                foreach(var model in updatedRoots) {
+                    var index = newRoots.IndexOf(model);
+                    if(index >= 0 && !ReferenceEquals(newRoots[index], model)) {
                         newRoots[index] = model;
                         changed = true;
                     }
                 }
-                if (changed)
+                if(changed) {
                     this.Roots = newRoots;
+                }
             }
 
             // Refresh each object, remembering where the first update occurred
-            int firstChange = Int32.MaxValue;
-            foreach (Object model in modelsAndParents.Keys) {
-                if (model != null) {
-                    int index = this.TreeModel.RebuildChildren(model);
-                    if (index >= 0)
+            var firstChange = Int32.MaxValue;
+            foreach(var model in modelsAndParents.Keys) {
+                if(model != null) {
+                    var index = this.TreeModel.RebuildChildren(model);
+                    if(index >= 0) {
                         firstChange = Math.Min(firstChange, index);
+                    }
                 }
             }
 
             // If we didn't refresh any objects, don't do anything else
-            if (firstChange >= this.GetItemCount())
+            if(firstChange >= this.GetItemCount()) {
                 return;
+            }
 
             this.ClearCachedInfo();
             this.UpdateVirtualListSize();
@@ -829,27 +879,31 @@ namespace BrightIdeasSoftware
         /// <param name="modelObject"></param>
         /// <param name="state"></param>
         /// <returns>True if the checkedness of the model changed</returns>
-        protected override bool SetObjectCheckedness(object modelObject, CheckState state) {
+        protected override bool SetObjectCheckedness(object modelObject, CheckState state)
+        {
             // If the checkedness of the given model changes AND this tree has 
             // hierarchical checkboxes, then we need to update the checkedness of 
             // its children, and recalculate the checkedness of the parent (recursively)
-            if (!base.SetObjectCheckedness(modelObject, state))
+            if(!base.SetObjectCheckedness(modelObject, state)) {
                 return false;
+            }
 
-            if (!this.HierarchicalCheckboxes)
+            if(!this.HierarchicalCheckboxes) {
                 return true;
+            }
 
             // Give each child the same checkedness as the model
 
             CheckState? checkedness = this.GetCheckState(modelObject);
-            if (!checkedness.HasValue || checkedness.Value == CheckState.Indeterminate)
+            if(!checkedness.HasValue || checkedness.Value == CheckState.Indeterminate) {
                 return true;
+            }
 
-            foreach (object child in this.GetChildrenWithoutExpanding(modelObject)) {
+            foreach(var child in this.GetChildrenWithoutExpanding(modelObject)) {
                 this.SetObjectCheckedness(child, checkedness.Value);
             }
 
-            ArrayList args = new ArrayList();
+            var args = new ArrayList();
             args.Add(modelObject);
             this.RecalculateHierarchicalCheckBoxGraph(args);
 
@@ -857,10 +911,12 @@ namespace BrightIdeasSoftware
         }
 
 
-        private IEnumerable GetChildrenWithoutExpanding(Object model) {
+        private IEnumerable GetChildrenWithoutExpanding(Object model)
+        {
             Branch br = this.TreeModel.GetBranch(model);
-            if (br == null || !br.CanExpand)
+            if(br == null || !br.CanExpand) {
                 return new ArrayList();
+            }
 
             return br.Children;
         }
@@ -869,12 +925,14 @@ namespace BrightIdeasSoftware
         /// Toggle the expanded state of the branch at the given model object
         /// </summary>
         /// <param name="model"></param>
-        public virtual void ToggleExpansion(Object model) {
-            if (this.IsExpanded(model)) 
+        public virtual void ToggleExpansion(Object model)
+        {
+            if(this.IsExpanded(model)) {
                 this.Collapse(model);
-            else 
+            } else {
                 this.Expand(model);
             }
+        }
 
         //------------------------------------------------------------------------------------------
         // Commands - Tree traversal
@@ -884,7 +942,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="model"></param>
         /// <remarks>The given model must have already been seen in the tree</remarks>
-        public virtual bool CanExpand(Object model) {
+        public virtual bool CanExpand(Object model)
+        {
             Branch br = this.TreeModel.GetBranch(model);
             return (br != null && br.CanExpand);
         }
@@ -895,7 +954,8 @@ namespace BrightIdeasSoftware
         /// <param name="model"></param>
         /// <returns></returns>
         /// <remarks>The given model must have already been seen in the tree.</remarks>
-        public virtual Object GetParent(Object model) {
+        public virtual Object GetParent(Object model)
+        {
             Branch br = this.TreeModel.GetBranch(model);
             return br == null || br.ParentBranch == null ? null : br.ParentBranch.Model;
         }
@@ -919,11 +979,13 @@ namespace BrightIdeasSoftware
         /// if it is not expandable, an empty collection will be returned.
         /// </para>
         /// </remarks>
-        public virtual IEnumerable GetChildren(Object model) {
+        public virtual IEnumerable GetChildren(Object model)
+        {
             Branch br = this.TreeModel.GetBranch(model);
-            if (br == null || !br.CanExpand)
+            if(br == null || !br.CanExpand) {
                 return new ArrayList();
-            
+            }
+
             br.FetchChildren();
 
             return br.Children;
@@ -968,9 +1030,10 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="hti"></param>
         /// <returns></returns>
-        protected override bool ProcessLButtonDown(OlvListViewHitTestInfo hti) {
+        protected override bool ProcessLButtonDown(OlvListViewHitTestInfo hti)
+        {
             // Did they click in the expander?
-            if (hti.HitTestLocation == HitTestLocation.ExpandButton) {
+            if(hti.HitTestLocation == HitTestLocation.ExpandButton) {
                 this.PossibleFinishCellEditing();
                 this.ToggleExpansion(hti.RowObject);
                 return true;
@@ -985,18 +1048,22 @@ namespace BrightIdeasSoftware
         /// <param name="itemIndex">The index of the row that is needed</param>
         /// <returns>An OLVListItem</returns>
         /// <remarks>This differs from the base method by also setting up the IndentCount property.</remarks>
-        public override OLVListItem MakeListViewItem(int itemIndex) {
+        public override OLVListItem MakeListViewItem(int itemIndex)
+        {
             OLVListItem olvItem = base.MakeListViewItem(itemIndex);
             Branch br = this.TreeModel.GetBranch(olvItem.RowObject);
-            if (br != null)
+            if(br != null) {
                 olvItem.IndentCount = br.Level;
+            }
+
             return olvItem;
         }
 
         /// <summary>
         /// Reinitialize the Tree structure
         /// </summary>
-        protected virtual void RegenerateTree() {
+        protected virtual void RegenerateTree()
+        {
             this.TreeModel = this.TreeFactory == null ? new Tree(this) : this.TreeFactory(this);
             Trace.Assert(this.TreeModel != null);
             this.VirtualListDataSource = this.TreeModel;
@@ -1008,20 +1075,23 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <remarks>This only makes sense when HierarchicalCheckboxes is true.</remarks>
         /// <param name="toCheck"></param>
-        protected virtual void RecalculateHierarchicalCheckBoxGraph(IList toCheck) {
-            if (toCheck == null || toCheck.Count == 0)
+        protected virtual void RecalculateHierarchicalCheckBoxGraph(IList toCheck)
+        {
+            if(toCheck == null || toCheck.Count == 0) {
                 return;
+            }
 
             // Avoid recursive calculations
-            if (isRecalculatingHierarchicalCheckBox)
+            if(isRecalculatingHierarchicalCheckBox) {
                 return;
+            }
 
             try {
                 isRecalculatingHierarchicalCheckBox = true;
-                foreach (object ancestor in CalculateDistinctAncestors(toCheck))
+                foreach(var ancestor in CalculateDistinctAncestors(toCheck)) {
                     this.RecalculateSingleHierarchicalCheckBox(ancestor);
-            }
-            finally {
+                }
+            } finally {
                 isRecalculatingHierarchicalCheckBox = false;
             }
 
@@ -1033,39 +1103,46 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <remarks>This only makes sense when HierarchicalCheckboxes is true.</remarks>
         /// <param name="modelObject"></param>
-        protected virtual void RecalculateSingleHierarchicalCheckBox(object modelObject) {
+        protected virtual void RecalculateSingleHierarchicalCheckBox(object modelObject)
+        {
 
-            if (modelObject == null)
+            if(modelObject == null) {
                 return;
+            }
 
             // Only branches have calculated check states. Leaf node checkedness is not calculated
-            if (!this.CanExpandUncached(modelObject))
+            if(!this.CanExpandUncached(modelObject)) {
                 return;
+            }
 
             // Set the checkedness of the given model based on the state of its children.
             CheckState? aggregate = null;
-            foreach (object child in this.GetChildrenUncached(modelObject)) {
+            foreach(var child in this.GetChildrenUncached(modelObject)) {
                 CheckState? checkedness = this.GetCheckState(child);
-                if (!checkedness.HasValue)
+                if(!checkedness.HasValue) {
                     continue;
+                }
 
-                if (aggregate.HasValue) {
-                    if (aggregate.Value != checkedness.Value) {
+                if(aggregate.HasValue) {
+                    if(aggregate.Value != checkedness.Value) {
                         aggregate = CheckState.Indeterminate;
                         break;
                     }
-                } else
+                } else {
                     aggregate = checkedness;
+                }
             }
 
             base.SetObjectCheckedness(modelObject, aggregate ?? CheckState.Indeterminate);
         }
 
-        private bool CanExpandUncached(object model) {
+        private bool CanExpandUncached(object model)
+        {
             return this.CanExpandGetter != null && model != null && this.CanExpandGetter(model);
         }
 
-        private IEnumerable GetChildrenUncached(object model) {
+        private IEnumerable GetChildrenUncached(object model)
+        {
             return this.ChildrenGetter != null && model != null ? this.ChildrenGetter(model) : new ArrayList();
         }
 
@@ -1076,10 +1153,11 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="toCheck"></param>
         /// <returns>Unique ancestors of the given objects</returns>
-        protected virtual IEnumerable CalculateDistinctAncestors(IList toCheck) {
+        protected virtual IEnumerable CalculateDistinctAncestors(IList toCheck)
+        {
 
-            if (toCheck.Count == 1) {
-                foreach (object ancestor in this.GetAncestors(toCheck[0])) {
+            if(toCheck.Count == 1) {
+                foreach(var ancestor in this.GetAncestors(toCheck[0])) {
                     yield return ancestor;
                 }
             } else {
@@ -1094,9 +1172,9 @@ namespace BrightIdeasSoftware
                 // Calculate ancestors of A, B, X and Y
 
                 // Build a list of all ancestors of all objects we need to check
-                ArrayList allAncestors = new ArrayList();
-                foreach (object child in toCheck) {
-                    foreach (object ancestor in this.GetAncestors(child)) {
+                var allAncestors = new ArrayList();
+                foreach(var child in toCheck) {
+                    foreach(var ancestor in this.GetAncestors(child)) {
                         allAncestors.Add(ancestor);
                     }
                 }
@@ -1108,10 +1186,10 @@ namespace BrightIdeasSoftware
 
                 // allAncestors = { Root, GP, Q, Root, GP, Q, Root, GP, P, Root, GP, P  }
 
-                ArrayList uniqueAncestors = new ArrayList();
-                Dictionary<object, bool> alreadySeen = new Dictionary<object, bool>();
-                foreach (object ancestor in allAncestors) {
-                    if (!alreadySeen.ContainsKey(ancestor)) {
+                var uniqueAncestors = new ArrayList();
+                var alreadySeen = new Dictionary<object, bool>();
+                foreach(var ancestor in allAncestors) {
+                    if(!alreadySeen.ContainsKey(ancestor)) {
                         alreadySeen[ancestor] = true;
                         uniqueAncestors.Add(ancestor);
                     }
@@ -1120,8 +1198,9 @@ namespace BrightIdeasSoftware
                 // uniqueAncestors = { Root, GP, Q, P }
 
                 uniqueAncestors.Reverse();
-                foreach (object x in uniqueAncestors)
+                foreach(var x in uniqueAncestors) {
                     yield return x;
+                }
             }
         }
 
@@ -1136,11 +1215,12 @@ namespace BrightIdeasSoftware
         /// </remarks>
         /// <param name="model">The model whose ancestors should be calculated</param>
         /// <returns>Return a collection of ancestors of the given model.</returns>
-        protected virtual IEnumerable GetAncestors(object model) {
+        protected virtual IEnumerable GetAncestors(object model)
+        {
             ParentGetterDelegate parentGetterDelegate = this.ParentGetter ?? this.GetParent;
 
-            object parent = parentGetterDelegate(model);
-            while (parent != null) {
+            var parent = parentGetterDelegate(model);
+            while(parent != null) {
                 yield return parent;
                 parent = parentGetterDelegate(parent);
             }
@@ -1156,7 +1236,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        protected override void HandleApplicationIdle(object sender, EventArgs e) {
+        protected override void HandleApplicationIdle(object sender, EventArgs e)
+        {
             base.HandleApplicationIdle(sender, e);
 
             // There is an annoying redraw issue on ListViews that use indentation and
@@ -1178,12 +1259,14 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="keyData"></param>
         /// <returns></returns>
-        protected override bool IsInputKey(Keys keyData) {
+        protected override bool IsInputKey(Keys keyData)
+        {
             // We want to handle Left and Right keys within the control
             Keys key = keyData & Keys.KeyCode;
-            if (key == Keys.Left || key == Keys.Right) 
+            if(key == Keys.Left || key == Keys.Right) {
                 return true;
-            
+            }
+
             return base.IsInputKey(keyData);
         }
 
@@ -1208,25 +1291,27 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="e"></param>
         /// <returns>Was the key press handled?</returns>
-        protected override void OnKeyDown(KeyEventArgs e) {
-            OLVListItem focused = this.FocusedItem as OLVListItem;
-            if (focused == null) {
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            var focused = this.FocusedItem as OLVListItem;
+            if(focused == null) {
                 base.OnKeyDown(e);
                 return;
             }
 
-            Object modelObject = focused.RowObject;
+            var modelObject = focused.RowObject;
             Branch br = this.TreeModel.GetBranch(modelObject);
 
-            switch (e.KeyCode) {
+            switch(e.KeyCode) {
                 case Keys.Left:
                     // If the branch is expanded, collapse it. If it's collapsed,
                     // select the parent of the branch.
-                    if (br.IsExpanded)
+                    if(br.IsExpanded) {
                         this.Collapse(modelObject);
-                    else {
-                        if (br.ParentBranch != null && br.ParentBranch.Model != null)
+                    } else {
+                        if(br.ParentBranch != null && br.ParentBranch.Model != null) {
                             this.SelectObject(br.ParentBranch.Model, true);
+                        }
                     }
                     e.Handled = true;
                     break;
@@ -1234,13 +1319,15 @@ namespace BrightIdeasSoftware
                 case Keys.Right:
                     // If the branch is expanded, select the first child.
                     // If it isn't expanded and can be, expand it.
-                    if (br.IsExpanded) {
+                    if(br.IsExpanded) {
                         List<Branch> filtered = br.FilteredChildBranches;
-                        if (filtered.Count > 0)
+                        if(filtered.Count > 0) {
                             this.SelectObject(filtered[0].Model, true);
+                        }
                     } else {
-                        if (br.CanExpand)
+                        if(br.CanExpand) {
                             this.Expand(modelObject);
+                        }
                     }
                     e.Handled = true;
                     break;
@@ -1266,7 +1353,8 @@ namespace BrightIdeasSoftware
             /// Create a Tree
             /// </summary>
             /// <param name="treeView"></param>
-            public Tree(TreeListView treeView) {
+            public Tree(TreeListView treeView)
+            {
                 this.treeView = treeView;
                 this.trunk = new Branch(null, this, null);
                 this.trunk.IsExpanded = true;
@@ -1303,8 +1391,10 @@ namespace BrightIdeasSoftware
                 get { return this.trunk.Children; }
                 set {
                     this.trunk.Children = value;
-                    foreach (Branch br in this.trunk.ChildBranches)
+                    foreach(Branch br in this.trunk.ChildBranches) {
                         br.RefreshChildren();
+                    }
+
                     this.RebuildList();
                 }
             }
@@ -1325,22 +1415,24 @@ namespace BrightIdeasSoftware
             /// <param name="model">The model to be collapsed. If the model isn't in the tree,
             /// or if it is already collapsed, the command does nothing.</param>
             /// <returns>The index of the model in flat list version of the tree</returns>
-            public virtual int Collapse(Object model) {
+            public virtual int Collapse(Object model)
+            {
                 Branch br = this.GetBranch(model);
-                if (br == null || !br.IsExpanded)
+                if(br == null || !br.IsExpanded) {
                     return -1;
+                }
 
                 // Remember that the branch is collapsed, even if it's currently not visible
-                if (!br.Visible) {
+                if(!br.Visible) {
                     br.Collapse();
                     return -1;
                 }
 
-                int count = br.NumberVisibleDescendents;
+                var count = br.NumberVisibleDescendents;
                 br.Collapse();
 
                 // Remove the visible descendents from after the branch itself
-                int index = this.GetObjectIndex(model);
+                var index = this.GetObjectIndex(model);
                 this.objectList.RemoveRange(index + 1, count);
                 this.RebuildObjectMap(0);
                 return index;
@@ -1350,7 +1442,8 @@ namespace BrightIdeasSoftware
             /// Collapse all branches in this tree
             /// </summary>
             /// <returns>Nothing useful</returns>
-            public virtual int CollapseAll() {
+            public virtual int CollapseAll()
+            {
                 this.trunk.CollapseAll();
                 this.RebuildList();
                 return 0;
@@ -1365,19 +1458,20 @@ namespace BrightIdeasSoftware
             /// If the model isn't in the tree,
             /// if it cannot be expanded or if it is already expanded, the command does nothing.
             /// </remarks>
-            public virtual int Expand(Object model) {
+            public virtual int Expand(Object model)
+            {
                 Branch br = this.GetBranch(model);
-                if (br == null || !br.CanExpand || br.IsExpanded)
-                    return -1;
-
-                // Remember that the branch is expanded, even if it's currently not visible
-                br.Expand();
-                if (!br.Visible)
-                {
+                if(br == null || !br.CanExpand || br.IsExpanded) {
                     return -1;
                 }
 
-                int index = this.GetObjectIndex(model);
+                // Remember that the branch is expanded, even if it's currently not visible
+                br.Expand();
+                if(!br.Visible) {
+                    return -1;
+                }
+
+                var index = this.GetObjectIndex(model);
                 this.InsertChildren(br, index + 1);
                 return index;
             }
@@ -1386,7 +1480,8 @@ namespace BrightIdeasSoftware
             /// Expand all branches in this tree
             /// </summary>
             /// <returns>Return the index of the first branch that was expanded</returns>
-            public virtual int ExpandAll() {
+            public virtual int ExpandAll()
+            {
                 this.trunk.ExpandAll();
                 this.Sort(this.lastSortColumn, this.lastSortOrder);
                 return 0;
@@ -1398,9 +1493,11 @@ namespace BrightIdeasSoftware
             /// <param name="model">The model whose branches is to be returned</param>
             /// <returns>The branch that represents the given model, or null if the model
             /// isn't in the tree.</returns>
-            public virtual Branch GetBranch(object model) {
-                if (model == null)
+            public virtual Branch GetBranch(object model)
+            {
+                if(model == null) {
                     return null;
+                }
 
                 Branch br;
                 this.mapObjectToBranch.TryGetValue(model, out br);
@@ -1423,27 +1520,31 @@ namespace BrightIdeasSoftware
             /// </summary>
             /// <param name="model"></param>
             /// <returns>The index of the model in flat list version of the tree</returns>
-            public virtual int RebuildChildren(Object model) {
+            public virtual int RebuildChildren(Object model)
+            {
                 Branch br = this.GetBranch(model);
-                if (br == null || !br.Visible)
+                if(br == null || !br.Visible) {
                     return -1;
+                }
 
-                int count = br.NumberVisibleDescendents;
+                var count = br.NumberVisibleDescendents;
 
                 // Remove the visible descendents from after the branch itself
-                int index = this.GetObjectIndex(model);
-                if (count > 0)
+                var index = this.GetObjectIndex(model);
+                if(count > 0) {
                     this.objectList.RemoveRange(index + 1, count);
+                }
 
                 // Refresh our knowledge of our children (do this even if CanExpand is false, because
                 // the branch have already collected some children and that information could be stale)
-                    br.RefreshChildren();
+                br.RefreshChildren();
 
                 // Insert the refreshed children if the branch can expand and is expanded
-                if (br.CanExpand && br.IsExpanded)
+                if(br.CanExpand && br.IsExpanded) {
                     this.InsertChildren(br, index + 1);
-                else
+                } else {
                     this.RebuildObjectMap(index);
+                }
 
                 return index;
             }
@@ -1456,10 +1557,13 @@ namespace BrightIdeasSoftware
             /// </summary>
             /// <param name="model"></param>
             /// <returns></returns>
-            internal bool IsModelExpanded(object model) {
+            internal bool IsModelExpanded(object model)
+            {
                 // Special case: model == null is the container for the roots. This is always expanded
-                if (model == null)
+                if(model == null) {
                     return true;
+                }
+
                 bool isExpanded;
                 this.mapObjectToExpanded.TryGetValue(model, out isExpanded);
                 return isExpanded;
@@ -1470,13 +1574,17 @@ namespace BrightIdeasSoftware
             /// </summary>
             /// <param name="model"></param>
             /// <param name="isExpanded"></param>
-            internal void SetModelExpanded(object model, bool isExpanded) {
-                if (model == null) return;
+            internal void SetModelExpanded(object model, bool isExpanded)
+            {
+                if(model == null) {
+                    return;
+                }
 
-                if (isExpanded)
+                if(isExpanded) {
                     this.mapObjectToExpanded[model] = true;
-                else
+                } else {
                     this.mapObjectToExpanded.Remove(model);
+                }
             }
 
             /// <summary>
@@ -1484,7 +1592,8 @@ namespace BrightIdeasSoftware
             /// </summary>
             /// <param name="br">The branch whose children should be inserted</param>
             /// <param name="index">The index where the children should be inserted</param>
-            protected virtual void InsertChildren(Branch br, int index) {
+            protected virtual void InsertChildren(Branch br, int index)
+            {
                 // Expand the branch
                 br.Expand();
                 br.Sort(this.GetBranchComparer());
@@ -1497,10 +1606,11 @@ namespace BrightIdeasSoftware
             /// <summary>
             /// Rebuild our flat internal list of objects.
             /// </summary>
-            protected virtual void RebuildList() {
+            protected virtual void RebuildList()
+            {
                 this.objectList = ArrayList.Adapter(this.trunk.Flatten());
                 List<Branch> filtered = this.trunk.FilteredChildBranches;
-                if (filtered.Count > 0) {
+                if(filtered.Count > 0) {
                     filtered[0].IsFirstBranch = true;
                     filtered[0].IsOnlyBranch = (filtered.Count == 1);
                 }
@@ -1512,11 +1622,15 @@ namespace BrightIdeasSoftware
             /// in the filteredObjectList array.
             /// </summary>
             /// <param name="startIndex"></param>
-            protected virtual void RebuildObjectMap(int startIndex) {
-                if (startIndex == 0)
+            protected virtual void RebuildObjectMap(int startIndex)
+            {
+                if(startIndex == 0) {
                     this.mapObjectToIndex.Clear();
-                for (int i = startIndex; i < this.objectList.Count; i++)
+                }
+
+                for(var i = startIndex; i < this.objectList.Count; i++) {
                     this.mapObjectToIndex[this.objectList[i]] = i;
+                }
             }
 
             /// <summary>
@@ -1525,8 +1639,9 @@ namespace BrightIdeasSoftware
             /// <param name="parent"></param>
             /// <param name="model"></param>
             /// <returns></returns>
-            internal Branch MakeBranch(Branch parent, object model) {
-                Branch br = new Branch(parent, this, model);
+            internal Branch MakeBranch(Branch parent, object model)
+            {
+                var br = new Branch(parent, this, model);
 
                 // Remember that the given branch is part of this tree.
                 this.mapObjectToBranch[model] = br;
@@ -1542,7 +1657,8 @@ namespace BrightIdeasSoftware
             /// </summary>
             /// <param name="n"></param>
             /// <returns></returns>
-            public virtual object GetNthObject(int n) {
+            public virtual object GetNthObject(int n)
+            {
                 return this.objectList[n];
             }
 
@@ -1550,7 +1666,8 @@ namespace BrightIdeasSoftware
             /// 
             /// </summary>
             /// <returns></returns>
-            public virtual int GetObjectCount() {
+            public virtual int GetObjectCount()
+            {
                 return this.trunk.NumberVisibleDescendents;
             }
 
@@ -1562,8 +1679,9 @@ namespace BrightIdeasSoftware
             public virtual int GetObjectIndex(object model)
             {
                 int index;
-                if (model != null && this.mapObjectToIndex.TryGetValue(model, out index))
+                if(model != null && this.mapObjectToIndex.TryGetValue(model, out index)) {
                     return index;
+                }
 
                 return -1;
             }
@@ -1573,7 +1691,8 @@ namespace BrightIdeasSoftware
             /// </summary>
             /// <param name="first"></param>
             /// <param name="last"></param>
-            public virtual void PrepareCache(int first, int last) {
+            public virtual void PrepareCache(int first, int last)
+            {
             }
 
             /// <summary>
@@ -1584,7 +1703,8 @@ namespace BrightIdeasSoftware
             /// <param name="last"></param>
             /// <param name="column"></param>
             /// <returns></returns>
-            public virtual int SearchText(string value, int first, int last, OLVColumn column) {
+            public virtual int SearchText(string value, int first, int last, OLVColumn column)
+            {
                 return AbstractVirtualListDataSource.DefaultSearchText(value, first, last, column, this);
             }
 
@@ -1593,7 +1713,8 @@ namespace BrightIdeasSoftware
             /// </summary>
             /// <param name="column"></param>
             /// <param name="order"></param>
-            public virtual void Sort(OLVColumn column, SortOrder order) {
+            public virtual void Sort(OLVColumn column, SortOrder order)
+            {
                 this.lastSortColumn = column;
                 this.lastSortOrder = order;
 
@@ -1601,8 +1722,9 @@ namespace BrightIdeasSoftware
 
                 // Sorting is going to change the order of the branches so clear
                 // the "first branch" flag
-                foreach (Branch b in this.trunk.ChildBranches)
+                foreach(Branch b in this.trunk.ChildBranches) {
                     b.IsFirstBranch = false;
+                }
 
                 this.trunk.Sort(this.GetBranchComparer());
                 this.RebuildList();
@@ -1612,14 +1734,16 @@ namespace BrightIdeasSoftware
             /// 
             /// </summary>
             /// <returns></returns>
-            protected virtual BranchComparer GetBranchComparer() {
-                if (this.lastSortColumn == null)
+            protected virtual BranchComparer GetBranchComparer()
+            {
+                if(this.lastSortColumn == null) {
                     return null;
-                
+                }
+
                 return new BranchComparer(new ModelObjectComparer(
-                    this.lastSortColumn, 
+                    this.lastSortColumn,
                     this.lastSortOrder,
-                    this.treeView.SecondarySortColumn ?? this.treeView.GetColumn(0), 
+                    this.treeView.SecondarySortColumn ?? this.treeView.GetColumn(0),
                     this.treeView.SecondarySortColumn == null ? this.lastSortOrder : this.treeView.SecondarySortOrder));
             }
 
@@ -1627,10 +1751,13 @@ namespace BrightIdeasSoftware
             /// Add the given collection of objects to the roots of this tree
             /// </summary>
             /// <param name="modelObjects"></param>
-            public virtual void AddObjects(ICollection modelObjects) {
+            public virtual void AddObjects(ICollection modelObjects)
+            {
                 ArrayList newRoots = ObjectListView.EnumerableToArray(this.treeView.Roots, true);
-                foreach (Object x in modelObjects)
+                foreach(var x in modelObjects) {
                     newRoots.Add(x);
+                }
+
                 this.SetObjects(newRoots);
             }
 
@@ -1639,7 +1766,8 @@ namespace BrightIdeasSoftware
             /// </summary>
             /// <param name="index"></param>
             /// <param name="modelObjects"></param>
-            public void InsertObjects(int index, ICollection modelObjects) {
+            public void InsertObjects(int index, ICollection modelObjects)
+            {
                 throw new NotImplementedException();
             }
 
@@ -1648,11 +1776,14 @@ namespace BrightIdeasSoftware
             /// Any objects that is not already in the roots collection is ignored.
             /// </summary>
             /// <param name="modelObjects"></param>
-            public virtual void RemoveObjects(ICollection modelObjects) {
-                ArrayList newRoots = new ArrayList();
-                foreach (Object x in this.treeView.Roots)
+            public virtual void RemoveObjects(ICollection modelObjects)
+            {
+                var newRoots = new ArrayList();
+                foreach(var x in this.treeView.Roots) {
                     newRoots.Add(x);
-                foreach (Object x in modelObjects) {
+                }
+
+                foreach(var x in modelObjects) {
                     newRoots.Remove(x);
                     this.mapObjectToIndex.Remove(x);
                 }
@@ -1663,7 +1794,8 @@ namespace BrightIdeasSoftware
             /// Set the roots of this tree to be the given collection
             /// </summary>
             /// <param name="collection"></param>
-            public virtual void SetObjects(IEnumerable collection) {
+            public virtual void SetObjects(IEnumerable collection)
+            {
                 // We interpret a SetObjects() call as setting the roots of the tree
                 this.treeView.Roots = collection;
             }
@@ -1673,10 +1805,13 @@ namespace BrightIdeasSoftware
             /// </summary>
             /// <param name="index"></param>
             /// <param name="modelObject"></param>
-            public void UpdateObject(int index, object modelObject) {
+            public void UpdateObject(int index, object modelObject)
+            {
                 ArrayList newRoots = ObjectListView.EnumerableToArray(this.treeView.Roots, false);
-                if (index < newRoots.Count)
+                if(index < newRoots.Count) {
                     newRoots[index] = modelObject;
+                }
+
                 SetObjects(newRoots);
             }
 
@@ -1689,7 +1824,8 @@ namespace BrightIdeasSoftware
             /// </summary>
             /// <param name="mFilter"></param>
             /// <param name="lFilter"></param>
-            public void ApplyFilters(IModelFilter mFilter, IListFilter lFilter) {
+            public void ApplyFilters(IModelFilter mFilter, IListFilter lFilter)
+            {
                 this.modelFilter = mFilter;
                 this.listFilter = lFilter;
                 this.RebuildList();
@@ -1709,12 +1845,15 @@ namespace BrightIdeasSoftware
             /// </summary>
             /// <param name="model">The model to consider</param>
             /// <returns>True if it will be included</returns>
-            internal bool IncludeModel(object model) {
-                if (!this.treeView.UseFiltering)
+            internal bool IncludeModel(object model)
+            {
+                if(!this.treeView.UseFiltering) {
                     return true;
+                }
 
-                if (this.modelFilter == null)
+                if(this.modelFilter == null) {
                     return true;
+                }
 
                 return this.modelFilter.Filter(model);
             }
@@ -1727,7 +1866,7 @@ namespace BrightIdeasSoftware
             private OLVColumn lastSortColumn;
             private SortOrder lastSortOrder;
             private readonly Dictionary<Object, Branch> mapObjectToBranch = new Dictionary<object, Branch>();
-// ReSharper disable once InconsistentNaming
+            // ReSharper disable once InconsistentNaming
             internal Dictionary<Object, bool> mapObjectToExpanded = new Dictionary<object, bool>();
             private readonly Dictionary<Object, int> mapObjectToIndex = new Dictionary<object, int>();
             private ArrayList objectList = new ArrayList();
@@ -1781,7 +1920,8 @@ namespace BrightIdeasSoftware
             /// <param name="parent"></param>
             /// <param name="tree"></param>
             /// <param name="model"></param>
-            public Branch(Branch parent, Tree tree, Object model) {
+            public Branch(Branch parent, Tree tree, Object model)
+            {
                 this.ParentBranch = parent;
                 this.Tree = tree;
                 this.Model = model;
@@ -1799,16 +1939,19 @@ namespace BrightIdeasSoftware
             /// </summary>
             public virtual IList<Branch> Ancestors {
                 get {
-                    List<Branch> ancestors = new List<Branch>();
-                    if (this.ParentBranch != null)
+                    var ancestors = new List<Branch>();
+                    if(this.ParentBranch != null) {
                         this.ParentBranch.PushAncestors(ancestors);
+                    }
+
                     return ancestors;
                 }
             }
 
-            private void PushAncestors(IList<Branch> list) {
+            private void PushAncestors(IList<Branch> list)
+            {
                 // This is designed to ignore the trunk (which has no parent)
-                if (this.ParentBranch != null) {
+                if(this.ParentBranch != null) {
                     this.ParentBranch.PushAncestors(list);
                     list.Add(this);
                 }
@@ -1819,9 +1962,10 @@ namespace BrightIdeasSoftware
             /// </summary>
             public virtual bool CanExpand {
                 get {
-                    if (this.Tree.CanExpandGetter == null || this.Model == null)
+                    if(this.Tree.CanExpandGetter == null || this.Model == null) {
                         return false;
-                    
+                    }
+
                     return this.Tree.CanExpandGetter(this.Model);
                 }
             }
@@ -1840,9 +1984,11 @@ namespace BrightIdeasSoftware
             /// </summary>
             public virtual IEnumerable Children {
                 get {
-                    ArrayList children = new ArrayList();
-                    foreach (Branch x in this.ChildBranches)
+                    var children = new ArrayList();
+                    foreach(Branch x in this.ChildBranches) {
                         children.Add(x.Model);
+                    }
+
                     return children;
                 }
                 set {
@@ -1850,24 +1996,28 @@ namespace BrightIdeasSoftware
 
                     TreeListView treeListView = this.Tree.TreeView;
                     CheckState? checkedness = null;
-                    if (treeListView != null && treeListView.HierarchicalCheckboxes)
+                    if(treeListView != null && treeListView.HierarchicalCheckboxes) {
                         checkedness = treeListView.GetCheckState(this.Model);
-                    foreach (Object x in value) {
+                    }
+
+                    foreach(var x in value) {
                         this.AddChild(x);
 
                         // If the tree view is showing hierarchical checkboxes, then
                         // when a child object is first added, it has the same checkedness as this branch
-                        if (checkedness.HasValue && checkedness.Value == CheckState.Checked)
+                        if(checkedness.HasValue && checkedness.Value == CheckState.Checked) {
                             treeListView.SetObjectCheckedness(x, checkedness.Value);
+                        }
                     }
                 }
             }
 
-            private void AddChild(object childModel) {
+            private void AddChild(object childModel)
+            {
                 Branch br = this.Tree.GetBranch(childModel);
-                if (br == null)
+                if(br == null) {
                     br = this.Tree.MakeBranch(this, childModel);
-                else {
+                } else {
                     br.ParentBranch = this;
                     br.Model = childModel;
                     br.ClearCachedInfo();
@@ -1880,20 +2030,23 @@ namespace BrightIdeasSoftware
             /// </summary>
             public List<Branch> FilteredChildBranches {
                 get {
-                    if (!this.IsExpanded)
+                    if(!this.IsExpanded) {
                         return new List<Branch>();
+                    }
 
-                    if (!this.Tree.IsFiltering)
+                    if(!this.Tree.IsFiltering) {
                         return this.ChildBranches;
+                    }
 
-                    List<Branch> filtered = new List<Branch>();
-                    foreach (Branch b in this.ChildBranches) {
-                        if (this.Tree.IncludeModel(b.Model))
+                    var filtered = new List<Branch>();
+                    foreach(Branch b in this.ChildBranches) {
+                        if(this.Tree.IncludeModel(b.Model)) {
                             filtered.Add(b);
-                        else {
+                        } else {
                             // Also include this branch if it has any filtered branches (yes, its recursive)
-                            if (b.FilteredChildBranches.Count > 0)
+                            if(b.FilteredChildBranches.Count > 0) {
                                 filtered.Add(b);
+                            }
                         }
                     }
                     return filtered;
@@ -1916,10 +2069,11 @@ namespace BrightIdeasSoftware
                     return ((this.flags & Branch.BranchFlags.FirstBranch) != 0);
                 }
                 set {
-                    if (value)
+                    if(value) {
                         this.flags |= Branch.BranchFlags.FirstBranch;
-                    else
+                    } else {
                         this.flags &= ~Branch.BranchFlags.FirstBranch;
+                    }
                 }
             }
 
@@ -1931,10 +2085,11 @@ namespace BrightIdeasSoftware
                     return ((this.flags & Branch.BranchFlags.LastChild) != 0);
                 }
                 set {
-                    if (value)
+                    if(value) {
                         this.flags |= Branch.BranchFlags.LastChild;
-                    else
+                    } else {
                         this.flags &= ~Branch.BranchFlags.LastChild;
+                    }
                 }
             }
 
@@ -1946,10 +2101,11 @@ namespace BrightIdeasSoftware
                     return ((this.flags & Branch.BranchFlags.OnlyBranch) != 0);
                 }
                 set {
-                    if (value)
+                    if(value) {
                         this.flags |= Branch.BranchFlags.OnlyBranch;
-                    else
+                    } else {
                         this.flags &= ~Branch.BranchFlags.OnlyBranch;
+                    }
                 }
             }
 
@@ -1958,9 +2114,10 @@ namespace BrightIdeasSoftware
             /// </summary>
             public int Level {
                 get {
-                    if (this.ParentBranch == null)
+                    if(this.ParentBranch == null) {
                         return 0;
-                    
+                    }
+
                     return this.ParentBranch.Level + 1;
                 }
             }
@@ -1980,13 +2137,16 @@ namespace BrightIdeasSoftware
             /// <returns></returns>
             public virtual int NumberVisibleDescendents {
                 get {
-                    if (!this.IsExpanded)
+                    if(!this.IsExpanded) {
                         return 0;
+                    }
 
                     List<Branch> filtered = this.FilteredChildBranches;
-                    int count = filtered.Count;
-                    foreach (Branch br in filtered)
+                    var count = filtered.Count;
+                    foreach(Branch br in filtered) {
                         count += br.NumberVisibleDescendents;
+                    }
+
                     return count;
                 }
             }
@@ -2016,9 +2176,10 @@ namespace BrightIdeasSoftware
             /// </summary>
             public virtual bool Visible {
                 get {
-                    if (this.ParentBranch == null)
+                    if(this.ParentBranch == null) {
                         return true;
-                    
+                    }
+
                     return this.ParentBranch.IsExpanded && this.ParentBranch.Visible;
                 }
             }
@@ -2033,7 +2194,8 @@ namespace BrightIdeasSoftware
             /// <summary>
             /// Clear any cached information that this branch is holding
             /// </summary>
-            public virtual void ClearCachedInfo() {
+            public virtual void ClearCachedInfo()
+            {
                 this.Children = new ArrayList();
                 this.alreadyHasChildren = false;
             }
@@ -2041,15 +2203,17 @@ namespace BrightIdeasSoftware
             /// <summary>
             /// Collapse this branch
             /// </summary>
-            public virtual void Collapse() {
+            public virtual void Collapse()
+            {
                 this.IsExpanded = false;
             }
 
             /// <summary>
             /// Expand this branch
             /// </summary>
-            public virtual void Expand() {
-                if (this.CanExpand) {
+            public virtual void Expand()
+            {
+                if(this.CanExpand) {
                     this.IsExpanded = true;
                     this.FetchChildren();
                 }
@@ -2058,11 +2222,13 @@ namespace BrightIdeasSoftware
             /// <summary>
             /// Expand this branch recursively
             /// </summary>
-            public virtual void ExpandAll() {
+            public virtual void ExpandAll()
+            {
                 this.Expand();
-                foreach (Branch br in this.ChildBranches) {
-                    if (br.CanExpand)
+                foreach(Branch br in this.ChildBranches) {
+                    if(br.CanExpand) {
                         br.ExpandAll();
+                    }
                 }
             }
 
@@ -2073,9 +2239,10 @@ namespace BrightIdeasSoftware
             public virtual void CollapseAll()
             {
                 this.Collapse();
-                foreach (Branch br in this.ChildBranches) {
-                    if (br.IsExpanded)
+                foreach(Branch br in this.ChildBranches) {
+                    if(br.IsExpanded) {
                         br.CollapseAll();
+                    }
                 }
             }
 
@@ -2083,22 +2250,26 @@ namespace BrightIdeasSoftware
             /// Fetch the children of this branch.
             /// </summary>
             /// <remarks>This should only be called when CanExpand is true.</remarks>
-            public virtual void FetchChildren() {
-                if (this.alreadyHasChildren)
+            public virtual void FetchChildren()
+            {
+                if(this.alreadyHasChildren) {
                     return;
+                }
 
                 this.alreadyHasChildren = true;
 
-                if (this.Tree.ChildrenGetter == null)
+                if(this.Tree.ChildrenGetter == null) {
                     return;
+                }
 
                 Cursor previous = Cursor.Current;
                 try {
-                    if (this.Tree.TreeView.UseWaitCursorWhenExpanding)
+                    if(this.Tree.TreeView.UseWaitCursorWhenExpanding) {
                         Cursor.Current = Cursors.WaitCursor;
+                    }
+
                     this.Children = this.Tree.ChildrenGetter(this.Model);
-                }
-                finally {
+                } finally {
                     Cursor.Current = previous;
                 }
             }
@@ -2107,10 +2278,13 @@ namespace BrightIdeasSoftware
             /// Collapse the visible descendents of this branch into list of model objects
             /// </summary>
             /// <returns></returns>
-            public virtual IList Flatten() {
-                ArrayList flatList = new ArrayList();
-                if (this.IsExpanded)
+            public virtual IList Flatten()
+            {
+                var flatList = new ArrayList();
+                if(this.IsExpanded) {
                     this.FlattenOnto(flatList);
+                }
+
                 return flatList;
             }
 
@@ -2119,36 +2293,41 @@ namespace BrightIdeasSoftware
             /// </summary>
             /// <param name="flatList"></param>
             /// <remarks>The branch itself is <b>not</b> included in the list.</remarks>
-            public virtual void FlattenOnto(IList flatList) {
+            public virtual void FlattenOnto(IList flatList)
+            {
                 Branch lastBranch = null;
-                foreach (Branch br in this.FilteredChildBranches) {
+                foreach(Branch br in this.FilteredChildBranches) {
                     lastBranch = br;
                     br.IsLastChild = false;
                     flatList.Add(br.Model);
-                    if (br.IsExpanded) {
+                    if(br.IsExpanded) {
                         br.FetchChildren(); // make sure we have the branches children
                         br.FlattenOnto(flatList);
                     }
                 }
-                if (lastBranch != null)
+                if(lastBranch != null) {
                     lastBranch.IsLastChild = true;
+                }
             }
 
             /// <summary>
             /// Force a refresh of all children recursively
             /// </summary>
-            public virtual void RefreshChildren() {
-                
+            public virtual void RefreshChildren()
+            {
+
                 // Forget any previous children. We always do this so that if
                 // IsExpanded or CanExpand have changed, we aren't left with stale information.
                 this.ClearCachedInfo();
 
-                if (!this.IsExpanded || !this.CanExpand) 
+                if(!this.IsExpanded || !this.CanExpand) {
                     return;
+                }
 
                 this.FetchChildren();
-                foreach (Branch br in this.ChildBranches)
+                foreach(Branch br in this.ChildBranches) {
                     br.RefreshChildren();
+                }
             }
 
             /// <summary>
@@ -2156,15 +2335,19 @@ namespace BrightIdeasSoftware
             /// to the given comparer.
             /// </summary>
             /// <param name="comparer">The comparer that orders the branches</param>
-            public virtual void Sort(BranchComparer comparer) {
-                if (this.ChildBranches.Count == 0)
+            public virtual void Sort(BranchComparer comparer)
+            {
+                if(this.ChildBranches.Count == 0) {
                     return;
+                }
 
-                if (comparer != null)
+                if(comparer != null) {
                     this.ChildBranches.Sort(comparer);
+                }
 
-                foreach (Branch br in this.ChildBranches)
+                foreach(Branch br in this.ChildBranches) {
                     br.Sort(comparer);
+                }
             }
 
             #endregion
@@ -2193,7 +2376,8 @@ namespace BrightIdeasSoftware
             /// <param name="x"></param>
             /// <param name="y"></param>
             /// <returns></returns>
-            public int Compare(Branch x, Branch y) {
+            public int Compare(Branch x, Branch y)
+            {
                 return this.actualComparer.Compare(x.Model, y.Model);
             }
 

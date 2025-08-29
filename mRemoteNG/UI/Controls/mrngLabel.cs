@@ -24,7 +24,9 @@ namespace mRemoteNG.UI.Controls
         {
             base.OnCreateControl();
             _themeManager = ThemeManager.getInstance();
-            if (!_themeManager.ActiveAndExtended) return;
+            if(!_themeManager.ActiveAndExtended) {
+                return;
+            }
             // Use the Dialog_* colors since Labels generally have the same colors as panels/dialogs/windows/etc...
             BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("Dialog_Background");
             ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("Dialog_Foreground");
@@ -38,11 +40,11 @@ namespace mRemoteNG.UI.Controls
             _textFormatFlags = TextFormatFlags.TextBoxControl;
 
             // in default labels, wordwrap is enabled when autosize is false
-            if (AutoSize == false)
+            if(AutoSize == false) {
                 _textFormatFlags |= TextFormatFlags.WordBreak;
+            }
 
-            switch (TextAlign)
-            {
+            switch(TextAlign) {
                 case ContentAlignment.TopLeft:
                     _textFormatFlags |= TextFormatFlags.Top | TextFormatFlags.Left;
                     break;
@@ -77,8 +79,7 @@ namespace mRemoteNG.UI.Controls
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (!_themeManager.ActiveAndExtended)
-            {
+            if(!_themeManager.ActiveAndExtended) {
                 base.OnPaint(e);
                 return;
             }
@@ -86,12 +87,9 @@ namespace mRemoteNG.UI.Controls
             // let's use the defaults - this looks terrible in my testing....
             //e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             //e.Graphics.TextRenderingHint = TextRenderingHint.AntiAlias;
-            if (Enabled)
-            {
+            if(Enabled) {
                 TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, ForeColor, _textFormatFlags);
-            }
-            else
-            {
+            } else {
                 Color disabledtextLabel =
                     _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Disabled_Foreground");
                 TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, disabledtextLabel, _textFormatFlags);

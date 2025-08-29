@@ -16,22 +16,22 @@ namespace mRemoteNG.Config.Import
     {
         public void Import(string fileName, ContainerInfo destinationContainer)
         {
-            if (fileName == null)
-            {
+            if(fileName == null) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, "Unable to import file. File path is null.");
                 return;
             }
 
-            if (!File.Exists(fileName))
+            if(!File.Exists(fileName)) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     $"Unable to import file. File does not exist. Path: {fileName}");
+            }
 
             FileDataProvider dataProvider = new(fileName);
-            string xmlString = dataProvider.Load();
+            var xmlString = dataProvider.Load();
             XmlConnectionsDeserializer xmlConnectionsDeserializer = new();
             Tree.ConnectionTreeModel connectionTreeModel = xmlConnectionsDeserializer.Deserialize(xmlString, true);
 
-            ContainerInfo rootImportContainer = new() { Name = Path.GetFileNameWithoutExtension(fileName)};
+            ContainerInfo rootImportContainer = new() { Name = Path.GetFileNameWithoutExtension(fileName) };
             rootImportContainer.AddChildRange(connectionTreeModel.RootNodes.First().Children.ToArray());
             destinationContainer.AddChild(rootImportContainer);
         }

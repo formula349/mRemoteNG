@@ -44,22 +44,20 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv.RemoteDesktopMa
         /// <returns></returns>
         public ConnectionTreeModel Deserialize(string serializedData)
         {
-            string[] lines = serializedData.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+            var lines = serializedData.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
             List<string> csvHeaders = new();
 
             List<(ConnectionInfo, string)> connections = new(); // (ConnectionInfo, group)
 
-            for (int lineNumber = 0; lineNumber < lines.Length; lineNumber++)
-            {
-                string[] line = lines[lineNumber].Split(',');
-                if (lineNumber == 0)
-                {
+            for(var lineNumber = 0; lineNumber < lines.Length; lineNumber++) {
+                var line = lines[lineNumber].Split(',');
+                if(lineNumber == 0) {
                     csvHeaders = line.ToList();
-                }
-                else
-                {
-                    (ConnectionInfo connectionInfo, string group) = ParseConnectionInfo(csvHeaders, line);
-                    if (connectionInfo == default) continue;
+                } else {
+                    (ConnectionInfo connectionInfo, var group) = ParseConnectionInfo(csvHeaders, line);
+                    if(connectionInfo == default) {
+                        continue;
+                    }
 
                     connections.Add((connectionInfo, group));
                 }
@@ -68,25 +66,28 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv.RemoteDesktopMa
             ConnectionTreeModel connectionTreeModel = new();
             ContainerInfo unsortedConnections = new() { Name = "Unsorted" };
 
-            foreach (ContainerInfo containerInfo in Containers) connectionTreeModel.AddRootNode(containerInfo);
+            foreach(ContainerInfo containerInfo in Containers) {
+                connectionTreeModel.AddRootNode(containerInfo);
+            }
 
-            List<ContainerInfo> allChildren = Containers.SelectMany(x => x.GetRecursiveChildList().Select(y => (ContainerInfo)y)).ToList();
+            var allChildren = Containers.SelectMany(x => x.GetRecursiveChildList().Select(y => (ContainerInfo)y)).ToList();
 
-            foreach ((ConnectionInfo connection, string path) in connections)
-                if (string.IsNullOrEmpty(path))
-                {
+            foreach((ConnectionInfo connection, var path) in connections) {
+                if(string.IsNullOrEmpty(path)) {
                     unsortedConnections.AddChild(connection);
-                }
-                else
-                {
+                } else {
                     ContainerInfo container = allChildren.FirstOrDefault(x => x.ConstantID == path);
-                    if (container == default) continue;
+                    if(container == default) {
+                        continue;
+                    }
 
                     container.AddChild(connection);
                 }
+            }
 
-            if (unsortedConnections.HasChildren())
+            if(unsortedConnections.HasChildren()) {
                 connectionTreeModel.AddRootNode(unsortedConnections);
+            }
 
             return connectionTreeModel;
         }
@@ -99,33 +100,44 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv.RemoteDesktopMa
         /// <returns></returns>
         private (ConnectionInfo connectionInfo, string) ParseConnectionInfo(IList<string> headers, IReadOnlyList<string> connectionCsv)
         {
-            if (headers.Count != connectionCsv.Count) return default;
+            if(headers.Count != connectionCsv.Count) {
+                return default;
+            }
 
-            string hostString = connectionCsv[headers.IndexOf("Host")].Trim();
-            if (string.IsNullOrEmpty(hostString)) return default;
+            var hostString = connectionCsv[headers.IndexOf("Host")].Trim();
+            if(string.IsNullOrEmpty(hostString)) {
+                return default;
+            }
 
             UriHostNameType hostType = Uri.CheckHostName(hostString);
-            if (hostType == UriHostNameType.Unknown) return default;
+            if(hostType == UriHostNameType.Unknown) {
+                return default;
+            }
 
-            string connectionTypeString = connectionCsv[headers.IndexOf("ConnectionType")];
-            if (string.IsNullOrEmpty(connectionTypeString)) return default;
+            var connectionTypeString = connectionCsv[headers.IndexOf("ConnectionType")];
+            if(string.IsNullOrEmpty(connectionTypeString)) {
+                return default;
+            }
 
             RemoteDesktopManagerConnectionInfo connectionType = _connectionTypes.FirstOrDefault(x => x.Name == connectionTypeString);
-            if (connectionType == default) return default;
+            if(connectionType == default) {
+                return default;
+            }
 
-            string portString = connectionCsv[headers.IndexOf("Port")] ?? connectionType.Port.ToString();
-            if (!int.TryParse(portString, out int port)) port = connectionType.Port;
+            var portString = connectionCsv[headers.IndexOf("Port")] ?? connectionType.Port.ToString();
+            if(!int.TryParse(portString, out var port)) {
+                port = connectionType.Port;
+            }
 
-            string name = connectionCsv[headers.IndexOf("Name")];
-            string description = connectionCsv[headers.IndexOf("Description")];
-            string group = connectionCsv[headers.IndexOf("Group")];
+            var name = connectionCsv[headers.IndexOf("Name")];
+            var description = connectionCsv[headers.IndexOf("Description")];
+            var group = connectionCsv[headers.IndexOf("Group")];
 
-            string username = connectionCsv[headers.IndexOf("CredentialUserName")];
-            string domain = connectionCsv[headers.IndexOf("CredentialDomain")];
-            string password = connectionCsv[headers.IndexOf("CredentialPassword")];
+            var username = connectionCsv[headers.IndexOf("CredentialUserName")];
+            var domain = connectionCsv[headers.IndexOf("CredentialDomain")];
+            var password = connectionCsv[headers.IndexOf("CredentialPassword")];
 
-            ConnectionInfo connectionInfo = new(Guid.NewGuid().ToString())
-            {
+            ConnectionInfo connectionInfo = new(Guid.NewGuid().ToString()) {
                 Name = name,
                 Hostname = hostString,
                 Port = port,
@@ -138,15 +150,13 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv.RemoteDesktopMa
                 Protocol = connectionType.Protocol
             };
 
-            if (!string.IsNullOrEmpty(group))
-                if (group.Contains('\\'))
-                {
+            if(!string.IsNullOrEmpty(group)) {
+                if(group.Contains('\\')) {
                     List<string> groupParts = group.Split('\\').ToList();
-                    string parentContainerName = groupParts[0];
+                    var parentContainerName = groupParts[0];
 
                     ContainerInfo parentContainer = Containers.FirstOrDefault(x => x.Name == parentContainerName);
-                    if (parentContainer == default)
-                    {
+                    if(parentContainer == default) {
                         parentContainer = new ContainerInfo(group) { Name = parentContainerName };
                         Containers.Add(parentContainer);
                     }
@@ -155,6 +165,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv.RemoteDesktopMa
 
                     AddChildrenRecursive(group, groupParts, parentContainer);
                 }
+            }
 
             return string.IsNullOrEmpty(group) ? (connectionInfo, default) : (connectionInfo, group);
         }
@@ -167,35 +178,31 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv.RemoteDesktopMa
         /// <param name="parentContainer">Parent container to add children to</param>
         private void AddChildrenRecursive(string group, IList<string> groupParts, ContainerInfo parentContainer)
         {
-            if (_groups.Contains(group)) return;
+            if(_groups.Contains(group)) {
+                return;
+            }
 
-            int groupCount = groupParts.Count;
-            while (groupCount > 0)
-            {
-                string childName = groupParts[0];
+            var groupCount = groupParts.Count;
+            while(groupCount > 0) {
+                var childName = groupParts[0];
                 ContainerInfo newContainer = new(group) { Name = childName };
 
-                List<string> childrenNames = parentContainer.GetRecursiveChildList().Select(x => x.Name).ToList();
-                if (!childrenNames.Any())
-                {
+                var childrenNames = parentContainer.GetRecursiveChildList().Select(x => x.Name).ToList();
+                if(!childrenNames.Any()) {
                     groupCount = AddChild(parentContainer, newContainer, groupCount);
                     _groups.Add(group);
                     continue;
                 }
 
-                if (groupParts.Count > 1)
-                {
-                    ContainerInfo childContainer = (ContainerInfo)parentContainer.Children.FirstOrDefault(x => x.Name == childName);
-                    if (childContainer == default)
-                    {
+                if(groupParts.Count > 1) {
+                    var childContainer = (ContainerInfo)parentContainer.Children.FirstOrDefault(x => x.Name == childName);
+                    if(childContainer == default) {
                         groupCount = AddChild(parentContainer, newContainer, groupCount);
                         continue;
                     }
 
                     AddChildrenRecursive(group, groupParts.Skip(1).ToList(), childContainer);
-                }
-                else
-                {
+                } else {
                     parentContainer.AddChild(newContainer);
                     _groups.Add(group);
                 }

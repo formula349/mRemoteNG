@@ -14,28 +14,21 @@ namespace mRemoteNG.Tools
 
         #region Public Properties
 
-        public Form Form
-        {
+        public Form Form {
             get => _form;
             set => _form = value;
         }
 
-        public bool RestoreToMaximized
-        {
-            get
-            {
+        public bool RestoreToMaximized {
+            get {
                 NativeMethods.WINDOWPLACEMENT windowPlacement = GetWindowPlacement();
                 return Convert.ToBoolean(windowPlacement.flags & NativeMethods.WPF_RESTORETOMAXIMIZED);
             }
-            set
-            {
+            set {
                 NativeMethods.WINDOWPLACEMENT windowPlacement = GetWindowPlacement();
-                if (value)
-                {
+                if(value) {
                     windowPlacement.flags = windowPlacement.flags | NativeMethods.WPF_RESTORETOMAXIMIZED;
-                }
-                else
-                {
+                } else {
                     windowPlacement.flags = windowPlacement.flags & ~NativeMethods.WPF_RESTORETOMAXIMIZED;
                 }
 
@@ -49,38 +42,30 @@ namespace mRemoteNG.Tools
 
         private NativeMethods.WINDOWPLACEMENT GetWindowPlacement()
         {
-            if (_form == null)
-            {
+            if(_form == null) {
                 throw (new NullReferenceException("WindowPlacement.Form is not set."));
             }
 
             NativeMethods.WINDOWPLACEMENT windowPlacement = new();
             windowPlacement.length = (uint)Marshal.SizeOf(windowPlacement);
-            try
-            {
+            try {
                 NativeMethods.GetWindowPlacement(_form.Handle, ref windowPlacement);
                 return windowPlacement;
-            }
-            catch (Exception)
-            {
+            } catch(Exception) {
                 throw;
             }
         }
 
         private bool SetWindowPlacement(NativeMethods.WINDOWPLACEMENT windowPlacement)
         {
-            if (_form == null)
-            {
+            if(_form == null) {
                 throw (new NullReferenceException("WindowPlacement.Form is not set."));
             }
 
             windowPlacement.length = (uint)Marshal.SizeOf(windowPlacement);
-            try
-            {
+            try {
                 return NativeMethods.SetWindowPlacement(_form.Handle, ref windowPlacement);
-            }
-            catch (Exception)
-            {
+            } catch(Exception) {
                 throw;
             }
         }

@@ -22,8 +22,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             PageIcon = Resources.ImageConverter.GetImageAsIcon(Properties.Resources.StartupProject_16x);
         }
 
-        public override string PageName
-        {
+        public override string PageName {
             get => Language.StartupExit;
             set { }
         }
@@ -57,10 +56,8 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             RegistryLoader.Cleanup(settingsType);
 
             // Disable Controls depending on the value ("None", "Minimized", or "FullScreen")
-            if (pageRegSettingsInstance.StartupBehavior.IsSet)
-            {
-                switch (pageRegSettingsInstance.StartupBehavior.Value)
-                {
+            if(pageRegSettingsInstance.StartupBehavior.IsSet) {
+                switch(pageRegSettingsInstance.StartupBehavior.Value) {
                     case "None":
                         DisableControl(chkStartMinimized);
                         DisableControl(chkStartFullScreen);
@@ -79,11 +76,13 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             // ***
             // Disable controls based on the registry settings.
             //
-            if (pageRegSettingsInstance.OpenConnectionsFromLastSession.IsSet)
+            if(pageRegSettingsInstance.OpenConnectionsFromLastSession.IsSet) {
                 DisableControl(chkReconnectOnStart);
+            }
 
-            if (pageRegSettingsInstance.EnforceSingleApplicationInstance.IsSet)
+            if(pageRegSettingsInstance.EnforceSingleApplicationInstance.IsSet) {
                 DisableControl(chkSingleInstance);
+            }
 
             lblRegistrySettingsUsedInfo.Visible = ShowRegistrySettingsUsedInfo();
         }
@@ -108,16 +107,14 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private void chkStartFullScreen_CheckedChanged(object sender, EventArgs e)
         {
-            if (chkStartFullScreen.Checked && chkStartMinimized.Checked)
-            {
+            if(chkStartFullScreen.Checked && chkStartMinimized.Checked) {
                 chkStartMinimized.Checked = false;
             }
         }
 
         private void chkStartMinimized_CheckedChanged(object sender, EventArgs e)
         {
-            if (chkStartMinimized.Checked && chkStartFullScreen.Checked)
-            {
+            if(chkStartMinimized.Checked && chkStartFullScreen.Checked) {
                 chkStartFullScreen.Checked = false;
             }
         }

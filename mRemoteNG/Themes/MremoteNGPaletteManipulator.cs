@@ -30,15 +30,16 @@ namespace mRemoteNG.Themes
             newPalette.setDefault(_defaultPalette);
             System.Resources.ResourceSet resourceSet = ColorMapTheme.ResourceManager.GetResourceSet(CultureInfo.CurrentUICulture, true, true);
             //
-            foreach (DictionaryEntry entry in resourceSet)
-            {
-                string colorName = entry.Key.ToString();
-                string xmlQueryPath = entry.Value.ToString();
-                if (_xml.DocumentElement == null) continue;
+            foreach(DictionaryEntry entry in resourceSet) {
+                var colorName = entry.Key.ToString();
+                var xmlQueryPath = entry.Value.ToString();
+                if(_xml.DocumentElement == null) {
+                    continue;
+                }
+
                 XmlNodeList colorNodeList = _xml.DocumentElement.FirstChild.SelectNodes(xmlQueryPath);
-                string color = colorNodeList != null && colorNodeList.Count > 0 ? colorNodeList[0].Value : null;
-                if (color != null)
-                {
+                var color = colorNodeList != null && colorNodeList.Count > 0 ? colorNodeList[0].Value : null;
+                if(color != null) {
                     newPalette.addColor(colorName, ColorTranslator.FromHtml($"#{color}"));
                 }
             }
@@ -56,19 +57,21 @@ namespace mRemoteNG.Themes
         {
             System.Resources.ResourceSet resourceSet = ColorMapTheme.ResourceManager.GetResourceSet(CultureInfo.CurrentUICulture, true, true);
 
-            foreach (DictionaryEntry entry in resourceSet)
-            {
-                string colorName = entry.Key.ToString();
-                string xmlQueryPath = entry.Value.ToString();
+            foreach(DictionaryEntry entry in resourceSet) {
+                var colorName = entry.Key.ToString();
+                var xmlQueryPath = entry.Value.ToString();
                 XmlNodeList colorNodeList = _xml.DocumentElement?.FirstChild.SelectNodes(xmlQueryPath);
-                if (colorNodeList == null || colorNodeList.Count <= 0) continue;
+                if(colorNodeList == null || colorNodeList.Count <= 0) {
+                    continue;
+                }
+
                 Color paletteColor = colorPalette.getColor(colorName);
                 colorNodeList[0].Value = $"FF{paletteColor.R:X2}{paletteColor.G:X2}{paletteColor.B:X2}";
             }
 
             MemoryStream ms = new();
             _xml.Save(ms);
-            byte[] bytes = ms.ToArray();
+            var bytes = ms.ToArray();
 
             return bytes;
         }

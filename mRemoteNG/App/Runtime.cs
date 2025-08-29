@@ -22,10 +22,8 @@ namespace mRemoteNG.App
     [SupportedOSPlatform("windows")]
     public static class Runtime
     {
-        public static bool IsPortableEdition
-        {
-            get
-            {
+        public static bool IsPortableEdition {
+            get {
 #if PORTABLE
                 return true;
 #else
@@ -43,7 +41,7 @@ namespace mRemoteNG.App
         public static MessageCollector MessageCollector { get; } = new MessageCollector();
         public static NotificationAreaIcon NotificationAreaIcon { get; set; }
 
-        public static SecureString EncryptionKey { get; set; } = new RootNodeInfo(RootNodeType.Connection).PasswordString.ConvertToSecureString();
+        public static SecureString EncryptionKey { get; set; } = new RootNodeInfo().PasswordString.ConvertToSecureString();
 
         public static ICredentialRepositoryList CredentialProviderCatalog { get; } = new CredentialRepositoryList();
 
@@ -74,53 +72,43 @@ namespace mRemoteNG.App
         /// </param>
         public static void LoadConnections(bool withDialog = false)
         {
-            string connectionFileName = "";
+            var connectionFileName = "";
 
-            try
-            {
+            try {
                 // disable sql update checking while we are loading updates
                 ConnectionsService.RemoteConnectionsSyncronizer?.Disable();
 
-                if (withDialog)
-                {
+                if(withDialog) {
                     OpenFileDialog loadDialog = DialogFactory.BuildLoadConnectionsDialog();
-                    if (loadDialog.ShowDialog() != DialogResult.OK)
+                    if(loadDialog.ShowDialog() != DialogResult.OK) {
                         return;
+                    }
 
                     connectionFileName = loadDialog.FileName;
                     Properties.OptionsDBsPage.Default.UseSQLServer = false;
                     Properties.OptionsDBsPage.Default.Save();
-                }
-                else if (!Properties.OptionsDBsPage.Default.UseSQLServer)
-                {
+                } else if(!Properties.OptionsDBsPage.Default.UseSQLServer) {
                     connectionFileName = ConnectionsService.GetStartupConnectionFileName();
                 }
 
                 ConnectionsService.LoadConnections(Properties.OptionsDBsPage.Default.UseSQLServer, false, connectionFileName);
 
-                if (Properties.OptionsDBsPage.Default.UseSQLServer)
-                {
+                if(Properties.OptionsDBsPage.Default.UseSQLServer) {
                     ConnectionsService.LastSqlUpdate = DateTime.Now.ToUniversalTime();
-                } 
-				else
-                {
-                    ConnectionsService.LastFileUpdate =  System.IO.File.GetLastWriteTime(connectionFileName);
+                } else {
+                    ConnectionsService.LastFileUpdate = System.IO.File.GetLastWriteTime(connectionFileName);
                 }
 
                 // re-enable sql update checking after updates are loaded
                 ConnectionsService.RemoteConnectionsSyncronizer?.Enable();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 FrmSplashScreenNew.GetInstance().Close();
 
-                if (Properties.OptionsDBsPage.Default.UseSQLServer)
-                {
+                if(Properties.OptionsDBsPage.Default.UseSQLServer) {
                     MessageCollector.AddExceptionMessage(Language.LoadFromSqlFailed, ex);
-                    string commandButtons = string.Join("|", Language._TryAgain, Language.CommandOpenConnectionFile, string.Format(Language.CommandExitProgram, Application.ProductName));
+                    var commandButtons = string.Join("|", Language._TryAgain, Language.CommandOpenConnectionFile, string.Format(Language.CommandExitProgram, Application.ProductName));
                     CTaskDialog.ShowCommandBox(Application.ProductName, Language.LoadFromSqlFailed, Language.LoadFromSqlFailedContent, MiscTools.GetExceptionMessageRecursive(ex), "", "", commandButtons, false, ESysIcons.Error, ESysIcons.Error);
-                    switch (CTaskDialog.CommandButtonResult)
-                    {
+                    switch(CTaskDialog.CommandButtonResult) {
                         case 0:
                             LoadConnections(withDialog);
                             return;
@@ -134,8 +122,7 @@ namespace mRemoteNG.App
                     }
                 }
 
-                if (ex is FileNotFoundException && !withDialog)
-                {
+                if(ex is FileNotFoundException && !withDialog) {
                     MessageCollector.AddExceptionMessage(
                                                          string.Format(Language.ConnectionsFileCouldNotBeLoadedNew,
                                                                        connectionFileName), ex,
@@ -149,15 +136,12 @@ namespace mRemoteNG.App
                         Language.Exit
                     };
 
-                    bool answered = false;
-                    while (!answered)
-                    {
-                        try
-                        {
+                    var answered = false;
+                    while(!answered) {
+                        try {
                             CTaskDialog.ShowTaskDialogBox(GeneralAppInfo.ProductName, Language.ConnectionFileNotFound, "", "", "", "", "", string.Join(" | ", commandButtons), ETaskDialogButtons.None, ESysIcons.Question, ESysIcons.Question);
 
-                            switch (CTaskDialog.CommandButtonResult)
-                            {
+                            switch(CTaskDialog.CommandButtonResult) {
                                 case 0:
                                     ConnectionsService.NewConnectionsFile(connectionFileName);
                                     answered = true;
@@ -176,9 +160,7 @@ namespace mRemoteNG.App
                                     answered = true;
                                     break;
                             }
-                        }
-                        catch (Exception exc)
-                        {
+                        } catch(Exception exc) {
                             MessageCollector.AddExceptionMessage(string.Format(Language.ConnectionsFileCouldNotBeLoadedNew, connectionFileName), exc, MessageClass.InformationMsg);
                         }
                     }
@@ -189,12 +171,9 @@ namespace mRemoteNG.App
                 MessageCollector.AddExceptionStackTrace(
                                                         string.Format(Language.ConnectionsFileCouldNotBeLoaded,
                                                                       connectionFileName), ex);
-                if (connectionFileName != ConnectionsService.GetStartupConnectionFileName())
-                {
+                if(connectionFileName != ConnectionsService.GetStartupConnectionFileName()) {
                     LoadConnections(withDialog);
-                }
-                else
-                {
+                } else {
                     MessageBox.Show(FrmMain.Default, string.Format(Language.ErrorStartupConnectionFileLoad, Environment.NewLine, Application.ProductName, ConnectionsService.GetStartupConnectionFileName(), MiscTools.GetExceptionMessageRecursive(ex)), @"Could not load startup file.", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     Application.Exit();
                 }

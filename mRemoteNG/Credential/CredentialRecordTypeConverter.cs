@@ -18,16 +18,23 @@ namespace mRemoteNG.Credential
 
         public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
         {
-            if (value is ICredentialRecord && destinationType == typeof(Guid))
+            if(value is ICredentialRecord && destinationType == typeof(Guid)) {
                 return ((ICredentialRecord)value).Id;
-            if (value is ICredentialRecord && destinationType == typeof(ICredentialRecord))
+            }
+
+            if(value is ICredentialRecord && destinationType == typeof(ICredentialRecord)) {
                 return value;
+            }
+
             return base.ConvertTo(context, culture, value, destinationType);
         }
 
         public override object ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value)
         {
-            if (!(value is Guid)) return base.ConvertFrom(context, culture, value);
+            if(!(value is Guid)) {
+                return base.ConvertFrom(context, culture, value);
+            }
+
             ICredentialRecord[] matchedCredentials = Runtime.CredentialProviderCatalog.GetCredentialRecords()
                                             .Where(record => record.Id.Equals(value)).ToArray();
             return matchedCredentials.Any() ? matchedCredentials.First() : null;

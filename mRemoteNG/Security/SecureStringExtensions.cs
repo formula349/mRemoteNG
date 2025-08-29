@@ -16,29 +16,29 @@ namespace mRemoteNG.Security
         /// <returns></returns>
         public static string ConvertToUnsecureString(this SecureString securePassword)
         {
-            if (securePassword == null)
+            if(securePassword == null) {
                 throw new ArgumentNullException(nameof(securePassword));
+            }
 
-            IntPtr unmanagedString = IntPtr.Zero;
-            try
-            {
+            var unmanagedString = IntPtr.Zero;
+            try {
                 unmanagedString = Marshal.SecureStringToGlobalAllocUnicode(securePassword);
                 return Marshal.PtrToStringUni(unmanagedString);
-            }
-            finally
-            {
+            } finally {
                 Marshal.ZeroFreeGlobalAllocUnicode(unmanagedString);
             }
         }
 
         public static SecureString ConvertToSecureString(this string unsecuredPassword)
         {
-            if (unsecuredPassword == null)
+            if(unsecuredPassword == null) {
                 throw new ArgumentNullException(nameof(unsecuredPassword));
+            }
 
             SecureString secureString = new();
-            foreach (char character in unsecuredPassword.ToCharArray())
+            foreach(var character in unsecuredPassword.ToCharArray()) {
                 secureString.AppendChar(character);
+            }
             // ReSharper disable once RedundantAssignment
             unsecuredPassword = null;
             return secureString;

@@ -21,12 +21,17 @@ namespace mRemoteNG.Credential.Repositories
                                        CredentialRecordSaver credentialRecordSaver,
                                        CredentialRecordLoader credentialRecordLoader)
         {
-            if (config == null)
+            if(config == null) {
                 throw new ArgumentNullException(nameof(config));
-            if (credentialRecordSaver == null)
+            }
+
+            if(credentialRecordSaver == null) {
                 throw new ArgumentNullException(nameof(credentialRecordSaver));
-            if (credentialRecordLoader == null)
+            }
+
+            if(credentialRecordLoader == null) {
                 throw new ArgumentNullException(nameof(credentialRecordLoader));
+            }
 
             Config = config;
             CredentialRecords = new FullyObservableCollection<ICredentialRecord>();
@@ -40,9 +45,11 @@ namespace mRemoteNG.Credential.Repositories
         public void LoadCredentials(SecureString key)
         {
             IEnumerable<ICredentialRecord> credentials = _credentialRecordLoader.Load(key);
-            foreach (ICredentialRecord newCredential in credentials)
-            {
-                if (ThisIsADuplicateCredentialRecord(newCredential)) continue;
+            foreach(ICredentialRecord newCredential in credentials) {
+                if(ThisIsADuplicateCredentialRecord(newCredential)) {
+                    continue;
+                }
+
                 CredentialRecords.Add(newCredential);
             }
 
@@ -63,7 +70,10 @@ namespace mRemoteNG.Credential.Repositories
 
         public void SaveCredentials(SecureString key)
         {
-            if (!IsLoaded) return;
+            if(!IsLoaded) {
+                return;
+            }
+
             _credentialRecordSaver.Save(CredentialRecords, key);
         }
 

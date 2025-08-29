@@ -22,8 +22,7 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.All)),
          LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionAll)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool EverythingInherited
-        {
+        public bool EverythingInherited {
             get => EverythingIsInherited();
             set => SetAllValues(value);
         }
@@ -76,13 +75,6 @@ namespace mRemoteNG.Connection
         public bool Username { get; set; }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 3),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.VmId)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionVmId)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        [Browsable(true)]
-        public bool VmId { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 3),
          LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.Password)),
          LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionPassword)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
@@ -101,13 +93,6 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionPort)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
         public bool Port { get; set; }
-        
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 3),
-         LocalizedAttributes.LocalizedDisplayNameInheritAttribute(nameof(Language.SshTunnel)),
-         LocalizedAttributes.LocalizedDescriptionInheritAttribute(nameof(Language.PropertyDescriptionSshTunnel)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        [Browsable(true)]
-        public bool SSHTunnelConnectionName { get; set; }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 3),
          LocalizedAttributes.LocalizedDisplayNameInheritAttribute(nameof(Language.OpeningCommand)),
@@ -116,7 +101,7 @@ namespace mRemoteNG.Connection
         [Browsable(true)]
         public bool OpeningCommand { get; set; }
 
-        
+
 
         #endregion
 
@@ -133,24 +118,6 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionRdpVersion)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
         public bool RdpVersion { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 4),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.ExternalTool)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionExternalTool)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool ExtApp { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 4),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.PuttySession)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionPuttySession)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool PuttySession { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 4),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.SshOptions)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionSshOptions)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool SSHOptions { get; set; }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 4),
          LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.AuthenticationLevel)),
@@ -177,12 +144,6 @@ namespace mRemoteNG.Connection
         public bool LoadBalanceInfo { get; set; }
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 4),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.RenderingEngine)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionRenderingEngine)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool RenderingEngine { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 4),
          LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.UseConsoleSession)),
          LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionUseConsoleSession)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
@@ -205,18 +166,6 @@ namespace mRemoteNG.Connection
          LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionUseRCG)),
          TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
         public bool UseRCG { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 4),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.UseVmId)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionUseVmId)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool UseVmId { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Protocol), 4),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.UseEnhancedMode)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionUseEnhancedMode)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool UseEnhancedMode { get; set; }
 
         #endregion
 
@@ -349,70 +298,6 @@ namespace mRemoteNG.Connection
 
         #endregion
 
-        #region Redirect
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 7),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.RedirectKeys)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionRedirectKeys)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool RedirectKeys { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 7),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.DiskDrives)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionRedirectDrives)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool RedirectDiskDrives { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 7),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.RedirectDiskDrivesCustom)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionRedirectDiskDrivesCustom)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool RedirectDiskDrivesCustom { get; set; }
-        
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 7),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.Printers)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionRedirectPrinters)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool RedirectPrinters { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 7),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.Clipboard)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionRedirectClipboard)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool RedirectClipboard { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 7),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.Redirect)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionRedirectPorts)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool RedirectPorts { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 7),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.Redirect)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionRedirectSmartCards)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool RedirectSmartCards { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 7),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.Sounds)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionRedirectSounds)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool RedirectSound { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 7),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.SoundQuality)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionSoundQuality)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool SoundQuality { get; set; }
-
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Redirect), 7),
-         LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.AudioCapture)),
-         LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionRedirectAudioCapture)),
-         TypeConverter(typeof(MiscTools.YesNoTypeConverter))]
-        public bool RedirectAudioCapture { get; set; }
-
-        #endregion
-
         #region Misc
 
         [LocalizedAttributes.LocalizedCategory(nameof(Language.Miscellaneous), 8),
@@ -446,63 +331,6 @@ namespace mRemoteNG.Connection
         public bool Favorite { get; set; }
         #endregion
 
-        #region VNC
-        [LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 9), 
-		LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.Compression)), 
-		LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionCompression)), 
-		TypeConverter(typeof(MiscTools.YesNoTypeConverter))]public bool VNCCompression {get; set;}
-				
-		[LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 9), 
-		LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.Encoding)), 
-		LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionEncoding)), 
-		TypeConverter(typeof(MiscTools.YesNoTypeConverter))]public bool VNCEncoding {get; set;}
-				
-		[LocalizedAttributes.LocalizedCategory(nameof(Language.Connection), 9), 
-		LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.AuthenticationMode)), 
-		LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionAuthenticationMode)), 
-		TypeConverter(typeof(MiscTools.YesNoTypeConverter))]public bool VNCAuthMode {get; set;}
-				
-		[LocalizedAttributes.LocalizedCategory(nameof(Language.Proxy), 9), 
-		LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.ProxyType)), 
-		LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionVNCProxyType)), 
-		TypeConverter(typeof(MiscTools.YesNoTypeConverter))]public bool VNCProxyType {get; set;}
-				
-		[LocalizedAttributes.LocalizedCategory(nameof(Language.Proxy), 9), 
-		LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.ProxyAddress)), 
-		LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionVNCProxyAddress)), 
-		TypeConverter(typeof(MiscTools.YesNoTypeConverter))]public bool VNCProxyIP {get; set;}
-				
-		[LocalizedAttributes.LocalizedCategory(nameof(Language.Proxy), 9), 
-		LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.ProxyPort)), 
-		LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionVNCProxyPort)), 
-		TypeConverter(typeof(MiscTools.YesNoTypeConverter))]public bool VNCProxyPort {get; set;}
-				
-		[LocalizedAttributes.LocalizedCategory(nameof(Language.Proxy), 9), 
-		LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.ProxyUsername)), 
-		LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionVNCProxyUsername)), 
-		TypeConverter(typeof(MiscTools.YesNoTypeConverter))]public bool VNCProxyUsername {get; set;}
-				
-		[LocalizedAttributes.LocalizedCategory(nameof(Language.Proxy), 9), 
-		LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.ProxyPassword)), 
-		LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionVNCProxyPassword)), 
-		TypeConverter(typeof(MiscTools.YesNoTypeConverter))]public bool VNCProxyPassword {get; set;}
-				
-		[LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 9), 
-		LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.Colors)), 
-		LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionColors)), 
-		TypeConverter(typeof(MiscTools.YesNoTypeConverter))]public bool VNCColors {get; set;}
-				
-		[LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 9), 
-		LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.SmartSizeMode)), 
-		LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionSmartSizeMode)), 
-		TypeConverter(typeof(MiscTools.YesNoTypeConverter))]public bool VNCSmartSizeMode {get; set;}
-				
-		[LocalizedAttributes.LocalizedCategory(nameof(Language.Appearance), 9), 
-		LocalizedAttributes.LocalizedDisplayNameInherit(nameof(Language.ViewOnly)), 
-		LocalizedAttributes.LocalizedDescriptionInherit(nameof(Language.PropertyDescriptionViewOnly)), 
-		TypeConverter(typeof(MiscTools.YesNoTypeConverter))]public bool VNCViewOnly {get; set;}
-        #endregion
-
         [Browsable(false)]
         public ConnectionInfo Parent { get; private set; }
 
@@ -520,22 +348,24 @@ namespace mRemoteNG.Connection
         public ConnectionInfoInheritance(ConnectionInfo parent, bool ignoreDefaultInheritance = false)
         {
             Parent = parent;
-            if (!ignoreDefaultInheritance)
+            if(!ignoreDefaultInheritance) {
                 SetAllValues(DefaultConnectionInheritance.Instance);
+            }
         }
 
 
         public ConnectionInfoInheritance Clone(ConnectionInfo parent)
         {
-            ConnectionInfoInheritance newInheritance = (ConnectionInfoInheritance)MemberwiseClone();
+            var newInheritance = (ConnectionInfoInheritance)MemberwiseClone();
             newInheritance.Parent = parent;
             return newInheritance;
         }
 
         public void EnableInheritance()
         {
-            if (_tempInheritanceStorage != null)
+            if(_tempInheritanceStorage != null) {
                 UnstashInheritanceData();
+            }
         }
 
         private void UnstashInheritanceData()
@@ -568,7 +398,7 @@ namespace mRemoteNG.Connection
         private bool EverythingIsInherited()
         {
             IEnumerable<PropertyInfo> inheritanceProperties = GetProperties();
-            bool everythingInherited = inheritanceProperties.All((p) => (bool)p.GetValue(this, null));
+            var everythingInherited = inheritanceProperties.All((p) => (bool)p.GetValue(this, null));
             return everythingInherited;
         }
 
@@ -596,32 +426,31 @@ namespace mRemoteNG.Connection
 
         private bool FilterProperty(PropertyInfo propertyInfo)
         {
-            string[] exclusions = new[]
+            var exclusions = new[]
             {
                 nameof(EverythingInherited),
                 nameof(Parent),
                 nameof(InheritanceActive)
             };
-            bool valueShouldNotBeFiltered = !exclusions.Contains(propertyInfo.Name);
+            var valueShouldNotBeFiltered = !exclusions.Contains(propertyInfo.Name);
             return valueShouldNotBeFiltered;
         }
 
         private void SetAllValues(bool value)
         {
             IEnumerable<PropertyInfo> properties = GetProperties();
-            foreach (PropertyInfo property in properties)
-            {
-                if (property.PropertyType.Name == typeof(bool).Name)
+            foreach(PropertyInfo property in properties) {
+                if(property.PropertyType.Name == typeof(bool).Name) {
                     property.SetValue(this, value, null);
+                }
             }
         }
 
         private void SetAllValues(ConnectionInfoInheritance otherInheritanceObject)
         {
             IEnumerable<PropertyInfo> properties = GetProperties();
-            foreach (PropertyInfo property in properties)
-            {
-                object newPropertyValue = property.GetValue(otherInheritanceObject, null);
+            foreach(PropertyInfo property in properties) {
+                var newPropertyValue = property.GetValue(otherInheritanceObject, null);
                 property.SetValue(this, newPropertyValue, null);
             }
         }

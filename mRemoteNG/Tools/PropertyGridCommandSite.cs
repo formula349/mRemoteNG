@@ -11,35 +11,28 @@ namespace mRemoteNG.Tools
     {
         private readonly object TheObject = @object;
 
-        public DesignerVerbCollection Verbs
-        {
-            get
-            {
+        public DesignerVerbCollection Verbs {
+            get {
                 DesignerVerbCollection objectVerbs = new();
                 // ReSharper disable VBPossibleMistakenCallToGetType.2
                 MethodInfo[] methods = TheObject.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance);
                 // ReSharper restore VBPossibleMistakenCallToGetType.2
-                foreach (MethodInfo method in methods)
-                {
-                    object[] commandAttributes = method.GetCustomAttributes(typeof(CommandAttribute), true);
-                    if (commandAttributes.Length == 0)
-                    {
+                foreach(MethodInfo method in methods) {
+                    var commandAttributes = method.GetCustomAttributes(typeof(CommandAttribute), true);
+                    if(commandAttributes.Length == 0) {
                         continue;
                     }
 
-                    CommandAttribute commandAttribute = (CommandAttribute)commandAttributes[0];
-                    if (!commandAttribute.Command)
-                    {
+                    var commandAttribute = (CommandAttribute)commandAttributes[0];
+                    if(!commandAttribute.Command) {
                         continue;
                     }
 
-                    string displayName = method.Name;
-                    object[] displayNameAttributes = method.GetCustomAttributes(typeof(DisplayNameAttribute), true);
-                    if (displayNameAttributes.Length != 0)
-                    {
-                        DisplayNameAttribute displayNameAttribute = (DisplayNameAttribute)displayNameAttributes[0];
-                        if (!string.IsNullOrEmpty(displayNameAttribute.DisplayName))
-                        {
+                    var displayName = method.Name;
+                    var displayNameAttributes = method.GetCustomAttributes(typeof(DisplayNameAttribute), true);
+                    if(displayNameAttributes.Length != 0) {
+                        var displayNameAttribute = (DisplayNameAttribute)displayNameAttributes[0];
+                        if(!string.IsNullOrEmpty(displayNameAttribute.DisplayName)) {
                             displayName = displayNameAttribute.DisplayName;
                         }
                     }
@@ -53,40 +46,37 @@ namespace mRemoteNG.Tools
 
         private void VerbEventHandler(object? sender, EventArgs e)
         {
-            if (sender is not DesignerVerb verb)
-            {
+            if(sender is not DesignerVerb verb) {
                 return;
             }
 
             // ReSharper disable VBPossibleMistakenCallToGetType.2
             MethodInfo[] methods = TheObject.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance);
             // ReSharper restore VBPossibleMistakenCallToGetType.2
-            foreach (MethodInfo method in methods)
-            {
-                object[] commandAttributes = method.GetCustomAttributes(typeof(CommandAttribute), true);
-                if (commandAttributes.Length == 0)
-                {
+            foreach(MethodInfo method in methods) {
+                var commandAttributes = method.GetCustomAttributes(typeof(CommandAttribute), true);
+                if(commandAttributes.Length == 0) {
                     continue;
                 }
 
-                CommandAttribute commandAttribute = (CommandAttribute)commandAttributes[0];
-                if (!commandAttribute.Command)
-                {
+                var commandAttribute = (CommandAttribute)commandAttributes[0];
+                if(!commandAttribute.Command) {
                     continue;
                 }
 
-                string displayName = method.Name;
-                object[] displayNameAttributes = method.GetCustomAttributes(typeof(DisplayNameAttribute), true);
-                if (displayNameAttributes.Length != 0)
-                {
-                    DisplayNameAttribute displayNameAttribute = (DisplayNameAttribute)displayNameAttributes[0];
-                    if (!string.IsNullOrEmpty(displayNameAttribute.DisplayName))
-                    {
+                var displayName = method.Name;
+                var displayNameAttributes = method.GetCustomAttributes(typeof(DisplayNameAttribute), true);
+                if(displayNameAttributes.Length != 0) {
+                    var displayNameAttribute = (DisplayNameAttribute)displayNameAttributes[0];
+                    if(!string.IsNullOrEmpty(displayNameAttribute.DisplayName)) {
                         displayName = displayNameAttribute.DisplayName;
                     }
                 }
 
-                if (verb.Text != displayName) continue;
+                if(verb.Text != displayName) {
+                    continue;
+                }
+
                 method.Invoke(TheObject, null);
                 return;
             }
@@ -103,8 +93,7 @@ namespace mRemoteNG.Tools
 
         public bool DesignMode => true;
 
-        public string? Name
-        {
+        public string? Name {
             get => throw new NotSupportedException();
             set => throw new NotSupportedException();
         }

@@ -15,12 +15,17 @@ namespace mRemoteNG.Credential
 
         public CredentialServiceFacade(ICredentialRepositoryList repositoryList, ILoader<IEnumerable<ICredentialRepository>> loader, ISaver<IEnumerable<ICredentialRepository>> saver)
         {
-            if (repositoryList == null)
+            if(repositoryList == null) {
                 throw new ArgumentNullException(nameof(repositoryList));
-            if (loader == null)
+            }
+
+            if(loader == null) {
                 throw new ArgumentNullException(nameof(loader));
-            if (saver == null)
+            }
+
+            if(saver == null) {
                 throw new ArgumentNullException(nameof(saver));
+            }
 
             _repositoryList = repositoryList;
             _loader = loader;
@@ -35,8 +40,7 @@ namespace mRemoteNG.Credential
 
         public void LoadRepositoryList()
         {
-            foreach (ICredentialRepository repository in _loader.Load())
-            {
+            foreach(ICredentialRepository repository in _loader.Load()) {
                 _repositoryList.AddProvider(repository);
             }
         }
@@ -80,7 +84,7 @@ namespace mRemoteNG.Credential
                                                    CollectionUpdatedEventArgs<ICredentialRecord>
                                                        collectionUpdatedEventArgs)
         {
-            ICredentialRepository repo = sender as ICredentialRepository;
+            var repo = sender as ICredentialRepository;
             repo?.SaveCredentials(repo.Config.Key);
         }
 

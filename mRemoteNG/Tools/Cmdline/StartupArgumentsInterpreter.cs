@@ -19,8 +19,9 @@ namespace mRemoteNG.Tools.Cmdline
 
         public StartupArgumentsInterpreter(MessageCollector messageCollector)
         {
-            if (messageCollector == null)
+            if(messageCollector == null) {
                 throw new ArgumentNullException(nameof(messageCollector));
+            }
 
             _messageCollector = messageCollector;
         }
@@ -30,8 +31,7 @@ namespace mRemoteNG.Tools.Cmdline
             //if (!cmdlineArgs.Any()) return;
             _messageCollector.AddMessage(MessageClass.DebugMsg, "Parsing cmdline arguments");
 
-            try
-            {
+            try {
                 CmdArgumentsInterpreter args = new(cmdlineArgs);
 
                 ParseResetPositionArg(args);
@@ -39,22 +39,23 @@ namespace mRemoteNG.Tools.Cmdline
                 ParseResetToolbarArg(args);
                 ParseNoReconnectArg(args);
                 ParseCustomConnectionPathArg(args);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 _messageCollector.AddExceptionMessage(Language.CommandLineArgsCouldNotBeParsed, ex, logOnly: false);
             }
         }
 
         private void ParseResetPositionArg(CmdArgumentsInterpreter args)
         {
-            if (args["resetpos"] == null && args["rp"] == null && args["reset"] == null) return;
+            if(args["resetpos"] == null && args["rp"] == null && args["reset"] == null) {
+                return;
+            }
+
             _messageCollector.AddMessage(MessageClass.DebugMsg, "Cmdline arg: Resetting window positions.");
             Properties.App.Default.MainFormKiosk = false;
-            int newWidth = 900;
-            int newHeight = 600;
-            int newX = Screen.PrimaryScreen.WorkingArea.Width / 2 - newWidth / 2;
-            int newY = Screen.PrimaryScreen.WorkingArea.Height / 2 - newHeight / 2;
+            var newWidth = 900;
+            var newHeight = 600;
+            var newX = Screen.PrimaryScreen.WorkingArea.Width / 2 - newWidth / 2;
+            var newY = Screen.PrimaryScreen.WorkingArea.Height / 2 - newHeight / 2;
             Properties.App.Default.MainFormLocation = new Point(newX, newY);
             Properties.App.Default.MainFormSize = new Size(newWidth, newHeight);
             Properties.App.Default.MainFormState = FormWindowState.Normal;
@@ -62,21 +63,30 @@ namespace mRemoteNG.Tools.Cmdline
 
         private void ParseResetPanelsArg(CmdArgumentsInterpreter args)
         {
-            if (args["resetpanels"] == null && args["rpnl"] == null && args["reset"] == null) return;
+            if(args["resetpanels"] == null && args["rpnl"] == null && args["reset"] == null) {
+                return;
+            }
+
             _messageCollector.AddMessage(MessageClass.DebugMsg, "Cmdline arg: Resetting panels");
             Properties.App.Default.ResetPanels = true;
         }
 
         private void ParseResetToolbarArg(CmdArgumentsInterpreter args)
         {
-            if (args["resettoolbar"] == null && args["rtbr"] == null && args["reset"] == null) return;
+            if(args["resettoolbar"] == null && args["rtbr"] == null && args["reset"] == null) {
+                return;
+            }
+
             _messageCollector.AddMessage(MessageClass.DebugMsg, "Cmdline arg: Resetting toolbar position");
             Properties.App.Default.ResetToolbars = true;
         }
 
         private void ParseNoReconnectArg(CmdArgumentsInterpreter args)
         {
-            if (args["noreconnect"] == null && args["norc"] == null) return;
+            if(args["noreconnect"] == null && args["norc"] == null) {
+                return;
+            }
+
             _messageCollector.AddMessage(MessageClass.DebugMsg,
                                          "Cmdline arg: Disabling reconnection to previously connected hosts");
             Properties.OptionsAdvancedPage.Default.NoReconnect = true;
@@ -84,29 +94,34 @@ namespace mRemoteNG.Tools.Cmdline
 
         private void ParseCustomConnectionPathArg(CmdArgumentsInterpreter args)
         {
-            string consParam = "";
-            if (args["cons"] != null)
+            var consParam = "";
+            if(args["cons"] != null) {
                 consParam = "cons";
-            if (args["c"] != null)
-                consParam = "c";
+            }
 
-            if (string.IsNullOrEmpty(consParam)) return;
+            if(args["c"] != null) {
+                consParam = "c";
+            }
+
+            if(string.IsNullOrEmpty(consParam)) {
+                return;
+            }
+
             _messageCollector.AddMessage(MessageClass.DebugMsg, "Cmdline arg: loading connections from a custom path");
-            if (File.Exists(args[consParam]) == false)
-            {
-                if (File.Exists(Path.Combine(GeneralAppInfo.HomePath, args[consParam])))
-                {
+            if(File.Exists(args[consParam]) == false) {
+                if(File.Exists(Path.Combine(GeneralAppInfo.HomePath, args[consParam]))) {
                     Properties.OptionsBackupPage.Default.LoadConsFromCustomLocation = true;
                     Properties.OptionsBackupPage.Default.BackupLocation = Path.Combine(GeneralAppInfo.HomePath, args[consParam]);
                     return;
                 }
 
-                if (!File.Exists(Path.Combine(ConnectionsFileInfo.DefaultConnectionsPath, args[consParam]))) return;
+                if(!File.Exists(Path.Combine(ConnectionsFileInfo.DefaultConnectionsPath, args[consParam]))) {
+                    return;
+                }
+
                 Properties.OptionsBackupPage.Default.LoadConsFromCustomLocation = true;
                 Properties.OptionsBackupPage.Default.BackupLocation = Path.Combine(ConnectionsFileInfo.DefaultConnectionsPath, args[consParam]);
-            }
-            else
-            {
+            } else {
                 Properties.OptionsBackupPage.Default.LoadConsFromCustomLocation = true;
                 Properties.OptionsBackupPage.Default.BackupLocation = args[consParam];
             }

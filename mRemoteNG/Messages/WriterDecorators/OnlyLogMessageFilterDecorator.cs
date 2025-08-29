@@ -9,15 +9,19 @@ namespace mRemoteNG.Messages.WriterDecorators
 
         public OnlyLogMessageFilter(IMessageWriter decoratedWriter)
         {
-            if (decoratedWriter == null)
+            if(decoratedWriter == null) {
                 throw new ArgumentNullException(nameof(decoratedWriter));
+            }
 
             _decoratedWriter = decoratedWriter;
         }
 
         public void Write(IMessage message)
         {
-            if (message.OnlyLog) return;
+            if(message.OnlyLog) {
+                return;
+            }
+
             _decoratedWriter.Write(message);
         }
     }

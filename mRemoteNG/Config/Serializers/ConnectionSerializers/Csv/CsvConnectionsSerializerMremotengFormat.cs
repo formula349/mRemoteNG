@@ -51,12 +51,17 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
         private void WriteCsvHeader(StringBuilder sb)
         {
             sb.Append("Name;Id;Parent;NodeType;Description;Icon;Panel;");
-            if (_saveFilter.SaveUsername)
+            if(_saveFilter.SaveUsername) {
                 sb.Append("Username;");
-            if (_saveFilter.SavePassword)
+            }
+
+            if(_saveFilter.SavePassword) {
                 sb.Append("Password;");
-            if (_saveFilter.SaveDomain)
+            }
+
+            if(_saveFilter.SaveDomain) {
                 sb.Append("Domain;");
+            }
 
             sb.Append("Hostname;Port;VmId;Protocol;SSHTunnelConnectionName;OpeningCommand;SSHOptions;PuttySession;ConnectToConsole;UseCredSsp;UseRestrictedAdmin;UseRCG;UseVmId;UseEnhancedMode;RenderingEngine;RDPAuthenticationLevel;" +
                       "LoadBalanceInfo;Colors;Resolution;AutomaticResize;DisplayWallpaper;DisplayThemes;EnableFontSmoothing;EnableDesktopComposition;DisableFullWindowDrag;DisableMenuAnimations;DisableCursorShadow;DisableCursorBlinking;" +
@@ -65,7 +70,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
                       "VNCProxyPort;VNCProxyUsername;VNCProxyPassword;VNCColors;VNCSmartSizeMode;VNCViewOnly;RDGatewayUsageMethod;RDGatewayHostname;" +
                       "RDGatewayUseConnectionCredentials;RDGatewayUsername;RDGatewayPassword;RDGatewayDomain;RDGatewayExternalCredentialProvider;RDGatewayUserViaAPI;RedirectAudioCapture;RdpVersion;RDPStartProgram;RDPStartProgramWorkDir;UserViaAPI;EC2InstanceId;EC2Region;ExternalCredentialProvider;ExternalAddressProvider;");
 
-            if (_saveFilter.SaveInheritance)
+            if(_saveFilter.SaveInheritance) {
                 sb.Append("InheritCacheBitmaps;InheritColors;InheritDescription;InheritDisplayThemes;InheritDisplayWallpaper;" +
                           "InheritEnableFontSmoothing;InheritEnableDesktopComposition;InheritDisableFullWindowDrag;InheritDisableMenuAnimations;InheritDisableCursorShadow;InheritDisableCursorBlinking;InheritDomain;InheritIcon;InheritPanel;InheritPassword;InheritPort;" +
                           "InheritProtocol;InheritSSHTunnelConnectionName;InheritOpeningCommand;InheritSSHOptions;InheritPuttySession;InheritRedirectDiskDrives;InheritRedirectDiskDrivesCustom;InheritRedirectKeys;InheritRedirectPorts;InheritRedirectPrinters;" +
@@ -77,22 +82,22 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
                           "InheritRDGatewayUsageMethod;InheritRDGatewayHostname;InheritRDGatewayUseConnectionCredentials;InheritRDGatewayUsername;" +
                           "InheritRDGatewayPassword;InheritRDGatewayDomain;InheritRDGatewayExternalCredentialProvider;InheritRDGatewayUserViaAPI;InheritRDPAlertIdleTimeout;InheritRDPMinutesToIdleTimeout;InheritSoundQuality;InheritUserViaAPI;" +
                           "InheritRedirectAudioCapture;InheritRdpVersion;InheritExternalCredentialProvider");
+            }
         }
 
         private void SerializeNodesRecursive(ConnectionInfo node, StringBuilder sb)
         {
-            ContainerInfo nodeAsContainer = node as ContainerInfo;
-            if (nodeAsContainer != null)
-            {
-                foreach (ConnectionInfo child in nodeAsContainer.Children)
-                {
+            var nodeAsContainer = node as ContainerInfo;
+            if(nodeAsContainer != null) {
+                foreach(ConnectionInfo child in nodeAsContainer.Children) {
                     SerializeNodesRecursive(child, sb);
                 }
             }
 
             // dont serialize the root node
-            if (node is RootNodeInfo)
+            if(node is RootNodeInfo) {
                 return;
+            }
 
             SerializeConnectionInfo(node, sb);
         }
@@ -108,15 +113,18 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
               .Append(FormatForCsv(con.Icon))
               .Append(FormatForCsv(con.Panel));
 
-            if (_saveFilter.SaveUsername)
+            if(_saveFilter.SaveUsername) {
                 sb.Append(FormatForCsv(con.Username));
+            }
 
-            if (_saveFilter.SavePassword)
+            if(_saveFilter.SavePassword) {
                 //sb.Append(con.Password?.ConvertToUnsecureString() + ";");
                 sb.Append(con.Password + ";");
+            }
 
-            if (_saveFilter.SaveDomain)
+            if(_saveFilter.SaveDomain) {
                 sb.Append(FormatForCsv(con.Domain));
+            }
 
             sb.Append(FormatForCsv(con.Hostname))
               .Append(FormatForCsv(con.Port))
@@ -125,7 +133,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
               .Append(FormatForCsv(con.UseCredSsp))
               .Append(FormatForCsv(con.UseRestrictedAdmin))
               .Append(FormatForCsv(con.UseRCG))
-              .Append(FormatForCsv(con.UseVmId))
               .Append(FormatForCsv(con.UseEnhancedMode))
               .Append(FormatForCsv(con.RDPAuthenticationLevel))
               .Append(FormatForCsv(con.LoadBalanceInfo))
@@ -141,14 +148,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
               .Append(FormatForCsv(con.DisableCursorShadow))
               .Append(FormatForCsv(con.DisableCursorBlinking))
               .Append(FormatForCsv(con.CacheBitmaps))
-              .Append(FormatForCsv(con.RedirectDiskDrives))
-              .Append(FormatForCsv(con.RedirectDiskDrivesCustom))
-              .Append(FormatForCsv(con.RedirectPorts))
-              .Append(FormatForCsv(con.RedirectPrinters))
-              .Append(FormatForCsv(con.RedirectClipboard))
-              .Append(FormatForCsv(con.RedirectSmartCards))
-              .Append(FormatForCsv(con.RedirectSound))
-              .Append(FormatForCsv(con.RedirectKeys))
               .Append(FormatForCsv(con.MacAddress))
               .Append(FormatForCsv(con.UserField))
               .Append(FormatForCsv(con.Favorite))
@@ -160,7 +159,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
               .Append(FormatForCsv(con.RDGatewayDomain))
               .Append(FormatForCsv(con.RDGatewayExternalCredentialProvider))
               .Append(FormatForCsv(con.RDGatewayUserViaAPI))
-              .Append(FormatForCsv(con.RedirectAudioCapture))
               .Append(FormatForCsv(con.RdpVersion))
               .Append(FormatForCsv(con.RDPStartProgram))
               .Append(FormatForCsv(con.RDPStartProgramWorkDir))
@@ -169,8 +167,9 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
               ;
 
 
-            if (!_saveFilter.SaveInheritance)
+            if(!_saveFilter.SaveInheritance) {
                 return;
+            }
 
             sb.Append(FormatForCsv(con.Inheritance.CacheBitmaps))
               .Append(FormatForCsv(con.Inheritance.Colors))
@@ -189,28 +188,13 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
               .Append(FormatForCsv(con.Inheritance.Password))
               .Append(FormatForCsv(con.Inheritance.Port))
               .Append(FormatForCsv(con.Inheritance.Protocol))
-              .Append(FormatForCsv(con.Inheritance.SSHTunnelConnectionName))
               .Append(FormatForCsv(con.Inheritance.OpeningCommand))
-              .Append(FormatForCsv(con.Inheritance.SSHOptions))
-              .Append(FormatForCsv(con.Inheritance.PuttySession))
-              .Append(FormatForCsv(con.Inheritance.RedirectDiskDrives))
-              .Append(FormatForCsv(con.Inheritance.RedirectDiskDrivesCustom))
-              .Append(FormatForCsv(con.Inheritance.RedirectKeys))
-              .Append(FormatForCsv(con.Inheritance.RedirectPorts))
-              .Append(FormatForCsv(con.Inheritance.RedirectPrinters))
-              .Append(FormatForCsv(con.Inheritance.RedirectClipboard))
-              .Append(FormatForCsv(con.Inheritance.RedirectSmartCards))
-              .Append(FormatForCsv(con.Inheritance.RedirectSound))
               .Append(FormatForCsv(con.Inheritance.Resolution))
               .Append(FormatForCsv(con.Inheritance.AutomaticResize))
               .Append(FormatForCsv(con.Inheritance.UseConsoleSession))
               .Append(FormatForCsv(con.Inheritance.UseCredSsp))
               .Append(FormatForCsv(con.Inheritance.UseRestrictedAdmin))
               .Append(FormatForCsv(con.Inheritance.UseRCG))
-              .Append(FormatForCsv(con.Inheritance.UseVmId))
-              .Append(FormatForCsv(con.Inheritance.UseEnhancedMode))
-              .Append(FormatForCsv(con.Inheritance.VmId))
-              .Append(FormatForCsv(con.Inheritance.RenderingEngine))
               .Append(FormatForCsv(con.Inheritance.Username))
               .Append(FormatForCsv(con.Inheritance.RDPAuthenticationLevel))
               .Append(FormatForCsv(con.Inheritance.LoadBalanceInfo))
@@ -219,18 +203,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
               .Append(FormatForCsv(con.Inheritance.MacAddress))
               .Append(FormatForCsv(con.Inheritance.UserField))
               .Append(FormatForCsv(con.Inheritance.Favorite))
-              .Append(FormatForCsv(con.Inheritance.ExtApp))
-              .Append(FormatForCsv(con.Inheritance.VNCCompression))
-              .Append(FormatForCsv(con.Inheritance.VNCEncoding))
-              .Append(FormatForCsv(con.Inheritance.VNCAuthMode))
-              .Append(FormatForCsv(con.Inheritance.VNCProxyType))
-              .Append(FormatForCsv(con.Inheritance.VNCProxyIP))
-              .Append(FormatForCsv(con.Inheritance.VNCProxyPort))
-              .Append(FormatForCsv(con.Inheritance.VNCProxyUsername))
-              .Append(FormatForCsv(con.Inheritance.VNCProxyPassword))
-              .Append(FormatForCsv(con.Inheritance.VNCColors))
-              .Append(FormatForCsv(con.Inheritance.VNCSmartSizeMode))
-              .Append(FormatForCsv(con.Inheritance.VNCViewOnly))
               .Append(FormatForCsv(con.Inheritance.RDGatewayUsageMethod))
               .Append(FormatForCsv(con.Inheritance.RDGatewayHostname))
               .Append(FormatForCsv(con.Inheritance.RDGatewayUseConnectionCredentials))
@@ -241,8 +213,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
               .Append(FormatForCsv(con.Inheritance.RDGatewayUserViaAPI))
               .Append(FormatForCsv(con.Inheritance.RDPAlertIdleTimeout))
               .Append(FormatForCsv(con.Inheritance.RDPMinutesToIdleTimeout))
-              .Append(FormatForCsv(con.Inheritance.SoundQuality))
-              .Append(FormatForCsv(con.Inheritance.RedirectAudioCapture))
               .Append(FormatForCsv(con.Inheritance.RdpVersion))
               .Append(FormatForCsv(con.Inheritance.UserViaAPI))
               .Append(FormatForCsv(con.Inheritance.ExternalCredentialProvider));
@@ -250,7 +220,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Csv
 
         private string FormatForCsv(object value)
         {
-            string cleanedString = value.ToString().Replace(";", "");
+            var cleanedString = value.ToString().Replace(";", "");
             return cleanedString + ";";
         }
     }

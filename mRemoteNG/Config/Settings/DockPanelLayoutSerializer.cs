@@ -13,12 +13,12 @@ namespace mRemoteNG.Config.Settings
 
         public string Serialize(DockPanel dockPanel)
         {
-            if (dockPanel == null)
+            if(dockPanel == null) {
                 throw new ArgumentNullException(nameof(dockPanel));
+            }
 
             XDocument xdoc;
-            using (MemoryStream memoryStream = new())
-            {
+            using(MemoryStream memoryStream = new()) {
                 dockPanel.SaveAsXml(memoryStream, Encoding.UTF8);
                 memoryStream.Position = 0;
                 xdoc = XDocument.Load(memoryStream, LoadOptions.SetBaseUri);

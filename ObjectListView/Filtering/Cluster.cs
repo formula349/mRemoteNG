@@ -29,12 +29,14 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace BrightIdeasSoftware {
+namespace BrightIdeasSoftware
+{
 
     /// <summary>
     /// Concrete implementation of the ICluster interface.
     /// </summary>
-    public class Cluster : ICluster {
+    public class Cluster : ICluster
+    {
 
         #region Life and death
 
@@ -42,7 +44,8 @@ namespace BrightIdeasSoftware {
         /// Create a cluster
         /// </summary>
         /// <param name="key">The key for the cluster</param>
-        public Cluster(object key) {
+        public Cluster(object key)
+        {
             this.Count = 1;
             this.ClusterKey = key;
         }
@@ -55,7 +58,8 @@ namespace BrightIdeasSoftware {
         /// Return a string representation of this cluster
         /// </summary>
         /// <returns></returns>
-        public override string ToString() {
+        public override string ToString()
+        {
             return this.DisplayLabel ?? "[empty]";
         }
 
@@ -101,21 +105,26 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="other"></param>
         /// <returns></returns>
-        public int CompareTo(object other) {
-            if (other == null || other == System.DBNull.Value)
+        public int CompareTo(object other)
+        {
+            if(other == null || other == System.DBNull.Value) {
                 return 1;
+            }
 
-            ICluster otherCluster = other as ICluster;
-            if (otherCluster == null)
+            var otherCluster = other as ICluster;
+            if(otherCluster == null) {
                 return 1;
+            }
 
-            string keyAsString = this.ClusterKey as string;
-            if (keyAsString != null)
+            var keyAsString = this.ClusterKey as string;
+            if(keyAsString != null) {
                 return String.Compare(keyAsString, otherCluster.ClusterKey as string, StringComparison.CurrentCultureIgnoreCase);
+            }
 
-            IComparable keyAsComparable = this.ClusterKey as IComparable;
-            if (keyAsComparable != null)
+            var keyAsComparable = this.ClusterKey as IComparable;
+            if(keyAsComparable != null) {
                 return keyAsComparable.CompareTo(otherCluster.ClusterKey);
+            }
 
             return -1;
         }

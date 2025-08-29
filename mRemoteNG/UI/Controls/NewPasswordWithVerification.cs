@@ -18,11 +18,9 @@ namespace mRemoteNG.UI.Controls
         [Browsable(false)] public bool PasswordsMatch { get; private set; }
 
         [Browsable(true)]
-        public char PasswordChar
-        {
+        public char PasswordChar {
             get => _passwordChar;
-            set
-            {
+            set {
                 _passwordChar = value;
                 secureTextBox1.PasswordChar = _passwordChar;
                 secureTextBox2.PasswordChar = _passwordChar;
@@ -30,11 +28,9 @@ namespace mRemoteNG.UI.Controls
         }
 
         [Browsable(true)]
-        public bool UseSystemPasswordChar
-        {
+        public bool UseSystemPasswordChar {
             get => _useSystemPasswordChar;
-            set
-            {
+            set {
                 _useSystemPasswordChar = value;
                 secureTextBox1.UseSystemPasswordChar = _useSystemPasswordChar;
                 secureTextBox2.UseSystemPasswordChar = _useSystemPasswordChar;
@@ -50,7 +46,7 @@ namespace mRemoteNG.UI.Controls
 
         public void SetPassword(SecureString password)
         {
-            string text = password.ConvertToUnsecureString();
+            var text = password.ConvertToUnsecureString();
             secureTextBox1.Text = text;
             secureTextBox2.Text = text;
         }
@@ -66,13 +62,10 @@ namespace mRemoteNG.UI.Controls
         {
             labelPasswordsDontMatch.Visible = !passwordsMatch;
             imgError.Visible = !passwordsMatch;
-            if (passwordsMatch)
-            {
+            if(passwordsMatch) {
                 secureTextBox1.BackColor = SystemColors.Window;
                 secureTextBox2.BackColor = SystemColors.Window;
-            }
-            else
-            {
+            } else {
                 secureTextBox1.BackColor = Color.MistyRose;
                 secureTextBox2.BackColor = Color.MistyRose;
             }
@@ -80,14 +73,11 @@ namespace mRemoteNG.UI.Controls
 
         private void OnSecureTextBoxTextChanged(object sender, EventArgs eventArgs)
         {
-            if (Verify() && !PasswordsMatch)
-            {
+            if(Verify() && !PasswordsMatch) {
                 PasswordsMatch = true;
                 SecureString = secureTextBox1.SecString;
                 RaiseVerifiedEvent();
-            }
-            else
-            {
+            } else {
                 PasswordsMatch = false;
                 SecureString = null;
             }

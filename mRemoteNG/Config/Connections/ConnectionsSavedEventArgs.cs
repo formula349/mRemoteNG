@@ -15,8 +15,9 @@ namespace mRemoteNG.Config.Connections
                                          bool usingDatabase,
                                          string connectionFileName)
         {
-            if (modelThatWasSaved == null)
+            if(modelThatWasSaved == null) {
                 throw new ArgumentNullException(nameof(modelThatWasSaved));
+            }
 
             ModelThatWasSaved = modelThatWasSaved;
             PreviouslyUsingDatabase = previouslyUsingDatabase;

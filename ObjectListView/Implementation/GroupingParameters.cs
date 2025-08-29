@@ -30,12 +30,14 @@ using System.Collections.Generic;
 using System.Text;
 using System.Windows.Forms;
 
-namespace BrightIdeasSoftware {
+namespace BrightIdeasSoftware
+{
 
     /// <summary>
     /// This class contains all the settings used when groups are created
     /// </summary>
-    public class GroupingParameters {
+    public class GroupingParameters
+    {
         /// <summary>
         /// Create a GroupingParameters
         /// </summary>
@@ -51,7 +53,8 @@ namespace BrightIdeasSoftware {
         /// <param name="sortItemsByPrimaryColumn"></param>
         public GroupingParameters(ObjectListView olv, OLVColumn groupByColumn, SortOrder groupByOrder,
             OLVColumn column, SortOrder order, OLVColumn secondaryColumn, SortOrder secondaryOrder,
-            string titleFormat, string titleSingularFormat, bool sortItemsByPrimaryColumn) {
+            string titleFormat, string titleSingularFormat, bool sortItemsByPrimaryColumn)
+        {
             this.ListView = olv;
             this.GroupByColumn = groupByColumn;
             this.GroupByOrder = groupByOrder;

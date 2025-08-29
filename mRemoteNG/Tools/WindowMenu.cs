@@ -87,8 +87,13 @@ namespace mRemoteNG.Tools
 
         protected override void Dispose(bool disposing)
         {
-            if (_disposed) return;
-            if (disposing) return;
+            if(_disposed) {
+                return;
+            }
+
+            if(disposing) {
+                return;
+            }
 
             ReleaseHandle();
 

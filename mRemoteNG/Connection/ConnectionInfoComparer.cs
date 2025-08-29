@@ -13,9 +13,17 @@ namespace mRemoteNG.Connection
 
         public int Compare(ConnectionInfo? x, ConnectionInfo? y)
         {
-            if (x == null && y == null) return 0;
-            if (x == null) return SortDirection == ListSortDirection.Ascending ? -1 : 1;
-            if (y == null) return SortDirection == ListSortDirection.Ascending ? 1 : -1;
+            if(x == null && y == null) {
+                return 0;
+            }
+
+            if(x == null) {
+                return SortDirection == ListSortDirection.Ascending ? -1 : 1;
+            }
+
+            if(y == null) {
+                return SortDirection == ListSortDirection.Ascending ? 1 : -1;
+            }
 
             return SortDirection == ListSortDirection.Ascending ? CompareAscending(x, y) : CompareDescending(x, y);
         }

@@ -11,8 +11,11 @@ namespace mRemoteNG.UI
     {
         public static bool SetCueBannerText(this TextBox textBox, string cueText, bool showCueWhenFocused = false)
         {
-            if (!textBox.IsHandleCreated || cueText == null) return false;
-            IntPtr result = NativeMethods.SendMessage(textBox.Handle, NativeMethods.EM_SETCUEBANNER,
+            if(!textBox.IsHandleCreated || cueText == null) {
+                return false;
+            }
+
+            var result = NativeMethods.SendMessage(textBox.Handle, NativeMethods.EM_SETCUEBANNER,
                                                    (IntPtr)Convert.ToInt32(showCueWhenFocused), cueText);
             return result.ToInt64() == NativeMethods.TRUE;
         }
@@ -20,7 +23,7 @@ namespace mRemoteNG.UI
         public static string GetCueBannerText(this TextBox textBox)
         {
             StringBuilder cueBannerText = new(256);
-            IntPtr result = NativeMethods.SendMessage(textBox.Handle, NativeMethods.EM_GETCUEBANNER, cueBannerText,
+            var result = NativeMethods.SendMessage(textBox.Handle, NativeMethods.EM_GETCUEBANNER, cueBannerText,
                                                    new IntPtr(cueBannerText.Capacity));
             return result.ToInt64() != 0 ? cueBannerText.ToString() : null;
         }

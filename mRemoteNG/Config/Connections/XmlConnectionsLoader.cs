@@ -16,11 +16,13 @@ namespace mRemoteNG.Config.Connections
 
         public XmlConnectionsLoader(string connectionFilePath)
         {
-            if (string.IsNullOrEmpty(connectionFilePath))
+            if(string.IsNullOrEmpty(connectionFilePath)) {
                 throw new ArgumentException($"{nameof(connectionFilePath)} cannot be null or empty");
+            }
 
-            if (!File.Exists(connectionFilePath))
+            if(!File.Exists(connectionFilePath)) {
                 throw new FileNotFoundException($"{connectionFilePath} does not exist");
+            }
 
             _connectionFilePath = connectionFilePath;
         }
@@ -28,7 +30,7 @@ namespace mRemoteNG.Config.Connections
         public ConnectionTreeModel Load()
         {
             FileDataProvider dataProvider = new(_connectionFilePath);
-            string xmlString = dataProvider.Load();
+            var xmlString = dataProvider.Load();
             XmlConnectionsDeserializer deserializer = new(PromptForPassword);
             return deserializer.Deserialize(xmlString);
         }

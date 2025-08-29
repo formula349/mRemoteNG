@@ -14,51 +14,41 @@ namespace mRemoteNG.Credential.Repositories
 
         public Guid Id { get; } = id;
 
-        public string Title
-        {
+        public string Title {
             get => _title;
-            set
-            {
+            set {
                 _title = value;
                 RaisePropertyChangedEvent(nameof(Title));
             }
         }
 
-        public string TypeName
-        {
+        public string TypeName {
             get => _typeName;
-            set
-            {
+            set {
                 _typeName = value;
                 RaisePropertyChangedEvent(nameof(TypeName));
             }
         }
 
-        public string Source
-        {
+        public string Source {
             get => _source;
-            set
-            {
+            set {
                 _source = value;
                 RaisePropertyChangedEvent(nameof(Source));
             }
         }
 
-        public SecureString Key
-        {
+        public SecureString Key {
             get => _key;
-            set
-            {
+            set {
                 _key = value;
                 RaisePropertyChangedEvent(nameof(Key));
             }
         }
 
-        public bool Loaded
-        {
+        public bool Loaded {
             get => _loaded;
-            set
-            {
+            set {
                 _loaded = value;
                 RaisePropertyChangedEvent(nameof(Loaded));
             }

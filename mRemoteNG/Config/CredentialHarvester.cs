@@ -21,30 +21,31 @@ namespace mRemoteNG.Config
 
         public IEnumerable<ICredentialRecord> Harvest(XDocument xDocument, SecureString decryptionKey)
         {
-            if (xDocument == null)
+            if(xDocument == null) {
                 throw new ArgumentNullException(nameof(xDocument));
+            }
 
             ICryptographyProvider cryptoProvider = new CryptoProviderFactoryFromXml(xDocument.Root).Build();
 
-            foreach (XElement element in xDocument.Descendants("Node"))
-            {
-                if (!EntryHasSomeCredentialData(element)) continue;
+            foreach(XElement element in xDocument.Descendants("Node")) {
+                if(!EntryHasSomeCredentialData(element)) {
+                    continue;
+                }
+
                 ICredentialRecord newCredential = BuildCredential(element, cryptoProvider, decryptionKey);
 
                 Guid connectionId;
                 Guid.TryParse(element.Attribute("Id")?.Value, out connectionId);
-                if (connectionId == Guid.Empty)
-                {
+                if(connectionId == Guid.Empty) {
                     //error
                 }
 
-                if (ConnectionToCredentialMap.Values.Contains(newCredential, _credentialComparer))
-                {
+                if(ConnectionToCredentialMap.Values.Contains(newCredential, _credentialComparer)) {
                     ICredentialRecord existingCredential = ConnectionToCredentialMap.Values.First(record => _credentialComparer.Equals(newCredential, record));
                     ConnectionToCredentialMap.Add(connectionId, existingCredential);
-                }
-                else
+                } else {
                     ConnectionToCredentialMap.Add(connectionId, newCredential);
+                }
             }
 
             return ConnectionToCredentialMap.Values.Distinct(_credentialComparer);
@@ -52,8 +53,7 @@ namespace mRemoteNG.Config
 
         private ICredentialRecord BuildCredential(XElement element, ICryptographyProvider cryptographyProvider, SecureString decryptionKey)
         {
-            CredentialRecord credential = new()
-            {
+            CredentialRecord credential = new() {
                 Title = $"{element.Attribute("Username")?.Value}\\{element.Attribute("Domain")?.Value}",
                 Username = element.Attribute("Username")?.Value,
                 Domain = element.Attribute("Domain")?.Value,

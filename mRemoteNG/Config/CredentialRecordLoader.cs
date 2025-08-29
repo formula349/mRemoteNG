@@ -16,10 +16,13 @@ namespace mRemoteNG.Config
         public CredentialRecordLoader(IDataProvider<string> dataProvider,
                                       ISecureDeserializer<string, IEnumerable<ICredentialRecord>> deserializer)
         {
-            if (dataProvider == null)
+            if(dataProvider == null) {
                 throw new ArgumentNullException(nameof(dataProvider));
-            if (deserializer == null)
+            }
+
+            if(deserializer == null) {
                 throw new ArgumentNullException(nameof(deserializer));
+            }
 
             _dataProvider = dataProvider;
             _deserializer = deserializer;
@@ -27,7 +30,7 @@ namespace mRemoteNG.Config
 
         public IEnumerable<ICredentialRecord> Load(SecureString key)
         {
-            string serializedCredentials = _dataProvider.Load();
+            var serializedCredentials = _dataProvider.Load();
             return _deserializer.Deserialize(serializedCredentials, key);
         }
     }

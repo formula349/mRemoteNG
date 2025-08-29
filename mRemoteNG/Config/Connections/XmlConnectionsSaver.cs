@@ -20,29 +20,28 @@ namespace mRemoteNG.Config.Connections
 
         public XmlConnectionsSaver(string connectionFileName, SaveFilter saveFilter)
         {
-            if (string.IsNullOrEmpty(connectionFileName))
+            if(string.IsNullOrEmpty(connectionFileName)) {
                 throw new ArgumentException($"Argument '{nameof(connectionFileName)}' cannot be null or empty");
+            }
+
             _connectionFileName = connectionFileName;
             _saveFilter = saveFilter ?? throw new ArgumentNullException(nameof(saveFilter));
         }
 
         public void Save(ConnectionTreeModel connectionTreeModel, string propertyNameTrigger = "")
         {
-            try
-            {
+            try {
                 ICryptographyProvider cryptographyProvider = new CryptoProviderFactoryFromSettings().Build();
                 XmlConnectionSerializerFactory serializerFactory = new();
 
                 Serializers.ISerializer<Connection.ConnectionInfo, string> xmlConnectionsSerializer = serializerFactory.Build(cryptographyProvider, connectionTreeModel, _saveFilter, Properties.OptionsSecurityPage.Default.EncryptCompleteConnectionsFile);
 
                 RootNodeInfo rootNode = connectionTreeModel.RootNodes.OfType<RootNodeInfo>().First();
-                string xml = xmlConnectionsSerializer.Serialize(rootNode);
+                var xml = xmlConnectionsSerializer.Serialize(rootNode);
 
                 FileDataProviderWithRollingBackup fileDataProvider = new(_connectionFileName);
                 fileDataProvider.Save(xml);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector?.AddExceptionStackTrace("SaveToXml failed", ex);
             }
         }

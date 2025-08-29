@@ -179,10 +179,8 @@ namespace mRemoteNG.UI.Menu
 
             _mMenViewConnectionPanels.DropDownItems.Clear();
 
-            for (int i = 0; i <= Runtime.WindowList.Count - 1; i++)
-            {
-                ToolStripMenuItem tItem = new(Runtime.WindowList[i].Text, Runtime.WindowList[i].Icon.ToBitmap(), ConnectionPanelMenuItem_Click)
-                { Tag = Runtime.WindowList[i] };
+            for(var i = 0; i <= Runtime.WindowList.Count - 1; i++) {
+                ToolStripMenuItem tItem = new(Runtime.WindowList[i].Text, Runtime.WindowList[i].Icon.ToBitmap(), ConnectionPanelMenuItem_Click) { Tag = Runtime.WindowList[i] };
                 _mMenViewConnectionPanels.DropDownItems.Add(tItem);
             }
 
@@ -197,13 +195,10 @@ namespace mRemoteNG.UI.Menu
 
         private void mMenViewErrorsAndInfos_Click(object sender, EventArgs e)
         {
-            if (_mMenViewErrorsAndInfos.Checked == false)
-            {
+            if(_mMenViewErrorsAndInfos.Checked == false) {
                 App.Windows.ErrorsForm.Show(MainForm.pnlDock);
                 _mMenViewErrorsAndInfos.Checked = true;
-            }
-            else
-            {
+            } else {
                 App.Windows.ErrorsForm.Hide();
                 _mMenViewErrorsAndInfos.Checked = false;
             }
@@ -211,12 +206,9 @@ namespace mRemoteNG.UI.Menu
 
         private void mMenViewFileMenu_Click(object sender, EventArgs e)
         {
-            if (_mMenViewFileMenu.Checked == false)
-            {
+            if(_mMenViewFileMenu.Checked == false) {
                 MainForm.ShowFileMenu();
-            }
-            else
-            {
+            } else {
                 MainForm.HideFileMenu();
             }
         }
@@ -224,21 +216,17 @@ namespace mRemoteNG.UI.Menu
         private void mMenViewResetLayout_Click(object sender, EventArgs e)
         {
             DialogResult msgBoxResult = MessageBox.Show(Language.ConfirmResetLayout, string.Empty, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (msgBoxResult == DialogResult.Yes)
-            {
+            if(msgBoxResult == DialogResult.Yes) {
                 MainForm.SetDefaultLayout();
             }
         }
 
         private void mMenViewLockToolbars_Click(object sender, EventArgs eventArgs)
         {
-            if (_mMenViewLockToolbars.Checked)
-            {
+            if(_mMenViewLockToolbars.Checked) {
                 Settings.Default.LockToolbars = false;
                 _mMenViewLockToolbars.Checked = false;
-            }
-            else
-            {
+            } else {
                 Settings.Default.LockToolbars = true;
                 _mMenViewLockToolbars.Checked = true;
             }
@@ -251,14 +239,11 @@ namespace mRemoteNG.UI.Menu
 
         private void mMenViewQuickConnectToolbar_Click(object sender, EventArgs e)
         {
-            if (_mMenViewQuickConnectToolbar.Checked)
-            {
+            if(_mMenViewQuickConnectToolbar.Checked) {
                 Settings.Default.ViewMenuQuickConnect = false;
                 _mMenViewQuickConnectToolbar.Checked = false;
                 TsQuickConnect.Visible = false;
-            }
-            else
-            {
+            } else {
                 Settings.Default.ViewMenuQuickConnect = true;
                 _mMenViewQuickConnectToolbar.Checked = true;
                 TsQuickConnect.Visible = true;
@@ -273,11 +258,14 @@ namespace mRemoteNG.UI.Menu
 
         private void mMenReconnectAll_Click(object sender, EventArgs e)
         {
-            if (Runtime.WindowList == null || Runtime.WindowList.Count == 0) return;
-            foreach (BaseWindow window in Runtime.WindowList)
-            {
-                if (!(window is ConnectionWindow connectionWindow))
+            if(Runtime.WindowList == null || Runtime.WindowList.Count == 0) {
+                return;
+            }
+
+            foreach(BaseWindow window in Runtime.WindowList) {
+                if(!(window is ConnectionWindow connectionWindow)) {
                     return;
+                }
 
                 connectionWindow.ReconnectAll(Runtime.ConnectionInitiator);
             }

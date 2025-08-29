@@ -54,8 +54,7 @@ namespace mRemoteNG.Config.Settings.Registry
             // Remove the registry setting from the dictionary
             RegistrySettings?.TryRemove(deleteEntries, out _);
 
-            if (RegistrySettings.IsEmpty && instance.IsValueCreated)
-            {
+            if(RegistrySettings.IsEmpty && instance.IsValueCreated) {
                 Instance.Dispose();
             }
         }
@@ -72,11 +71,10 @@ namespace mRemoteNG.Config.Settings.Registry
         private static async Task LoadAllAsync()
         {
 #if DEBUG
-            Stopwatch stopwatch = Stopwatch.StartNew();
+            var stopwatch = Stopwatch.StartNew();
 #endif
 
-            try
-            {
+            try {
                 // Create a list of tasks to initialize and apply each registry class asynchronously
                 var tasks = new List<Task>
             {
@@ -88,7 +86,6 @@ namespace mRemoteNG.Config.Settings.Registry
                 LoadAndApplyAsync<OptRegistrySqlServerPage>(),
                 LoadAndApplyAsync<OptRegistryStartupExitPage>(),
                 LoadAndApplyAsync<OptRegistryTabsPanelsPage>(),
-                LoadAndApplyAsync<OptRegistryUpdatesPage>()
             };
 
                 // Await all tasks to complete
@@ -96,9 +93,7 @@ namespace mRemoteNG.Config.Settings.Registry
 
                 Runtime.MessageCollector.AddMessage(Messages.MessageClass.DebugMsg,
                     $"Registry settings loaded and applied asynchronously in {typeof(RegistryLoader).Name}", true);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(Messages.MessageClass.DebugMsg,
                     $"Registry settings error during load: {ex.Message}", true);
             }
@@ -121,8 +116,7 @@ namespace mRemoteNG.Config.Settings.Registry
         /// </remarks>
         private static async Task LoadAndApplyAsync<T>() where T : new()
         {
-            try
-            {
+            try {
                 // create an instance of setting
                 var instance = new T();
 
@@ -131,9 +125,7 @@ namespace mRemoteNG.Config.Settings.Registry
 
                 // complete task
                 await Task.CompletedTask;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(Messages.MessageClass.DebugMsg,
                     $"Registry settings error during load {typeof(T).Name}: {ex.Message}", true);
             }
@@ -151,8 +143,9 @@ namespace mRemoteNG.Config.Settings.Registry
         /// </summary>
         public void Dispose()
         {
-            if (disposedValue)
+            if(disposedValue) {
                 return;
+            }
 
             Dispose(true);
             GC.SuppressFinalize(this);
@@ -170,8 +163,9 @@ namespace mRemoteNG.Config.Settings.Registry
 
         protected virtual void Dispose(bool disposing)
         {
-            if (disposing)
+            if(disposing) {
                 RegistrySettings?.Clear();
+            }
         }
 
         /// <summary>

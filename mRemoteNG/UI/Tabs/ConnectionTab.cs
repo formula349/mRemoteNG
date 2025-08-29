@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Windows.Forms;
-using mRemoteNG.App;
 using mRemoteNG.App.Info;
 using mRemoteNG.Config;
 using mRemoteNG.Connection;
-using mRemoteNG.Connection.Protocol;
 using mRemoteNG.Properties;
 using mRemoteNG.UI.TaskDialog;
 using WeifenLuo.WinFormsUI.Docking;
@@ -32,19 +30,16 @@ namespace mRemoteNG.UI.Tabs
             GotFocus += ConnectionTab_GotFocus;
         }
 
-        private void ConnectionTab_GotFocus(object sender, EventArgs e)
+        private void ConnectionTab_GotFocus(object? sender, EventArgs e)
         {
             TabHelper.Instance.CurrentTab = this;
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (!protocolClose)
-            {
-                if (!silentClose)
-                {
-                    if (Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.All)
-                    {
+            if(!protocolClose) {
+                if(!silentClose) {
+                    if(Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.All) {
                         DialogResult result = CTaskDialog.MessageBox(this, GeneralAppInfo.ProductName,
                                                             string
                                                                 .Format(Language.ConfirmCloseConnectionPanelMainInstruction,
@@ -52,29 +47,21 @@ namespace mRemoteNG.UI.Tabs
                                                             Language.CheckboxDoNotShowThisMessageAgain,
                                                             ETaskDialogButtons.YesNo, ESysIcons.Question,
                                                             ESysIcons.Question);
-                        if (CTaskDialog.VerificationChecked)
-                        {
+                        if(CTaskDialog.VerificationChecked) {
                             Settings.Default.ConfirmCloseConnection--;
                         }
 
-                        if (result == DialogResult.No)
-                        {
+                        if(result == DialogResult.No) {
                             e.Cancel = true;
+                        } else {
+                            ((InterfaceControl?)Tag)?.Protocol.Close();
                         }
-                        else
-                        {
-                            ((InterfaceControl)Tag)?.Protocol.Close();
-                        }
-                    }
-                    else
-                    {
+                    } else {
                         // close without the confirmation prompt...
-                        ((InterfaceControl)Tag)?.Protocol.Close();
+                        ((InterfaceControl?)Tag)?.Protocol.Close();
                     }
-                }
-                else
-                {
-                    ((InterfaceControl)Tag)?.Protocol.Close();
+                } else {
+                    ((InterfaceControl?)Tag)?.Protocol.Close();
                 }
             }
 

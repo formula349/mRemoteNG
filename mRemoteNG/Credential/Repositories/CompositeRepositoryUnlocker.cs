@@ -14,8 +14,9 @@ namespace mRemoteNG.Credential.Repositories
 
         public CompositeRepositoryUnlocker(IEnumerable<ICredentialRepository> repositories)
         {
-            if (repositories == null)
+            if(repositories == null) {
                 throw new ArgumentNullException(nameof(repositories));
+            }
 
             _repositories.AddRange(repositories);
             SelectNextLockedRepository();
@@ -39,8 +40,10 @@ namespace mRemoteNG.Credential.Repositories
 
         private IList<ICredentialRepository> OrderListForNextLockedRepo()
         {
-            if (_repositories.Count == 0)
+            if(_repositories.Count == 0) {
                 return new List<ICredentialRepository>();
+            }
+
             List<ICredentialRepository> reorderedList = new();
             IList<ICredentialRepository> itemsAfterCurrent = BuildListOfItemsAfterCurrent();
             IList<ICredentialRepository> itemsBeforeAndIncludingCurrent = BuildListOfItemsBeforeAndIncludingCurrent();
@@ -51,23 +54,26 @@ namespace mRemoteNG.Credential.Repositories
 
         private IList<ICredentialRepository> BuildListOfItemsAfterCurrent()
         {
-            int lastListIndex = _repositories.Count - 1;
-            int newListStartIndex = GetNewListStartIndex();
+            var lastListIndex = _repositories.Count - 1;
+            var newListStartIndex = GetNewListStartIndex();
 
-            if (newListStartIndex > lastListIndex) newListStartIndex--;
-            int countToEndOfList = _repositories.Count - newListStartIndex;
+            if(newListStartIndex > lastListIndex) {
+                newListStartIndex--;
+            }
+
+            var countToEndOfList = _repositories.Count - newListStartIndex;
             return _repositories.GetRange(newListStartIndex, countToEndOfList);
         }
 
         private IList<ICredentialRepository> BuildListOfItemsBeforeAndIncludingCurrent()
         {
-            int newListStartIndex = GetNewListStartIndex();
+            var newListStartIndex = GetNewListStartIndex();
             return _repositories.GetRange(0, newListStartIndex);
         }
 
         private int GetNewListStartIndex()
         {
-            int currentItemIndex = _repositories.IndexOf(SelectedRepository);
+            var currentItemIndex = _repositories.IndexOf(SelectedRepository);
             return currentItemIndex + 1;
         }
     }

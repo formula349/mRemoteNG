@@ -18,10 +18,11 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="tlv"></param>
         public TreeDataSourceAdapter(DataTreeListView tlv)
-            : base(tlv) {
+            : base(tlv)
+        {
             this.treeListView = tlv;
-            this.treeListView.CanExpandGetter = delegate(object model) { return this.CalculateHasChildren(model); };
-            this.treeListView.ChildrenGetter = delegate(object model) { return this.CalculateChildren(model); };
+            this.treeListView.CanExpandGetter = delegate (object model) { return this.CalculateHasChildren(model); };
+            this.treeListView.ChildrenGetter = delegate (object model) { return this.CalculateChildren(model); };
         }
 
         #endregion
@@ -42,8 +43,10 @@ namespace BrightIdeasSoftware
         public virtual string KeyAspectName {
             get { return keyAspectName; }
             set {
-                if (keyAspectName == value)
+                if(keyAspectName == value) {
                     return;
+                }
+
                 keyAspectName = value;
                 this.keyMunger = new Munger(this.KeyAspectName);
                 this.InitializeDataSource();
@@ -69,8 +72,10 @@ namespace BrightIdeasSoftware
         public virtual string ParentKeyAspectName {
             get { return parentKeyAspectName; }
             set {
-                if (parentKeyAspectName == value)
+                if(parentKeyAspectName == value) {
                     return;
+                }
+
                 parentKeyAspectName = value;
                 this.parentKeyMunger = new Munger(this.ParentKeyAspectName);
                 this.InitializeDataSource();
@@ -96,8 +101,10 @@ namespace BrightIdeasSoftware
         public virtual object RootKeyValue {
             get { return rootKeyValue; }
             set {
-                if (Equals(rootKeyValue, value))
+                if(Equals(rootKeyValue, value)) {
                     return;
+                }
+
                 rootKeyValue = value;
                 this.InitializeDataSource();
             }
@@ -136,7 +143,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// 
         /// </summary>
-        protected override void InitializeDataSource() {
+        protected override void InitializeDataSource()
+        {
             base.InitializeDataSource();
             this.TreeListView.RebuildAll(true);
         }
@@ -144,7 +152,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// 
         /// </summary>
-        protected override void SetListContents() {
+        protected override void SetListContents()
+        {
             this.TreeListView.Roots = this.CalculateRoots();
         }
 
@@ -153,10 +162,12 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="property"></param>
         /// <returns></returns>
-        protected override bool ShouldCreateColumn(PropertyDescriptor property) {
+        protected override bool ShouldCreateColumn(PropertyDescriptor property)
+        {
             // If the property is a key column, and we aren't supposed to show keys, don't show it
-            if (!this.ShowKeyColumns && (property.Name == this.KeyAspectName || property.Name == this.ParentKeyAspectName))
+            if(!this.ShowKeyColumns && (property.Name == this.KeyAspectName || property.Name == this.ParentKeyAspectName)) {
                 return false;
+            }
 
             return base.ShouldCreateColumn(property);
         }
@@ -165,25 +176,28 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected override void HandleListChangedItemChanged(System.ComponentModel.ListChangedEventArgs e) {
+        protected override void HandleListChangedItemChanged(System.ComponentModel.ListChangedEventArgs e)
+        {
             // If the id or the parent id of a row changes, we just rebuild everything.
             // We can't do anything more specific. We don't know what the previous values, so we can't 
             // tell the previous parent to refresh itself. If the id itself has changed, things that used
             // to be children will no longer be children. Just rebuild everything.
             // It seems PropertyDescriptor is only filled in .NET 4 :(
-            if (e.PropertyDescriptor != null && 
+            if(e.PropertyDescriptor != null &&
                 (e.PropertyDescriptor.Name == this.KeyAspectName ||
-                 e.PropertyDescriptor.Name == this.ParentKeyAspectName))
+                 e.PropertyDescriptor.Name == this.ParentKeyAspectName)) {
                 this.InitializeDataSource();
-            else
+            } else {
                 base.HandleListChangedItemChanged(e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="index"></param>
-        protected override void ChangePosition(int index) {
+        protected override void ChangePosition(int index)
+        {
             // We can't use our base method directly, since the normal position management
             // doesn't know about our tree structure. They treat our dataset as a flat list
             // but we have a collapsable structure. This means that the 5'th row to them
@@ -191,9 +205,9 @@ namespace BrightIdeasSoftware
 
             // To display the n'th row, we have to make sure that all its ancestors
             // are expanded. Then we will be able to select it.
-            object model = this.CurrencyManager.List[index];
-            object parent = this.CalculateParent(model);
-            while (parent != null && !this.TreeListView.IsExpanded(parent)) {
+            var model = this.CurrencyManager.List[index];
+            var parent = this.CalculateParent(model);
+            while(parent != null && !this.TreeListView.IsExpanded(parent)) {
                 this.TreeListView.Expand(parent);
                 parent = this.CalculateParent(parent);
             }
@@ -201,56 +215,68 @@ namespace BrightIdeasSoftware
             base.ChangePosition(index);
         }
 
-        private IEnumerable CalculateRoots() {
-            foreach (object x in this.CurrencyManager.List) {
-                object parentKey = this.GetParentValue(x);
-                if (Object.Equals(this.RootKeyValue, parentKey))
+        private IEnumerable CalculateRoots()
+        {
+            foreach(var x in this.CurrencyManager.List) {
+                var parentKey = this.GetParentValue(x);
+                if(Object.Equals(this.RootKeyValue, parentKey)) {
                     yield return x;
-            }
-        }
-
-        private bool CalculateHasChildren(object model) {
-            object keyValue = this.GetKeyValue(model);
-            if (keyValue == null)
-                return false;
-
-            foreach (object x in this.CurrencyManager.List) {
-                object parentKey = this.GetParentValue(x);
-                if (Object.Equals(keyValue, parentKey))
-                    return true;
-            }
-            return false;
-        }
-
-        private IEnumerable CalculateChildren(object model) {
-            object keyValue = this.GetKeyValue(model);
-            if (keyValue != null) {
-                foreach (object x in this.CurrencyManager.List) {
-                    object parentKey = this.GetParentValue(x);
-                    if (Object.Equals(keyValue, parentKey))
-                        yield return x;
                 }
             }
         }
 
-        private object CalculateParent(object model) {
-            object parentValue = this.GetParentValue(model);
-            if (parentValue == null) 
-                return null;
+        private bool CalculateHasChildren(object model)
+        {
+            var keyValue = this.GetKeyValue(model);
+            if(keyValue == null) {
+                return false;
+            }
 
-            foreach (object x in this.CurrencyManager.List) {
-                object key = this.GetKeyValue(x);
-                if (Object.Equals(parentValue, key))
+            foreach(var x in this.CurrencyManager.List) {
+                var parentKey = this.GetParentValue(x);
+                if(Object.Equals(keyValue, parentKey)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private IEnumerable CalculateChildren(object model)
+        {
+            var keyValue = this.GetKeyValue(model);
+            if(keyValue != null) {
+                foreach(var x in this.CurrencyManager.List) {
+                    var parentKey = this.GetParentValue(x);
+                    if(Object.Equals(keyValue, parentKey)) {
+                        yield return x;
+                    }
+                }
+            }
+        }
+
+        private object CalculateParent(object model)
+        {
+            var parentValue = this.GetParentValue(model);
+            if(parentValue == null) {
+                return null;
+            }
+
+            foreach(var x in this.CurrencyManager.List) {
+                var key = this.GetKeyValue(x);
+                if(Object.Equals(parentValue, key)) {
                     return x;
+                }
             }
             return null;
         }
 
-        private object GetKeyValue(object model) {
+        private object GetKeyValue(object model)
+        {
             return this.keyMunger == null ? null : this.keyMunger.GetValue(model);
         }
 
-        private object GetParentValue(object model) {
+        private object GetParentValue(object model)
+        {
             return this.parentKeyMunger == null ? null : this.parentKeyMunger.GetValue(model);
         }
 

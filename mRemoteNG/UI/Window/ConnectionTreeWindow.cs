@@ -51,8 +51,7 @@ namespace mRemoteNG.UI.Window
 
         private void OnAppSettingsChanged(object o, PropertyChangedEventArgs propertyChangedEventArgs)
         {
-            if (propertyChangedEventArgs.PropertyName == nameof(Settings.UseFilterSearch))
-            {
+            if(propertyChangedEventArgs.PropertyName == nameof(Settings.UseFilterSearch)) {
                 ConnectionTree.UseFiltering = Settings.Default.UseFilterSearch;
                 ApplyFiltering();
             }
@@ -99,16 +98,18 @@ namespace mRemoteNG.UI.Window
 
         private new void ApplyTheme()
         {
-            if (!_themeManager.ThemingActive)
+            if(!_themeManager.ThemingActive) {
                 return;
+            }
 
             ThemeInfo activeTheme = _themeManager.ActiveTheme;
             vsToolStripExtender.SetStyle(msMain, activeTheme.Version, activeTheme.Theme);
             vsToolStripExtender.SetStyle(ConnectionTree.ContextMenuStrip, activeTheme.Version,
                 activeTheme.Theme);
 
-            if (!_themeManager.ActiveAndExtended)
+            if(!_themeManager.ActiveAndExtended) {
                 return;
+            }
 
             // connection search area
             searchBoxLayoutPanel.BackColor = activeTheme.ExtendedPalette.getColor("Dialog_Background");
@@ -143,8 +144,9 @@ namespace mRemoteNG.UI.Window
                 new RootNodeExpander()
             };
 
-            if (Properties.OptionsStartupExitPage.Default.OpenConsFromLastSession && !Properties.OptionsAdvancedPage.Default.NoReconnect)
+            if(Properties.OptionsStartupExitPage.Default.OpenConsFromLastSession && !Properties.OptionsAdvancedPage.Default.NoReconnect) {
                 actions.Add(new PreviousSessionOpener(Runtime.ConnectionInitiator));
+            }
 
             ConnectionTree.PostSetupActions = actions;
         }
@@ -157,13 +159,15 @@ namespace mRemoteNG.UI.Window
                 new ExpandNodeClickHandler(ConnectionTree)
             };
 
-            if (Settings.Default.SingleClickOnConnectionOpensIt)
+            if(Settings.Default.SingleClickOnConnectionOpensIt) {
                 singleClickHandlers.Add(new OpenConnectionClickHandler(Runtime.ConnectionInitiator));
-            else
+            } else {
                 doubleClickHandlers.Add(new OpenConnectionClickHandler(Runtime.ConnectionInitiator));
+            }
 
-            if (Settings.Default.SingleClickSwitchesToOpenConnection)
+            if(Settings.Default.SingleClickSwitchesToOpenConnection) {
                 singleClickHandlers.Add(new SwitchToConnectionClickHandler(Runtime.ConnectionInitiator));
+            }
 
             ConnectionTree.SingleClickHandler = new TreeNodeCompositeClickHandler { ClickHandlers = singleClickHandlers };
             ConnectionTree.DoubleClickHandler = new TreeNodeCompositeClickHandler { ClickHandlers = doubleClickHandlers };
@@ -171,8 +175,7 @@ namespace mRemoteNG.UI.Window
 
         private void ConnectionsServiceOnConnectionsLoaded(object o, ConnectionsLoadedEventArgs connectionsLoadedEventArgs)
         {
-            if (ConnectionTree.InvokeRequired)
-            {
+            if(ConnectionTree.InvokeRequired) {
                 ConnectionTree.Invoke(() => ConnectionsServiceOnConnectionsLoaded(o, connectionsLoadedEventArgs));
                 return;
             }
@@ -188,38 +191,29 @@ namespace mRemoteNG.UI.Window
         private void SetMenuEventHandlers()
         {
             mMenViewExpandAllFolders.Click += (sender, args) => ConnectionTree.ExpandAll();
-            mMenViewCollapseAllFolders.Click += (sender, args) =>
-            {
+            mMenViewCollapseAllFolders.Click += (sender, args) => {
                 ConnectionTree.CollapseAll();
                 ConnectionTree.Expand(ConnectionTree.GetRootConnectionNode());
             };
-            mMenSort.Click += (sender, args) =>
-            {
-                if (_sortedAz)
-                {
+            mMenSort.Click += (sender, args) => {
+                if(_sortedAz) {
                     ConnectionTree.SortRecursive(ConnectionTree.GetRootConnectionNode(), ListSortDirection.Ascending);
                     mMenSort.Image = Properties.Resources.SortDescending_16x;
                     _sortedAz = false;
-                }
-                else
-                {
+                } else {
                     ConnectionTree.SortRecursive(ConnectionTree.GetRootConnectionNode(), ListSortDirection.Descending);
                     mMenSort.Image = Properties.Resources.SortAscending_16x;
                     _sortedAz = true;
                 }
             };
-            mMenFavorites.Click += (sender, args) =>
-            {
+            mMenFavorites.Click += (sender, args) => {
                 mMenFavorites.DropDownItems.Clear();
                 List<ContainerInfo> rootNodes = Runtime.ConnectionsService.ConnectionTreeModel.RootNodes;
                 List<ToolStripMenuItem> favoritesList = new();
 
-                foreach (ContainerInfo node in rootNodes)
-                {
-                    foreach (ConnectionInfo containerInfo in Runtime.ConnectionsService.ConnectionTreeModel.GetRecursiveFavoriteChildList(node))
-                    {
-                        ToolStripMenuItem favoriteMenuItem = new()
-                        {
+                foreach(ContainerInfo node in rootNodes) {
+                    foreach(ConnectionInfo containerInfo in Runtime.ConnectionsService.ConnectionTreeModel.GetRecursiveFavoriteChildList(node)) {
+                        ToolStripMenuItem favoriteMenuItem = new() {
                             Text = containerInfo.Name,
                             Tag = containerInfo,
                             Image = containerInfo.OpenConnections.Count > 0 ? Properties.Resources.Run_16x : Properties.Resources.Stop_16x
@@ -236,7 +230,10 @@ namespace mRemoteNG.UI.Window
 
         private void FavoriteMenuItem_MouseUp(object sender, MouseEventArgs e)
         {
-            if (((ToolStripMenuItem)sender).Tag is ContainerInfo) return;
+            if(((ToolStripMenuItem)sender).Tag is ContainerInfo) {
+                return;
+            }
+
             Runtime.ConnectionInitiator.OpenConnection((ConnectionInfo)((ToolStripMenuItem)sender).Tag);
         }
 
@@ -260,35 +257,29 @@ namespace mRemoteNG.UI.Window
 
         private void TxtSearch_KeyDown(object sender, KeyEventArgs e)
         {
-            try
-            {
-                switch (e.KeyCode)
-                {
+            try {
+                switch(e.KeyCode) {
                     case Keys.Escape:
                         e.Handled = true;
                         ConnectionTree.Focus();
                         break;
-                    case Keys.Up:
-                        {
-                            ConnectionInfo match = ConnectionTree.NodeSearcher.PreviousMatch();
-                            JumpToNode(match);
-                            e.Handled = true;
-                            break;
-                        }
-                    case Keys.Down:
-                        {
-                            ConnectionInfo match = ConnectionTree.NodeSearcher.NextMatch();
-                            JumpToNode(match);
-                            e.Handled = true;
-                            break;
-                        }
+                    case Keys.Up: {
+                        ConnectionInfo match = ConnectionTree.NodeSearcher.PreviousMatch();
+                        JumpToNode(match);
+                        e.Handled = true;
+                        break;
+                    }
+                    case Keys.Down: {
+                        ConnectionInfo match = ConnectionTree.NodeSearcher.NextMatch();
+                        JumpToNode(match);
+                        e.Handled = true;
+                        break;
+                    }
                     default:
                         TvConnections_KeyDown(sender, e);
                         break;
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("txtSearch_KeyDown (UI.Window.ConnectionTreeWindow) failed", ex);
             }
         }
@@ -300,19 +291,18 @@ namespace mRemoteNG.UI.Window
 
         private void ApplyFiltering()
         {
-            if (Settings.Default.UseFilterSearch)
-            {
-                if (txtSearch.Text == "" || txtSearch.Text == Language.SearchPrompt)
-                {
+            if(Settings.Default.UseFilterSearch) {
+                if(txtSearch.Text == "" || txtSearch.Text == Language.SearchPrompt) {
                     ConnectionTree.RemoveFilter();
                     return;
                 }
 
                 ConnectionTree.ApplyFilter(txtSearch.Text);
-            }
-            else
-            {
-                if (txtSearch.Text == "") return;
+            } else {
+                if(txtSearch.Text == "") {
+                    return;
+                }
+
                 ConnectionTree.NodeSearcher?.SearchByName(txtSearch.Text);
                 JumpToNode(ConnectionTree.NodeSearcher?.CurrentMatch);
             }
@@ -320,8 +310,7 @@ namespace mRemoteNG.UI.Window
 
         public void JumpToNode(ConnectionInfo connectionInfo)
         {
-            if (connectionInfo == null)
-            {
+            if(connectionInfo == null) {
                 ConnectionTree.SelectedObject = null;
                 return;
             }
@@ -333,9 +322,11 @@ namespace mRemoteNG.UI.Window
 
         private void ExpandParentsRecursive(ConnectionInfo connectionInfo)
         {
-            while (true)
-            {
-                if (connectionInfo?.Parent == null) return;
+            while(true) {
+                if(connectionInfo?.Parent == null) {
+                    return;
+                }
+
                 ConnectionTree.Expand(connectionInfo.Parent);
                 connectionInfo = connectionInfo.Parent;
             }
@@ -343,39 +334,35 @@ namespace mRemoteNG.UI.Window
 
         private void TvConnections_KeyPress(object sender, KeyPressEventArgs e)
         {
-            try
-            {
-                if (!char.IsLetterOrDigit(e.KeyChar)) return;
+            try {
+                if(!char.IsLetterOrDigit(e.KeyChar)) {
+                    return;
+                }
+
                 txtSearch.Focus();
                 txtSearch.Text = e.KeyChar.ToString();
                 txtSearch.SelectionStart = txtSearch.TextLength;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("tvConnections_KeyPress (UI.Window.ConnectionTreeWindow) failed", ex);
             }
         }
 
         private void TvConnections_KeyDown(object sender, KeyEventArgs e)
         {
-            try
-            {
-                if (e.KeyCode == Keys.Enter)
-                {
+            try {
+                if(e.KeyCode == Keys.Enter) {
                     e.Handled = true;
-                    if (SelectedNode == null)
+                    if(SelectedNode == null) {
                         return;
+                    }
+
                     Runtime.ConnectionInitiator.OpenConnection(SelectedNode);
-                }
-                else if (e.Control && e.KeyCode == Keys.F)
-                {
+                } else if(e.Control && e.KeyCode == Keys.F) {
                     txtSearch.Focus();
                     txtSearch.SelectAll();
                     e.Handled = true;
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("tvConnections_KeyDown (UI.Window.ConnectionTreeWindow) failed", ex);
             }
         }

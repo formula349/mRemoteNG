@@ -8,8 +8,7 @@ namespace mRemoteNG.Messages.MessageWriters
     {
         public void Write(IMessage message)
         {
-            switch (message.Class)
-            {
+            switch(message.Class) {
                 case MessageClass.DebugMsg:
                     MessageBox.Show(message.Text, string.Format(Language.TitleInformation, message.Date),
                                     MessageBoxButtons.OK, MessageBoxIcon.Information);

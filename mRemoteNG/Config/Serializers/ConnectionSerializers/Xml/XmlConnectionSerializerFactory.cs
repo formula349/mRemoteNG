@@ -26,8 +26,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
                 encryptionKey,
                 saveFilter ?? new SaveFilter());
 
-            return new XmlConnectionsSerializer(cryptographyProvider, connectionNodeSerializer)
-            {
+            return new XmlConnectionsSerializer(cryptographyProvider, connectionNodeSerializer) {
                 UseFullEncryption = useFullEncryption
             };
         }

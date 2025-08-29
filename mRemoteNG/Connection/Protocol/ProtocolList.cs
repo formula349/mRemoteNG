@@ -10,15 +10,17 @@ namespace mRemoteNG.Connection.Protocol
     [SupportedOSPlatform("windows")]
     public class ProtocolList : CollectionBase, INotifyCollectionChanged
     {
-        public ProtocolBase this[object index]
-        {
-            get
-            {
-                ProtocolBase @base = index as ProtocolBase;
-                if (@base != null)
+        public ProtocolBase this[object index] {
+            get {
+                var @base = index as ProtocolBase;
+                if(@base != null) {
                     return @base;
-                if (index is int)
+                }
+
+                if(index is int) {
                     return (ProtocolBase)List[Convert.ToInt32(index)];
+                }
+
                 return null;
             }
         }
@@ -33,8 +35,7 @@ namespace mRemoteNG.Connection.Protocol
 
         public void AddRange(ProtocolBase[] cProt)
         {
-            foreach (ProtocolBase cP in cProt)
-            {
+            foreach(ProtocolBase cP in cProt) {
                 List.Add(cP);
             }
 
@@ -43,23 +44,22 @@ namespace mRemoteNG.Connection.Protocol
 
         public void Remove(ProtocolBase cProt)
         {
-            try
-            {
-                if (!List.Contains(cProt))
+            try {
+                if(!List.Contains(cProt)) {
                     return;
+                }
 
                 List.Remove(cProt);
                 RaiseCollectionChangedEvent(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, cProt));
-            }
-            catch (Exception)
-            {
+            } catch(Exception) {
             }
         }
 
         public new void Clear()
         {
-            if (Count == 0)
+            if(Count == 0) {
                 return;
+            }
 
             List.Clear();
             RaiseCollectionChangedEvent(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));

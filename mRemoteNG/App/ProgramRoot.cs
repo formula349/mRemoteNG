@@ -27,42 +27,32 @@ namespace mRemoteNG.App
         {
             Trace.WriteLine("!!!!!!=============== TEST ==================!!!!!!!!!!!!!");
             // Forcing to load System.Configuration.ConfigurationManager before any other assembly to be able to check settings 
-            try
-            {
-                string assemblyFile = "System.Configuration.ConfigurationManager" + ".dll";
-                string assemblyPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assemblies", assemblyFile);
+            try {
+                var assemblyFile = "System.Configuration.ConfigurationManager" + ".dll";
+                var assemblyPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assemblies", assemblyFile);
 
 
-                if (File.Exists(assemblyPath))
-                {
+                if(File.Exists(assemblyPath)) {
                     Assembly.LoadFrom(assemblyPath);
                 }
-            }
-            catch (FileNotFoundException ex)
-            {
-               Trace.WriteLine("Error occured: " + ex.Message);
+            } catch(FileNotFoundException ex) {
+                Trace.WriteLine("Error occured: " + ex.Message);
             }
 
             //Subscribe to AssemblyResolve event
             AppDomain.CurrentDomain.AssemblyResolve += OnAssemblyResolve;
 
             //Check if needed runtime is installed
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                string runtimeVersion = RuntimeInformation.FrameworkDescription;
-                if (runtimeVersion.Contains(".NET 9.0.2"))
-                {
+            if(RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
+                var runtimeVersion = RuntimeInformation.FrameworkDescription;
+                if(runtimeVersion.Contains(".NET 9.0.2")) {
                     Console.WriteLine(".NET Desktop Runtime 9.0.2 is already installed.");
-                }
-                else
-                {
+                } else {
                     Console.WriteLine(".NET Desktop Runtime 9.0.2 is not installed. Please download and install it from the following link:");
                     Console.WriteLine("https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/runtime-desktop-9.0.2-windows-x64-installer");
                     Console.WriteLine("After installation, please restart the application.");
                 }
-            }
-            else
-            {
+            } else {
                 Console.WriteLine("This application requires the .NET Desktop Runtime 9.0.2 on Windows.");
             }
 
@@ -71,36 +61,32 @@ namespace mRemoteNG.App
             //Check if local settings DB exist or accessible
             CheckLockalDB();
 
-            Lazy<bool> singleInstanceOption = new Lazy<bool>(() => Properties.OptionsStartupExitPage.Default.SingleInstance);
+            var singleInstanceOption = new Lazy<bool>(() => Properties.OptionsStartupExitPage.Default.SingleInstance);
 
-            if (singleInstanceOption.Value)
-            {
+            if(singleInstanceOption.Value) {
                 StartApplicationAsSingleInstance();
-            }
-            else
-            {
+            } else {
                 StartApplication();
             }
         }
 
         private static void CheckLockalDB()
         {
-            LocalDBManager settingsManager = new LocalDBManager(dbPath: "mRemoteNG.appSettings", useEncryption: false, schemaFilePath: "");
+            var settingsManager = new LocalDBManager(dbPath: "mRemoteNG.appSettings", useEncryption: false, schemaFilePath: "");
         }
         private static Assembly OnAssemblyResolve(object sender, ResolveEventArgs resolveArgs)
         {
-            string assemblyName = new AssemblyName(resolveArgs.Name).Name.Replace(".resources", string.Empty);
-            string assemblyFile = assemblyName + ".dll";
-            string assemblyPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assemblies", assemblyFile);
+            var assemblyName = new AssemblyName(resolveArgs.Name).Name.Replace(".resources", string.Empty);
+            var assemblyFile = assemblyName + ".dll";
+            var assemblyPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assemblies", assemblyFile);
 
 
-            if (File.Exists(assemblyPath))
-            {
+            if(File.Exists(assemblyPath)) {
                 return Assembly.LoadFrom(assemblyPath);
             }
             return null;
         }
-        
+
         private static void StartApplication()
         {
             CatchAllUnhandledExceptions();
@@ -131,9 +117,8 @@ namespace mRemoteNG.App
         private static void StartApplicationAsSingleInstance()
         {
             const string mutexID = "mRemoteNG_SingleInstanceMutex";
-            _mutex = new Mutex(false, mutexID, out bool newInstanceCreated);
-            if (!newInstanceCreated)
-            {
+            _mutex = new Mutex(false, mutexID, out var newInstanceCreated);
+            if(!newInstanceCreated) {
                 SwitchToCurrentInstance();
                 return;
             }
@@ -144,23 +129,28 @@ namespace mRemoteNG.App
 
         private static void SwitchToCurrentInstance()
         {
-            IntPtr singletonInstanceWindowHandle = GetRunningSingletonInstanceWindowHandle();
-            if (singletonInstanceWindowHandle == IntPtr.Zero) return;
-            if (NativeMethods.IsIconic(singletonInstanceWindowHandle) != 0)
+            var singletonInstanceWindowHandle = GetRunningSingletonInstanceWindowHandle();
+            if(singletonInstanceWindowHandle == IntPtr.Zero) {
+                return;
+            }
+
+            if(NativeMethods.IsIconic(singletonInstanceWindowHandle) != 0) {
                 _ = NativeMethods.ShowWindow(singletonInstanceWindowHandle, (int)NativeMethods.SW_RESTORE);
+            }
+
             NativeMethods.SetForegroundWindow(singletonInstanceWindowHandle);
         }
 
         private static IntPtr GetRunningSingletonInstanceWindowHandle()
         {
-            IntPtr windowHandle = IntPtr.Zero;
-            Process currentProcess = Process.GetCurrentProcess();
-            foreach (Process enumeratedProcess in Process.GetProcessesByName(currentProcess.ProcessName))
-            {
-                if (enumeratedProcess.Id != currentProcess.Id &&
+            var windowHandle = IntPtr.Zero;
+            var currentProcess = Process.GetCurrentProcess();
+            foreach(Process enumeratedProcess in Process.GetProcessesByName(currentProcess.ProcessName)) {
+                if(enumeratedProcess.Id != currentProcess.Id &&
                     enumeratedProcess.MainModule.FileName == currentProcess.MainModule.FileName &&
-                    enumeratedProcess.MainWindowHandle != IntPtr.Zero)
+                    enumeratedProcess.MainWindowHandle != IntPtr.Zero) {
                     windowHandle = enumeratedProcess.MainWindowHandle;
+                }
             }
 
             return windowHandle;
@@ -178,7 +168,9 @@ namespace mRemoteNG.App
             // if (PresentationSource.FromVisual(FrmSplashScreenNew))
             FrmSplashScreenNew.GetInstance().Close();
 
-            if (FrmMain.Default.IsDisposed) return;
+            if(FrmMain.Default.IsDisposed) {
+                return;
+            }
 
             FrmUnhandledException window = new(e.Exception, false);
             window.ShowDialog(FrmMain.Default);
@@ -193,6 +185,6 @@ namespace mRemoteNG.App
             FrmUnhandledException window = new(e.ExceptionObject as Exception, e.IsTerminating);
             window.ShowDialog(FrmMain.Default);
         }
-        
+
     }
 }

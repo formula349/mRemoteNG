@@ -14,32 +14,35 @@ namespace mRemoteNG.Tree
 
         public bool Confirm(ConnectionInfo deletionTarget)
         {
-            if (deletionTarget == null)
+            if(deletionTarget == null) {
                 return false;
+            }
 
-            ContainerInfo deletionTargetAsContainer = deletionTarget as ContainerInfo;
-            if (deletionTargetAsContainer != null)
+            var deletionTargetAsContainer = deletionTarget as ContainerInfo;
+            if(deletionTargetAsContainer != null) {
                 return deletionTargetAsContainer.HasChildren()
                     ? UserConfirmsNonEmptyFolderDeletion(deletionTargetAsContainer)
                     : UserConfirmsEmptyFolderDeletion(deletionTargetAsContainer);
+            }
+
             return UserConfirmsConnectionDeletion(deletionTarget);
         }
 
         private bool UserConfirmsEmptyFolderDeletion(AbstractConnectionRecord deletionTarget)
         {
-            string messagePrompt = string.Format(Language.ConfirmDeleteNodeFolder, deletionTarget.Name);
+            var messagePrompt = string.Format(Language.ConfirmDeleteNodeFolder, deletionTarget.Name);
             return PromptUser(messagePrompt);
         }
 
         private bool UserConfirmsNonEmptyFolderDeletion(AbstractConnectionRecord deletionTarget)
         {
-            string messagePrompt = string.Format(Language.ConfirmDeleteNodeFolderNotEmpty, deletionTarget.Name);
+            var messagePrompt = string.Format(Language.ConfirmDeleteNodeFolderNotEmpty, deletionTarget.Name);
             return PromptUser(messagePrompt);
         }
 
         private bool UserConfirmsConnectionDeletion(AbstractConnectionRecord deletionTarget)
         {
-            string messagePrompt = string.Format(Language.ConfirmDeleteNodeConnection, deletionTarget.Name);
+            var messagePrompt = string.Format(Language.ConfirmDeleteNodeConnection, deletionTarget.Name);
             return PromptUser(messagePrompt);
         }
 

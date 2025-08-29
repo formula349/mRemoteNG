@@ -44,29 +44,30 @@ namespace mRemoteNG.UI.Controls
         {
             base.OnCreateControl();
             _themeManager = ThemeManager.getInstance();
-            if (!_themeManager.ThemingActive) return;
+            if(!_themeManager.ThemingActive) {
+                return;
+            }
             // Allows for Overlaying
             SetStyle(ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
             _mice = MouseState.OUT;
-            MouseEnter += (sender, args) =>
-            {
+            MouseEnter += (sender, args) => {
                 _mice = MouseState.HOVER;
                 Invalidate();
             };
-            MouseLeave += (sender, args) =>
-            {
+            MouseLeave += (sender, args) => {
                 _mice = MouseState.OUT;
                 Invalidate();
             };
-            MouseDown += (sender, args) =>
-            {
-                if (args.Button != MouseButtons.Left) return;
+            MouseDown += (sender, args) => {
+                if(args.Button != MouseButtons.Left) {
+                    return;
+                }
+
                 _mice = MouseState.DOWN;
                 Invalidate();
             };
-            MouseUp += (sender, args) =>
-            {
+            MouseUp += (sender, args) => {
                 _mice = MouseState.OUT;
 
                 Invalidate();
@@ -78,8 +79,7 @@ namespace mRemoteNG.UI.Controls
         //This class is painted with the checkbox colors, the glyph color is used for the radio inside
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (!_themeManager.ActiveAndExtended)
-            {
+            if(!_themeManager.ActiveAndExtended) {
                 base.OnPaint(e);
                 return;
             }
@@ -95,23 +95,16 @@ namespace mRemoteNG.UI.Controls
 
             // Overlay Graphic
             e.Graphics.Clear(Parent.BackColor);
-            if (Enabled)
-            {
-                if (Checked)
-                {
+            if(Enabled) {
+                if(Checked) {
                     center = _themeManager.ActiveTheme.ExtendedPalette.getColor("CheckBox_Glyph");
-                }
-                else
-                {
+                } else {
                     center = Color.Transparent;
-                    if (_mice == MouseState.HOVER)
-                    {
+                    if(_mice == MouseState.HOVER) {
                         outline = _themeManager.ActiveTheme.ExtendedPalette.getColor("CheckBox_Border_Hover");
                     }
                 }
-            }
-            else
-            {
+            } else {
                 center = Color.Transparent;
                 fore = _themeManager.ActiveTheme.ExtendedPalette.getColor("CheckBox_Text_Disabled");
             }

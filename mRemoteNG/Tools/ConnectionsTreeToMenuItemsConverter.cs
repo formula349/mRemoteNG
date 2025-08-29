@@ -26,12 +26,9 @@ namespace mRemoteNG.Tools
         public IEnumerable<ToolStripDropDownItem> CreateToolStripDropDownItems(IEnumerable<ConnectionInfo> nodes)
         {
             List<ToolStripDropDownItem> dropDownList = new();
-            try
-            {
+            try {
                 dropDownList.AddRange(nodes.Select(CreateMenuItem));
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("frmMain.AddNodeToMenu() failed", ex);
             }
 
@@ -40,8 +37,7 @@ namespace mRemoteNG.Tools
 
         private void AddSubMenuNodes(IEnumerable<ConnectionInfo> nodes, ToolStripDropDownItem toolStripMenuItem)
         {
-            foreach (ConnectionInfo connectionInfo in nodes)
-            {
+            foreach(ConnectionInfo connectionInfo in nodes) {
                 ToolStripDropDownItem newItem = CreateMenuItem(connectionInfo);
                 toolStripMenuItem.DropDownItems.Add(newItem);
             }
@@ -49,21 +45,17 @@ namespace mRemoteNG.Tools
 
         private ToolStripDropDownItem CreateMenuItem(ConnectionInfo node)
         {
-            ToolStripMenuItem menuItem = new()
-            {
+            ToolStripMenuItem menuItem = new() {
                 Text = node.Name,
                 Tag = node
             };
 
-            ContainerInfo nodeAsContainer = node as ContainerInfo;
-            if (nodeAsContainer != null)
-            {
+            var nodeAsContainer = node as ContainerInfo;
+            if(nodeAsContainer != null) {
                 menuItem.Image = Properties.Resources.FolderClosed_16x;
                 menuItem.Tag = nodeAsContainer;
                 AddSubMenuNodes(nodeAsContainer.Children, menuItem);
-            }
-            else if (node.GetTreeNodeType() == TreeNodeType.Connection)
-            {
+            } else if(node.GetTreeNodeType() == TreeNodeType.Connection) {
                 menuItem.Image = node.OpenConnections.Count > 0 ? Properties.Resources.Run_16x : Properties.Resources.Stop_16x;
                 menuItem.Tag = node;
             }

@@ -45,7 +45,6 @@ namespace mRemoteNG.UI.Forms
                 nameof(NotificationsPage),
                 nameof(CredentialsPage),
                 nameof(SqlServerPage),
-                nameof(UpdatesPage),
                 nameof(ThemePage),
                 nameof(SecurityPage),
                 nameof(AdvancedPage),
@@ -75,21 +74,13 @@ namespace mRemoteNG.UI.Forms
 
         private void ApplyTheme()
         {
-            if (!ThemeManager.getInstance().ActiveAndExtended) return;
+            if(!ThemeManager.getInstance().ActiveAndExtended) {
+                return;
+            }
+
             BackColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("Dialog_Background");
             ForeColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("Dialog_Foreground");
         }
-
-#if false
-        private void ApplyLanguage()
-        {
-            Text = Language.OptionsPageTitle;
-            foreach (var optionPage in _pages.Values)
-            {
-                optionPage.ApplyLanguage();
-            }
-        }
-#endif
 
         private void InitOptionsPagesToListView()
         {
@@ -102,109 +93,112 @@ namespace mRemoteNG.UI.Forms
 
         private void Application_Idle(object sender, EventArgs e)
         {
-            if (_currentIndex >= _optionPageObjectNames.Count)
-            {
+            if(_currentIndex >= _optionPageObjectNames.Count) {
                 Application.Idle -= new EventHandler(Application_Idle);
-            }
-            else
-            {
+            } else {
                 InitOptionsPage(_optionPageObjectNames[_currentIndex++]);
             }
         }
 
         private void InitOptionsPage(string pageName)
         {
-            OptionsPage page = null;
+            OptionsPage? page = null;
 
-            switch (pageName)
-            {
-                case "StartupExitPage":
-                    {
-                        if (Properties.OptionsStartupExitPage.Default.cbStartupExitPageInOptionMenu ||
-                            Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-                            page = new StartupExitPage { Dock = DockStyle.Fill };
-                        break;
+            switch(pageName) {
+                case "StartupExitPage": {
+                    if(OptionsStartupExitPage.Default.cbStartupExitPageInOptionMenu ||
+                        OptionsRbac.Default.ActiveRole == "AdminRole") {
+                        page = new StartupExitPage { Dock = DockStyle.Fill };
                     }
-                case "AppearancePage":
-                    {
-                        if (Properties.OptionsAppearancePage.Default.cbAppearancePageInOptionMenu ||
-                            Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-                            page = new AppearancePage { Dock = DockStyle.Fill };
-                        break;
+
+                    break;
+                }
+                case "AppearancePage": {
+                    if(OptionsAppearancePage.Default.cbAppearancePageInOptionMenu ||
+                        OptionsRbac.Default.ActiveRole == "AdminRole") {
+                        page = new AppearancePage { Dock = DockStyle.Fill };
                     }
-                case "ConnectionsPage":
-                    {
-                        if (Properties.OptionsConnectionsPage.Default.cbConnectionsPageInOptionMenu ||
-                            Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-                            page = new ConnectionsPage { Dock = DockStyle.Fill };
-                        break;
+
+                    break;
+                }
+                case "ConnectionsPage": {
+                    if(OptionsConnectionsPage.Default.cbConnectionsPageInOptionMenu ||
+                        OptionsRbac.Default.ActiveRole == "AdminRole") {
+                        page = new ConnectionsPage { Dock = DockStyle.Fill };
                     }
-                case "TabsPanelsPage":
-                    {
-                        if (Properties.OptionsTabsPanelsPage.Default.cbTabsPanelsPageInOptionMenu ||
-                            Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-                            page = new TabsPanelsPage { Dock = DockStyle.Fill };
-                        break;
+
+                    break;
+                }
+                case "TabsPanelsPage": {
+                    if(OptionsTabsPanelsPage.Default.cbTabsPanelsPageInOptionMenu ||
+                        OptionsRbac.Default.ActiveRole == "AdminRole") {
+                        page = new TabsPanelsPage { Dock = DockStyle.Fill };
                     }
-                case "NotificationsPage":
-                    {
-                        if (Properties.OptionsNotificationsPage.Default.cbNotificationsPageInOptionMenu ||
-                            Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-                            page = new NotificationsPage { Dock = DockStyle.Fill };
-                        break;
+
+                    break;
+                }
+                case "NotificationsPage": {
+                    if(OptionsNotificationsPage.Default.cbNotificationsPageInOptionMenu ||
+                        OptionsRbac.Default.ActiveRole == "AdminRole") {
+                        page = new NotificationsPage { Dock = DockStyle.Fill };
                     }
-                case "CredentialsPage":
-                    {
-                        if (Properties.OptionsCredentialsPage.Default.cbCredentialsPageInOptionMenu ||
-                            Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-                            page = new CredentialsPage { Dock = DockStyle.Fill };
-                        break;
+
+                    break;
+                }
+                case "CredentialsPage": {
+                    if(OptionsCredentialsPage.Default.cbCredentialsPageInOptionMenu ||
+                        OptionsRbac.Default.ActiveRole == "AdminRole") {
+                        page = new CredentialsPage { Dock = DockStyle.Fill };
                     }
-                case "SqlServerPage":
-                    {
-                        if (Properties.OptionsDBsPage.Default.cbDBsPageInOptionMenu ||
-                            Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-                            page = new SqlServerPage { Dock = DockStyle.Fill };
-                        break;
+
+                    break;
+                }
+                case "SqlServerPage": {
+                    if(OptionsDBsPage.Default.cbDBsPageInOptionMenu ||
+                        OptionsRbac.Default.ActiveRole == "AdminRole") {
+                        page = new SqlServerPage { Dock = DockStyle.Fill };
                     }
-                case "UpdatesPage":
-                    {
-                        if (Properties.OptionsUpdatesPage.Default.cbUpdatesPageInOptionMenu ||
-                            Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-                            page = new UpdatesPage { Dock = DockStyle.Fill };
-                        break;
+
+                    break;
+                }
+                case "ThemePage": {
+                    if(OptionsThemePage.Default.cbThemePageInOptionMenu ||
+                        OptionsRbac.Default.ActiveRole == "AdminRole") {
+                        page = new ThemePage { Dock = DockStyle.Fill };
                     }
-                case "ThemePage":
-                    {
-                        if (Properties.OptionsThemePage.Default.cbThemePageInOptionMenu ||
-                            Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-                            page = new ThemePage { Dock = DockStyle.Fill };
-                        break;
+
+                    break;
+                }
+                case "SecurityPage": {
+                    if(OptionsSecurityPage.Default.cbSecurityPageInOptionMenu ||
+                        OptionsRbac.Default.ActiveRole == "AdminRole") {
+                        page = new SecurityPage { Dock = DockStyle.Fill };
                     }
-                case "SecurityPage":
-                    {
-                        if (Properties.OptionsSecurityPage.Default.cbSecurityPageInOptionMenu ||
-                            Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-                            page = new SecurityPage { Dock = DockStyle.Fill };
-                        break;
+
+                    break;
+                }
+                case "AdvancedPage": {
+                    if(OptionsAdvancedPage.Default.cbAdvancedPageInOptionMenu ||
+                        OptionsRbac.Default.ActiveRole == "AdminRole") {
+                        page = new AdvancedPage { Dock = DockStyle.Fill };
                     }
-                case "AdvancedPage":
-                    {
-                        if (Properties.OptionsAdvancedPage.Default.cbAdvancedPageInOptionMenu ||
-                            Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-                            page = new AdvancedPage { Dock = DockStyle.Fill };
-                        break;
+
+                    break;
+                }
+                case "BackupPage": {
+                    if(OptionsBackupPage.Default.cbBacupPageInOptionMenu ||
+                        OptionsRbac.Default.ActiveRole == "AdminRole") {
+                        page = new BackupPage { Dock = DockStyle.Fill };
                     }
-                case "BackupPage":
-                    {
-                        if (Properties.OptionsBackupPage.Default.cbBacupPageInOptionMenu ||
-                            Properties.OptionsRbac.Default.ActiveRole == "AdminRole")
-                            page = new BackupPage { Dock = DockStyle.Fill };
-                        break;
-                    }
+
+                    break;
+                }
             }
 
-            if (page == null) return;
+            if(page == null) {
+                return;
+            }
+
             page.ApplyLanguage();
             page.LoadRegistrySettings();
             page.LoadSettings();
@@ -214,7 +208,7 @@ namespace mRemoteNG.UI.Forms
 
         private object ImageGetter(object rowobject)
         {
-            OptionsPage page = rowobject as OptionsPage;
+            var page = rowobject as OptionsPage;
             return page?.PageIcon == null ? _display.ScaleImage(Properties.Resources.F1Help_16x) : _display.ScaleImage(page.PageIcon);
         }
 
@@ -222,17 +216,20 @@ namespace mRemoteNG.UI.Forms
         {
             _pageName = pageName ?? Language.StartupExit;
 
-            bool isSet = false;
-            for (int i = 0; i < lstOptionPages.Items.Count; i++)
-            {
-                if (!lstOptionPages.Items[i].Text.Equals(_pageName)) continue;
+            var isSet = false;
+            for(var i = 0; i < lstOptionPages.Items.Count; i++) {
+                if(!lstOptionPages.Items[i].Text.Equals(_pageName)) {
+                    continue;
+                }
+
                 lstOptionPages.Items[i].Selected = true;
                 isSet = true;
                 break;
             }
 
-            if (!isSet)
+            if(!isSet) {
                 lstOptionPages.Items[0].Selected = true;
+            }
         }
 
         private void BtnOK_Click(object sender, EventArgs e)
@@ -248,8 +245,7 @@ namespace mRemoteNG.UI.Forms
 
         private void SaveOptions()
         {
-            foreach (OptionsPage page in _optionPages)
-            {
+            foreach(OptionsPage page in _optionPages) {
                 Debug.WriteLine(page.PageName);
                 page.SaveSettings();
             }
@@ -262,9 +258,10 @@ namespace mRemoteNG.UI.Forms
         {
             pnlMain.Controls.Clear();
 
-            OptionsPage page = (OptionsPage)lstOptionPages.SelectedObject;
-            if (page != null)
+            var page = (OptionsPage)lstOptionPages.SelectedObject;
+            if(page != null) {
                 pnlMain.Controls.Add(page);
+            }
         }
 
         private void BtnCancel_Click(object sender, EventArgs e)

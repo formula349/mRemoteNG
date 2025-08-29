@@ -13,13 +13,16 @@ namespace mRemoteNG.Config.Import
         public void Import(string filePath, ContainerInfo destinationContainer)
         {
             FileDataProvider dataProvider = new(filePath);
-            string fileContent = dataProvider.Load();
+            var fileContent = dataProvider.Load();
 
             RemoteDesktopConnectionManagerDeserializer deserializer = new();
             Tree.ConnectionTreeModel connectionTreeModel = deserializer.Deserialize(fileContent);
 
             ContainerInfo importedRootNode = connectionTreeModel.RootNodes.First();
-            if (importedRootNode == null) return;
+            if(importedRootNode == null) {
+                return;
+            }
+
             Connection.ConnectionInfo[] childrenToAdd = importedRootNode.Children.ToArray();
             destinationContainer.AddChildRange(childrenToAdd);
         }

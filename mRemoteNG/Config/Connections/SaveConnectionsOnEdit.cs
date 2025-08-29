@@ -15,8 +15,9 @@ namespace mRemoteNG.Config.Connections
 
         public SaveConnectionsOnEdit(ConnectionsService connectionsService)
         {
-            if (connectionsService == null)
+            if(connectionsService == null) {
                 throw new ArgumentNullException(nameof(connectionsService));
+            }
 
             _connectionsService = connectionsService;
             connectionsService.ConnectionsLoaded += ConnectionsServiceOnConnectionsLoaded;
@@ -27,8 +28,7 @@ namespace mRemoteNG.Config.Connections
             connectionsLoadedEventArgs.NewConnectionTreeModel.CollectionChanged += ConnectionTreeModelOnCollectionChanged;
             connectionsLoadedEventArgs.NewConnectionTreeModel.PropertyChanged += ConnectionTreeModelOnPropertyChanged;
 
-            foreach (Tree.ConnectionTreeModel oldTree in connectionsLoadedEventArgs.PreviousConnectionTreeModel)
-            {
+            foreach(Tree.ConnectionTreeModel oldTree in connectionsLoadedEventArgs.PreviousConnectionTreeModel) {
                 oldTree.CollectionChanged -= ConnectionTreeModelOnCollectionChanged;
                 oldTree.PropertyChanged -= ConnectionTreeModelOnPropertyChanged;
             }
@@ -47,10 +47,10 @@ namespace mRemoteNG.Config.Connections
         private void SaveConnectionOnEdit(string propertyName = "")
         {
             //OBSOLETE: mRemoteNG.Settings.Default.SaveConnectionsAfterEveryEdit is obsolete and should be removed in a future release
-            if (Properties.OptionsBackupPage.Default.SaveConnectionsAfterEveryEdit || (Properties.OptionsBackupPage.Default.SaveConnectionsFrequency == (int)ConnectionsBackupFrequencyEnum.OnEdit))
-            {
-                if (FrmMain.Default.IsClosing)
+            if(Properties.OptionsBackupPage.Default.SaveConnectionsAfterEveryEdit || (Properties.OptionsBackupPage.Default.SaveConnectionsFrequency == (int)ConnectionsBackupFrequencyEnum.OnEdit)) {
+                if(FrmMain.Default.IsClosing) {
                     return;
+                }
 
                 _connectionsService.SaveConnectionsAsync(propertyName);
             }

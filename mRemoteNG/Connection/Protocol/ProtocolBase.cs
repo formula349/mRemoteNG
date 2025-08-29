@@ -32,11 +32,9 @@ namespace mRemoteNG.Connection.Protocol
 
         private string Name { get; }
 
-        private ConnectionTab ConnectionTab
-        {
+        private ConnectionTab ConnectionTab {
             get => _connectionTab;
-            set
-            {
+            set {
                 _connectionTab = value;
                 _connectionTab.ResizeBegin += ResizeBegin;
                 _connectionTab.Resize += Resize;
@@ -44,15 +42,14 @@ namespace mRemoteNG.Connection.Protocol
             }
         }
 
-        public InterfaceControl InterfaceControl
-        {
+        public InterfaceControl InterfaceControl {
             get => _interfaceControl;
-            set
-            {
+            set {
                 _interfaceControl = value;
 
-                if (_interfaceControl.Parent is ConnectionTab ct)
+                if(_interfaceControl.Parent is ConnectionTab ct) {
                     ConnectionTab = ct;
+                }
             }
         }
 
@@ -82,12 +79,9 @@ namespace mRemoteNG.Connection.Protocol
 
         public virtual void Focus()
         {
-            try
-            {
+            try {
                 Control.Focus();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("Couldn't focus Control (Connection.Protocol.Base)", ex);
             }
         }
@@ -106,14 +100,13 @@ namespace mRemoteNG.Connection.Protocol
 
         public virtual bool Initialize()
         {
-            try
-            {
+            try {
                 _interfaceControl.Parent.Tag = _interfaceControl;
                 _interfaceControl.Show();
 
-                if (Control == null)
+                if(Control == null) {
                     return true;
-
+                }
 
                 Control.Name = Name;
                 Control.Location = _interfaceControl.Location;
@@ -122,9 +115,7 @@ namespace mRemoteNG.Connection.Protocol
                 _interfaceControl.Controls.Add(Control);
 
                 return true;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("Couldn't SetProps (Connection.Protocol.Base)", ex);
                 return false;
             }
@@ -132,8 +123,14 @@ namespace mRemoteNG.Connection.Protocol
 
         public virtual bool Connect()
         {
-            if (InterfaceControl.Info.Protocol == ProtocolType.RDP) return false;
-            if (ConnectedEvent == null) return false;
+            if(InterfaceControl.Info.Protocol == ProtocolType.RDP) {
+                return false;
+            }
+
+            if(ConnectedEvent == null) {
+                return false;
+            }
+
             ConnectedEvent(this);
             return true;
         }
@@ -154,45 +151,38 @@ namespace mRemoteNG.Connection.Protocol
         private void CloseBG()
         {
             ClosedEvent?.Invoke(this);
-            try
-            {
+            try {
                 tmrReconnect.Enabled = false;
 
-                if (Control != null)
-                {
-                    try
-                    {
+                if(Control != null) {
+                    try {
                         DisposeControl();
-                    }
-                    catch (Exception ex)
-                    {
+                    } catch(Exception ex) {
                         Runtime.MessageCollector?.AddExceptionStackTrace(
                             "Couldn't dispose control, probably form is already closed (Connection.Protocol.Base)", ex);
                     }
                 }
 
-                if (_interfaceControl == null) return;
+                if(_interfaceControl == null) {
+                    return;
+                }
 
-                try
-                {
-                    if (_interfaceControl.Parent == null) return;
+                try {
+                    if(_interfaceControl.Parent == null) {
+                        return;
+                    }
 
-                    if (_interfaceControl.Parent.Tag != null)
-                    {
+                    if(_interfaceControl.Parent.Tag != null) {
                         SetTagToNothing();
                     }
 
                     DisposeInterface();
-                }
-                catch (Exception ex)
-                {
+                } catch(Exception ex) {
                     Runtime.MessageCollector?.AddExceptionStackTrace(
                         "Couldn't set InterfaceControl.Parent.Tag or Dispose Interface, " +
                         "probably form is already closed (Connection.Protocol.Base)", ex);
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector?.AddExceptionStackTrace(
                     "Couldn't Close InterfaceControl BG (Connection.Protocol.Base)", ex);
             }
@@ -202,17 +192,13 @@ namespace mRemoteNG.Connection.Protocol
 
         private void DisposeInterface()
         {
-            if (_interfaceControl.IsDisposed)
-            {
+            if(_interfaceControl.IsDisposed) {
                 return;
             }
-            if (_interfaceControl.InvokeRequired)
-            {
+            if(_interfaceControl.InvokeRequired) {
                 DisposeInterfaceCB s = new(DisposeInterface);
                 _interfaceControl.Invoke(s);
-            }
-            else
-            {
+            } else {
                 _interfaceControl.Dispose();
             }
         }
@@ -221,17 +207,13 @@ namespace mRemoteNG.Connection.Protocol
 
         private void SetTagToNothing()
         {
-            if (!_interfaceControl.IsAccessible || _interfaceControl.IsDisposed ||
-                !_interfaceControl.Parent.IsAccessible || _interfaceControl.Parent.IsDisposed)
-            { return; }
+            if(!_interfaceControl.IsAccessible || _interfaceControl.IsDisposed ||
+                !_interfaceControl.Parent.IsAccessible || _interfaceControl.Parent.IsDisposed) { return; }
 
-            if (_interfaceControl.Parent.InvokeRequired)
-            {
+            if(_interfaceControl.Parent.InvokeRequired) {
                 SetTagToNothingCB s = new(SetTagToNothing);
                 _interfaceControl.Parent.Invoke(s);
-            }
-            else
-            {
+            } else {
                 _interfaceControl.Parent.Tag = null;
             }
         }
@@ -241,15 +223,12 @@ namespace mRemoteNG.Connection.Protocol
         private void DisposeControl()
         {
             // do not attempt to dispose the control if the control is already closed, closing or disposed
-            if (Control == null || !Control.IsAccessible || Control.IsDisposed) { return; }
+            if(Control == null || !Control.IsAccessible || Control.IsDisposed) { return; }
 
-            if (Control.InvokeRequired)
-            {
+            if(Control.InvokeRequired) {
                 DisposeControlCB s = new(DisposeControl);
                 Control.Invoke(s);
-            }
-            else
-            {
+            } else {
                 Control.Dispose();
             }
         }
@@ -260,48 +239,42 @@ namespace mRemoteNG.Connection.Protocol
 
         public delegate void ConnectingEventHandler(object sender);
 
-        public event ConnectingEventHandler Connecting
-        {
+        public event ConnectingEventHandler Connecting {
             add => ConnectingEvent = (ConnectingEventHandler)Delegate.Combine(ConnectingEvent, value);
             remove => ConnectingEvent = (ConnectingEventHandler)Delegate.Remove(ConnectingEvent, value);
         }
 
         public delegate void ConnectedEventHandler(object sender);
 
-        public event ConnectedEventHandler Connected
-        {
+        public event ConnectedEventHandler Connected {
             add => ConnectedEvent = (ConnectedEventHandler)Delegate.Combine(ConnectedEvent, value);
             remove => ConnectedEvent = (ConnectedEventHandler)Delegate.Remove(ConnectedEvent, value);
         }
 
         public delegate void DisconnectedEventHandler(object sender, string disconnectedMessage, int? reasonCode);
 
-        public event DisconnectedEventHandler Disconnected
-        {
+        public event DisconnectedEventHandler Disconnected {
             add => DisconnectedEvent = (DisconnectedEventHandler)Delegate.Combine(DisconnectedEvent, value);
             remove => DisconnectedEvent = (DisconnectedEventHandler)Delegate.Remove(DisconnectedEvent, value);
         }
 
         public delegate void ErrorOccuredEventHandler(object sender, string errorMessage, int? errorCode);
 
-        public event ErrorOccuredEventHandler ErrorOccured
-        {
+        public event ErrorOccuredEventHandler ErrorOccured {
             add => ErrorOccuredEvent = (ErrorOccuredEventHandler)Delegate.Combine(ErrorOccuredEvent, value);
             remove => ErrorOccuredEvent = (ErrorOccuredEventHandler)Delegate.Remove(ErrorOccuredEvent, value);
         }
 
         public delegate void ClosingEventHandler(object sender);
 
-        public event ClosingEventHandler Closing
-        {
+        public event ClosingEventHandler Closing {
             add => ClosingEvent = (ClosingEventHandler)Delegate.Combine(ClosingEvent, value);
             remove => ClosingEvent = (ClosingEventHandler)Delegate.Remove(ClosingEvent, value);
         }
 
         public delegate void ClosedEventHandler(object sender);
 
-        public event ClosedEventHandler Closed
-        {
+        public event ClosedEventHandler Closed {
             add => ClosedEvent = (ClosedEventHandler)Delegate.Combine(ClosedEvent, value);
             remove => ClosedEvent = (ClosedEventHandler)Delegate.Remove(ClosedEvent, value);
         }
@@ -346,7 +319,10 @@ namespace mRemoteNG.Connection.Protocol
 
         private void Dispose(bool disposing)
         {
-            if (disposing) return;
+            if(disposing) {
+                return;
+            }
+
             tmrReconnect?.Dispose();
         }
 

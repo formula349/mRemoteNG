@@ -30,7 +30,10 @@ namespace mRemoteNG.UI.Controls
         {
             base.OnCreateControl();
             _themeManager = ThemeManager.getInstance();
-            if (!_themeManager.ActiveAndExtended) return;
+            if(!_themeManager.ActiveAndExtended) {
+                return;
+            }
+
             BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("ComboBox_Background");
             ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("ComboBox_Foreground");
             DrawMode = DrawMode.OwnerDrawFixed;
@@ -38,24 +41,23 @@ namespace mRemoteNG.UI.Controls
                      ControlStyles.UserPaint, true);
             DrawItem += NG_DrawItem;
             _mice = MouseState.OUT;
-            MouseEnter += (sender, args) =>
-            {
+            MouseEnter += (sender, args) => {
                 _mice = MouseState.HOVER;
                 Invalidate();
             };
-            MouseLeave += (sender, args) =>
-            {
+            MouseLeave += (sender, args) => {
                 _mice = MouseState.OUT;
                 Invalidate();
             };
-            MouseDown += (sender, args) =>
-            {
-                if (args.Button != MouseButtons.Left) return;
+            MouseDown += (sender, args) => {
+                if(args.Button != MouseButtons.Left) {
+                    return;
+                }
+
                 _mice = MouseState.DOWN;
                 Invalidate();
             };
-            MouseUp += (sender, args) =>
-            {
+            MouseUp += (sender, args) => {
                 _mice = MouseState.OUT;
 
                 Invalidate();
@@ -65,11 +67,10 @@ namespace mRemoteNG.UI.Controls
 
         private void NG_DrawItem(object sender, DrawItemEventArgs e)
         {
-            int index = e.Index >= 0 ? e.Index : 0;
+            var index = e.Index >= 0 ? e.Index : 0;
             Brush itemBrush = new SolidBrush(_themeManager.ActiveTheme.ExtendedPalette.getColor("ComboBox_Foreground"));
 
-            if ((e.State & DrawItemState.Selected) == DrawItemState.Selected)
-            {
+            if((e.State & DrawItemState.Selected) == DrawItemState.Selected) {
                 itemBrush = new SolidBrush(
                                            _themeManager
                                                .ActiveTheme.ExtendedPalette.getColor("List_Item_Selected_Foreground"));
@@ -78,22 +79,19 @@ namespace mRemoteNG.UI.Controls
                                                         .ActiveTheme.ExtendedPalette
                                                         .getColor("List_Item_Selected_Background")),
                                          e.Bounds);
-            }
-            else
+            } else {
                 e.Graphics.FillRectangle(
                                          new SolidBrush(_themeManager
                                                         .ActiveTheme.ExtendedPalette.getColor("ComboBox_Background")),
                                          e.Bounds);
+            }
 
-            if (Items.Count > 0)
-            {
-                if (string.IsNullOrEmpty(DisplayMember))
+            if(Items.Count > 0) {
+                if(string.IsNullOrEmpty(DisplayMember)) {
                     e.Graphics.DrawString(Items[index].ToString(), e.Font, itemBrush, e.Bounds,
                                           StringFormat.GenericDefault);
-                else
-                {
-                    if (Items[index].GetType().GetProperty(DisplayMember) != null)
-                    {
+                } else {
+                    if(Items[index].GetType().GetProperty(DisplayMember) != null) {
                         e.Graphics.DrawString(
                                               Items[index]
                                                   .GetType().GetProperty(DisplayMember)?.GetValue(Items[index], null)
@@ -108,8 +106,7 @@ namespace mRemoteNG.UI.Controls
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (!_themeManager.ActiveAndExtended)
-            {
+            if(!_themeManager.ActiveAndExtended) {
                 base.OnPaint(e);
                 return;
             }
@@ -121,15 +118,13 @@ namespace mRemoteNG.UI.Controls
             Color ButtBack = _themeManager.ActiveTheme.ExtendedPalette.getColor("ComboBox_Button_Background");
             Color ButtFore = _themeManager.ActiveTheme.ExtendedPalette.getColor("ComboBox_Button_Foreground");
 
-            if (_mice == MouseState.HOVER)
-            {
+            if(_mice == MouseState.HOVER) {
                 Border = _themeManager.ActiveTheme.ExtendedPalette.getColor("ComboBox_MouseOver_Border");
                 ButtBack = _themeManager.ActiveTheme.ExtendedPalette.getColor("ComboBox_Button_MouseOver_Background");
                 ButtFore = _themeManager.ActiveTheme.ExtendedPalette.getColor("ComboBox_Button_MouseOver_Foreground");
             }
 
-            if (DroppedDown)
-            {
+            if(DroppedDown) {
                 Border = _themeManager.ActiveTheme.ExtendedPalette.getColor("ComboBox_MouseOver_Border");
                 ButtBack = _themeManager.ActiveTheme.ExtendedPalette.getColor("ComboBox_Button_Pressed_Background");
                 ButtFore = _themeManager.ActiveTheme.ExtendedPalette.getColor("ComboBox_Button_Pressed_Foreground");
@@ -139,15 +134,13 @@ namespace mRemoteNG.UI.Controls
             e.Graphics.Clear(Back);
 
             //Border
-            using (Pen p = new(Border))
-            {
+            using(Pen p = new(Border)) {
                 Rectangle boxRect = new(0, 0, Width - 1, Height - 1);
                 e.Graphics.DrawRectangle(p, boxRect);
             }
 
             //Button
-            using (SolidBrush b = new(ButtBack))
-            {
+            using(SolidBrush b = new(ButtBack)) {
                 e.Graphics.FillRectangle(b, Width - 18, 2, 16, Height - 4);
             }
 

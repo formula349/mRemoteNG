@@ -12,8 +12,9 @@ namespace mRemoteNG.Config
 
         public CredentialRepositoryListSaver(IDataProvider<string> dataProvider)
         {
-            if (dataProvider == null)
+            if(dataProvider == null) {
                 throw new ArgumentNullException(nameof(dataProvider));
+            }
 
             _dataProvider = dataProvider;
         }
@@ -21,7 +22,7 @@ namespace mRemoteNG.Config
         public void Save(IEnumerable<ICredentialRepository> repositories, string propertyNameTrigger = "")
         {
             CredentialRepositoryListSerializer serializer = new();
-            string data = serializer.Serialize(repositories);
+            var data = serializer.Serialize(repositories);
             _dataProvider.Save(data);
         }
     }

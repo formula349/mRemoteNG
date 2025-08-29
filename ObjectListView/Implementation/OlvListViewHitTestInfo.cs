@@ -30,12 +30,14 @@ using System.Collections.Generic;
 using System.Text;
 using System.Windows.Forms;
 
-namespace BrightIdeasSoftware {
+namespace BrightIdeasSoftware
+{
 
     /// <summary>
     /// An indication of where a hit was within ObjectListView cell
     /// </summary>
-    public enum HitTestLocation {
+    public enum HitTestLocation
+    {
         /// <summary>
         /// Nowhere
         /// </summary>
@@ -106,7 +108,8 @@ namespace BrightIdeasSoftware {
     /// A collection of ListViewHitTest constants
     /// </summary>
     [Flags]
-    public enum HitTestLocationEx {
+    public enum HitTestLocationEx
+    {
         /// <summary>
         /// 
         /// </summary>
@@ -193,7 +196,8 @@ namespace BrightIdeasSoftware {
     /// </summary>
     /// <remarks>Custom renderers can use HitTestLocation.UserDefined and the UserData
     /// object to store more specific locations for use during event handlers.</remarks>
-    public class OlvListViewHitTestInfo {
+    public class OlvListViewHitTestInfo
+    {
 
         /// <summary>
         /// Create a OlvListViewHitTestInfo
@@ -208,7 +212,7 @@ namespace BrightIdeasSoftware {
             this.ColumnIndex = iColumn;
             this.ListView = olvListItem == null ? null : (ObjectListView)olvListItem.ListView;
 
-            switch (location) {
+            switch(location) {
                 case ListViewHitTestLocations.StateImage:
                     this.HitTestLocation = HitTestLocation.CheckBox;
                     break;
@@ -219,12 +223,14 @@ namespace BrightIdeasSoftware {
                     this.HitTestLocation = HitTestLocation.Text;
                     break;
                 default:
-                    if ((this.HitTestLocationEx & HitTestLocationEx.LVHT_EX_GROUP_COLLAPSE) == HitTestLocationEx.LVHT_EX_GROUP_COLLAPSE)
+                    if((this.HitTestLocationEx & HitTestLocationEx.LVHT_EX_GROUP_COLLAPSE) == HitTestLocationEx.LVHT_EX_GROUP_COLLAPSE) {
                         this.HitTestLocation = HitTestLocation.GroupExpander;
-                    else if ((this.HitTestLocationEx & HitTestLocationEx.LVHT_EX_GROUP_MINUS_FOOTER_AND_BKGRD) != 0)
+                    } else if((this.HitTestLocationEx & HitTestLocationEx.LVHT_EX_GROUP_MINUS_FOOTER_AND_BKGRD) != 0) {
                         this.HitTestLocation = HitTestLocation.Group;
-                    else
+                    } else {
                         this.HitTestLocation = HitTestLocation.Nothing;
+                    }
+
                     break;
             }
         }
@@ -232,7 +238,8 @@ namespace BrightIdeasSoftware {
         /// <summary>
         /// Create a OlvListViewHitTestInfo when the header was hit
         /// </summary>
-        public OlvListViewHitTestInfo(ObjectListView olv, int iColumn, bool isOverCheckBox, int iDivider) {
+        public OlvListViewHitTestInfo(ObjectListView olv, int iColumn, bool isOverCheckBox, int iDivider)
+        {
             this.ListView = olv;
             this.ColumnIndex = iColumn;
             this.HeaderDividerIndex = iDivider;
@@ -250,8 +257,9 @@ namespace BrightIdeasSoftware {
             // So, if we see the 8 bit set in flags, we change that to either a state image hit
             // (if we hit an item) or to AboveClientAream if nothing was hit.
 
-            if ((8 & flags) == 8)
+            if((8 & flags) == 8) {
                 return (ListViewHitTestLocations)(0xf7 & flags | (hitItem == null ? 0x100 : 0x200));
+            }
 
             // Mask off the LVHT_EX_XXXX values since ListViewHitTestLocations doesn't have them
             return (ListViewHitTestLocations)(flags & 0xffff);
@@ -358,7 +366,7 @@ namespace BrightIdeasSoftware {
         /// </summary>
         public OLVColumn Column {
             get {
-                int index = this.ColumnIndex;
+                var index = this.ColumnIndex;
                 return index < 0 || this.ListView == null ? null : this.ListView.GetColumn(index);
             }
         }
@@ -374,7 +382,7 @@ namespace BrightIdeasSoftware {
         /// <filterpriority>2</filterpriority>
         public override string ToString()
         {
-            return string.Format("HitTestLocation: {0}, HitTestLocationEx: {1}, Item: {2}, SubItem: {3}, Location: {4}, Group: {5}, ColumnIndex: {6}", 
+            return string.Format("HitTestLocation: {0}, HitTestLocationEx: {1}, Item: {2}, SubItem: {3}, Location: {4}, Group: {5}, ColumnIndex: {6}",
                 this.HitTestLocation, this.HitTestLocationEx, this.item, this.subItem, this.location, this.Group, this.ColumnIndex);
         }
 

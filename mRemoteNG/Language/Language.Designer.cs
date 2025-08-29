@@ -430,51 +430,6 @@ namespace mRemoteNG.Resources.Language {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ask me again later.
-        /// </summary>
-        internal static string AskUpdatesCommandAskLater {
-            get {
-                return ResourceManager.GetString("AskUpdatesCommandAskLater", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Customize the settings now.
-        /// </summary>
-        internal static string AskUpdatesCommandCustom {
-            get {
-                return ResourceManager.GetString("AskUpdatesCommandCustom", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use the recommended settings.
-        /// </summary>
-        internal static string AskUpdatesCommandRecommended {
-            get {
-                return ResourceManager.GetString("AskUpdatesCommandRecommended", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} can automatically check for updates that may provide new features and bug fixes. It is recommended that you allow {0} to check for updates weekly..
-        /// </summary>
-        internal static string AskUpdatesContent {
-            get {
-                return ResourceManager.GetString("AskUpdatesContent", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Automatic update settings.
-        /// </summary>
-        internal static string AskUpdatesMainInstruction {
-            get {
-                return ResourceManager.GetString("AskUpdatesMainInstruction", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Aspect.
         /// </summary>
         internal static string Aspect {

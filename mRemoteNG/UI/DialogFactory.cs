@@ -17,8 +17,7 @@ namespace mRemoteNG.UI
     {
         public static OpenFileDialog BuildLoadConnectionsDialog()
         {
-            return new OpenFileDialog
-            {
+            return new OpenFileDialog {
                 Title = "",
                 CheckFileExists = true,
                 InitialDirectory = ConnectionsFileInfo.DefaultConnectionsPath,
@@ -42,18 +41,16 @@ namespace mRemoteNG.UI
                 Language.Exit
             };
 
-            if (showCancelButton)
+            if(showCancelButton) {
                 commandButtons.Add(Language._Cancel);
+            }
 
-            bool answered = false;
-            while (!answered)
-            {
-                try
-                {
+            var answered = false;
+            while(!answered) {
+                try {
                     CTaskDialog.ShowTaskDialogBox(GeneralAppInfo.ProductName, messageText, "", "", "", "", "", string.Join(" | ", commandButtons), ETaskDialogButtons.None, ESysIcons.Question, ESysIcons.Question);
 
-                    switch (CTaskDialog.CommandButtonResult)
-                    {
+                    switch(CTaskDialog.CommandButtonResult) {
                         case 0: // New
                             SaveFileDialog saveAsDialog = ConnectionsSaveAsDialog();
                             saveAsDialog.ShowDialog();
@@ -72,10 +69,8 @@ namespace mRemoteNG.UI
                             answered = true;
                             break;
                     }
-                }
-                catch (Exception exception)
-                {
-                    Runtime.MessageCollector.AddExceptionMessage(string .Format(Language.ConnectionsFileCouldNotBeLoadedNew, connectionFileName), exception, MessageClass.WarningMsg);
+                } catch(Exception exception) {
+                    Runtime.MessageCollector.AddExceptionMessage(string.Format(Language.ConnectionsFileCouldNotBeLoadedNew, connectionFileName), exception, MessageClass.WarningMsg);
                 }
             }
         }
@@ -87,8 +82,7 @@ namespace mRemoteNG.UI
         /// </summary>
         public static SaveFileDialog ConnectionsSaveAsDialog()
         {
-            return new SaveFileDialog
-            {
+            return new SaveFileDialog {
                 CheckPathExists = true,
                 InitialDirectory = ConnectionsFileInfo.DefaultConnectionsPath,
                 FileName = ConnectionsFileInfo.DefaultConnectionsFile,
@@ -99,8 +93,7 @@ namespace mRemoteNG.UI
 
         public static CommonOpenFileDialog SelectFolder(string DialogWindowTitle)
         {
-            return new CommonOpenFileDialog
-            {
+            return new CommonOpenFileDialog {
                 IsFolderPicker = true,
                 Title = DialogWindowTitle,
                 EnsurePathExists = true,

@@ -21,12 +21,12 @@ namespace mRemoteNG.UI.Controls.PageSequence
 
         public PageSequence(Control pageContainer, params SequencedControl[] pages)
         {
-            if (pages == null)
+            if(pages == null) {
                 throw new ArgumentNullException(nameof(pages));
+            }
 
             _pageContainer = pageContainer ?? throw new ArgumentNullException(nameof(pageContainer));
-            foreach (SequencedControl page in pages)
-            {
+            foreach(SequencedControl page in pages) {
                 SubscribeToPageEvents(page);
                 _pages.Add(page);
             }
@@ -36,24 +36,25 @@ namespace mRemoteNG.UI.Controls.PageSequence
         {
             CurrentPageIndex++;
             ActivatePage(CurrentPageIndex);
-            if (CurrentPageIndex == _pages.Count - 1)
+            if(CurrentPageIndex == _pages.Count - 1) {
                 Dispose();
+            }
         }
 
         public virtual void PreviousPage()
         {
             CurrentPageIndex--;
             ActivatePage(CurrentPageIndex);
-            if (CurrentPageIndex == 0)
+            if(CurrentPageIndex == 0) {
                 Dispose();
+            }
         }
 
         public virtual void ReplacePage(SequencedControl newPage, RelativePagePosition pageToReplace)
         {
-            int indexModifier = 0;
+            var indexModifier = 0;
             // ReSharper disable once SwitchStatementMissingSomeCases
-            switch (pageToReplace)
-            {
+            switch(pageToReplace) {
                 case RelativePagePosition.PreviousPage:
                     indexModifier--;
                     break;
@@ -62,7 +63,7 @@ namespace mRemoteNG.UI.Controls.PageSequence
                     break;
             }
 
-            int pageIndexToReplace = CurrentPageIndex + indexModifier;
+            var pageIndexToReplace = CurrentPageIndex + indexModifier;
             UnsubscribeFromPageEvents(_pages[pageIndexToReplace]);
             SubscribeToPageEvents(newPage);
             _pages[pageIndexToReplace] = newPage;
@@ -76,7 +77,10 @@ namespace mRemoteNG.UI.Controls.PageSequence
 
         private void SubscribeToPageEvents(ISequenceChangingNotifier page)
         {
-            if (_pages.Contains(page)) return;
+            if(_pages.Contains(page)) {
+                return;
+            }
+
             page.Next += PageOnNext;
             page.Previous += PageOnPrevious;
             page.PageReplacementRequested += PageOnPageReplacementRequested;
@@ -84,7 +88,10 @@ namespace mRemoteNG.UI.Controls.PageSequence
 
         private void UnsubscribeFromPageEvents(ISequenceChangingNotifier page)
         {
-            if (!_pages.Contains(page)) return;
+            if(!_pages.Contains(page)) {
+                return;
+            }
+
             page.Next -= PageOnNext;
             page.Previous -= PageOnPrevious;
             page.PageReplacementRequested -= PageOnPageReplacementRequested;
@@ -112,9 +119,11 @@ namespace mRemoteNG.UI.Controls.PageSequence
 
         protected virtual void Dispose(bool disposing)
         {
-            if (!disposing) return;
-            foreach (SequencedControl page in _pages)
-            {
+            if(!disposing) {
+                return;
+            }
+
+            foreach(SequencedControl page in _pages) {
                 UnsubscribeFromPageEvents(page);
             }
         }

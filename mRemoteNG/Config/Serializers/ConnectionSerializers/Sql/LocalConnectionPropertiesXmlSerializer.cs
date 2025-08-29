@@ -30,15 +30,15 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
 
         public IEnumerable<LocalConnectionPropertiesModel> Deserialize(string serializedData)
         {
-            if (string.IsNullOrWhiteSpace(serializedData))
+            if(string.IsNullOrWhiteSpace(serializedData)) {
                 return Enumerable.Empty<LocalConnectionPropertiesModel>();
+            }
 
-            XDocument xdoc = XDocument.Parse(serializedData);
+            var xdoc = XDocument.Parse(serializedData);
             return xdoc
                    .Descendants("Node")
                    .Where(e => e.Attribute("ConnectionId") != null)
-                   .Select(e => new LocalConnectionPropertiesModel
-                   {
+                   .Select(e => new LocalConnectionPropertiesModel {
                        ConnectionId = e.Attribute("ConnectionId")?.Value,
                        Connected = bool.Parse(e.Attribute("Connected")?.Value ?? "False"),
                        Expanded = bool.Parse(e.Attribute("Expanded")?.Value ?? "False"),
@@ -49,10 +49,9 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
         private static string WriteXmlToString(XNode xmlDocument)
         {
             string xmlString;
-            XmlWriterSettings xmlWriterSettings = new() { Indent = true, IndentChars = "    ", Encoding = Encoding.UTF8};
+            XmlWriterSettings xmlWriterSettings = new() { Indent = true, IndentChars = "    ", Encoding = Encoding.UTF8 };
             MemoryStream memoryStream = new();
-            using (XmlWriter xmlTextWriter = XmlWriter.Create(memoryStream, xmlWriterSettings))
-            {
+            using(var xmlTextWriter = XmlWriter.Create(memoryStream, xmlWriterSettings)) {
                 xmlDocument.WriteTo(xmlTextWriter);
                 xmlTextWriter.Flush();
                 StreamReader streamReader = new(memoryStream, Encoding.UTF8, true);

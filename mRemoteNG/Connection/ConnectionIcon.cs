@@ -29,18 +29,14 @@ namespace mRemoteNG.Connection
 
         public static System.Drawing.Icon? FromString(string iconName)
         {
-            try
-            {
-                string iconPath = $"{GeneralAppInfo.HomePath}\\Icons\\{iconName}.ico";
+            try {
+                var iconPath = $"{GeneralAppInfo.HomePath}\\Icons\\{iconName}.ico";
 
-                if (System.IO.File.Exists(iconPath))
-                {
+                if(System.IO.File.Exists(iconPath)) {
                     System.Drawing.Icon nI = new(iconPath);
                     return nI;
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(Messages.MessageClass.ErrorMsg, $"Couldn't get Icon from String" + Environment.NewLine + ex.Message);
             }
 

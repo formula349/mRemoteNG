@@ -13,23 +13,27 @@ namespace mRemoteNG.Security.KeyDerivation
 
         public Pkcs5S2KeyGenerator(int keyBitSize = 256, int iterations = 1000)
         {
-            if (iterations < 1000)
+            if(iterations < 1000) {
                 throw new ArgumentOutOfRangeException($"Minimum value of {nameof(iterations)} is 1000");
-            if (keyBitSize < 0)
+            }
+
+            if(keyBitSize < 0) {
                 throw new ArgumentOutOfRangeException($"{nameof(keyBitSize)} must be positive");
+            }
+
             _keyBitSize = keyBitSize;
             _iterations = iterations;
         }
 
         public byte[] DeriveKey(string password, byte[] salt)
         {
-            byte[] passwordInBytes = PbeParametersGenerator.Pkcs5PasswordToBytes(password.ToCharArray());
+            var passwordInBytes = PbeParametersGenerator.Pkcs5PasswordToBytes(password.ToCharArray());
 
             Pkcs5S2ParametersGenerator keyGenerator = new();
             keyGenerator.Init(passwordInBytes, salt, _iterations);
 
-            KeyParameter keyParameter = (KeyParameter)keyGenerator.GenerateDerivedMacParameters(_keyBitSize);
-            byte[] keyBytes = keyParameter.GetKey();
+            var keyParameter = (KeyParameter)keyGenerator.GenerateDerivedMacParameters(_keyBitSize);
+            var keyBytes = keyParameter.GetKey();
             return keyBytes;
         }
     }

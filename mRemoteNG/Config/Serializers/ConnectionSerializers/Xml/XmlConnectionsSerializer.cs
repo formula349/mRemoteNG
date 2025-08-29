@@ -26,7 +26,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
 
         public string Serialize(ConnectionTreeModel connectionTreeModel)
         {
-            RootNodeInfo rootNode = (RootNodeInfo)connectionTreeModel.RootNodes.First(node => node is RootNodeInfo);
+            var rootNode = (RootNodeInfo)connectionTreeModel.RootNodes.First(node => node is RootNodeInfo);
             return SerializeConnectionsData(rootNode);
         }
 
@@ -37,16 +37,13 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
 
         private string SerializeConnectionsData(ConnectionInfo serializationTarget)
         {
-            string xml = "";
-            try
-            {
+            var xml = "";
+            try {
                 XmlConnectionsDocumentCompiler documentCompiler =
                     new(_cryptographyProvider, _connectionNodeSerializer);
                 XDocument xmlDocument = documentCompiler.CompileDocument(serializationTarget, UseFullEncryption);
                 xml = WriteXmlToString(xmlDocument);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("SaveToXml failed", ex);
             }
 
@@ -56,10 +53,9 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
         private static string WriteXmlToString(XNode xmlDocument)
         {
             string xmlString;
-            XmlWriterSettings xmlWriterSettings = new() { Indent = true, IndentChars = "    ", Encoding = Encoding.UTF8};
+            XmlWriterSettings xmlWriterSettings = new() { Indent = true, IndentChars = "    ", Encoding = Encoding.UTF8 };
             MemoryStream memoryStream = new();
-            using (XmlWriter xmlTextWriter = XmlWriter.Create(memoryStream, xmlWriterSettings))
-            {
+            using(var xmlTextWriter = XmlWriter.Create(memoryStream, xmlWriterSettings)) {
                 xmlDocument.WriteTo(xmlTextWriter);
                 xmlTextWriter.Flush();
                 StreamReader streamReader = new(memoryStream, Encoding.UTF8, true);

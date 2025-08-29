@@ -17,7 +17,10 @@ namespace mRemoteNG.Tree
 
         public void AddRootNode(ContainerInfo rootNode)
         {
-            if (RootNodes.Contains(rootNode)) return;
+            if(RootNodes.Contains(rootNode)) {
+                return;
+            }
+
             RootNodes.Add(rootNode);
             rootNode.CollectionChanged += RaiseCollectionChangedEvent!;
             rootNode.PropertyChanged += RaisePropertyChangedEvent!;
@@ -26,7 +29,10 @@ namespace mRemoteNG.Tree
 
         public void RemoveRootNode(ContainerInfo rootNode)
         {
-            if (!RootNodes.Contains(rootNode)) return;
+            if(!RootNodes.Contains(rootNode)) {
+                return;
+            }
+
             rootNode.CollectionChanged -= RaiseCollectionChangedEvent!;
             rootNode.PropertyChanged -= RaisePropertyChangedEvent!;
             RootNodes.Remove(rootNode);
@@ -36,8 +42,7 @@ namespace mRemoteNG.Tree
         public IReadOnlyList<ConnectionInfo> GetRecursiveChildList()
         {
             List<ConnectionInfo> list = new();
-            foreach (ContainerInfo rootNode in RootNodes)
-            {
+            foreach(ContainerInfo rootNode in RootNodes) {
                 list.AddRange(GetRecursiveChildList(rootNode));
             }
 
@@ -56,18 +61,21 @@ namespace mRemoteNG.Tree
 
         public void RenameNode(ConnectionInfo connectionInfo, string newName)
         {
-            if (newName == null || newName.Length <= 0)
+            if(newName == null || newName.Length <= 0) {
                 return;
+            }
 
             connectionInfo.Name = newName;
-            if (Settings.Default.SetHostnameLikeDisplayName)
+            if(Settings.Default.SetHostnameLikeDisplayName) {
                 connectionInfo.Hostname = newName;
+            }
         }
 
         public void DeleteNode(ConnectionInfo connectionInfo)
         {
-            if (connectionInfo is RootNodeInfo)
+            if(connectionInfo is RootNodeInfo) {
                 return;
+            }
 
             connectionInfo?.RemoveParent();
         }

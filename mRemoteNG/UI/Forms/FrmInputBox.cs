@@ -29,8 +29,11 @@ namespace mRemoteNG.UI.Forms
 
         private void ApplyTheme()
         {
-            ThemeManager _themeManager = ThemeManager.getInstance();
-            if (!_themeManager.ActiveAndExtended) return;
+            var _themeManager = ThemeManager.getInstance();
+            if(!_themeManager.ActiveAndExtended) {
+                return;
+            }
+
             BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("Dialog_Background");
             ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("Dialog_Foreground");
         }

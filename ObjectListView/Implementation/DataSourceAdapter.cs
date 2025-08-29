@@ -52,8 +52,11 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Make a DataSourceAdapter
         /// </summary>
-        public DataSourceAdapter(ObjectListView olv) {
-            if (olv == null) throw new ArgumentNullException("olv");
+        public DataSourceAdapter(ObjectListView olv)
+        {
+            if(olv == null) {
+                throw new ArgumentNullException("olv");
+            }
 
             this.ListView = olv;
             // ReSharper disable once DoNotCallOverridableMethodsInConstructor
@@ -63,14 +66,16 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Finalize this object
         /// </summary>
-        ~DataSourceAdapter() {
+        ~DataSourceAdapter()
+        {
             this.Dispose(false);
         }
 
         /// <summary>
         /// Release all the resources used by this instance
         /// </summary>
-        public void Dispose() {
+        public void Dispose()
+        {
             this.Dispose(true);
             GC.SuppressFinalize(this);
         }
@@ -78,7 +83,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Release all the resources used by this instance
         /// </summary>
-        public virtual void Dispose(bool fromUser) {
+        public virtual void Dispose(bool fromUser)
+        {
             this.UnbindListView(this.ListView);
             this.UnbindDataSource();
         }
@@ -117,7 +123,7 @@ namespace BrightIdeasSoftware
         public virtual string DataMember {
             get { return dataMember; }
             set {
-                if (dataMember != value) {
+                if(dataMember != value) {
                     dataMember = value;
                     RebindDataSource();
                 }
@@ -155,9 +161,11 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         /// <param name="olv"></param>
-        protected virtual void BindListView(ObjectListView olv) {
-            if (olv == null)
+        protected virtual void BindListView(ObjectListView olv)
+        {
+            if(olv == null) {
                 return;
+            }
 
             olv.Freezing += new EventHandler<FreezeEventArgs>(HandleListViewFreezing);
             olv.SelectionChanged += new EventHandler(HandleListViewSelectionChanged);
@@ -168,9 +176,11 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         /// <param name="olv"></param>
-        protected virtual void UnbindListView(ObjectListView olv) {
-            if (olv == null)
+        protected virtual void UnbindListView(ObjectListView olv)
+        {
+            if(olv == null) {
                 return;
+            }
 
             olv.Freezing -= new EventHandler<FreezeEventArgs>(HandleListViewFreezing);
             olv.SelectionChanged -= new EventHandler(HandleListViewSelectionChanged);
@@ -180,9 +190,11 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// 
         /// </summary>
-        protected virtual void BindDataSource() {
-            if (this.CurrencyManager == null)
+        protected virtual void BindDataSource()
+        {
+            if(this.CurrencyManager == null) {
                 return;
+            }
 
             this.CurrencyManager.MetaDataChanged += new EventHandler(HandleCurrencyManagerMetaDataChanged);
             this.CurrencyManager.PositionChanged += new EventHandler(HandleCurrencyManagerPositionChanged);
@@ -192,9 +204,11 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// 
         /// </summary>
-        protected virtual void UnbindDataSource() {
-            if (this.CurrencyManager == null)
+        protected virtual void UnbindDataSource()
+        {
+            if(this.CurrencyManager == null) {
                 return;
+            }
 
             this.CurrencyManager.MetaDataChanged -= new EventHandler(HandleCurrencyManagerMetaDataChanged);
             this.CurrencyManager.PositionChanged -= new EventHandler(HandleCurrencyManagerPositionChanged);
@@ -208,22 +222,24 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Our data source has changed. Figure out how to handle the new source
         /// </summary>
-        protected virtual void RebindDataSource() {
+        protected virtual void RebindDataSource()
+        {
             RebindDataSource(false);
         }
 
         /// <summary>
         /// Our data source has changed. Figure out how to handle the new source
         /// </summary>
-        protected virtual void RebindDataSource(bool forceDataInitialization) {
+        protected virtual void RebindDataSource(bool forceDataInitialization)
+        {
 
             CurrencyManager tempCurrencyManager = null;
-            if (this.ListView != null && this.ListView.BindingContext != null && this.DataSource != null) {
+            if(this.ListView != null && this.ListView.BindingContext != null && this.DataSource != null) {
                 tempCurrencyManager = this.ListView.BindingContext[this.DataSource, this.DataMember] as CurrencyManager;
             }
 
             // Has our currency manager changed?
-            if (this.CurrencyManager != tempCurrencyManager) {
+            if(this.CurrencyManager != tempCurrencyManager) {
                 this.UnbindDataSource();
                 this.CurrencyManager = tempCurrencyManager;
                 this.BindDataSource();
@@ -232,16 +248,19 @@ namespace BrightIdeasSoftware
                 forceDataInitialization = true;
             }
 
-            if (forceDataInitialization)
+            if(forceDataInitialization) {
                 InitializeDataSource();
+            }
         }
 
         /// <summary>
         /// The data source for this control has changed. Reconfigure the control for the new source
         /// </summary>
-        protected virtual void InitializeDataSource() {
-            if (this.ListView.Frozen || this.CurrencyManager == null)
+        protected virtual void InitializeDataSource()
+        {
+            if(this.ListView.Frozen || this.CurrencyManager == null) {
                 return;
+            }
 
             this.CreateColumnsFromSource();
             this.CreateMissingAspectGettersAndPutters();
@@ -255,7 +274,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Take the contents of the currently bound list and put them into the control
         /// </summary>
-        protected virtual void SetListContents() {
+        protected virtual void SetListContents()
+        {
             this.ListView.Objects = this.CurrencyManager.List;
         }
 
@@ -265,31 +285,37 @@ namespace BrightIdeasSoftware
         /// <remarks>
         /// <para>This method will create columns if there is not already a column displaying that property.</para>
         /// </remarks>
-        protected virtual void CreateColumnsFromSource() {
-            if (this.CurrencyManager == null)
+        protected virtual void CreateColumnsFromSource()
+        {
+            if(this.CurrencyManager == null) {
                 return;
+            }
 
             // Don't generate any columns in design mode. If we do, the user will see them,
             // but the Designer won't know about them and won't persist them, which is very confusing
-            if (this.ListView.IsDesignMode)
+            if(this.ListView.IsDesignMode) {
                 return;
+            }
 
             // Don't create columns if we've been told not to
-            if (!this.AutoGenerateColumns)
+            if(!this.AutoGenerateColumns) {
                 return;
+            }
 
             // Use a Generator to create columns
             Generator generator = Generator.Instance as Generator ?? new Generator();
 
             PropertyDescriptorCollection properties = this.CurrencyManager.GetItemProperties();
-            if (properties.Count == 0)
+            if(properties.Count == 0) {
                 return;
+            }
 
-            bool wereColumnsAdded = false;
-            foreach (PropertyDescriptor property in properties) {
+            var wereColumnsAdded = false;
+            foreach(PropertyDescriptor property in properties) {
 
-                if (!this.ShouldCreateColumn(property))
+                if(!this.ShouldCreateColumn(property)) {
                     continue;
+                }
 
                 // Create a column
                 OLVColumn column = generator.MakeColumnFromPropertyDescriptor(property);
@@ -300,8 +326,9 @@ namespace BrightIdeasSoftware
                 wereColumnsAdded = true;
             }
 
-            if (wereColumnsAdded)
+            if(wereColumnsAdded) {
                 generator.PostCreateColumns(this.ListView);
+            }
         }
 
         /// <summary>
@@ -310,16 +337,19 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="property"></param>
         /// <returns></returns>
-        protected virtual bool ShouldCreateColumn(PropertyDescriptor property) {
+        protected virtual bool ShouldCreateColumn(PropertyDescriptor property)
+        {
 
             // Is there a column that already shows this property? If so, we don't show it again
-            if (this.ListView.AllColumns.Exists(delegate(OLVColumn x) { return x.AspectName == property.Name; }))
+            if(this.ListView.AllColumns.Exists(delegate (OLVColumn x) { return x.AspectName == property.Name; })) {
                 return false;
+            }
 
             // Relationships to other tables turn up as IBindibleLists. Don't make columns to show them.
             // CHECK: Is this always true? What other things could be here? Constraints? Triggers?
-            if (property.PropertyType == typeof(IBindingList))
+            if(property.PropertyType == typeof(IBindingList)) {
                 return false;
+            }
 
             // Ignore anything marked with [OLVIgnore]
             return property.Attributes[typeof(OLVIgnoreAttribute)] == null;
@@ -331,41 +361,47 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="column"></param>
         /// <param name="property"></param>
-        protected virtual void ConfigureColumn(OLVColumn column, PropertyDescriptor property) {
+        protected virtual void ConfigureColumn(OLVColumn column, PropertyDescriptor property)
+        {
 
             column.LastDisplayIndex = this.ListView.AllColumns.Count;
 
             // If our column is a BLOB, it could be an image, so assign a renderer to draw it.
             // CONSIDER: Is this a common enough case to warrant this code?
-            if (property.PropertyType == typeof(System.Byte[]))
+            if(property.PropertyType == typeof(System.Byte[])) {
                 column.Renderer = new ImageRenderer();
+            }
         }
 
         /// <summary>
         /// Generate aspect getters and putters for any columns that are missing them (and for which we have
         /// enough information to actually generate a getter)
         /// </summary>
-        protected virtual void CreateMissingAspectGettersAndPutters() {
-            foreach (OLVColumn x in this.ListView.AllColumns) {
+        protected virtual void CreateMissingAspectGettersAndPutters()
+        {
+            foreach(OLVColumn x in this.ListView.AllColumns) {
                 OLVColumn column = x; // stack based variable accessible from closures
-                if (column.AspectGetter == null && !String.IsNullOrEmpty(column.AspectName)) {
-                    column.AspectGetter = delegate(object row) {
+                if(column.AspectGetter == null && !String.IsNullOrEmpty(column.AspectName)) {
+                    column.AspectGetter = delegate (object row) {
                         // In most cases, rows will be DataRowView objects
-                        DataRowView drv = row as DataRowView;
-                        if (drv == null) 
+                        var drv = row as DataRowView;
+                        if(drv == null) {
                             return column.GetAspectByName(row);
+                        }
+
                         return (drv.Row.RowState == DataRowState.Detached) ? null : drv[column.AspectName];
                     };
                 }
-                if (column.IsEditable && column.AspectPutter == null && !String.IsNullOrEmpty(column.AspectName)) {
-                    column.AspectPutter = delegate(object row, object newValue) {
+                if(column.IsEditable && column.AspectPutter == null && !String.IsNullOrEmpty(column.AspectName)) {
+                    column.AspectPutter = delegate (object row, object newValue) {
                         // In most cases, rows will be DataRowView objects
-                        DataRowView drv = row as DataRowView;
-                        if (drv == null)
+                        var drv = row as DataRowView;
+                        if(drv == null) {
                             column.PutAspectByName(row, newValue);
-                        else {
-                            if (drv.Row.RowState != DataRowState.Detached)
+                        } else {
+                            if(drv.Row.RowState != DataRowState.Detached) {
                                 drv[column.AspectName] = newValue;
+                            }
                         }
                     };
                 }
@@ -387,16 +423,18 @@ namespace BrightIdeasSoftware
         /// </remarks>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        protected virtual void CurrencyManagerListChanged(object sender, ListChangedEventArgs e) {
+        protected virtual void CurrencyManagerListChanged(object sender, ListChangedEventArgs e)
+        {
             Debug.Assert(sender == this.CurrencyManager);
 
             // Ignore changes make while frozen, since we will do a complete rebuild when we unfreeze
-            if (this.ListView.Frozen)
+            if(this.ListView.Frozen) {
                 return;
+            }
 
             //System.Diagnostics.Debug.WriteLine(e.ListChangedType);
-            Stopwatch sw = Stopwatch.StartNew();
-            switch (e.ListChangedType) {
+            var sw = Stopwatch.StartNew();
+            switch(e.ListChangedType) {
 
                 case ListChangedType.Reset:
                     this.HandleListChangedReset(e);
@@ -437,7 +475,8 @@ namespace BrightIdeasSoftware
         /// Handle PropertyDescriptor* events
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void HandleListChangedMetadataChanged(ListChangedEventArgs e) {
+        protected virtual void HandleListChangedMetadataChanged(ListChangedEventArgs e)
+        {
             this.InitializeDataSource();
         }
 
@@ -445,7 +484,8 @@ namespace BrightIdeasSoftware
         /// Handle ItemMoved event
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void HandleListChangedItemMoved(ListChangedEventArgs e) {
+        protected virtual void HandleListChangedItemMoved(ListChangedEventArgs e)
+        {
             // When is this actually triggered?
             this.InitializeDataSource();
         }
@@ -454,7 +494,8 @@ namespace BrightIdeasSoftware
         /// Handle the ItemDeleted event
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void HandleListChangedItemDeleted(ListChangedEventArgs e) {
+        protected virtual void HandleListChangedItemDeleted(ListChangedEventArgs e)
+        {
             this.InitializeDataSource();
         }
 
@@ -462,16 +503,17 @@ namespace BrightIdeasSoftware
         /// Handle an ItemAdded event.
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void HandleListChangedItemAdded(ListChangedEventArgs e) {
+        protected virtual void HandleListChangedItemAdded(ListChangedEventArgs e)
+        {
             // We get this event twice if certain grid controls are used to add a new row to a
             // datatable: once when the editing of a new row begins, and once again when that
             // editing commits. (If the user cancels the creation of the new row, we never see
             // the second creation.) We detect this by seeing if this is a view on a row in a
             // DataTable, and if it is, testing to see if it's a new row under creation.
 
-            Object newRow = this.CurrencyManager.List[e.NewIndex];
-            DataRowView drv = newRow as DataRowView;
-            if (drv == null || !drv.IsNew) {
+            var newRow = this.CurrencyManager.List[e.NewIndex];
+            var drv = newRow as DataRowView;
+            if(drv == null || !drv.IsNew) {
                 // Either we're not dealing with a view on a data table, or this is the commit
                 // notification. Either way, this is the final notification, so we want to
                 // handle the new row now!
@@ -483,7 +525,8 @@ namespace BrightIdeasSoftware
         /// Handle the Reset event
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void HandleListChangedReset(ListChangedEventArgs e) {
+        protected virtual void HandleListChangedReset(ListChangedEventArgs e)
+        {
             // The whole list has changed utterly, so reload it.
             this.InitializeDataSource();
         }
@@ -495,11 +538,12 @@ namespace BrightIdeasSoftware
         /// <param name="e"></param>
         /// <remarks>Even in this simple case, we should probably rebuild the list.
         /// For example, the change could put the item into its own new group.</remarks>
-        protected virtual void HandleListChangedItemChanged(ListChangedEventArgs e) {
+        protected virtual void HandleListChangedItemChanged(ListChangedEventArgs e)
+        {
             // A single item has changed, so just refresh that.
             //System.Diagnostics.Debug.WriteLine(String.Format("HandleListChangedItemChanged: {0}, {1}", e.NewIndex, e.PropertyDescriptor.Name));
-           
-            Object changedRow = this.CurrencyManager.List[e.NewIndex];
+
+            var changedRow = this.CurrencyManager.List[e.NewIndex];
             this.ListView.RefreshObject(changedRow);
         }
 
@@ -512,7 +556,8 @@ namespace BrightIdeasSoftware
         /// <remarks>
         /// CHECK: Do we need this if we are handle ListChanged metadata events?
         /// </remarks>
-        protected virtual void HandleCurrencyManagerMetaDataChanged(object sender, EventArgs e) {
+        protected virtual void HandleCurrencyManagerMetaDataChanged(object sender, EventArgs e)
+        {
             this.InitializeDataSource();
         }
 
@@ -523,23 +568,25 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        protected virtual void HandleCurrencyManagerPositionChanged(object sender, EventArgs e) {
-            int index = this.CurrencyManager.Position;
+        protected virtual void HandleCurrencyManagerPositionChanged(object sender, EventArgs e)
+        {
+            var index = this.CurrencyManager.Position;
 
             // Make sure the index is sane (-1 pops up from time to time)
-            if (index < 0 || index >= this.ListView.GetItemCount())
+            if(index < 0 || index >= this.ListView.GetItemCount()) {
                 return;
+            }
 
             // Avoid recursion. If we are currently changing the index, don't
             // start the process again.
-            if (this.isChangingIndex)
+            if(this.isChangingIndex) {
                 return;
+            }
 
             try {
                 this.isChangingIndex = true;
                 this.ChangePosition(index);
-            }
-            finally {
+            } finally {
                 this.isChangingIndex = false;
             }
         }
@@ -550,17 +597,18 @@ namespace BrightIdeasSoftware
         /// to the nth row in the dataset
         /// </summary>
         /// <param name="index">The index of the row to be selected</param>
-        protected virtual void ChangePosition(int index) {
+        protected virtual void ChangePosition(int index)
+        {
             // We can't use the index directly, since our listview may be sorted
             // Only assign if not null
-            if (this.ListView.SelectedObject != null)
-            {
+            if(this.ListView.SelectedObject != null) {
                 this.ListView.SelectedObject = this.CurrencyManager.List[index];
             }
 
             // THINK: Do we always want to bring it into view?
-            if (this.ListView.SelectedIndices.Count > 0)
+            if(this.ListView.SelectedIndices.Count > 0) {
                 this.ListView.EnsureVisible(this.ListView.SelectedIndices[0]);
+            }
         }
 
         #endregion
@@ -573,20 +621,24 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        protected virtual void HandleListViewSelectionChanged(object sender, EventArgs e) {
+        protected virtual void HandleListViewSelectionChanged(object sender, EventArgs e)
+        {
             // Prevent recursion
-            if (this.isChangingIndex)
+            if(this.isChangingIndex) {
                 return;
+            }
 
             // Sanity 
-            if (this.CurrencyManager == null)
+            if(this.CurrencyManager == null) {
                 return;
+            }
 
             // If only one item is selected, tell the currency manager which item is selected.
             // CurrencyManager can't handle multiple selection so there's nothing we can do 
             // if more than one row is selected.
-            if (this.ListView.SelectedIndices.Count != 1)
+            if(this.ListView.SelectedIndices.Count != 1) {
                 return;
+            }
 
             try {
                 this.isChangingIndex = true;
@@ -604,8 +656,9 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        protected virtual void HandleListViewFreezing(object sender, FreezeEventArgs e) {
-            if (!alreadyFreezing && e.FreezeLevel == 0) {
+        protected virtual void HandleListViewFreezing(object sender, FreezeEventArgs e)
+        {
+            if(!alreadyFreezing && e.FreezeLevel == 0) {
                 try {
                     alreadyFreezing = true;
                     this.RebindDataSource(true);
@@ -621,7 +674,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        protected virtual void HandleListViewBindingContextChanged(object sender, EventArgs e) {
+        protected virtual void HandleListViewBindingContextChanged(object sender, EventArgs e)
+        {
             this.RebindDataSource(false);
         }
 

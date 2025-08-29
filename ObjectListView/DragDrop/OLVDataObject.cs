@@ -35,13 +35,15 @@ using System;
 using System.Collections;
 using System.Windows.Forms;
 
-namespace BrightIdeasSoftware {
-    
+namespace BrightIdeasSoftware
+{
+
     /// <summary>
     /// A data transfer object that knows how to transform a list of model
     /// objects into a text and HTML representation.
     /// </summary>
-    public class OLVDataObject : DataObject {
+    public class OLVDataObject : DataObject
+    {
         #region Life and death
 
         /// <summary>
@@ -49,7 +51,8 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="olv">The source of the data object</param>
         public OLVDataObject(ObjectListView olv)
-            : this(olv, olv.SelectedObjects) {
+            : this(olv, olv.SelectedObjects)
+        {
         }
 
         /// <summary>
@@ -58,7 +61,8 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="olv">The source of the data object</param>
         /// <param name="modelObjects">The model objects to be put into the data object</param>
-        public OLVDataObject(ObjectListView olv, IList modelObjects) {
+        public OLVDataObject(ObjectListView olv, IList modelObjects)
+        {
             this.objectListView = olv;
             this.modelObjects = modelObjects;
             this.includeHiddenColumns = olv.IncludeHiddenColumnsInDataTransfer;
@@ -111,7 +115,8 @@ namespace BrightIdeasSoftware {
         /// Put a text and HTML representation of our model objects
         /// into the data object.
         /// </summary>
-        public void CreateTextFormats() {
+        public void CreateTextFormats()
+        {
 
             OLVExporter exporter = this.CreateExporter();
 
@@ -120,9 +125,11 @@ namespace BrightIdeasSoftware {
             // but using SetData() does.
             //this.SetText(sbText.ToString(), TextDataFormat.UnicodeText);
             this.SetData(exporter.ExportTo(OLVExporter.ExportFormat.TabSeparated));
-            string exportTo = exporter.ExportTo(OLVExporter.ExportFormat.CSV);
-            if (!String.IsNullOrEmpty(exportTo))
+            var exportTo = exporter.ExportTo(OLVExporter.ExportFormat.CSV);
+            if(!String.IsNullOrEmpty(exportTo)) {
                 this.SetText(exportTo, TextDataFormat.CommaSeparatedValue);
+            }
+
             this.SetText(ConvertToHtmlFragment(exporter.ExportTo(OLVExporter.ExportFormat.HTML)), TextDataFormat.Html);
         }
 
@@ -130,8 +137,9 @@ namespace BrightIdeasSoftware {
         /// Create an exporter for the data contained in this object
         /// </summary>
         /// <returns></returns>
-        protected OLVExporter CreateExporter() {
-            OLVExporter exporter = new OLVExporter(this.ListView);
+        protected OLVExporter CreateExporter()
+        {
+            var exporter = new OLVExporter(this.ListView);
             exporter.IncludeColumnHeaders = this.IncludeColumnHeaders;
             exporter.IncludeHiddenColumns = this.IncludeHiddenColumns;
             exporter.ModelObjects = this.ModelObjects;
@@ -142,7 +150,8 @@ namespace BrightIdeasSoftware {
         /// Make a HTML representation of our model objects
         /// </summary>
         [Obsolete("Use OLVExporter directly instead", false)]
-        public string CreateHtml() {
+        public string CreateHtml()
+        {
             OLVExporter exporter = this.CreateExporter();
             return exporter.ExportTo(OLVExporter.ExportFormat.HTML);
         }
@@ -154,7 +163,8 @@ namespace BrightIdeasSoftware {
         /// </remarks>
         /// <param name="fragment">The HTML to put onto the clipboard. It must be valid HTML!</param>
         /// <returns>A string that can be put onto the clipboard and will be recognized as HTML</returns>
-        private string ConvertToHtmlFragment(string fragment) {
+        private string ConvertToHtmlFragment(string fragment)
+        {
             // Minimal implementation of HTML clipboard format
             const string SOURCE = "http://www.codeproject.com/Articles/16009/A-Much-Easier-to-Use-ListView";
 
@@ -169,15 +179,15 @@ namespace BrightIdeasSoftware {
                 "SourceURL:{4}\r\n" +
                 "{5}";
 
-            int prefixLength = String.Format(MARKER_BLOCK, 0, 0, 0, 0, SOURCE, "").Length;
+            var prefixLength = String.Format(MARKER_BLOCK, 0, 0, 0, 0, SOURCE, "").Length;
 
             const String DEFAULT_HTML_BODY =
                 "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\">" +
                 "<HTML><HEAD></HEAD><BODY><!--StartFragment-->{0}<!--EndFragment--></BODY></HTML>";
 
-            string html = String.Format(DEFAULT_HTML_BODY, fragment);
-            int startFragment = prefixLength + html.IndexOf(fragment, StringComparison.Ordinal);
-            int endFragment = startFragment + fragment.Length;
+            var html = String.Format(DEFAULT_HTML_BODY, fragment);
+            var startFragment = prefixLength + html.IndexOf(fragment, StringComparison.Ordinal);
+            var endFragment = startFragment + fragment.Length;
 
             return String.Format(MARKER_BLOCK, prefixLength, prefixLength + html.Length, startFragment, endFragment, SOURCE, html);
         }

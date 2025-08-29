@@ -39,7 +39,8 @@ using System.Windows.Forms;
 using System.Collections;
 using System.Drawing;
 
-namespace BrightIdeasSoftware {
+namespace BrightIdeasSoftware
+{
 
     /// <summary>
     /// Instances of this class know how to build a Filter menu.
@@ -51,7 +52,8 @@ namespace BrightIdeasSoftware {
     /// Almost all of the methods in this class are declared as "virtual protected"
     /// so that subclasses can provide alternative behaviours.
     /// </remarks>
-    public class FilterMenuBuilder {
+    public class FilterMenuBuilder
+    {
 
         #region Static properties
 
@@ -128,16 +130,26 @@ namespace BrightIdeasSoftware {
         /// <param name="listView"></param>
         /// <param name="column"></param>
         /// <returns>The strip that should be shown to the user</returns>
-        virtual public ToolStripDropDown MakeFilterMenu(ToolStripDropDown strip, ObjectListView listView, OLVColumn column) {
-            if (strip == null) throw new ArgumentNullException("strip");
-            if (listView == null) throw new ArgumentNullException("listView");
-            if (column == null) throw new ArgumentNullException("column");
+        virtual public ToolStripDropDown MakeFilterMenu(ToolStripDropDown strip, ObjectListView listView, OLVColumn column)
+        {
+            if(strip == null) {
+                throw new ArgumentNullException("strip");
+            }
 
-            if (!column.UseFiltering || column.ClusteringStrategy == null || listView.Objects == null)
+            if(listView == null) {
+                throw new ArgumentNullException("listView");
+            }
+
+            if(column == null) {
+                throw new ArgumentNullException("column");
+            }
+
+            if(!column.UseFiltering || column.ClusteringStrategy == null || listView.Objects == null) {
                 return strip;
+            }
 
             List<ICluster> clusters = this.Cluster(column.ClusteringStrategy, listView, column);
-            if (clusters.Count > 0) {
+            if(clusters.Count > 0) {
                 this.SortClusters(column.ClusteringStrategy, clusters);
                 strip.Items.Add(this.CreateFilteringMenuItem(column, clusters));
             }
@@ -152,47 +164,56 @@ namespace BrightIdeasSoftware {
         /// <param name="listView"></param>
         /// <param name="column"></param>
         /// <returns></returns>
-        virtual protected List<ICluster> Cluster(IClusteringStrategy strategy, ObjectListView listView, OLVColumn column) {
+        virtual protected List<ICluster> Cluster(IClusteringStrategy strategy, ObjectListView listView, OLVColumn column)
+        {
             // Build a map that correlates cluster key to clusters
-            NullableDictionary<object, ICluster> map = new NullableDictionary<object, ICluster>();
-            int count = 0;
-            foreach (object model in listView.ObjectsForClustering) {
+            var map = new NullableDictionary<object, ICluster>();
+            var count = 0;
+            foreach(var model in listView.ObjectsForClustering) {
                 this.ClusterOneModel(strategy, map, model);
 
-                if (count++ > this.MaxObjectsToConsider)
+                if(count++ > this.MaxObjectsToConsider) {
                     break;
+                }
             }
 
             // Now that we know exactly how many items are in each cluster, create a label for it
-            foreach (ICluster cluster in map.Values)
+            foreach(ICluster cluster in map.Values) {
                 cluster.DisplayLabel = strategy.GetClusterDisplayLabel(cluster);
+            }
 
             return new List<ICluster>(map.Values);
         }
 
-        private void ClusterOneModel(IClusteringStrategy strategy, NullableDictionary<object, ICluster> map, object model) {
-            object clusterKey = strategy.GetClusterKey(model);
+        private void ClusterOneModel(IClusteringStrategy strategy, NullableDictionary<object, ICluster> map, object model)
+        {
+            var clusterKey = strategy.GetClusterKey(model);
 
             // If the returned value is an IEnumerable, that means the given model can belong to more than one cluster
-            IEnumerable keyEnumerable = clusterKey as IEnumerable;
-            if (clusterKey is string || keyEnumerable == null)
-                keyEnumerable = new object[] {clusterKey};
+            var keyEnumerable = clusterKey as IEnumerable;
+            if(clusterKey is string || keyEnumerable == null) {
+                keyEnumerable = new object[] { clusterKey };
+            }
 
             // Deal with nulls and DBNulls
-            ArrayList nullCorrected = new ArrayList();
-            foreach (object key in keyEnumerable) {
-                if (key == null || key == System.DBNull.Value) {
-                    if (this.TreatNullAsDataValue)
+            var nullCorrected = new ArrayList();
+            foreach(var key in keyEnumerable) {
+                if(key == null || key == System.DBNull.Value) {
+                    if(this.TreatNullAsDataValue) {
                         nullCorrected.Add(null);
-                } else nullCorrected.Add(key);
+                    }
+                } else {
+                    nullCorrected.Add(key);
+                }
             }
 
             // Group by key
-            foreach (object key in nullCorrected) {
-                if (map.ContainsKey(key))
+            foreach(var key in nullCorrected) {
+                if(map.ContainsKey(key)) {
                     map[key].Count += 1;
-                else
+                } else {
                     map[key] = strategy.CreateCluster(key);
+                }
             }
         }
 
@@ -201,7 +222,8 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="strategy"></param>
         /// <param name="clusters"></param>
-        virtual protected void SortClusters(IClusteringStrategy strategy, List<ICluster> clusters) {
+        virtual protected void SortClusters(IClusteringStrategy strategy, List<ICluster> clusters)
+        {
             clusters.Sort();
         }
 
@@ -211,27 +233,31 @@ namespace BrightIdeasSoftware {
         /// <param name="column"></param>
         /// <param name="clusters"></param>
         /// <returns></returns>
-        virtual protected ToolStripMenuItem CreateFilteringMenuItem(OLVColumn column, List<ICluster> clusters) {
-            ToolStripCheckedListBox checkedList = new ToolStripCheckedListBox();
+        virtual protected ToolStripMenuItem CreateFilteringMenuItem(OLVColumn column, List<ICluster> clusters)
+        {
+            var checkedList = new ToolStripCheckedListBox();
             checkedList.Tag = column;
-            foreach (ICluster cluster in clusters)
+            foreach(ICluster cluster in clusters) {
                 checkedList.AddItem(cluster, column.ValuesChosenForFiltering.Contains(cluster.ClusterKey));
-            if (!String.IsNullOrEmpty(SELECT_ALL_LABEL)) {
-                int checkedCount = checkedList.CheckedItems.Count;
-                if (checkedCount == 0)
+            }
+
+            if(!String.IsNullOrEmpty(SELECT_ALL_LABEL)) {
+                var checkedCount = checkedList.CheckedItems.Count;
+                if(checkedCount == 0) {
                     checkedList.AddItem(SELECT_ALL_LABEL, CheckState.Unchecked);
-                else
+                } else {
                     checkedList.AddItem(SELECT_ALL_LABEL, checkedCount == clusters.Count ? CheckState.Checked : CheckState.Indeterminate);
+                }
             }
             checkedList.ItemCheck += new ItemCheckEventHandler(HandleItemCheckedWrapped);
 
-            ToolStripMenuItem clearAll = new ToolStripMenuItem(CLEAR_ALL_FILTERS_LABEL, ClearFilteringImage, delegate(object sender, EventArgs args) {
+            var clearAll = new ToolStripMenuItem(CLEAR_ALL_FILTERS_LABEL, ClearFilteringImage, delegate (object sender, EventArgs args) {
                 this.ClearAllFilters(column);
             });
-            ToolStripMenuItem apply = new ToolStripMenuItem(APPLY_LABEL, FilteringImage, delegate(object sender, EventArgs args) {
+            var apply = new ToolStripMenuItem(APPLY_LABEL, FilteringImage, delegate (object sender, EventArgs args) {
                 this.EnactFilter(checkedList, column);
             });
-            ToolStripMenuItem subMenu = new ToolStripMenuItem(FILTERING_LABEL, null, new ToolStripItem[] { 
+            var subMenu = new ToolStripMenuItem(FILTERING_LABEL, null, new ToolStripItem[] {
                 clearAll, new ToolStripSeparator(), checkedList, apply });
             return subMenu;
         }
@@ -244,15 +270,16 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void HandleItemCheckedWrapped(object sender, ItemCheckEventArgs e) {
-            if (alreadyInHandleItemChecked)
+        private void HandleItemCheckedWrapped(object sender, ItemCheckEventArgs e)
+        {
+            if(alreadyInHandleItemChecked) {
                 return;
+            }
 
             try {
                 alreadyInHandleItemChecked = true;
                 this.HandleItemChecked(sender, e);
-            }
-            finally {
+            } finally {
                 alreadyInHandleItemChecked = false;
             }
         }
@@ -263,19 +290,29 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        virtual protected void HandleItemChecked(object sender, ItemCheckEventArgs e) {
+        virtual protected void HandleItemChecked(object sender, ItemCheckEventArgs e)
+        {
 
-            ToolStripCheckedListBox checkedList = sender as ToolStripCheckedListBox;
-            if (checkedList == null) return;
-            OLVColumn column = checkedList.Tag as OLVColumn;
-            if (column == null) return;
-            ObjectListView listView = column.ListView as ObjectListView;
-            if (listView == null) return;
+            var checkedList = sender as ToolStripCheckedListBox;
+            if(checkedList == null) {
+                return;
+            }
+
+            var column = checkedList.Tag as OLVColumn;
+            if(column == null) {
+                return;
+            }
+
+            var listView = column.ListView as ObjectListView;
+            if(listView == null) {
+                return;
+            }
 
             // Deal with the "Select All" item if there is one
-            int selectAllIndex = checkedList.Items.IndexOf(SELECT_ALL_LABEL);
-            if (selectAllIndex >= 0)
+            var selectAllIndex = checkedList.Items.IndexOf(SELECT_ALL_LABEL);
+            if(selectAllIndex >= 0) {
                 HandleSelectAllItem(e, checkedList, selectAllIndex);
+            }
         }
 
         /// <summary>
@@ -285,13 +322,18 @@ namespace BrightIdeasSoftware {
         /// <param name="e"></param>
         /// <param name="checkedList"></param>
         /// <param name="selectAllIndex"></param>
-        virtual protected void HandleSelectAllItem(ItemCheckEventArgs e, ToolStripCheckedListBox checkedList, int selectAllIndex) {
+        virtual protected void HandleSelectAllItem(ItemCheckEventArgs e, ToolStripCheckedListBox checkedList, int selectAllIndex)
+        {
             // Did they check/uncheck the "Select All"?
-            if (e.Index == selectAllIndex) {
-                if (e.NewValue == CheckState.Checked)
+            if(e.Index == selectAllIndex) {
+                if(e.NewValue == CheckState.Checked) {
                     checkedList.CheckAll();
-                if (e.NewValue == CheckState.Unchecked)
+                }
+
+                if(e.NewValue == CheckState.Unchecked) {
                     checkedList.UncheckAll();
+                }
+
                 return;
             }
 
@@ -302,42 +344,47 @@ namespace BrightIdeasSoftware {
             // For everything else, Select All is set to indeterminate.
 
             // How many items are currenty checked? 
-            int count = checkedList.CheckedItems.Count;
+            var count = checkedList.CheckedItems.Count;
 
             // First complication.
             // The value of the Select All itself doesn't count
-            if (checkedList.GetItemCheckState(selectAllIndex) != CheckState.Unchecked)
+            if(checkedList.GetItemCheckState(selectAllIndex) != CheckState.Unchecked) {
                 count -= 1;
+            }
 
             // Another complication.
             // CheckedItems does not yet know about the item the user has just
             // clicked, so we have to adjust the count of checked items to what
             // it is going to be
-            if (e.NewValue != e.CurrentValue) {
-                if (e.NewValue == CheckState.Checked)
+            if(e.NewValue != e.CurrentValue) {
+                if(e.NewValue == CheckState.Checked) {
                     count += 1;
-                else
+                } else {
                     count -= 1;
+                }
             }
 
             // Update the state of the Select All item
-            if (count == 0)
+            if(count == 0) {
                 checkedList.SetItemState(selectAllIndex, CheckState.Unchecked);
-            else if (count == checkedList.Items.Count - 1)
+            } else if(count == checkedList.Items.Count - 1) {
                 checkedList.SetItemState(selectAllIndex, CheckState.Checked);
-            else
+            } else {
                 checkedList.SetItemState(selectAllIndex, CheckState.Indeterminate);
+            }
         }
 
         /// <summary>
         /// Clear all the filters that are applied to the given column
         /// </summary>
         /// <param name="column">The column from which filters are to be removed</param>
-        virtual protected void ClearAllFilters(OLVColumn column) {
+        virtual protected void ClearAllFilters(OLVColumn column)
+        {
 
-            ObjectListView olv = column.ListView as ObjectListView;
-            if (olv == null || olv.IsDisposed)
+            var olv = column.ListView as ObjectListView;
+            if(olv == null || olv.IsDisposed) {
                 return;
+            }
 
             olv.ResetColumnFiltering();
         }
@@ -347,17 +394,19 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="checkedList">A list in which the checked items should be used as filters</param>
         /// <param name="column">The column for which a filter should be generated</param>
-        virtual protected void EnactFilter(ToolStripCheckedListBox checkedList, OLVColumn column) {
-            
-            ObjectListView olv = column.ListView as ObjectListView;
-            if (olv == null || olv.IsDisposed)
+        virtual protected void EnactFilter(ToolStripCheckedListBox checkedList, OLVColumn column)
+        {
+
+            var olv = column.ListView as ObjectListView;
+            if(olv == null || olv.IsDisposed) {
                 return;
+            }
 
             // Collect all the checked values
-            ArrayList chosenValues = new ArrayList();
-            foreach (object x in checkedList.CheckedItems) {
-                ICluster cluster = x as ICluster;
-                if (cluster != null) {
+            var chosenValues = new ArrayList();
+            foreach(var x in checkedList.CheckedItems) {
+                var cluster = x as ICluster;
+                if(cluster != null) {
                     chosenValues.Add(cluster.ClusterKey);
                 }
             }

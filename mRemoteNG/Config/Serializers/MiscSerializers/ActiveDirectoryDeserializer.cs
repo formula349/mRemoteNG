@@ -23,7 +23,7 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
         public ConnectionTreeModel Deserialize()
         {
             ConnectionTreeModel connectionTreeModel = new();
-            RootNodeInfo root = new(RootNodeType.Connection);
+            RootNodeInfo root = new();
             connectionTreeModel.AddRootNode(root);
 
             ImportContainers(_ldapPath, root);
@@ -34,9 +34,9 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
         private void ImportContainers(string ldapPath, ContainerInfo parentContainer)
         {
             Match match = Regex.Match(ldapPath, "ou=([^,]*)", RegexOptions.IgnoreCase);
-            string name = match.Success ? match.Groups[1].Captures[0].Value : Language.ActiveDirectory;
+            var name = match.Success ? match.Groups[1].Captures[0].Value : Language.ActiveDirectory;
 
-            ContainerInfo newContainer = new() { Name = name};
+            ContainerInfo newContainer = new() { Name = name };
             parentContainer.AddChild(newContainer);
 
             ImportComputers(ldapPath, newContainer);
@@ -44,25 +44,22 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
 
         private void ImportComputers(string ldapPath, ContainerInfo parentContainer)
         {
-            try
-            {
+            try {
                 const string ldapFilter = "(|(objectClass=computer)(objectClass=organizationalUnit))";
-                using (DirectorySearcher ldapSearcher = new())
-                {
+                using(DirectorySearcher ldapSearcher = new()) {
                     ldapSearcher.SearchRoot = new DirectoryEntry(ldapPath);
                     ldapSearcher.Filter = ldapFilter;
                     ldapSearcher.SearchScope = SearchScope.OneLevel;
-                    ldapSearcher.PropertiesToLoad.AddRange(new[] {"securityEquals", "cn", "objectClass"});
+                    ldapSearcher.PropertiesToLoad.AddRange(new[] { "securityEquals", "cn", "objectClass" });
 
                     SearchResultCollection ldapResults = ldapSearcher.FindAll();
-                    foreach (SearchResult ldapResult in ldapResults)
-                    {
-                        using (DirectoryEntry directoryEntry = ldapResult.GetDirectoryEntry())
-                        {
-                            if (directoryEntry.Properties["objectClass"].Contains("organizationalUnit"))
-                            {
+                    foreach(SearchResult ldapResult in ldapResults) {
+                        using(DirectoryEntry directoryEntry = ldapResult.GetDirectoryEntry()) {
+                            if(directoryEntry.Properties["objectClass"].Contains("organizationalUnit")) {
                                 // check/continue here so we don't create empty connection objects
-                                if (!_importSubOu) continue;
+                                if(!_importSubOu) {
+                                    continue;
+                                }
 
                                 // TODO - this is a circular call. A deserializer should not call an importer
                                 ActiveDirectoryImporter.Import(ldapResult.Path, parentContainer, _importSubOu);
@@ -73,21 +70,18 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
                         }
                     }
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("Config.Import.ActiveDirectory.ImportComputers() failed.", ex);
             }
         }
 
         private void DeserializeConnection(DirectoryEntry directoryEntry, ContainerInfo parentContainer)
         {
-            string displayName = Convert.ToString(directoryEntry.Properties["cn"].Value);
-            string description = Convert.ToString(directoryEntry.Properties["Description"].Value);
-            string hostName = Convert.ToString(directoryEntry.Properties["dNSHostName"].Value);
+            var displayName = Convert.ToString(directoryEntry.Properties["cn"].Value);
+            var description = Convert.ToString(directoryEntry.Properties["Description"].Value);
+            var hostName = Convert.ToString(directoryEntry.Properties["dNSHostName"].Value);
 
-            ConnectionInfo newConnectionInfo = new()
-            {
+            ConnectionInfo newConnectionInfo = new() {
                 Name = displayName,
                 Hostname = hostName,
                 Description = description,

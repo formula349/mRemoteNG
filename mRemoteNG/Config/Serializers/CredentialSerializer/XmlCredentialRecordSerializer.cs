@@ -25,8 +25,7 @@ namespace mRemoteNG.Config.Serializers.CredentialSerializer
                                                                       new XAttribute("Password", r.Password.ConvertToUnsecureString())
                                                                      )
                                                  )
-                                    )
-            {
+                                    ) {
                 Declaration = new XDeclaration("1.0", "utf-8", null)
             };
             return xdoc.Declaration + Environment.NewLine + xdoc;

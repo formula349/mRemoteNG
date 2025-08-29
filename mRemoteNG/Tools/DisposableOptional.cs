@@ -14,8 +14,9 @@ namespace mRemoteNG.Tools
 
         private void Dispose(bool disposing)
         {
-            if (!disposing || !this.Any())
+            if(!disposing || !this.Any()) {
                 return;
+            }
 
             this.First().Dispose();
         }

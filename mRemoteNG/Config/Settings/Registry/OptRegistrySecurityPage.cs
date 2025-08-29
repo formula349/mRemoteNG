@@ -31,9 +31,9 @@ namespace mRemoteNG.Config.Settings.Registry
 
         public OptRegistrySecurityPage()
         {
-            
+
             RegistryHive hive = WindowsRegistryInfo.Hive;
-            string subKey = WindowsRegistryInfo.SecurityOptions;
+            var subKey = WindowsRegistryInfo.SecurityOptions;
 
             EncryptCompleteConnectionsFile = new WinRegistryEntry<bool>(hive, subKey, nameof(EncryptCompleteConnectionsFile)).Read();
             EncryptionEngine = new WinRegistryEntry<string>(hive, subKey, nameof(EncryptionEngine)).Read();
@@ -54,8 +54,8 @@ namespace mRemoteNG.Config.Settings.Registry
             EncryptionEngine.SetValidation<BlockCipherEngines>();
             EncryptionBlockCipherMode.SetValidation<BlockCipherModes>();
 
-            int EncryptionKeyDerivIteraMin = (int)SecurityPage.numberBoxKdfIterations.Minimum;
-            int EncryptionKeyDerivIteraMax = (int)SecurityPage.numberBoxKdfIterations.Maximum;
+            var EncryptionKeyDerivIteraMin = (int)SecurityPage.numberBoxKdfIterations.Minimum;
+            var EncryptionKeyDerivIteraMax = (int)SecurityPage.numberBoxKdfIterations.Maximum;
             EncryptionKeyDerivationIterations.SetValidation(EncryptionKeyDerivIteraMin, EncryptionKeyDerivIteraMax);
         }
 
@@ -72,32 +72,32 @@ namespace mRemoteNG.Config.Settings.Registry
 
         private void ApplyEncryptCompleteConnectionsFile()
         {
-            if (EncryptCompleteConnectionsFile.IsSet)
+            if(EncryptCompleteConnectionsFile.IsSet) {
                 Properties.OptionsSecurityPage.Default.EncryptCompleteConnectionsFile = EncryptCompleteConnectionsFile.Value;
+            }
         }
 
         private void ApplyEncryptionEngine()
         {
-            if (EncryptionEngine.IsValid)
-            {
-                BlockCipherEngines blockCipherEngines = (BlockCipherEngines)System.Enum.Parse(typeof(BlockCipherEngines), EncryptionEngine.Value);
+            if(EncryptionEngine.IsValid) {
+                BlockCipherEngines blockCipherEngines = System.Enum.Parse<BlockCipherEngines>(EncryptionEngine.Value);
                 Properties.OptionsSecurityPage.Default.EncryptionEngine = blockCipherEngines;
             }
         }
 
         private void ApplyEncryptionBlockCipherMode()
         {
-            if (EncryptionBlockCipherMode.IsValid)
-            {
-                BlockCipherModes blockCipherModes = (BlockCipherModes)System.Enum.Parse(typeof(BlockCipherModes), EncryptionBlockCipherMode.Value);
+            if(EncryptionBlockCipherMode.IsValid) {
+                BlockCipherModes blockCipherModes = System.Enum.Parse<BlockCipherModes>(EncryptionBlockCipherMode.Value);
                 Properties.OptionsSecurityPage.Default.EncryptionBlockCipherMode = blockCipherModes;
             }
         }
 
         private void ApplyEncryptionKeyDerivationIterations()
         {
-            if (EncryptionKeyDerivationIterations.IsValid)
+            if(EncryptionKeyDerivationIterations.IsValid) {
                 Properties.OptionsSecurityPage.Default.EncryptionKeyDerivationIterations = EncryptionKeyDerivationIterations.Value;
+            }
         }
     }
 }

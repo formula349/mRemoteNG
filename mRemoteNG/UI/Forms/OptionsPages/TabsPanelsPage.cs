@@ -22,8 +22,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             PageIcon = Resources.ImageConverter.GetImageAsIcon(Properties.Resources.Tab_16x);
         }
 
-        public override string PageName
-        {
+        public override string PageName {
             get => Language.TabsAndPanels.Replace("&&", "&");
             set { }
         }
@@ -117,29 +116,37 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             // ***
             // Disable controls based on the registry settings.
             //
-            if (pageRegSettingsInstance.AlwaysShowPanelTabs.IsSet)
+            if(pageRegSettingsInstance.AlwaysShowPanelTabs.IsSet) {
                 DisableControl(chkAlwaysShowPanelTabs);
+            }
 
-            if (pageRegSettingsInstance.ShowLogonInfoOnTabs.IsSet)
+            if(pageRegSettingsInstance.ShowLogonInfoOnTabs.IsSet) {
                 DisableControl(chkShowLogonInfoOnTabs);
+            }
 
-            if (pageRegSettingsInstance.ShowProtocolOnTabs.IsSet)
+            if(pageRegSettingsInstance.ShowProtocolOnTabs.IsSet) {
                 DisableControl(chkShowProtocolOnTabs);
+            }
 
-            if (pageRegSettingsInstance.IdentifyQuickConnectTabs.IsSet)
+            if(pageRegSettingsInstance.IdentifyQuickConnectTabs.IsSet) {
                 DisableControl(chkIdentifyQuickConnectTabs);
+            }
 
-            if (pageRegSettingsInstance.DoubleClickOnTabClosesIt.IsSet)
+            if(pageRegSettingsInstance.DoubleClickOnTabClosesIt.IsSet) {
                 DisableControl(chkDoubleClickClosesTab);
+            }
 
-            if (pageRegSettingsInstance.AlwaysShowPanelSelectionDlg.IsSet)
+            if(pageRegSettingsInstance.AlwaysShowPanelSelectionDlg.IsSet) {
                 DisableControl(chkAlwaysShowPanelSelectionDlg);
+            }
 
-            if (pageRegSettingsInstance.CreateEmptyPanelOnStartUp.IsSet)
+            if(pageRegSettingsInstance.CreateEmptyPanelOnStartUp.IsSet) {
                 DisableControl(chkCreateEmptyPanelOnStart);
+            }
 
-            if (pageRegSettingsInstance.StartUpPanelName.IsSet)
+            if(pageRegSettingsInstance.StartUpPanelName.IsSet) {
                 DisableControl(txtBoxPanelName);
+            }
 
             // Updates the visibility of the information label indicating whether registry settings are used.
             lblRegistrySettingsUsedInfo.Visible = ShowRegistrySettingsUsedInfo();
@@ -162,8 +169,9 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private void UpdatePanelNameTextBox()
         {
-            if (! pageRegSettingsInstance.StartUpPanelName.IsSet)
+            if(!pageRegSettingsInstance.StartUpPanelName.IsSet) {
                 txtBoxPanelName.Enabled = chkCreateEmptyPanelOnStart.Checked;
+            }
         }
 
         private void chkCreateEmptyPanelOnStart_CheckedChanged(object sender, System.EventArgs e)

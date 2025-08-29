@@ -29,21 +29,24 @@ namespace mRemoteNG.Messages
 
         public void AddMessage(IMessage message)
         {
-            AddMessages(new[] {message});
+            AddMessages(new[] { message });
         }
 
         public void AddMessages(IEnumerable<IMessage> messages)
         {
             List<IMessage> newMessages = new();
-            foreach (IMessage message in messages)
-            {
-                if (_messageList.Contains(message)) continue;
+            foreach(IMessage message in messages) {
+                if(_messageList.Contains(message)) {
+                    continue;
+                }
+
                 _messageList.Add(message);
                 newMessages.Add(message);
             }
 
-            if (newMessages.Any())
+            if(newMessages.Any()) {
                 RaiseCollectionChangedEvent(NotifyCollectionChangedAction.Add, newMessages);
+            }
         }
 
         public void AddExceptionMessage(string message, Exception ex, MessageClass msgClass = MessageClass.ErrorMsg, bool logOnly = true)

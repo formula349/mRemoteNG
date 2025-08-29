@@ -13,24 +13,18 @@ namespace mRemoteNG.Config.DataProviders
 
         public virtual string Load()
         {
-            string fileContents = "";
-            try
-            {
-                if (!File.Exists(FilePath))
-                {
+            var fileContents = "";
+            try {
+                if(!File.Exists(FilePath)) {
                     CreateMissingDirectories();
-                    File.WriteAllLines(FilePath, new []{ $@"<?xml version=""1.0"" encoding=""UTF-8""?>", $@"<LocalConnections/>" });
+                    File.WriteAllLines(FilePath, new[] { $@"<?xml version=""1.0"" encoding=""UTF-8""?>", $@"<LocalConnections/>" });
                 }
                 fileContents = File.ReadAllText(FilePath);
-            }
-            catch (FileNotFoundException ex)
-            {
+            } catch(FileNotFoundException ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace(
                                                                 $"Could not load file. File does not exist '{FilePath}'",
                                                                 ex);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace($"Failed to load file {FilePath}", ex);
             }
 
@@ -39,34 +33,31 @@ namespace mRemoteNG.Config.DataProviders
 
         public virtual void Save(string content)
         {
-            try
-            {
+            try {
                 CreateMissingDirectories();
                 File.WriteAllText(FilePath, content);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace($"Failed to save file {FilePath}", ex);
             }
         }
 
         public virtual void MoveTo(string newPath)
         {
-            try
-            {
+            try {
                 File.Move(FilePath, newPath);
                 FilePath = newPath;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace($"Failed to move file {FilePath} to {newPath}", ex);
             }
         }
 
         private void CreateMissingDirectories()
         {
-            string dirname = Path.GetDirectoryName(FilePath);
-            if (dirname == null) return;
+            var dirname = Path.GetDirectoryName(FilePath);
+            if(dirname == null) {
+                return;
+            }
+
             Directory.CreateDirectory(dirname);
         }
     }

@@ -29,15 +29,14 @@ namespace mRemoteNG.Tools
         public Optional(T value)
         {
             _optional = value != null
-                ? new[] {value}
+                ? new[] { value }
                 : Array.Empty<T>();
         }
 
         public override string ToString()
         {
             // Fixes CS8602 and CS8603 by ensuring null checks and returning a non-null value
-            if (_optional.Length > 0 && _optional[0] != null)
-            {
+            if(_optional.Length > 0 && _optional[0] != null) {
                 return _optional[0]?.ToString() ?? string.Empty;
             }
 
@@ -87,38 +86,46 @@ namespace mRemoteNG.Tools
         /// <param name="other"></param>
         public int CompareTo(Optional<T>? other)
         {
-            if (other is null)
+            if(other is null) {
                 return 1; // Treat null as less than any non-null Optional
+            }
 
-            bool otherHasAnything = other.Any();
-            bool thisHasAnything = _optional.Length > 0;
+            var otherHasAnything = other.Any();
+            var thisHasAnything = _optional.Length > 0;
 
             // both are empty, equivalent value
-            if (!thisHasAnything && !otherHasAnything)
+            if(!thisHasAnything && !otherHasAnything) {
                 return 0;
+            }
             // we are empty, they are greater value
-            if (!thisHasAnything)
+            if(!thisHasAnything) {
                 return -1;
+            }
             // they are empty, we are greater value
-            if (!otherHasAnything)
+            if(!otherHasAnything) {
                 return 1;
+            }
             // neither are empty, compare wrapped objects directly
-            if (_optional[0] is IComparable<T>)
+            if(_optional[0] is IComparable<T>) {
                 return ((IComparable<T>)_optional[0]).CompareTo(other.First());
+            }
 
             throw new ArgumentException($"Cannot compare objects. Optional type {typeof(T).FullName} is not comparable to itself");
         }
 
         public override bool Equals(object? obj)
         {
-            if (ReferenceEquals(this, obj))
+            if(ReferenceEquals(this, obj)) {
                 return true;
+            }
 
-            if (obj is Optional<T> objAsOptional)
+            if(obj is Optional<T> objAsOptional) {
                 return Equals(objAsOptional);
+            }
 
-            if (obj is T objAsT)
+            if(obj is T objAsT) {
                 return Equals(objAsT);
+            }
 
             return false;
         }
@@ -127,10 +134,14 @@ namespace mRemoteNG.Tools
         {
             T otherObj = other.FirstOrDefault();
             T thisObj = _optional.FirstOrDefault();
-            if (thisObj == null && otherObj == null)
+            if(thisObj == null && otherObj == null) {
                 return true;
-            if (thisObj == null)
+            }
+
+            if(thisObj == null) {
                 return false;
+            }
+
             return thisObj.Equals(otherObj);
         }
 

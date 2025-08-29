@@ -29,9 +29,11 @@ namespace mRemoteNG.Config.Connections.Multiuser
         {
             RaiseUpdateCheckStartedEvent();
             ConnectToSqlDb();
-            bool updateIsAvailable = DatabaseIsMoreUpToDateThanUs();
-            if (updateIsAvailable)
+            var updateIsAvailable = DatabaseIsMoreUpToDateThanUs();
+            if(updateIsAvailable) {
                 RaiseConnectionsUpdateAvailableEvent();
+            }
+
             RaiseUpdateCheckFinishedEvent(updateIsAvailable);
             return updateIsAvailable;
         }
@@ -45,12 +47,9 @@ namespace mRemoteNG.Config.Connections.Multiuser
 
         private void ConnectToSqlDb()
         {
-            try
-            {
+            try {
                 _dbConnector.Connect();
-            }
-            catch (Exception e)
-            {
+            } catch(Exception e) {
                 Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, $"Unable to connect to SQL DB to check for updates.{Environment.NewLine}{e.Message}", true);
             }
         }
@@ -58,7 +57,7 @@ namespace mRemoteNG.Config.Connections.Multiuser
         private bool DatabaseIsMoreUpToDateThanUs()
         {
             DateTime lastUpdateInDb = GetLastUpdateTimeFromDbResponse();
-            bool amTheLastoneUpdated = CheckIfIAmTheLastOneUpdated(lastUpdateInDb);
+            var amTheLastoneUpdated = CheckIfIAmTheLastOneUpdated(lastUpdateInDb);
             return (lastUpdateInDb > LastUpdateTime && !amTheLastoneUpdated);
         }
 
@@ -70,20 +69,16 @@ namespace mRemoteNG.Config.Connections.Multiuser
 
         private DateTime GetLastUpdateTimeFromDbResponse()
         {
-            DateTime lastUpdateInDb = default(DateTime);
+            var lastUpdateInDb = default(DateTime);
 
-            try
-            {
+            try {
                 DbDataReader sqlReader = _dbQuery.ExecuteReader(CommandBehavior.CloseConnection);
                 sqlReader.Read();
-                if (sqlReader.HasRows)
-                {
+                if(sqlReader.HasRows) {
                     lastUpdateInDb = Convert.ToDateTime(sqlReader["LastUpdate"]);
                 }
                 sqlReader.Close();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, "Error executing SQL query to get updates from the DB." + Environment.NewLine + ex.Message, true);
             }
 
@@ -104,7 +99,7 @@ namespace mRemoteNG.Config.Connections.Multiuser
 
         private void RaiseUpdateCheckFinishedEvent(bool updateAvailable)
         {
-            ConnectionsUpdateCheckFinishedEventArgs args = new() { UpdateAvailable = updateAvailable};
+            ConnectionsUpdateCheckFinishedEventArgs args = new() { UpdateAvailable = updateAvailable };
             UpdateCheckFinished?.Invoke(this, args);
         }
 
@@ -124,7 +119,10 @@ namespace mRemoteNG.Config.Connections.Multiuser
 
         private void Dispose(bool itIsSafeToDisposeManagedObjects)
         {
-            if (!itIsSafeToDisposeManagedObjects) return;
+            if(!itIsSafeToDisposeManagedObjects) {
+                return;
+            }
+
             _dbConnector.Disconnect();
             _dbConnector.Dispose();
             _dbQuery.Dispose();

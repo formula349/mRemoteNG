@@ -19,8 +19,7 @@ namespace mRemoteNG.UI.Forms
             _panelAdder = new PanelAdder();
         }
 
-        public string Panel
-        {
+        public string Panel {
             get => cbPanels.SelectedItem.ToString();
             set => cbPanels.SelectedItem = value;
         }
@@ -42,7 +41,10 @@ namespace mRemoteNG.UI.Forms
 
         private void ApplyTheme()
         {
-            if (!ThemeManager.getInstance().ActiveAndExtended) return;
+            if(!ThemeManager.getInstance().ActiveAndExtended) {
+                return;
+            }
+
             BackColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("Dialog_Background");
             ForeColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("Dialog_Foreground");
             lblDescription.BackColor =
@@ -55,19 +57,15 @@ namespace mRemoteNG.UI.Forms
         {
             cbPanels.Items.Clear();
 
-            for (int i = 0; i <= Runtime.WindowList.Count - 1; i++)
-            {
+            for(var i = 0; i <= Runtime.WindowList.Count - 1; i++) {
                 cbPanels.Items.Add(Runtime.WindowList[i].Text.Replace("&&", "&"));
             }
 
-            if (cbPanels.Items.Count > 0)
-            {
+            if(cbPanels.Items.Count > 0) {
                 cbPanels.SelectedItem = cbPanels.Items[0];
                 cbPanels.Enabled = true;
                 btnOK.Enabled = true;
-            }
-            else
-            {
+            } else {
                 cbPanels.Enabled = false;
                 btnOK.Enabled = false;
             }
@@ -75,11 +73,13 @@ namespace mRemoteNG.UI.Forms
 
         private void btnNew_Click(object sender, System.EventArgs e)
         {
-            using (FrmInputBox frmInputBox =
-                new(Language.NewPanel, Language.PanelName + ":", Language.NewPanel))
-            {
+            using(FrmInputBox frmInputBox =
+                new(Language.NewPanel, Language.PanelName + ":", Language.NewPanel)) {
                 DialogResult dr = frmInputBox.ShowDialog();
-                if (dr != DialogResult.OK || string.IsNullOrEmpty(frmInputBox.returnValue)) return;
+                if(dr != DialogResult.OK || string.IsNullOrEmpty(frmInputBox.returnValue)) {
+                    return;
+                }
+
                 _panelAdder.AddPanel(frmInputBox.returnValue);
                 AddAvailablePanels();
                 cbPanels.SelectedItem = frmInputBox.returnValue;

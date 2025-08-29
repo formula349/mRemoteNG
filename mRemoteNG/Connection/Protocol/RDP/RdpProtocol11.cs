@@ -15,10 +15,13 @@ namespace mRemoteNG.Connection.Protocol.RDP
         }
         public override bool Initialize()
         {
-            if (!base.Initialize())
+            if(!base.Initialize()) {
                 return false;
+            }
 
-            if (RdpVersion < Versions.RDC100) return false; // minimum dll version checked, loaded MSTSCLIB dll version is not capable
+            if(RdpVersion < Versions.RDC100) {
+                return false; // minimum dll version checked, loaded MSTSCLIB dll version is not capable
+            }
 
             return true;
         }

@@ -25,8 +25,10 @@ namespace mRemoteNG.UI.Controls
         protected override void OnCreateControl()
         {
             base.OnCreateControl();
-            ThemeManager _themeManager = ThemeManager.getInstance();
-            if (!_themeManager.ActiveAndExtended) return;
+            var _themeManager = ThemeManager.getInstance();
+            if(!_themeManager.ActiveAndExtended) {
+                return;
+            }
             //List back color
             BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("List_Background");
             ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("List_Item_Foreground");
@@ -36,8 +38,7 @@ namespace mRemoteNG.UI.Controls
 
             //Header style
             HeaderUsesThemes = false;
-            HeaderFormatStyle headerStylo = new()
-            {
+            HeaderFormatStyle headerStylo = new() {
                 Normal =
                 {
                     BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("List_Header_Background"),
@@ -46,12 +47,10 @@ namespace mRemoteNG.UI.Controls
             };
             HeaderFormatStyle = headerStylo;
             //Border style
-            if (DecorateLines)
-            {
+            if(DecorateLines) {
                 UseCellFormatEvents = true;
                 GridLines = false;
-                deco = new CellBorderDecoration
-                {
+                deco = new CellBorderDecoration {
                     BorderPen = new Pen(_themeManager.ActiveTheme.ExtendedPalette.getColor("List_Item_Border")),
                     FillBrush = null,
                     BoundsPadding = Size.Empty,
@@ -60,15 +59,16 @@ namespace mRemoteNG.UI.Controls
                 FormatCell += NGListView_FormatCell;
             }
 
-            if (Items != null && Items.Count != 0)
+            if(Items != null && Items.Count != 0) {
                 BuildList();
+            }
+
             Invalidate();
         }
 
         private void NGListView_FormatCell(object sender, FormatCellEventArgs e)
         {
-            if (e.Column.IsVisible)
-            {
+            if(e.Column.IsVisible) {
                 e.SubItem.Decoration = deco;
             }
         }

@@ -54,24 +54,23 @@ namespace mRemoteNG.Config.Settings.Providers
 
         private XmlNode _rootNode => _rootDocument.SelectSingleNode(_rootNodeName);
 
-        private XmlDocument _rootDocument
-        {
-            get
-            {
-                if (_xmlDocument != null) return _xmlDocument;
-                try
-                {
+        private XmlDocument _rootDocument {
+            get {
+                if(_xmlDocument != null) {
+                    return _xmlDocument;
+                }
+
+                try {
                     _xmlDocument = new XmlDocument();
                     _xmlDocument.Load(_filePath);
-                }
-                catch (Exception /*ex*/)
-                {
+                } catch(Exception /*ex*/) {
                     // This causes hundreds of unit tests to fail for some reason...
                     //Runtime.MessageCollector.AddExceptionStackTrace("PortableSettingsProvider: Error getting XML", ex);
                 }
 
-                if (_xmlDocument?.SelectSingleNode(_rootNodeName) != null)
+                if(_xmlDocument?.SelectSingleNode(_rootNodeName) != null) {
                     return _xmlDocument;
+                }
 
                 _xmlDocument = GetBlankXmlDocument();
 
@@ -79,8 +78,7 @@ namespace mRemoteNG.Config.Settings.Providers
             }
         }
 
-        public override string ApplicationName
-        {
+        public override string ApplicationName {
             get => Path.GetFileNameWithoutExtension(Application.ExecutablePath);
             set { }
         }
@@ -94,15 +92,13 @@ namespace mRemoteNG.Config.Settings.Providers
 
         public override void SetPropertyValues(SettingsContext context, SettingsPropertyValueCollection collection)
         {
-            foreach (SettingsPropertyValue propertyValue in collection)
+            foreach(SettingsPropertyValue propertyValue in collection) {
                 SetValue(propertyValue);
-
-            try
-            {
-                _rootDocument.Save(_filePath);
             }
-            catch (Exception)
-            {
+
+            try {
+                _rootDocument.Save(_filePath);
+            } catch(Exception) {
                 /* 
                  * If this is a portable application and the device has been 
                  * removed then this will fail, so don't do anything. It's 
@@ -117,10 +113,8 @@ namespace mRemoteNG.Config.Settings.Providers
         {
             SettingsPropertyValueCollection values = new();
 
-            foreach (SettingsProperty property in collection)
-            {
-                values.Add(new SettingsPropertyValue(property)
-                {
+            foreach(SettingsProperty property in collection) {
+                values.Add(new SettingsPropertyValue(property) {
                     SerializedValue = GetValue(property)
                 });
             }
@@ -134,10 +128,9 @@ namespace mRemoteNG.Config.Settings.Providers
 
             XmlNode settingNode = targetNode.SelectSingleNode($"setting[@name='{propertyValue.Name}']");
 
-            if (settingNode != null)
+            if(settingNode != null) {
                 settingNode.InnerText = propertyValue.SerializedValue.ToString();
-            else
-            {
+            } else {
                 settingNode = _rootDocument.CreateElement("setting");
 
                 XmlAttribute nameAttribute = _rootDocument.CreateAttribute("name");
@@ -155,18 +148,19 @@ namespace mRemoteNG.Config.Settings.Providers
             XmlNode targetNode = IsGlobal(property) ? _globalSettingsNode : _localSettingsNode;
             XmlNode settingNode = targetNode.SelectSingleNode($"setting[@name='{property.Name}']");
 
-            if (settingNode == null)
+            if(settingNode == null) {
                 return property.DefaultValue != null ? property.DefaultValue.ToString() : string.Empty;
+            }
 
             return settingNode.InnerText;
         }
 
         private static bool IsGlobal(SettingsProperty property)
         {
-            foreach (DictionaryEntry attribute in property.Attributes)
-            {
-                if ((Attribute)attribute.Value is SettingsManageabilityAttribute)
+            foreach(DictionaryEntry attribute in property.Attributes) {
+                if((Attribute)attribute.Value is SettingsManageabilityAttribute) {
                     return true;
+                }
             }
 
             return false;
@@ -176,7 +170,10 @@ namespace mRemoteNG.Config.Settings.Providers
         {
             XmlNode settingsNode = _rootNode.SelectSingleNode(name);
 
-            if (settingsNode != null) return settingsNode;
+            if(settingsNode != null) {
+                return settingsNode;
+            }
+
             settingsNode = _rootDocument.CreateElement(name);
             _rootNode.AppendChild(settingsNode);
 

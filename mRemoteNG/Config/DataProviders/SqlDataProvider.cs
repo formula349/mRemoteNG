@@ -18,29 +18,33 @@ namespace mRemoteNG.Config.DataProviders
             DataTable dataTable = new();
             System.Data.Common.DbCommand dbQuery = DatabaseConnector.DbCommand("SELECT * FROM tblCons ORDER BY PositionID ASC");
             DatabaseConnector.AssociateItemToThisConnector(dbQuery);
-            if (!DatabaseConnector.IsConnected)
+            if(!DatabaseConnector.IsConnected) {
                 OpenConnection();
+            }
+
             System.Data.Common.DbDataReader dbDataReader = dbQuery.ExecuteReader(CommandBehavior.CloseConnection);
 
-            if (dbDataReader.HasRows)
+            if(dbDataReader.HasRows) {
                 dataTable.Load(dbDataReader);
+            }
+
             dbDataReader.Close();
             return dataTable;
         }
 
         public void Save(DataTable dataTable)
         {
-            if (DbUserIsReadOnly())
-            {
+            if(DbUserIsReadOnly()) {
                 Runtime.MessageCollector.AddMessage(MessageClass.InformationMsg, "Trying to save connections but the SQL read only checkbox is checked, aborting!");
                 return;
             }
 
-            if (!DatabaseConnector.IsConnected)
+            if(!DatabaseConnector.IsConnected) {
                 OpenConnection();
-            if (DatabaseConnector.GetType() == typeof(MSSqlDatabaseConnector))
-            {
-                SqlConnection sqlConnection = (SqlConnection)DatabaseConnector.DbConnection();
+            }
+
+            if(DatabaseConnector.GetType() == typeof(MSSqlDatabaseConnector)) {
+                var sqlConnection = (SqlConnection)DatabaseConnector.DbConnection();
                 using SqlTransaction transaction = sqlConnection.BeginTransaction(System.Data.IsolationLevel.Serializable);
                 using SqlCommand sqlCommand = new();
                 sqlCommand.Connection = sqlConnection;
@@ -49,8 +53,7 @@ namespace mRemoteNG.Config.DataProviders
                 using SqlDataAdapter dataAdapter = new();
                 dataAdapter.SelectCommand = sqlCommand;
 
-                SqlCommandBuilder builder = new(dataAdapter)
-                {
+                SqlCommandBuilder builder = new(dataAdapter) {
                     // Avoid optimistic concurrency, check if it is necessary.
                     ConflictOption = ConflictOption.OverwriteChanges
                 };
@@ -60,10 +63,8 @@ namespace mRemoteNG.Config.DataProviders
                 dataAdapter.InsertCommand = builder.GetInsertCommand();
                 dataAdapter.Update(dataTable);
                 transaction.Commit();
-            }
-            else if (DatabaseConnector.GetType() == typeof(MySqlDatabaseConnector))
-            {
-                MySqlConnection dbConnection = (MySqlConnection) DatabaseConnector.DbConnection();
+            } else if(DatabaseConnector.GetType() == typeof(MySqlDatabaseConnector)) {
+                var dbConnection = (MySqlConnection)DatabaseConnector.DbConnection();
                 using MySqlTransaction transaction = dbConnection.BeginTransaction(System.Data.IsolationLevel.Serializable);
                 using MySqlCommand sqlCommand = new();
                 sqlCommand.Connection = dbConnection;

@@ -23,8 +23,7 @@ namespace mRemoteNG.Security.Factories
 
         private static IBlockCipher ChooseBlockCipherEngine(BlockCipherEngines engine)
         {
-            return engine switch
-            {
+            return engine switch {
                 BlockCipherEngines.AES => new AesEngine(),
                 BlockCipherEngines.Twofish => new TwofishEngine(),
                 BlockCipherEngines.Serpent => new SerpentEngine(),
@@ -34,8 +33,7 @@ namespace mRemoteNG.Security.Factories
 
         private static IAeadBlockCipher ChooseBlockCipherMode(BlockCipherModes mode, IBlockCipher blockCipher)
         {
-            return mode switch
-            {
+            return mode switch {
                 BlockCipherModes.GCM => new GcmBlockCipher(blockCipher),
                 BlockCipherModes.CCM => new CcmBlockCipher(blockCipher),
                 BlockCipherModes.EAX => new EaxBlockCipher(blockCipher),

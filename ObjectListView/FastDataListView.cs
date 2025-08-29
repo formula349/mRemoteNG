@@ -52,7 +52,7 @@ namespace BrightIdeasSoftware
     {
         protected override void Dispose(bool disposing)
         {
-            if (this.adapter != null) {
+            if(this.adapter != null) {
                 this.adapter.Dispose();
                 this.adapter = null;
             }
@@ -70,8 +70,7 @@ namespace BrightIdeasSoftware
         [Category("Data"),
          Description("Should the control automatically generate columns from the DataSource"),
          DefaultValue(true)]
-        public bool AutoGenerateColumns
-        {
+        public bool AutoGenerateColumns {
             get { return this.Adapter.AutoGenerateColumns; }
             set { this.Adapter.AutoGenerateColumns = value; }
         }
@@ -125,8 +124,10 @@ namespace BrightIdeasSoftware
         /// </summary>
         protected DataSourceAdapter Adapter {
             get {
-                if (adapter == null)
+                if(adapter == null) {
                     adapter = this.CreateDataSourceAdapter();
+                }
+
                 return adapter;
             }
             set { adapter = value; }
@@ -143,7 +144,8 @@ namespace BrightIdeasSoftware
         /// <returns>A DataSourceAdapter configured for this list</returns>
         /// <remarks>Subclasses should override this to create their
         /// own specialized adapters</remarks>
-        protected virtual DataSourceAdapter CreateDataSourceAdapter() {
+        protected virtual DataSourceAdapter CreateDataSourceAdapter()
+        {
             return new DataSourceAdapter(this);
         }
 

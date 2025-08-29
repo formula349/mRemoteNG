@@ -51,12 +51,13 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         /// </summary>
         public IEnumerable<string> VisibleProperties => _propertyDescriptors.Select(p => p.Name);
 
-        public new AttributeCollection BrowsableAttributes
-        {
+        public new AttributeCollection BrowsableAttributes {
             get => _browsableAttributes;
-            set
-            {
-                if (_browsableAttributes == value) return;
+            set {
+                if(_browsableAttributes == value) {
+                    return;
+                }
+
                 _hiddenAttributes = null;
                 _browsableAttributes = value;
                 RefreshProperties();
@@ -66,12 +67,13 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         /// <summary>
         /// Get or set the categories to hide.
         /// </summary>
-        public AttributeCollection HiddenAttributes
-        {
+        public AttributeCollection HiddenAttributes {
             get => _hiddenAttributes;
-            set
-            {
-                if (value == _hiddenAttributes) return;
+            set {
+                if(value == _hiddenAttributes) {
+                    return;
+                }
+
                 _hiddenAttributes = value;
                 _browsableAttributes = null;
                 RefreshProperties();
@@ -82,24 +84,26 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         /// Get or set the properties to show.
         /// </summary>
         /// <exception cref="ArgumentException">if one or several properties don't exist.</exception>
-        public string[] BrowsableProperties
-        {
+        public string[] BrowsableProperties {
             get => _mBrowsableProperties;
-            set
-            {
-                if (value == _mBrowsableProperties) return;
+            set {
+                if(value == _mBrowsableProperties) {
+                    return;
+                }
+
                 _mBrowsableProperties = value;
                 RefreshProperties();
             }
         }
 
         /// <summary>Get or set the properties to hide.</summary>
-        public string[] HiddenProperties
-        {
+        public string[] HiddenProperties {
             get => _mHiddenProperties;
-            set
-            {
-                if (value == _mHiddenProperties) return;
+            set {
+                if(value == _mHiddenProperties) {
+                    return;
+                }
+
                 _mHiddenProperties = value;
                 RefreshProperties();
             }
@@ -109,26 +113,22 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         /// Overwrite the PropertyGrid.SelectedObject property.
         /// </summary>
         /// <remarks>The object passed to the base PropertyGrid is the wrapper.</remarks>
-        public new object SelectedObject
-        {
+        public new object SelectedObject {
             get =>
                 _mWrapper != null
                     ? ((ObjectWrapper)base.SelectedObject).SelectedObject
                     : null;
-            set
-            {
+            set {
                 // Set the new object to the wrapper and create one if necessary.
-                if (_mWrapper == null)
-                {
+                if(_mWrapper == null) {
                     _mWrapper = new ObjectWrapper(value);
                     RefreshProperties();
-                }
-                else if (_mWrapper.SelectedObject != value)
-                {
-                    bool needrefresh = value?.GetType() != _mWrapper.SelectedObject?.GetType();
+                } else if(_mWrapper.SelectedObject != value) {
+                    var needrefresh = value?.GetType() != _mWrapper.SelectedObject?.GetType();
                     _mWrapper.SelectedObject = value ?? new object();
-                    if (needrefresh)
+                    if(needrefresh) {
                         RefreshProperties();
+                    }
                 }
 
                 // Set the list of properties to the wrapper.
@@ -141,8 +141,7 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         public List<GridItem> GetVisibleGridItems()
         {
             GridItem gridRoot = SelectedGridItem;
-            while (gridRoot.GridItemType != GridItemType.Root)
-            {
+            while(gridRoot.GridItemType != GridItemType.Root) {
                 gridRoot = gridRoot.Parent;
             }
             return GetVisibleGridItemsRecursive(gridRoot, []);
@@ -150,14 +149,15 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
 
         private List<GridItem> GetVisibleGridItemsRecursive(GridItem item, List<GridItem> gridItems)
         {
-            if (item.GridItemType == GridItemType.Property && !gridItems.Contains(item))
+            if(item.GridItemType == GridItemType.Property && !gridItems.Contains(item)) {
                 gridItems.Add(item);
+            }
 
-            if (item.Expandable && !item.Expanded)
+            if(item.Expandable && !item.Expanded) {
                 return gridItems;
+            }
 
-            foreach (GridItem child in item.GridItems)
-            {
+            foreach(GridItem child in item.GridItems) {
                 GetVisibleGridItemsRecursive(child, gridItems);
             }
 
@@ -168,35 +168,39 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         {
             List<GridItem> gridItems = GetVisibleGridItems();
 
-            if (gridItems.Count == 0 || startItem == null)
+            if(gridItems.Count == 0 || startItem == null) {
                 return null;
+            }
 
-            int startIndex = gridItems.IndexOf(startItem);
-            if (startItem.GridItemType == GridItemType.Property)
-            {
+            var startIndex = gridItems.IndexOf(startItem);
+            if(startItem.GridItemType == GridItemType.Property) {
                 startIndex--;
-                if (startIndex < 0)
-                {
+                if(startIndex < 0) {
                     startIndex = gridItems.Count - 1;
                 }
             }
 
-            int previousIndex = 0;
-            bool previousIndexValid = false;
-            for (int index = startIndex; index >= 0; index--)
-            {
-                if (gridItems[index].GridItemType != GridItemType.Property) continue;
+            var previousIndex = 0;
+            var previousIndexValid = false;
+            for(var index = startIndex; index >= 0; index--) {
+                if(gridItems[index].GridItemType != GridItemType.Property) {
+                    continue;
+                }
+
                 previousIndex = index;
                 previousIndexValid = true;
                 break;
             }
 
-            if (previousIndexValid)
+            if(previousIndexValid) {
                 return gridItems[previousIndex];
+            }
 
-            for (int index = gridItems.Count - 1; index >= startIndex + 1; index--)
-            {
-                if (gridItems[index].GridItemType != GridItemType.Property) continue;
+            for(var index = gridItems.Count - 1; index >= startIndex + 1; index--) {
+                if(gridItems[index].GridItemType != GridItemType.Property) {
+                    continue;
+                }
+
                 previousIndex = index;
                 previousIndexValid = true;
                 break;
@@ -209,35 +213,39 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         {
             List<GridItem> gridItems = GetVisibleGridItems();
 
-            if (gridItems.Count == 0 || startItem == null)
+            if(gridItems.Count == 0 || startItem == null) {
                 return null;
+            }
 
-            int startIndex = gridItems.IndexOf(startItem);
-            if (startItem.GridItemType == GridItemType.Property)
-            {
+            var startIndex = gridItems.IndexOf(startItem);
+            if(startItem.GridItemType == GridItemType.Property) {
                 startIndex++;
-                if (startIndex >= gridItems.Count)
-                {
+                if(startIndex >= gridItems.Count) {
                     startIndex = 0;
                 }
             }
 
-            int nextIndex = 0;
-            bool nextIndexValid = false;
-            for (int index = startIndex; index <= gridItems.Count - 1; index++)
-            {
-                if (gridItems[index].GridItemType != GridItemType.Property) continue;
+            var nextIndex = 0;
+            var nextIndexValid = false;
+            for(var index = startIndex; index <= gridItems.Count - 1; index++) {
+                if(gridItems[index].GridItemType != GridItemType.Property) {
+                    continue;
+                }
+
                 nextIndex = index;
                 nextIndexValid = true;
                 break;
             }
 
-            if (nextIndexValid)
+            if(nextIndexValid) {
                 return gridItems[nextIndex];
+            }
 
-            for (int index = 0; index <= startIndex - 1; index++)
-            {
-                if (gridItems[index].GridItemType != GridItemType.Property) continue;
+            for(var index = 0; index <= startIndex - 1; index++) {
+                if(gridItems[index].GridItemType != GridItemType.Property) {
+                    continue;
+                }
+
                 nextIndex = index;
                 nextIndexValid = true;
                 break;
@@ -254,8 +262,9 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         public void SelectNextGridItem()
         {
             GridItem nextGridItem = FindNextGridItemProperty(SelectedGridItem);
-            if (nextGridItem != null)
+            if(nextGridItem != null) {
                 SelectedGridItem = nextGridItem;
+            }
         }
 
         /// <summary>
@@ -266,8 +275,9 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         public void SelectPreviousGridItem()
         {
             GridItem previousGridItem = FindPreviousGridItemProperty(SelectedGridItem);
-            if (previousGridItem != null)
+            if(previousGridItem != null) {
                 SelectedGridItem = previousGridItem;
+            }
         }
 
         /// <summary>
@@ -280,8 +290,9 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
             GridItem item = GetVisibleGridItems()
                 .FirstOrDefault(gridItem => gridItem.PropertyDescriptor?.Name == propertyName);
 
-            if (item != null)
+            if(item != null) {
                 SelectedGridItem = item;
+            }
         }
 
         public void ClearFilters()
@@ -296,58 +307,58 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         /// </summary>
         private void RefreshProperties()
         {
-            if (_mWrapper == null)
+            if(_mWrapper == null) {
                 return;
+            }
 
             // Clear the list of properties to be displayed.
             _propertyDescriptors.Clear();
             // Check whether the list is filtered 
-            if (_browsableAttributes != null && _browsableAttributes.Count > 0)
-            {
+            if(_browsableAttributes != null && _browsableAttributes.Count > 0) {
                 // Add to the list the attributes that need to be displayed.
-                foreach (Attribute attribute in _browsableAttributes)
+                foreach(Attribute attribute in _browsableAttributes) {
                     ShowAttribute(attribute);
+                }
             }
 
             // Display if necessary, some properties
-            if (_mBrowsableProperties != null && _mBrowsableProperties.Length > 0)
-            {
+            if(_mBrowsableProperties != null && _mBrowsableProperties.Length > 0) {
                 PropertyDescriptorCollection allproperties = TypeDescriptor.GetProperties(_mWrapper.SelectedObject);
-                foreach (string propertyname in _mBrowsableProperties)
-                {
+                foreach(var propertyname in _mBrowsableProperties) {
                     PropertyDescriptor property = allproperties[propertyname];
 
-                    if (property == null)
+                    if(property == null) {
                         throw new InvalidOperationException($"Property '{propertyname}' not found on object '{_mWrapper.GetClassName()}'");
+                    }
 
                     ShowProperty(property);
                 }
             }
 
-            if ((_browsableAttributes == null || _browsableAttributes.Count == 0) &&
-                (_mBrowsableProperties == null || _mBrowsableProperties.Length == 0))
-            {
+            if((_browsableAttributes == null || _browsableAttributes.Count == 0) &&
+                (_mBrowsableProperties == null || _mBrowsableProperties.Length == 0)) {
                 // Fill the collection with all the properties.
                 IEnumerable<PropertyDescriptor> originalPropertyDescriptors = TypeDescriptor
                                                   .GetProperties(_mWrapper.SelectedObject)
                                                   .OfType<PropertyDescriptor>()
                                                   .Where(PropertyDoesntHaveBrowsableFalseAttribute);
 
-                foreach (PropertyDescriptor propertyDescriptor in originalPropertyDescriptors)
+                foreach(PropertyDescriptor propertyDescriptor in originalPropertyDescriptors) {
                     _propertyDescriptors.Add(propertyDescriptor);
+                }
             }
 
             // Remove from the list the attributes that mustn't be displayed.
-            if (_hiddenAttributes != null)
-                foreach (Attribute attribute in _hiddenAttributes)
+            if(_hiddenAttributes != null) {
+                foreach(Attribute attribute in _hiddenAttributes) {
                     HideAttribute(attribute);
+                }
+            }
 
             // Hide if necessary, some properties
-            if (_mHiddenProperties != null && _mHiddenProperties.Length > 0)
-            {
+            if(_mHiddenProperties != null && _mHiddenProperties.Length > 0) {
                 // Remove from the list the properties that mustn't be displayed.
-                foreach (string propertyname in _mHiddenProperties)
-                {
+                foreach(var propertyname in _mHiddenProperties) {
                     PropertyDescriptor property = _propertyDescriptors.FirstOrDefault(p => p.Name == propertyname);
 
                     // Remove from the list the property
@@ -375,12 +386,14 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         private void HideAttribute(Attribute attribute)
         {
             PropertyDescriptorCollection filteredoriginalpropertydescriptors =
-                TypeDescriptor.GetProperties(_mWrapper.SelectedObject, new[] {attribute});
-            if (filteredoriginalpropertydescriptors == null || filteredoriginalpropertydescriptors.Count == 0)
+                TypeDescriptor.GetProperties(_mWrapper.SelectedObject, new[] { attribute });
+            if(filteredoriginalpropertydescriptors == null || filteredoriginalpropertydescriptors.Count == 0) {
                 throw new ArgumentException("Attribute not found", attribute.ToString());
+            }
 
-            foreach (PropertyDescriptor propertydescriptor in filteredoriginalpropertydescriptors)
+            foreach(PropertyDescriptor propertydescriptor in filteredoriginalpropertydescriptors) {
                 HideProperty(propertydescriptor);
+            }
         }
 
         /// <summary>
@@ -390,12 +403,14 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         private void ShowAttribute(Attribute attribute)
         {
             PropertyDescriptorCollection filteredoriginalpropertydescriptors =
-                TypeDescriptor.GetProperties(_mWrapper.SelectedObject, new[] {attribute});
-            if (filteredoriginalpropertydescriptors == null || filteredoriginalpropertydescriptors.Count == 0)
+                TypeDescriptor.GetProperties(_mWrapper.SelectedObject, new[] { attribute });
+            if(filteredoriginalpropertydescriptors == null || filteredoriginalpropertydescriptors.Count == 0) {
                 throw new ArgumentException("Attribute not found", attribute.ToString());
+            }
 
-            foreach (PropertyDescriptor propertydescriptor in filteredoriginalpropertydescriptors)
+            foreach(PropertyDescriptor propertydescriptor in filteredoriginalpropertydescriptors) {
                 ShowProperty(propertydescriptor);
+            }
         }
 
         /// <summary>
@@ -404,8 +419,9 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         /// <param name="property">The property to be added.</param>
         private void ShowProperty(PropertyDescriptor property)
         {
-            if (!_propertyDescriptors.Contains(property))
+            if(!_propertyDescriptors.Contains(property)) {
                 _propertyDescriptors.Add(property);
+            }
         }
 
         /// <summary>
@@ -414,8 +430,9 @@ namespace mRemoteNG.UI.Controls.FilteredPropertyGrid
         /// <param name="property">The name of the property to be hidden.</param>
         private void HideProperty(PropertyDescriptor property)
         {
-            if (_propertyDescriptors.Contains(property))
+            if(_propertyDescriptors.Contains(property)) {
                 _propertyDescriptors.Remove(property);
+            }
         }
     }
 }

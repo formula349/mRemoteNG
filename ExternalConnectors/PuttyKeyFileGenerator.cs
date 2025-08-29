@@ -15,10 +15,9 @@ public class PuttyKeyFileGenerator
     public static string ToPuttyPrivateKey(RSACryptoServiceProvider cryptoServiceProvider, string Comment = "imported-openssh-key")
     {
         var publicParameters = cryptoServiceProvider.ExportParameters(false);
-        byte[] publicBuffer = new byte[3 + keyType.Length + GetPrefixSize(publicParameters.Exponent) + publicParameters.Exponent!.Length + GetPrefixSize(publicParameters.Modulus) + publicParameters.Modulus!.Length + 1];
+        var publicBuffer = new byte[3 + keyType.Length + GetPrefixSize(publicParameters.Exponent) + publicParameters.Exponent!.Length + GetPrefixSize(publicParameters.Modulus) + publicParameters.Modulus!.Length + 1];
 
-        using (var bw = new BinaryWriter(new MemoryStream(publicBuffer)))
-        {
+        using(var bw = new BinaryWriter(new MemoryStream(publicBuffer))) {
             bw.Write(new byte[] { 0x00, 0x00, 0x00 });
             bw.Write(Encoding.ASCII.GetBytes(keyType));
             PutPrefixed(bw, publicParameters.Exponent, CheckIsNeddPadding(publicParameters.Exponent));
@@ -28,10 +27,9 @@ public class PuttyKeyFileGenerator
 
         var privateParameters = cryptoServiceProvider.ExportParameters(true);
 
-        byte[] privateBuffer = new byte[paddedPrefixSize + privateParameters.D!.Length + paddedPrefixSize + privateParameters.P!.Length + paddedPrefixSize + privateParameters.Q!.Length + paddedPrefixSize + privateParameters.InverseQ!.Length];
+        var privateBuffer = new byte[paddedPrefixSize + privateParameters.D!.Length + paddedPrefixSize + privateParameters.P!.Length + paddedPrefixSize + privateParameters.Q!.Length + paddedPrefixSize + privateParameters.InverseQ!.Length];
 
-        using (var bw = new BinaryWriter(new MemoryStream(privateBuffer)))
-        {
+        using(var bw = new BinaryWriter(new MemoryStream(privateBuffer))) {
             PutPrefixed(bw, privateParameters.D, true);
             PutPrefixed(bw, privateParameters.P, true);
             PutPrefixed(bw, privateParameters.Q, true);
@@ -40,10 +38,9 @@ public class PuttyKeyFileGenerator
         var privateBlob = System.Convert.ToBase64String(privateBuffer);
 
         HMACSHA1 hmacSha1 = new(SHA1.Create().ComputeHash(Encoding.ASCII.GetBytes("putty-private-key-file-mac-key")));
-        byte[] bytesToHash = new byte[prefixSize + keyType.Length + prefixSize + encryptionType.Length + prefixSize + Comment.Length + prefixSize + publicBuffer.Length + prefixSize + privateBuffer.Length];
+        var bytesToHash = new byte[prefixSize + keyType.Length + prefixSize + encryptionType.Length + prefixSize + Comment.Length + prefixSize + publicBuffer.Length + prefixSize + privateBuffer.Length];
 
-        using (var bw = new BinaryWriter(new MemoryStream(bytesToHash)))
-        {
+        using(var bw = new BinaryWriter(new MemoryStream(bytesToHash))) {
             PutPrefixed(bw, Encoding.ASCII.GetBytes(keyType));
             PutPrefixed(bw, Encoding.ASCII.GetBytes(encryptionType));
             PutPrefixed(bw, Encoding.ASCII.GetBytes(Comment));
@@ -60,15 +57,13 @@ public class PuttyKeyFileGenerator
 
         var publicLines = SpliceText(publicBlob, lineLength);
         sb.AppendLine("Public-Lines: " + publicLines.Length);
-        foreach (var line in publicLines)
-        {
+        foreach(var line in publicLines) {
             sb.AppendLine(line);
         }
 
         var privateLines = SpliceText(privateBlob, lineLength);
         sb.AppendLine("Private-Lines: " + privateLines.Length);
-        foreach (var line in privateLines)
-        {
+        foreach(var line in privateLines) {
             sb.AppendLine(line);
         }
 
@@ -80,8 +75,10 @@ public class PuttyKeyFileGenerator
     private static void PutPrefixed(BinaryWriter bw, byte[] bytes, bool addLeadingNull = false)
     {
         bw.Write(BitConverter.GetBytes(bytes.Length + (addLeadingNull ? 1 : 0)).Reverse().ToArray());
-        if (addLeadingNull)
+        if(addLeadingNull) {
             bw.Write(new byte[] { 0x00 });
+        }
+
         bw.Write(bytes);
     }
 
@@ -92,16 +89,18 @@ public class PuttyKeyFileGenerator
 
     private static int GetPrefixSize(byte[]? bytes)
     {
-        if (bytes is null)
+        if(bytes is null) {
             return 0;
+        }
 
         return CheckIsNeddPadding(bytes) ? paddedPrefixSize : prefixSize;
     }
 
     private static bool CheckIsNeddPadding(byte[] bytes)
     {
-        if (bytes is null || bytes.Length == 0)
+        if(bytes is null || bytes.Length == 0) {
             return false;
+        }
 
         // 128 == 10000000
         // This means that the number of bits can be divided by 8.

@@ -16,38 +16,27 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         public override bool Initialize()
         {
-            if (!base.Initialize())
+            if(!base.Initialize()) {
                 return false;
+            }
 
-            try
-            {
-                if (RdpVersion < Versions.RDC70) return false; // loaded MSTSCLIB dll version is not capable
-
-                RdpClient7.AdvancedSettings8.AudioQualityMode = (uint)connectionInfo.SoundQuality;
-                RdpClient7.AdvancedSettings8.AudioCaptureRedirectionMode = connectionInfo.RedirectAudioCapture;
-                RdpClient7.AdvancedSettings8.NetworkConnectionType = (int)RdpNetworkConnectionType.Modem;
-
-                if (connectionInfo.UseVmId)
-                {
-                    SetExtendedProperty("DisableCredentialsDelegation", true);
-                    RdpClient7.AdvancedSettings7.AuthenticationServiceClass = "Microsoft Virtual Console Service";
-                    RdpClient7.AdvancedSettings8.EnableCredSspSupport = true;
-                    RdpClient7.AdvancedSettings8.NegotiateSecurityLayer = false;
-                    if (connectionInfo.UseEnhancedMode)
-                        RdpClient7.AdvancedSettings7.PCB += ";EnhancedMode=1";
+            try {
+                if(RdpVersion < Versions.RDC70) {
+                    return false; // loaded MSTSCLIB dll version is not capable
                 }
 
-                if (connectionInfo.RDGatewayUseConnectionCredentials == RDGatewayUseConnectionCredentials.AccessToken)
-                {
-                    string authToken = connectionInfo.RDGatewayAccessToken;
-                    string encryptedAuthToken = RdGatewayAccessTokenHelper.EncryptAuthCookieString(authToken);
-                    RdpClient7.TransportSettings3.GatewayEncryptedAuthCookie = encryptedAuthToken;  
+                RdpClient7.AdvancedSettings8.AudioQualityMode = 0;
+                RdpClient7.AdvancedSettings8.AudioCaptureRedirectionMode = false;
+                RdpClient7.AdvancedSettings8.NetworkConnectionType = (int)RdpNetworkConnectionType.Modem;
+
+                if(connectionInfo.RDGatewayUseConnectionCredentials == RDGatewayUseConnectionCredentials.AccessToken) {
+                    var authToken = connectionInfo.RDGatewayAccessToken;
+                    var encryptedAuthToken = RdGatewayAccessTokenHelper.EncryptAuthCookieString(authToken);
+                    RdpClient7.TransportSettings3.GatewayEncryptedAuthCookie = encryptedAuthToken;
                     RdpClient7.TransportSettings3.GatewayEncryptedAuthCookieSize = (uint)encryptedAuthToken.Length;
                     RdpClient7.TransportSettings3.GatewayCredsSource = 5;
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace(Language.RdpSetPropsFailed, ex);
                 return false;
             }
@@ -59,6 +48,6 @@ namespace mRemoteNG.Connection.Protocol.RDP
         {
             return new AxMsRdpClient11NotSafeForScripting();
         }
-        
+
     }
 }

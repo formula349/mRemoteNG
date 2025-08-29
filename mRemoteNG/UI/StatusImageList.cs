@@ -18,8 +18,7 @@ namespace mRemoteNG.UI
         {
             DisplayProperties display = new();
 
-            ImageList = new ImageList
-            {
+            ImageList = new ImageList {
                 ColorDepth = ColorDepth.Depth32Bit,
                 ImageSize = new Size((int)Math.Round(16 * display.ResolutionScalingFactor.Width), (int)Math.Round(16 * display.ResolutionScalingFactor.Height)),
                 TransparentColor = Color.Transparent
@@ -35,7 +34,7 @@ namespace mRemoteNG.UI
 
         public Image GetImage(ConnectionInfo connectionInfo)
         {
-            string key = GetKey(connectionInfo);
+            var key = GetKey(connectionInfo);
             return ImageList.Images.ContainsKey(key)
                 ? ImageList.Images[key]
                 : null;
@@ -43,16 +42,24 @@ namespace mRemoteNG.UI
 
         public string GetKey(ConnectionInfo connectionInfo)
         {
-            if (connectionInfo == null) return "";
-            if (connectionInfo is RootNodeInfo) return "Root";
-            if (connectionInfo is ContainerInfo) return "Folder";
+            if(connectionInfo == null) {
+                return "";
+            }
+
+            if(connectionInfo is RootNodeInfo) {
+                return "Root";
+            }
+
+            if(connectionInfo is ContainerInfo) {
+                return "Folder";
+            }
 
             return GetConnectionIcon(connectionInfo);
         }
 
         private static string BuildConnectionIconName(string icon, bool connected)
         {
-            string status = connected ? "Play" : "Default";
+            var status = connected ? "Play" : "Default";
             return $"Connection_{icon}_{status}";
         }
 
@@ -60,17 +67,18 @@ namespace mRemoteNG.UI
 
         private string GetConnectionIcon(ConnectionInfo connection)
         {
-            if (string.IsNullOrEmpty(connection.Icon))
-            {
+            if(string.IsNullOrEmpty(connection.Icon)) {
                 return DefaultConnectionIcon;
             }
 
-            bool connected = connection.OpenConnections.Count > 0;
-            string name = BuildConnectionIconName(connection.Icon, connected);
-            if (ImageList.Images.ContainsKey(name)) return name;
+            var connected = connection.OpenConnections.Count > 0;
+            var name = BuildConnectionIconName(connection.Icon, connected);
+            if(ImageList.Images.ContainsKey(name)) {
+                return name;
+            }
+
             Icon image = ConnectionIcon.FromString(connection.Icon);
-            if (image == null)
-            {
+            if(image == null) {
                 return DefaultConnectionIcon;
             }
 
@@ -82,8 +90,7 @@ namespace mRemoteNG.UI
         private static Bitmap Overlay(Icon background, Image foreground)
         {
             Bitmap result = new(background.ToBitmap(), new Size(16, 16));
-            using (Graphics gr = Graphics.FromImage(result))
-            {
+            using(var gr = Graphics.FromImage(result)) {
                 gr.DrawImage(foreground, new Rectangle(0, 0, foreground.Width, foreground.Height));
             }
 
@@ -92,13 +99,10 @@ namespace mRemoteNG.UI
 
         private static void FillImageList(ImageList imageList)
         {
-            try
-            {
+            try {
                 imageList.Images.Add("Root", Properties.Resources.ASPWebSite_16x);
                 imageList.Images.Add("Folder", Properties.Resources.FolderClosed_16x);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace($"Unable to fill the image list of type {nameof(StatusImageList)}", ex);
             }
         }
@@ -111,8 +115,7 @@ namespace mRemoteNG.UI
 
         protected virtual void Dispose(bool disposing)
         {
-            if (disposing)
-            {
+            if(disposing) {
                 ImageList?.Dispose();
             }
         }

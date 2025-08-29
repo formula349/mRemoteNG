@@ -22,46 +22,38 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             SqlConnectionListMetaData metaData;
             DbDataReader dbDataReader = null;
 
-            try
-            {
-                if (!databaseConnector.IsConnected)
+            try {
+                if(!databaseConnector.IsConnected) {
                     databaseConnector.Connect();
+                }
 
-                if (!DoesDbTableExist(databaseConnector, "tblRoot"))
-                {
+                if(!DoesDbTableExist(databaseConnector, "tblRoot")) {
                     // database exists but is empty, initialize it with the schema
                     InitializeDatabaseSchema(databaseConnector);
                 }
 
                 DbCommand dbCommand = databaseConnector.DbCommand("SELECT * FROM tblRoot");
                 dbDataReader = dbCommand.ExecuteReader();
-                if (!dbDataReader.HasRows)
-                {
+                if(!dbDataReader.HasRows) {
                     // assume new empty database
                     return null;
-                }
-                else
-                {
+                } else {
                     dbDataReader.Read();
                 }
 
-                metaData = new SqlConnectionListMetaData
-                {
+                metaData = new SqlConnectionListMetaData {
                     Name = dbDataReader["Name"] as string ?? "",
                     Protected = dbDataReader["Protected"] as string ?? "",
                     Export = dbDataReader["Export"].Equals(1),
                     ConfVersion = new Version(Convert.ToString(dbDataReader["confVersion"], CultureInfo.InvariantCulture) ?? string.Empty)
                 };
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, $"Retrieving database version failed. {ex}");
                 throw;
-            }
-            finally
-            {
-                if (dbDataReader != null && !dbDataReader.IsClosed)
+            } finally {
+                if(dbDataReader != null && !dbDataReader.IsClosed) {
                     dbDataReader.Close();
+                }
             }
 
             return metaData;
@@ -75,38 +67,29 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
 
             string strProtected;
 
-            if (rootTreeNode != null)
-            {
-                if (rootTreeNode.Password)
-                {
+            if(rootTreeNode != null) {
+                if(rootTreeNode.Password) {
                     SecureString password = rootTreeNode.PasswordString.ConvertToSecureString();
 
                     strProtected = cryptographyProvider.Encrypt("ThisIsProtected", password);
-                }
-                else
-                {
+                } else {
                     strProtected = cryptographyProvider.Encrypt("ThisIsNotProtected", Runtime.EncryptionKey);
                 }
-            }
-            else
-            {
+            } else {
                 strProtected = cryptographyProvider.Encrypt("ThisIsNotProtected", Runtime.EncryptionKey);
             }
 
             DbCommand cmd = databaseConnector.DbCommand("TRUNCATE TABLE tblRoot");
             cmd.ExecuteNonQuery();
 
-            if (rootTreeNode != null)
-            {
+            if(rootTreeNode != null) {
                 cmd = databaseConnector.DbCommand(
                         "INSERT INTO tblRoot (Name, Export, Protected, ConfVersion) VALUES('" +
                         MiscTools.PrepareValueForDB(rootTreeNode.Name) + "', 0, '" + strProtected + "','" +
                         ConnectionsFileInfo.ConnectionFileVersion + "')");
 
                 cmd.ExecuteNonQuery();
-            }
-            else
-            {
+            } else {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, $"UpdateRootNodeTable: rootTreeNode was null. Could not insert!");
             }
         }
@@ -115,25 +98,19 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
         {
             bool exists;
 
-            try
-            {
+            try {
                 // ANSI SQL way.  Works in PostgreSQL, MSSQL, MySQL.
-                string database_name = Properties.OptionsDBsPage.Default.SQLDatabaseName;
-                DbCommand cmd = databaseConnector.DbCommand("select case when exists((select * from information_schema.tables where table_name = '" + tableName + "' and table_schema='"+ database_name + "')) then 1 else 0 end");
-                short cmdResult = Convert.ToInt16(cmd.ExecuteScalar());
+                var database_name = Properties.OptionsDBsPage.Default.SQLDatabaseName;
+                DbCommand cmd = databaseConnector.DbCommand("select case when exists((select * from information_schema.tables where table_name = '" + tableName + "' and table_schema='" + database_name + "')) then 1 else 0 end");
+                var cmdResult = Convert.ToInt16(cmd.ExecuteScalar());
                 exists = (cmdResult == 1);
-            }
-            catch
-            {
-                try
-                {
+            } catch {
+                try {
                     // Other RDBMS.  Graceful degradation
                     exists = true;
                     DbCommand cmdOthers = databaseConnector.DbCommand("select 1 from " + tableName + " where 1 = 0");
                     cmdOthers.ExecuteNonQuery();
-                }
-                catch
-                {
+                } catch {
                     exists = false;
                 }
             }
@@ -144,9 +121,8 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
         private void InitializeDatabaseSchema(IDatabaseConnector databaseConnector)
         {
             string sql;
-            
-            if (databaseConnector.GetType() == typeof(MSSqlDatabaseConnector))
-            {
+
+            if(databaseConnector.GetType() == typeof(MSSqlDatabaseConnector)) {
                 // *********************************
                 // ********* MICROSOFT SQL *********
                 // *********************************
@@ -341,9 +317,7 @@ CREATE TABLE [dbo].[tblUpdate] (
         [LastUpdate] [datetime] NULL
 ) ON [PRIMARY]
 ";
-            }
-            else if (databaseConnector.GetType() == typeof(MySqlDatabaseConnector))
-            {
+            } else if(databaseConnector.GetType() == typeof(MySqlDatabaseConnector)) {
                 // **************************
                 // ********* MY SQL *********
                 // **************************
@@ -575,15 +549,13 @@ CREATE TABLE `tblUpdate` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 ";
-            }
-            else
-            {
+            } else {
                 throw new Exception("Unknown database backend");
             }
 
             DbCommand cmd = databaseConnector.DbCommand(sql);
             cmd.ExecuteNonQuery();
         }
-        
+
     }
 }

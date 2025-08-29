@@ -29,7 +29,7 @@ namespace mRemoteNG.Config.Settings.Registry
         public OptRegistryStartupExitPage()
         {
             RegistryHive hive = WindowsRegistryInfo.Hive;
-            string subKey = WindowsRegistryInfo.StartupExitOptions;
+            var subKey = WindowsRegistryInfo.StartupExitOptions;
 
             StartupBehavior = new WinRegistryEntry<string>(hive, subKey, nameof(StartupBehavior)).Read();
             OpenConnectionsFromLastSession = new WinRegistryEntry<bool>(hive, subKey, nameof(OpenConnectionsFromLastSession)).Read();
@@ -64,10 +64,8 @@ namespace mRemoteNG.Config.Settings.Registry
 
         private void ApplyStartupBehavior()
         {
-            if (StartupBehavior.IsSet)
-            {
-                switch (StartupBehavior.Value)
-                {
+            if(StartupBehavior.IsSet) {
+                switch(StartupBehavior.Value) {
                     case "None":
                         Properties.OptionsStartupExitPage.Default.StartMinimized = false;
                         Properties.OptionsStartupExitPage.Default.StartFullScreen = false;
@@ -84,14 +82,16 @@ namespace mRemoteNG.Config.Settings.Registry
 
         private void ApplyOpenConnectionsFromLastSession()
         {
-            if (OpenConnectionsFromLastSession.IsSet)
+            if(OpenConnectionsFromLastSession.IsSet) {
                 Properties.OptionsStartupExitPage.Default.OpenConsFromLastSession = OpenConnectionsFromLastSession.Value;
+            }
         }
 
         private void ApplyEnforceSingleApplicationInstance()
         {
-            if (EnforceSingleApplicationInstance.IsSet)
+            if(EnforceSingleApplicationInstance.IsSet) {
                 Properties.OptionsStartupExitPage.Default.SingleInstance = EnforceSingleApplicationInstance.Value;
+            }
         }
     }
 }

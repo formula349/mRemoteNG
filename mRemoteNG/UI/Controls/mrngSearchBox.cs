@@ -38,8 +38,9 @@ namespace mRemoteNG.UI.Controls
 
         private void FocusLost(object sender, EventArgs e)
         {
-            if (!_showDefaultText)
+            if(!_showDefaultText) {
                 return;
+            }
 
             _settingDefaultText = true;
             Text = Language.SearchPrompt;
@@ -48,16 +49,16 @@ namespace mRemoteNG.UI.Controls
 
         private void FocusGot(object sender, EventArgs e)
         {
-            if (_showDefaultText)
+            if(_showDefaultText) {
                 Text = "";
+            }
         }
 
         private void PbClear_Click(object sender, EventArgs e) => Text = string.Empty;
 
         private void NGSearchBox_TextChanged(object sender, EventArgs e)
         {
-            if (!_settingDefaultText)
-            {
+            if(!_settingDefaultText) {
                 _showDefaultText = string.IsNullOrEmpty(Text);
             }
 

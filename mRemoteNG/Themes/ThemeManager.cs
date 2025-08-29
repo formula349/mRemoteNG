@@ -41,12 +41,13 @@ namespace mRemoteNG.Themes
 
         private void SetActive()
         {
-            if (themes[Properties.OptionsThemePage.Default.ThemeName] != null)
+            if(themes[Properties.OptionsThemePage.Default.ThemeName] != null) {
                 ActiveTheme = (ThemeInfo)themes[Properties.OptionsThemePage.Default.ThemeName];
-            else
-            {
+            } else {
                 ActiveTheme = DefaultTheme;
-                if (string.IsNullOrEmpty(Properties.OptionsThemePage.Default.ThemeName)) return;
+                if(string.IsNullOrEmpty(Properties.OptionsThemePage.Default.ThemeName)) {
+                    return;
+                }
 
                 //too early for logging to be enabled...
                 Debug.WriteLine("Detected invalid Theme in settings file. Resetting to default.");
@@ -68,35 +69,36 @@ namespace mRemoteNG.Themes
 
         public ThemeInfo getTheme(string themeName)
         {
-            if (themes[themeName] != null)
+            if(themes[themeName] != null) {
                 return (ThemeInfo)themes[themeName];
+            }
+
             return null;
         }
 
         private bool ThemeDirExists()
         {
             //Load the files in theme folder first, to include vstheme light as default
-            if (themePath == null) return false;
-            try
-            {
+            if(themePath == null) {
+                return false;
+            }
+
+            try {
                 //In install mode first time is necessary to copy the themes folder
-                if (!Directory.Exists(themePath))
-                {
+                if(!Directory.Exists(themePath)) {
                     Directory.CreateDirectory(themePath);
                 }
 
                 DirectoryInfo orig = new(App.Info.SettingsFileInfo.InstalledThemeFolder);
                 FileInfo[] files = orig.GetFiles();
-                foreach (FileInfo file in files)
-                {
-                    if (!File.Exists(Path.Combine(themePath, file.Name)))
+                foreach(FileInfo file in files) {
+                    if(!File.Exists(Path.Combine(themePath, file.Name))) {
                         file.CopyTo(Path.Combine(themePath, file.Name), true);
+                    }
                 }
 
                 return Directory.Exists(themePath);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("Error loading theme directory", ex);
             }
 
@@ -105,14 +107,11 @@ namespace mRemoteNG.Themes
 
         private ThemeInfo LoadDefaultTheme()
         {
-            try
-            {
-                if (ThemeDirExists())
-                {
-                    string defaultThemeURL = $"{themePath}\\vs2015light.vstheme";
+            try {
+                if(ThemeDirExists()) {
+                    var defaultThemeURL = $"{themePath}\\vs2015light.vstheme";
 
-                    if (!File.Exists($"{themePath}\\vs2015light.vstheme"))
-                    {
+                    if(!File.Exists($"{themePath}\\vs2015light.vstheme")) {
                         Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, "Could not find default theme file.",
                                                             true);
                         return null;
@@ -125,9 +124,7 @@ namespace mRemoteNG.Themes
                     defaultTheme.Name = $"{defaultTheme.Name}NG";
                     return defaultTheme;
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("Error loading default theme", ex);
             }
 
@@ -137,32 +134,40 @@ namespace mRemoteNG.Themes
         //The manager precharges all the themes at once
         public List<ThemeInfo> LoadThemes()
         {
-            if (themes != null) return themes.Values.OfType<ThemeInfo>().ToList();
+            if(themes != null) {
+                return themes.Values.OfType<ThemeInfo>().ToList();
+            }
+
             themes = [];
 
-            if (themePath == null) return themes.Values.OfType<ThemeInfo>().ToList();
-            try
-            {
+            if(themePath == null) {
+                return themes.Values.OfType<ThemeInfo>().ToList();
+            }
+
+            try {
                 //Check that theme folder exist before trying to load themes
-                if (ThemeDirExists())
-                {
-                    string[] themeFiles = Directory.GetFiles(themePath, "*.vstheme");
+                if(ThemeDirExists()) {
+                    var themeFiles = Directory.GetFiles(themePath, "*.vstheme");
 
                     //First we load the default base theme, its vs2015lightNG
                     ThemeInfo defaultTheme = LoadDefaultTheme();
                     themes.Add(defaultTheme.Name, defaultTheme);
                     //Then the rest
-                    foreach (string themeFile in themeFiles)
-                    {
+                    foreach(var themeFile in themeFiles) {
                         // Skip the default theme here, since it will get loaded again without the *NG below...
-                        if (themeFile.Contains("vs2015light.vstheme")) continue;
+                        if(themeFile.Contains("vs2015light.vstheme")) {
+                            continue;
+                        }
                         //filter default one
                         ThemeInfo extTheme = ThemeSerializer.LoadFromXmlFile(themeFile, defaultTheme);
-                        if (extTheme.Theme == null || themes.ContainsKey(extTheme.Name)) continue;
+                        if(extTheme.Theme == null || themes.ContainsKey(extTheme.Name)) {
+                            continue;
+                        }
 
-                        if (extTheme.Name.Equals("darcula") || extTheme.Name.Equals("vs2015blue") ||
-                            extTheme.Name.Equals("vs2015dark"))
+                        if(extTheme.Name.Equals("darcula") || extTheme.Name.Equals("vs2015blue") ||
+                            extTheme.Name.Equals("vs2015dark")) {
                             extTheme.Name = $"{extTheme.Name}NG";
+                        }
 
                         themes.Add(extTheme.Name, extTheme);
                     }
@@ -177,9 +182,7 @@ namespace mRemoteNG.Themes
                     ThemeInfo vs2015Blue = new("vs2015Blue", new VS2015BlueTheme(), "", VisualStudioToolStripExtender.VsVersion.Vs2015, ((ThemeInfo)themes["vs2015blueNG"]).ExtendedPalette);
                     themes.Add(vs2015Blue.Name, vs2015Blue);
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("Error loading themes", ex);
             }
 
@@ -194,8 +197,11 @@ namespace mRemoteNG.Themes
         /// <returns></returns>
         public ThemeInfo addTheme(ThemeInfo baseTheme, string newThemeName)
         {
-            if (themes.Contains(newThemeName)) return null;
-            ThemeInfo modifiedTheme = (ThemeInfo)baseTheme.Clone();
+            if(themes.Contains(newThemeName)) {
+                return null;
+            }
+
+            var modifiedTheme = (ThemeInfo)baseTheme.Clone();
             modifiedTheme.Name = newThemeName;
             modifiedTheme.IsExtendable = true;
             modifiedTheme.IsThemeBase = false;
@@ -207,9 +213,14 @@ namespace mRemoteNG.Themes
         //Delete a theme from memory and disk
         public void deleteTheme(ThemeInfo themeToDelete)
         {
-            if (!themes.Contains(themeToDelete.Name)) return;
-            if (ActiveTheme == themeToDelete)
+            if(!themes.Contains(themeToDelete.Name)) {
+                return;
+            }
+
+            if(ActiveTheme == themeToDelete) {
                 ActiveTheme = DefaultTheme;
+            }
+
             themes.Remove(themeToDelete.Name);
             ThemeSerializer.DeleteFile(themeToDelete);
         }
@@ -229,9 +240,11 @@ namespace mRemoteNG.Themes
         //Verify if theme name is repeated or if the name is a valid file  name
         public bool isThemeNameOk(string name)
         {
-            if (themes.Contains(name))
+            if(themes.Contains(name)) {
                 return false;
-            char[] badChars = Path.GetInvalidFileNameChars();
+            }
+
+            var badChars = Path.GetInvalidFileNameChars();
             return name.IndexOfAny(badChars) == -1;
         }
 
@@ -243,8 +256,7 @@ namespace mRemoteNG.Themes
 
         private ThemeChangedEventHandler ThemeChangedEvent;
 
-        public event ThemeChangedEventHandler ThemeChanged
-        {
+        public event ThemeChangedEventHandler ThemeChanged {
             add => ThemeChangedEvent = (ThemeChangedEventHandler)Delegate.Combine(ThemeChangedEvent, value);
             remove => ThemeChangedEvent = (ThemeChangedEventHandler)Delegate.Remove(ThemeChangedEvent, value);
         }
@@ -252,8 +264,7 @@ namespace mRemoteNG.Themes
         // ReSharper disable once UnusedParameter.Local
         private void NotifyThemeChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == "Name")
-            {
+            if(e.PropertyName == "Name") {
                 return;
             }
 
@@ -264,12 +275,13 @@ namespace mRemoteNG.Themes
 
         #region Properties
 
-        public bool ThemingActive
-        {
+        public bool ThemingActive {
             get => _themeActive;
-            set
-            {
-                if (themes.Count == 0) return;
+            set {
+                if(themes.Count == 0) {
+                    return;
+                }
+
                 _themeActive = value;
                 Properties.OptionsThemePage.Default.ThemingActive = value;
                 NotifyThemeChanged(this, new PropertyChangedEventArgs(""));
@@ -282,23 +294,21 @@ namespace mRemoteNG.Themes
                 : new ThemeInfo("vs2015Light", new VS2015LightTheme(), "",
                                 VisualStudioToolStripExtender.VsVersion.Vs2015);
 
-        public ThemeInfo ActiveTheme
-        {
+        public ThemeInfo ActiveTheme {
             // default if themes are not enabled
             get => ThemingActive == false ? DefaultTheme : _activeTheme;
-            set
-            {
+            set {
                 // You can only enable theming if there are themes loaded
                 // Default accordingly...
-                if (value == null)
-                {
-                    bool changed = !Properties.OptionsThemePage.Default.ThemeName.Equals(DefaultTheme.Name);
+                if(value == null) {
+                    var changed = !Properties.OptionsThemePage.Default.ThemeName.Equals(DefaultTheme.Name);
 
                     Properties.OptionsThemePage.Default.ThemeName = DefaultTheme.Name;
                     _activeTheme = DefaultTheme;
 
-                    if (changed)
+                    if(changed) {
                         NotifyThemeChanged(this, new PropertyChangedEventArgs("theme"));
+                    }
 
                     Properties.OptionsThemePage.Default.Save();
                     return;

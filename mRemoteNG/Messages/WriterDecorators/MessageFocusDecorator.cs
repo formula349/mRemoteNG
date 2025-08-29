@@ -22,24 +22,32 @@ namespace mRemoteNG.Messages.WriterDecorators
         {
             _decoratedWriter.Write(message);
 
-            if (WeShouldFocusNotificationPanel(message))
+            if(WeShouldFocusNotificationPanel(message)) {
                 await SwitchToMessageAsync();
+            }
         }
 
         private bool WeShouldFocusNotificationPanel(IMessage message)
         {
             // ReSharper disable once SwitchStatementMissingSomeCases
-            switch (message.Class)
-            {
+            switch(message.Class) {
                 case MessageClass.InformationMsg:
-                    if (_filter.AllowInfoMessages)
+                    if(_filter.AllowInfoMessages) {
                         return true;
+                    }
+
                     break;
                 case MessageClass.WarningMsg:
-                    if (_filter.AllowWarningMessages) return true;
+                    if(_filter.AllowWarningMessages) {
+                        return true;
+                    }
+
                     break;
                 case MessageClass.ErrorMsg:
-                    if (_filter.AllowErrorMessages) return true;
+                    if(_filter.AllowErrorMessages) {
+                        return true;
+                    }
+
                     break;
             }
 
@@ -56,29 +64,29 @@ namespace mRemoteNG.Messages.WriterDecorators
         private void SwitchToMessage()
         {
             // do not attempt to focus the notification panel if the application is closing
-            if (_frmMain == null || _frmMain.IsClosing || !_frmMain.IsAccessible || _frmMain.IsDisposed)
-            {
+            if(_frmMain == null || _frmMain.IsClosing || !_frmMain.IsAccessible || _frmMain.IsDisposed) {
                 return;
             }
 
-            if (_messageWindow.InvokeRequired)
-            {
+            if(_messageWindow.InvokeRequired) {
                 _frmMain.Invoke((MethodInvoker)SwitchToMessage);
                 return;
             }
 
             // do not attempt to focus the notification panel if it is in an inconsistent state
-            if (_messageWindow.DockState == DockState.Unknown)
+            if(_messageWindow.DockState == DockState.Unknown) {
                 return;
+            }
 
             _messageWindow.PreviousActiveForm = (DockContent)_frmMain.pnlDock.ActiveContent;
 
             // Show the notifications panel solution:
             // https://stackoverflow.com/questions/13843604/calling-up-dockpanel-suites-autohidden-dockcontent-programmatically
-            if (AutoHideEnabled(_messageWindow))
+            if(AutoHideEnabled(_messageWindow)) {
                 _frmMain.pnlDock.ActiveAutoHideContent = _messageWindow;
-            else
+            } else {
                 _messageWindow.Show(_frmMain.pnlDock);
+            }
 
             _messageWindow.lvErrorCollector.Focus();
             _messageWindow.lvErrorCollector.SelectedItems.Clear();

@@ -70,10 +70,11 @@ namespace BrightIdeasSoftware
         /// A string that represents the current object.
         /// </returns>
         /// <filterpriority>2</filterpriority>
-        public override string ToString() {
+        public override string ToString()
+        {
             return this.description;
         }
-    } 
+    }
 
     //-----------------------------------------------------------------------
     // Cell editors
@@ -95,13 +96,14 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="lv"></param>
         /// <param name="column"></param>
-        public AutoCompleteCellEditor(ObjectListView lv, OLVColumn column) {
+        public AutoCompleteCellEditor(ObjectListView lv, OLVColumn column)
+        {
             this.DropDownStyle = ComboBoxStyle.DropDown;
 
-            Dictionary<String, bool> alreadySeen = new Dictionary<string, bool>();
-            for (int i = 0; i < Math.Min(lv.GetItemCount(), 1000); i++) {
-                String str = column.GetStringValue(lv.GetModelObject(i));
-                if (!alreadySeen.ContainsKey(str)) {
+            var alreadySeen = new Dictionary<string, bool>();
+            for(var i = 0; i < Math.Min(lv.GetItemCount(), 1000); i++) {
+                var str = column.GetStringValue(lv.GetModelObject(i));
+                if(!alreadySeen.ContainsKey(str)) {
                     this.Items.Add(str);
                     alreadySeen[str] = true;
                 }
@@ -123,13 +125,15 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         /// <param name="type"></param>
-        public EnumCellEditor(Type type) {
+        public EnumCellEditor(Type type)
+        {
             this.DropDownStyle = ComboBoxStyle.DropDownList;
             this.ValueMember = "Key";
 
-            ArrayList values = new ArrayList();
-            foreach (object value in Enum.GetValues(type))
+            var values = new ArrayList();
+            foreach(var value in Enum.GetValues(type)) {
                 values.Add(new ComboBoxItem(value, Enum.GetName(type, value)));
+            }
 
             this.DataSource = values;
         }
@@ -144,7 +148,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// 
         /// </summary>
-        public IntUpDown() {
+        public IntUpDown()
+        {
             this.DecimalPlaces = 0;
             this.Minimum = -9999999;
             this.Maximum = 9999999;
@@ -168,7 +173,8 @@ namespace BrightIdeasSoftware
     [ToolboxItem(false)]
     internal class UintUpDown : NumericUpDown
     {
-        public UintUpDown() {
+        public UintUpDown()
+        {
             this.DecimalPlaces = 0;
             this.Minimum = 0;
             this.Maximum = 9999999;
@@ -189,11 +195,12 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// 
         /// </summary>
-        public BooleanCellEditor() {
+        public BooleanCellEditor()
+        {
             this.DropDownStyle = ComboBoxStyle.DropDownList;
             this.ValueMember = "Key";
 
-            ArrayList values = new ArrayList();
+            var values = new ArrayList();
             values.Add(new ComboBoxItem(false, "False"));
             values.Add(new ComboBoxItem(true, "True"));
 
@@ -212,18 +219,19 @@ namespace BrightIdeasSoftware
         /// </summary>
         public bool? Value {
             get {
-                switch (this.CheckState) {
+                switch(this.CheckState) {
                     case CheckState.Checked: return true;
                     case CheckState.Indeterminate: return null;
-                    case CheckState.Unchecked: 
+                    case CheckState.Unchecked:
                     default: return false;
                 }
             }
             set {
-                if (value.HasValue) 
+                if(value.HasValue) {
                     this.CheckState = value.Value ? CheckState.Checked : CheckState.Unchecked;
-                else
+                } else {
                     this.CheckState = CheckState.Indeterminate;
+                }
             }
         }
 
@@ -232,15 +240,15 @@ namespace BrightIdeasSoftware
         /// </summary>
         public new HorizontalAlignment TextAlign {
             get {
-                switch (this.CheckAlign) {
+                switch(this.CheckAlign) {
                     case ContentAlignment.MiddleRight: return HorizontalAlignment.Right;
                     case ContentAlignment.MiddleCenter: return HorizontalAlignment.Center;
-                    case ContentAlignment.MiddleLeft: 
+                    case ContentAlignment.MiddleLeft:
                     default: return HorizontalAlignment.Left;
                 }
             }
             set {
-                switch (value) {
+                switch(value) {
                     case HorizontalAlignment.Left:
                         this.CheckAlign = ContentAlignment.MiddleLeft;
                         break;
@@ -267,7 +275,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// 
         /// </summary>
-        public FloatCellEditor() {
+        public FloatCellEditor()
+        {
             this.DecimalPlaces = 2;
             this.Minimum = -9999999;
             this.Maximum = 9999999;

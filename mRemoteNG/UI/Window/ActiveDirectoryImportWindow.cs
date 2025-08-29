@@ -35,9 +35,15 @@ namespace mRemoteNG.UI.Window
 
         private new void ApplyTheme()
         {
-            if (!ThemeManager.getInstance().ThemingActive) return;
+            if(!ThemeManager.getInstance().ThemingActive) {
+                return;
+            }
+
             base.ApplyTheme();
-            if (!ThemeManager.getInstance().ActiveAndExtended) return;
+            if(!ThemeManager.getInstance().ActiveAndExtended) {
+                return;
+            }
+
             activeDirectoryTree.BackColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("List_Background");
             activeDirectoryTree.ForeColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("List_Item_Foreground");
         }
@@ -46,17 +52,21 @@ namespace mRemoteNG.UI.Window
         {
             Connection.ConnectionInfo selectedNode = App.Windows.TreeForm.SelectedNode;
             ContainerInfo importDestination;
-            if (selectedNode != null)
+            if(selectedNode != null) {
                 importDestination = selectedNode as ContainerInfo ?? selectedNode.Parent;
-            else
+            } else {
                 importDestination = Runtime.ConnectionsService.ConnectionTreeModel.RootNodes.First();
+            }
 
             Import.ImportFromActiveDirectory(activeDirectoryTree.AdPath, importDestination, chkSubOU.Checked);
         }
 
         private void TxtDomain_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode != Keys.Enter) return;
+            if(e.KeyCode != Keys.Enter) {
+                return;
+            }
+
             ChangeDomain();
             e.SuppressKeyPress = true;
         }

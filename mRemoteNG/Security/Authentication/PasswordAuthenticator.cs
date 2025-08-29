@@ -18,24 +18,23 @@ namespace mRemoteNG.Security.Authentication
 
         public bool Authenticate(SecureString password)
         {
-            bool authenticated = false;
-            int attempts = 0;
-            while (!authenticated && attempts < MaxAttempts)
-            {
-                try
-                {
+            var authenticated = false;
+            var attempts = 0;
+            while(!authenticated && attempts < MaxAttempts) {
+                try {
                     _cryptographyProvider.Decrypt(_cipherText, password);
                     authenticated = true;
                     LastAuthenticatedPassword = password;
-                }
-                catch
-                {
+                } catch {
                     Optional<SecureString> providedPassword = _authenticationRequestor();
-                    if (!providedPassword.Any())
+                    if(!providedPassword.Any()) {
                         return false;
+                    }
 
                     password = providedPassword.First();
-                    if (password == null || password.Length == 0) break;
+                    if(password == null || password.Length == 0) {
+                        break;
+                    }
                 }
 
                 attempts++;

@@ -31,8 +31,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             pageRegSettingsInstance = new OptRegistrySqlServerPage(); // Initialize the field to avoid nullability issues
         }
 
-        public override string PageName
-        {
+        public override string PageName {
             get => Language.SQLServer.TrimEnd(':');
             set { }
         }
@@ -70,7 +69,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         public override void SaveSettings()
         {
             base.SaveSettings();
-            bool sqlServerWasPreviouslyEnabled = Properties.OptionsDBsPage.Default.UseSQLServer;
+            var sqlServerWasPreviouslyEnabled = Properties.OptionsDBsPage.Default.UseSQLServer;
 
             Properties.OptionsDBsPage.Default.UseSQLServer = chkUseSQLServer.Checked;
             Properties.OptionsDBsPage.Default.SQLServerType = txtSQLType.Text;
@@ -81,10 +80,11 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             Properties.OptionsDBsPage.Default.SQLPass = cryptographyProvider.Encrypt(txtSQLPassword.Text, Runtime.EncryptionKey);
             Properties.OptionsDBsPage.Default.SQLReadOnly = chkSQLReadOnly.Checked;
 
-            if (Properties.OptionsDBsPage.Default.UseSQLServer)
+            if(Properties.OptionsDBsPage.Default.UseSQLServer) {
                 ReinitializeSqlUpdater();
-            else if (!Properties.OptionsDBsPage.Default.UseSQLServer && sqlServerWasPreviouslyEnabled)
+            } else if(!Properties.OptionsDBsPage.Default.UseSQLServer && sqlServerWasPreviouslyEnabled) {
                 DisableSql();
+            }
         }
 
         public override void LoadRegistrySettings()
@@ -93,12 +93,9 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             RegistryLoader.RegistrySettings.TryGetValue(settingsType, out var settings);
 
             // Ensure settings is not null before assignment
-            if (settings is OptRegistrySqlServerPage registrySettings)
-            {
+            if(settings is OptRegistrySqlServerPage registrySettings) {
                 pageRegSettingsInstance = registrySettings;
-            }
-            else
-            {
+            } else {
                 pageRegSettingsInstance = new OptRegistrySqlServerPage(); // Initialize with a new instance instead of null
                 return; // Exit early if settings is null
             }
@@ -106,37 +103,45 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             RegistryLoader.Cleanup(settingsType);
 
             // Skip validation of SQL Server registry settings if not set in the registry.
-            if (!pageRegSettingsInstance.UseSQLServer.IsSet)
+            if(!pageRegSettingsInstance.UseSQLServer.IsSet) {
                 return;
+            }
 
             // Updates the visibility of the information label indicating whether registry settings are used.
             lblRegistrySettingsUsedInfo.Visible = true;
             DisableControl(chkUseSQLServer);
 
             // End validation of SQL Server registry settings if UseSQLServer is false.
-            if (!Properties.OptionsDBsPage.Default.UseSQLServer)
+            if(!Properties.OptionsDBsPage.Default.UseSQLServer) {
                 return;
+            }
 
             // ***
             // Disable controls based on the registry settings.
             //
-            if (pageRegSettingsInstance.SQLServerType.IsSet)
+            if(pageRegSettingsInstance.SQLServerType.IsSet) {
                 DisableControl(txtSQLType);
+            }
 
-            if (pageRegSettingsInstance.SQLHost.IsSet)
+            if(pageRegSettingsInstance.SQLHost.IsSet) {
                 DisableControl(txtSQLServer);
+            }
 
-            if (pageRegSettingsInstance.SQLDatabaseName.IsSet)
+            if(pageRegSettingsInstance.SQLDatabaseName.IsSet) {
                 DisableControl(txtSQLDatabaseName);
+            }
 
-            if (pageRegSettingsInstance.SQLUser.IsSet)
+            if(pageRegSettingsInstance.SQLUser.IsSet) {
                 DisableControl(txtSQLUsername);
+            }
 
-            if (pageRegSettingsInstance.SQLPassword.IsSet)
+            if(pageRegSettingsInstance.SQLPassword.IsSet) {
                 DisableControl(txtSQLPassword);
+            }
 
-            if (pageRegSettingsInstance.SQLReadOnly.IsSet)
+            if(pageRegSettingsInstance.SQLReadOnly.IsSet) {
                 DisableControl(chkSQLReadOnly);
+            }
         }
 
         private static void ReinitializeSqlUpdater()
@@ -166,19 +171,19 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         /// <param name="useSQLServer">Flag indicating whether SQL server functionality is enabled.</param>
         private void toggleSQLPageControls(bool useSQLServer)
         {
-            if (!chkUseSQLServer.Enabled) return;
+            if(!chkUseSQLServer.Enabled) {
+                return;
+            }
+
             pnlServerBlock.Visible = useSQLServer;
         }
 
         private void btnExpandOptions_Click(object sender, EventArgs e)
         {
-            if (btnExpandOptions.Text == "Advanced >>")
-            {
+            if(btnExpandOptions.Text == "Advanced >>") {
                 btnExpandOptions.Text = "<< Simple";
                 tabCtrlSQL.Visible = true;
-            }
-            else
-            {
+            } else {
                 btnExpandOptions.Text = "Advanced >>";
                 tabCtrlSQL.Visible = false;
             }
@@ -186,24 +191,23 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private async void btnTestConnection_Click(object sender, EventArgs e)
         {
-            string type = txtSQLType.Text;
-            string server = txtSQLServer.Text;
-            string database = txtSQLDatabaseName.Text;
-            string username = txtSQLUsername.Text;
-            string password = txtSQLPassword.Text;
+            var type = txtSQLType.Text;
+            var server = txtSQLServer.Text;
+            var database = txtSQLDatabaseName.Text;
+            var username = txtSQLUsername.Text;
+            var password = txtSQLPassword.Text;
 
             lblTestConnectionResults.Text = Language.TestingConnection;
             imgConnectionStatus.Image = Properties.Resources.Loading_Spinner;
             btnTestConnection.Enabled = false;
 
             // Replace the hardcoded connection string with the actual parameters
-            string connectionString = $"Data Source={server};Initial Catalog={database};User ID={username};Password={password}";
+            var connectionString = $"Data Source={server};Initial Catalog={database};User ID={username};Password={password}";
             ConnectionTestResult connectionTestResult = await _databaseConnectionTester.TestConnectivity(type, server, database, username, password);
 
             btnTestConnection.Enabled = true;
 
-            switch (connectionTestResult)
-            {
+            switch(connectionTestResult) {
                 case ConnectionTestResult.ConnectionSucceded:
                     UpdateConnectionImage(true);
                     lblTestConnectionResults.Text = Language.ConnectionSuccessful;
@@ -247,86 +251,68 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         private void txtSQLAuthType_SelectedIndexChanged(object sender, EventArgs e)
         {
             // Ensure SelectedItem is not null before accessing it
-            if (txtSQLAuthType.SelectedItem != null)
-            {
+            if(txtSQLAuthType.SelectedItem != null) {
                 // Get the selected value
-                string? selectedValue = txtSQLAuthType.SelectedItem.ToString();
+                var selectedValue = txtSQLAuthType.SelectedItem.ToString();
 
                 // Check the selected value and call appropriate action
-                if (selectedValue == "Windows Authentication")
-                {
+                if(selectedValue == "Windows Authentication") {
                     lblSQLUsername.Text = "User name:";
                     lblSQLUsername.Enabled = false;
                     txtSQLUsername.Enabled = false;
                     txtSQLUsername.Text = System.Security.Principal.WindowsIdentity.GetCurrent().Name;
                     lblSQLPassword.Visible = false;
                     txtSQLPassword.Visible = false;
-                }
-                else if (selectedValue == "SQL Server Authentication")
-                {
+                } else if(selectedValue == "SQL Server Authentication") {
                     lblSQLUsername.Text = "login:";
                     lblSQLUsername.Enabled = true;
                     txtSQLUsername.Enabled = true;
                     txtSQLUsername.Text = "";
                     lblSQLPassword.Visible = true;
                     txtSQLPassword.Visible = true;
-                }
-                else if (selectedValue == "Microsoft Entra MFA")
-                {
+                } else if(selectedValue == "Microsoft Entra MFA") {
                     lblSQLUsername.Text = "User name:";
                     lblSQLUsername.Enabled = true;
                     txtSQLUsername.Enabled = true;
                     txtSQLUsername.Text = "";
                     lblSQLPassword.Visible = false;
                     txtSQLPassword.Visible = false;
-                }
-                else if (selectedValue == "Microsoft Entra Password")
-                {
+                } else if(selectedValue == "Microsoft Entra Password") {
                     lblSQLUsername.Text = "User name:";
                     lblSQLUsername.Enabled = true;
                     txtSQLUsername.Enabled = true;
                     txtSQLUsername.Text = "";
                     lblSQLPassword.Visible = true;
                     txtSQLPassword.Visible = true;
-                }
-                else if (selectedValue == "Microsoft Entra Integrated")
-                {
+                } else if(selectedValue == "Microsoft Entra Integrated") {
                     lblSQLUsername.Text = "User name:";
                     lblSQLUsername.Enabled = false;
                     txtSQLUsername.Enabled = false;
                     txtSQLUsername.Text = System.Security.Principal.WindowsIdentity.GetCurrent().Name;
                     lblSQLPassword.Visible = false;
                     txtSQLPassword.Visible = false;
-                }
-                else if (selectedValue == "Microsoft Entra Service Principal")
-                {
+                } else if(selectedValue == "Microsoft Entra Service Principal") {
                     lblSQLUsername.Text = "User name:";
                     lblSQLUsername.Enabled = true;
                     txtSQLUsername.Enabled = true;
                     txtSQLUsername.Text = "";
                     lblSQLPassword.Visible = true;
                     txtSQLPassword.Visible = true;
-                }
-                else if (selectedValue == "Microsoft Entra Managed Identity")
-                {
+                } else if(selectedValue == "Microsoft Entra Managed Identity") {
                     lblSQLUsername.Text = "User assigned identity:";
                     lblSQLUsername.Enabled = true;
                     txtSQLUsername.Enabled = true;
                     txtSQLUsername.Text = "";
                     lblSQLPassword.Visible = false;
                     txtSQLPassword.Visible = false;
-                }
-                else if (selectedValue == "Microsoft Entra Default")
-                {
+                } else if(selectedValue == "Microsoft Entra Default") {
                     lblSQLUsername.Text = "User name:";
                     lblSQLUsername.Enabled = true;
                     txtSQLUsername.Enabled = true;
                     txtSQLUsername.Text = "";
                     lblSQLPassword.Visible = false;
                     txtSQLPassword.Visible = false;
-                }
-                else
-                {
+                } else {
                     // Handle other values or do nothing
                     Console.WriteLine("No matching option.");
                 }
@@ -335,8 +321,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private void DCMSetupRdBtnV_CheckedChanged(object sender, EventArgs e)
         {
-            if (DCMSetupRdBtnV.Checked)
-            {
+            if(DCMSetupRdBtnV.Checked) {
                 DCMSetuplbluser.Visible = false;
                 DCMSetuptxtuser.Visible = false;
                 DCMSetuplbluserpwd.Visible = false;
@@ -346,8 +331,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private void DCMSetupRdBtnC_CheckedChanged(object sender, EventArgs e)
         {
-            if (DCMSetupRdBtnC.Checked)
-            {
+            if(DCMSetupRdBtnC.Checked) {
                 DCMSetuplbluser.Visible = true;
                 DCMSetuptxtuser.Visible = true;
                 DCMSetuplbluserpwd.Visible = true;
@@ -372,17 +356,15 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private void RefreshSchemaFiles()
         {
-            try
-            {
+            try {
                 // Store the currently selected item
-                string? currentSelection = DCMSetupddschema.SelectedValue?.ToString();
+                var currentSelection = DCMSetupddschema.SelectedValue?.ToString();
 
                 // Get the application's running directory
-                string schemasFolder = Path.Combine(Application.StartupPath, "Schemas");
+                var schemasFolder = Path.Combine(Application.StartupPath, "Schemas");
 
                 // Check if Schemas folder exists
-                if (!Directory.Exists(schemasFolder))
-                {
+                if(!Directory.Exists(schemasFolder)) {
                     DCMSetupddschema.DataSource = null;
                     DCMSetupddschema.Items.Clear();
                     DCMSetupddschema.Items.Add("Schemas folder not found");
@@ -392,8 +374,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
                 // Get all files matching the pattern
                 var schemaFiles = Directory.GetFiles(schemasFolder, "mremoteng_confcons_*.xsd");
 
-                if (schemaFiles.Length == 0)
-                {
+                if(schemaFiles.Length == 0) {
                     DCMSetupddschema.DataSource = null;
                     DCMSetupddschema.Items.Clear();
                     DCMSetupddschema.Items.Add("No schema files found");
@@ -402,8 +383,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
                 // Extract version numbers and sort
                 var filesWithVersions = schemaFiles
-                    .Select(file => new
-                    {
+                    .Select(file => new {
                         FilePath = file,
                         FileName = Path.GetFileName(file),
                         Version = ExtractVersionNumber(file)
@@ -417,27 +397,19 @@ namespace mRemoteNG.UI.Forms.OptionsPages
                 DCMSetupddschema.ValueMember = "FilePath";
 
                 // Try to restore the previous selection if it still exists
-                if (!string.IsNullOrEmpty(currentSelection))
-                {
+                if(!string.IsNullOrEmpty(currentSelection)) {
                     var itemToSelect = filesWithVersions.FirstOrDefault(x => x.FilePath == currentSelection);
-                    if (itemToSelect != null)
-                    {
+                    if(itemToSelect != null) {
                         DCMSetupddschema.SelectedValue = itemToSelect.FilePath;
-                    }
-                    else if (filesWithVersions.Count > 0)
-                    {
+                    } else if(filesWithVersions.Count > 0) {
                         // Select the highest version if previous selection no longer exists
                         DCMSetupddschema.SelectedIndex = 0;
                     }
-                }
-                else if (filesWithVersions.Count > 0)
-                {
+                } else if(filesWithVersions.Count > 0) {
                     // Select the highest version if there was no previous selection
                     DCMSetupddschema.SelectedIndex = 0;
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 DCMSetupddschema.DataSource = null;
                 DCMSetupddschema.Items.Clear();
                 DCMSetupddschema.Items.Add($"Error: {ex.Message}");
@@ -446,13 +418,12 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private Version ExtractVersionNumber(string filePath)
         {
-            string fileName = Path.GetFileNameWithoutExtension(filePath);
+            var fileName = Path.GetFileNameWithoutExtension(filePath);
             var match = Regex.Match(fileName, @"mremoteng_confcons_v(\d+)_(\d+)");
 
-            if (match.Success && match.Groups.Count == 3)
-            {
-                int major = int.Parse(match.Groups[1].Value);
-                int minor = int.Parse(match.Groups[2].Value);
+            if(match.Success && match.Groups.Count == 3) {
+                var major = int.Parse(match.Groups[1].Value);
+                var minor = int.Parse(match.Groups[2].Value);
                 return new Version(major, minor);
             }
 

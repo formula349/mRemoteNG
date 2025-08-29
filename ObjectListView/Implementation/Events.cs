@@ -408,63 +408,77 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnAboutToCreateGroups(CreateGroupsEventArgs e) {
-            if (this.AboutToCreateGroups != null)
+        protected virtual void OnAboutToCreateGroups(CreateGroupsEventArgs e)
+        {
+            if(this.AboutToCreateGroups != null) {
                 this.AboutToCreateGroups(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnBeforeCreatingGroups(CreateGroupsEventArgs e) {
-            if (this.BeforeCreatingGroups != null)
+        protected virtual void OnBeforeCreatingGroups(CreateGroupsEventArgs e)
+        {
+            if(this.BeforeCreatingGroups != null) {
                 this.BeforeCreatingGroups(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnAfterCreatingGroups(CreateGroupsEventArgs e) {
-            if (this.AfterCreatingGroups != null)
+        protected virtual void OnAfterCreatingGroups(CreateGroupsEventArgs e)
+        {
+            if(this.AfterCreatingGroups != null) {
                 this.AfterCreatingGroups(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnAfterSearching(AfterSearchingEventArgs e) {
-            if (this.AfterSearching != null)
+        protected virtual void OnAfterSearching(AfterSearchingEventArgs e)
+        {
+            if(this.AfterSearching != null) {
                 this.AfterSearching(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnAfterSorting(AfterSortingEventArgs e) {
-            if (this.AfterSorting != null)
+        protected virtual void OnAfterSorting(AfterSortingEventArgs e)
+        {
+            if(this.AfterSorting != null) {
                 this.AfterSorting(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnBeforeSearching(BeforeSearchingEventArgs e) {
-            if (this.BeforeSearching != null)
+        protected virtual void OnBeforeSearching(BeforeSearchingEventArgs e)
+        {
+            if(this.BeforeSearching != null) {
                 this.BeforeSearching(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnBeforeSorting(BeforeSortingEventArgs e) {
-            if (this.BeforeSorting != null)
+        protected virtual void OnBeforeSorting(BeforeSortingEventArgs e)
+        {
+            if(this.BeforeSorting != null) {
                 this.BeforeSorting(this, e);
+            }
         }
 
         /// <summary>
@@ -473,116 +487,141 @@ namespace BrightIdeasSoftware
         /// <param name="args"></param>
         protected virtual void OnButtonClick(CellClickEventArgs args)
         {
-            if (this.ButtonClick != null)
+            if(this.ButtonClick != null) {
                 this.ButtonClick(this, args);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnCanDrop(OlvDropEventArgs args) {
-            if (this.CanDrop != null)
+        protected virtual void OnCanDrop(OlvDropEventArgs args)
+        {
+            if(this.CanDrop != null) {
                 this.CanDrop(this, args);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnCellClick(CellClickEventArgs args) {
-            if (this.CellClick != null)
+        protected virtual void OnCellClick(CellClickEventArgs args)
+        {
+            if(this.CellClick != null) {
                 this.CellClick(this, args);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnCellOver(CellOverEventArgs args) {
-            if (this.CellOver != null)
+        protected virtual void OnCellOver(CellOverEventArgs args)
+        {
+            if(this.CellOver != null) {
                 this.CellOver(this, args);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnCellRightClick(CellRightClickEventArgs args) {
-            if (this.CellRightClick != null)
+        protected virtual void OnCellRightClick(CellRightClickEventArgs args)
+        {
+            if(this.CellRightClick != null) {
                 this.CellRightClick(this, args);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnCellToolTip(ToolTipShowingEventArgs args) {
-            if (this.CellToolTipShowing != null)
+        protected virtual void OnCellToolTip(ToolTipShowingEventArgs args)
+        {
+            if(this.CellToolTipShowing != null) {
                 this.CellToolTipShowing(this, args);
+            }
         }
-        
+
         /// <summary>
         /// 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnSubItemChecking(SubItemCheckingEventArgs args) {
-            if (this.SubItemChecking != null)
+        protected virtual void OnSubItemChecking(SubItemCheckingEventArgs args)
+        {
+            if(this.SubItemChecking != null) {
                 this.SubItemChecking(this, args);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnColumnRightClick(ColumnClickEventArgs e) {
-            if (this.ColumnRightClick != null)
+        protected virtual void OnColumnRightClick(ColumnClickEventArgs e)
+        {
+            if(this.ColumnRightClick != null) {
                 this.ColumnRightClick(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnDropped(OlvDropEventArgs args) {
-            if (this.Dropped != null)
+        protected virtual void OnDropped(OlvDropEventArgs args)
+        {
+            if(this.Dropped != null) {
                 this.Dropped(this, args);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        internal protected virtual void OnFilter(FilterEventArgs e) {
-            if (this.Filter != null)
+        internal protected virtual void OnFilter(FilterEventArgs e)
+        {
+            if(this.Filter != null) {
                 this.Filter(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnFormatCell(FormatCellEventArgs args) {
-            if (this.FormatCell != null)
+        protected virtual void OnFormatCell(FormatCellEventArgs args)
+        {
+            if(this.FormatCell != null) {
                 this.FormatCell(this, args);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnFormatRow(FormatRowEventArgs args) {
-            if (this.FormatRow != null)
+        protected virtual void OnFormatRow(FormatRowEventArgs args)
+        {
+            if(this.FormatRow != null) {
                 this.FormatRow(this, args);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnFreezing(FreezeEventArgs args) {
-            if (this.Freezing != null)
+        protected virtual void OnFreezing(FreezeEventArgs args)
+        {
+            if(this.Freezing != null) {
                 this.Freezing(this, args);
+            }
         }
 
         /// <summary>
@@ -591,8 +630,9 @@ namespace BrightIdeasSoftware
         /// <param name="args"></param>
         protected virtual void OnGroupExpandingCollapsing(GroupExpandingCollapsingEventArgs args)
         {
-            if (this.GroupExpandingCollapsing != null)
+            if(this.GroupExpandingCollapsing != null) {
                 this.GroupExpandingCollapsing(this, args);
+            }
         }
 
         /// <summary>
@@ -601,8 +641,9 @@ namespace BrightIdeasSoftware
         /// <param name="args"></param>
         protected virtual void OnGroupStateChanged(GroupStateChangedEventArgs args)
         {
-            if (this.GroupStateChanged != null)
+            if(this.GroupStateChanged != null) {
                 this.GroupStateChanged(this, args);
+            }
         }
 
         /// <summary>
@@ -611,8 +652,9 @@ namespace BrightIdeasSoftware
         /// <param name="args"></param>
         protected virtual void OnHeaderCheckBoxChanging(HeaderCheckBoxChangingEventArgs args)
         {
-            if (this.HeaderCheckBoxChanging != null)
+            if(this.HeaderCheckBoxChanging != null) {
                 this.HeaderCheckBoxChanging(this, args);
+            }
         }
 
         /// <summary>
@@ -621,131 +663,159 @@ namespace BrightIdeasSoftware
         /// <param name="args"></param>
         protected virtual void OnHeaderToolTip(ToolTipShowingEventArgs args)
         {
-            if (this.HeaderToolTipShowing != null)
+            if(this.HeaderToolTipShowing != null) {
                 this.HeaderToolTipShowing(this, args);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnHotItemChanged(HotItemChangedEventArgs e) {
-            if (this.HotItemChanged != null)
+        protected virtual void OnHotItemChanged(HotItemChangedEventArgs e)
+        {
+            if(this.HotItemChanged != null) {
                 this.HotItemChanged(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnHyperlinkClicked(HyperlinkClickedEventArgs e) {
-            if (this.HyperlinkClicked != null)
+        protected virtual void OnHyperlinkClicked(HyperlinkClickedEventArgs e)
+        {
+            if(this.HyperlinkClicked != null) {
                 this.HyperlinkClicked(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnGroupTaskClicked(GroupTaskClickedEventArgs e) {
-            if (this.GroupTaskClicked != null)
+        protected virtual void OnGroupTaskClicked(GroupTaskClickedEventArgs e)
+        {
+            if(this.GroupTaskClicked != null) {
                 this.GroupTaskClicked(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnIsHyperlink(IsHyperlinkEventArgs e) {
-            if (this.IsHyperlink != null)
+        protected virtual void OnIsHyperlink(IsHyperlinkEventArgs e)
+        {
+            if(this.IsHyperlink != null) {
                 this.IsHyperlink(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnItemsAdding(ItemsAddingEventArgs e) {
-            if (this.ItemsAdding != null)
+        protected virtual void OnItemsAdding(ItemsAddingEventArgs e)
+        {
+            if(this.ItemsAdding != null) {
                 this.ItemsAdding(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnItemsChanged(ItemsChangedEventArgs e) {
-            if (this.ItemsChanged != null)
+        protected virtual void OnItemsChanged(ItemsChangedEventArgs e)
+        {
+            if(this.ItemsChanged != null) {
                 this.ItemsChanged(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnItemsChanging(ItemsChangingEventArgs e) {
-            if (this.ItemsChanging != null)
+        protected virtual void OnItemsChanging(ItemsChangingEventArgs e)
+        {
+            if(this.ItemsChanging != null) {
                 this.ItemsChanging(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnItemsRemoving(ItemsRemovingEventArgs e) {
-            if (this.ItemsRemoving != null)
+        protected virtual void OnItemsRemoving(ItemsRemovingEventArgs e)
+        {
+            if(this.ItemsRemoving != null) {
                 this.ItemsRemoving(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnModelCanDrop(ModelDropEventArgs args) {
-            if (this.ModelCanDrop != null)
+        protected virtual void OnModelCanDrop(ModelDropEventArgs args)
+        {
+            if(this.ModelCanDrop != null) {
                 this.ModelCanDrop(this, args);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="args"></param>
-        protected virtual void OnModelDropped(ModelDropEventArgs args) {
-            if (this.ModelDropped != null)
+        protected virtual void OnModelDropped(ModelDropEventArgs args)
+        {
+            if(this.ModelDropped != null) {
                 this.ModelDropped(this, args);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnSelectionChanged(EventArgs e) {
-            if (this.SelectionChanged != null)
+        protected virtual void OnSelectionChanged(EventArgs e)
+        {
+            if(this.SelectionChanged != null) {
                 this.SelectionChanged(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnScroll(ScrollEventArgs e) {
-            if (this.Scroll != null)
+        protected virtual void OnScroll(ScrollEventArgs e)
+        {
+            if(this.Scroll != null) {
                 this.Scroll(this, e);
+            }
         }
 
 
         /// <summary>
         /// Tell the world when a cell is about to be edited.
         /// </summary>
-        protected virtual void OnCellEditStarting(CellEditEventArgs e) {
-            if (this.CellEditStarting != null)
+        protected virtual void OnCellEditStarting(CellEditEventArgs e)
+        {
+            if(this.CellEditStarting != null) {
                 this.CellEditStarting(this, e);
+            }
         }
 
         /// <summary>
         /// Tell the world when a cell is about to finish being edited.
         /// </summary>
-        protected virtual void OnCellEditorValidating(CellEditEventArgs e) {
+        protected virtual void OnCellEditorValidating(CellEditEventArgs e)
+        {
             // Hack. ListView is an imperfect control container. It does not manage validation
             // perfectly. If the ListView is part of a TabControl, and the cell editor loses
             // focus by the user clicking on another tab, the TabControl processes the click
@@ -766,12 +836,13 @@ namespace BrightIdeasSoftware
             // Also, this timed response stops us from sending a series of validation events
             // if the user clicks and holds on the OLV scroll bar.
             //System.Diagnostics.Debug.WriteLine(Environment.TickCount - lastValidatingEvent);
-            if ((Environment.TickCount - lastValidatingEvent) < 100) {
+            if((Environment.TickCount - lastValidatingEvent) < 100) {
                 e.Cancel = true;
             } else {
                 lastValidatingEvent = Environment.TickCount;
-                if (this.CellEditValidating != null)
+                if(this.CellEditValidating != null) {
                     this.CellEditValidating(this, e);
+                }
             }
             lastValidatingEvent = Environment.TickCount;
         }
@@ -780,22 +851,26 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Tell the world when a cell is about to finish being edited.
         /// </summary>
-        protected virtual void OnCellEditFinishing(CellEditEventArgs e) {
-            if (this.CellEditFinishing != null)
+        protected virtual void OnCellEditFinishing(CellEditEventArgs e)
+        {
+            if(this.CellEditFinishing != null) {
                 this.CellEditFinishing(this, e);
+            }
         }
 
         /// <summary>
         /// Tell the world when a cell has finished being edited.
         /// </summary>
-        protected virtual void OnCellEditFinished(CellEditEventArgs e) {
-            if (this.CellEditFinished != null)
+        protected virtual void OnCellEditFinished(CellEditEventArgs e)
+        {
+            if(this.CellEditFinished != null) {
                 this.CellEditFinished(this, e);
+            }
         }
 
         #endregion
     }
-    
+
     public partial class TreeListView
     {
 
@@ -807,69 +882,77 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("This event is triggered when a branch is about to expand.")]
         public event EventHandler<TreeBranchExpandingEventArgs> Expanding;
- 
+
         /// <summary>
         /// This event is triggered when user input requests the collapse of a list item.
         /// </summary>
         [Category("ObjectListView"),
         Description("This event is triggered when a branch is about to collapsed.")]
         public event EventHandler<TreeBranchCollapsingEventArgs> Collapsing;
- 
+
         /// <summary>
         /// This event is triggered after the expansion of a list item due to user input.
         /// </summary>
         [Category("ObjectListView"),
         Description("This event is triggered when a branch has been expanded.")]
         public event EventHandler<TreeBranchExpandedEventArgs> Expanded;
- 
+
         /// <summary>
         /// This event is triggered after the collapse of a list item due to user input.
         /// </summary>
         [Category("ObjectListView"),
         Description("This event is triggered when a branch has been collapsed.")]
         public event EventHandler<TreeBranchCollapsedEventArgs> Collapsed;
- 
+
         #endregion
- 
+
         #region OnEvents
 
         /// <summary>
         /// Trigger the expanding event
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnExpanding(TreeBranchExpandingEventArgs e) {
-            if (this.Expanding != null)
+        protected virtual void OnExpanding(TreeBranchExpandingEventArgs e)
+        {
+            if(this.Expanding != null) {
                 this.Expanding(this, e);
+            }
         }
 
         /// <summary>
         /// Trigger the collapsing event
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnCollapsing(TreeBranchCollapsingEventArgs e) {
-            if (this.Collapsing != null)
+        protected virtual void OnCollapsing(TreeBranchCollapsingEventArgs e)
+        {
+            if(this.Collapsing != null) {
                 this.Collapsing(this, e);
+            }
         }
 
         /// <summary>
         /// Trigger the expanded event
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnExpanded(TreeBranchExpandedEventArgs e) {
-             if (this.Expanded != null)
-                 this.Expanded(this, e);
+        protected virtual void OnExpanded(TreeBranchExpandedEventArgs e)
+        {
+            if(this.Expanded != null) {
+                this.Expanded(this, e);
+            }
         }
 
         /// <summary>
         /// Trigger the collapsed event
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnCollapsed(TreeBranchCollapsedEventArgs e) {
-            if (this.Collapsed != null)
+        protected virtual void OnCollapsed(TreeBranchCollapsedEventArgs e)
+        {
+            if(this.Collapsed != null) {
                 this.Collapsed(this, e);
+            }
         }
- 
-         #endregion
+
+        #endregion
     }
 
     //-----------------------------------------------------------------------------------
@@ -1004,7 +1087,8 @@ namespace BrightIdeasSoftware
         /// <param name="order"></param>
         /// <param name="column2"></param>
         /// <param name="order2"></param>
-        public BeforeSortingEventArgs(OLVColumn column, SortOrder order, OLVColumn column2, SortOrder order2) {
+        public BeforeSortingEventArgs(OLVColumn column, SortOrder order, OLVColumn column2, SortOrder order2)
+        {
             this.ColumnToGroupBy = column;
             this.GroupByOrder = order;
             this.ColumnToSort = column;
@@ -1022,7 +1106,8 @@ namespace BrightIdeasSoftware
         /// <param name="order"></param>
         /// <param name="column2"></param>
         /// <param name="order2"></param>
-        public BeforeSortingEventArgs(OLVColumn groupColumn, SortOrder groupOrder, OLVColumn column, SortOrder order, OLVColumn column2, SortOrder order2) {
+        public BeforeSortingEventArgs(OLVColumn groupColumn, SortOrder groupOrder, OLVColumn column, SortOrder order, OLVColumn column2, SortOrder order2)
+        {
             this.ColumnToGroupBy = groupColumn;
             this.GroupByOrder = groupOrder;
             this.ColumnToSort = column;
@@ -1081,7 +1166,8 @@ namespace BrightIdeasSoftware
         /// <param name="order"></param>
         /// <param name="column2"></param>
         /// <param name="order2"></param>
-        public AfterSortingEventArgs(OLVColumn groupColumn, SortOrder groupOrder, OLVColumn column, SortOrder order, OLVColumn column2, SortOrder order2) {
+        public AfterSortingEventArgs(OLVColumn groupColumn, SortOrder groupOrder, OLVColumn column, SortOrder order, OLVColumn column2, SortOrder order2)
+        {
             this.columnToGroupBy = groupColumn;
             this.groupByOrder = groupOrder;
             this.columnToSort = column;
@@ -1094,7 +1180,8 @@ namespace BrightIdeasSoftware
         /// Create a AfterSortingEventArgs
         /// </summary>
         /// <param name="args"></param>
-        public AfterSortingEventArgs(BeforeSortingEventArgs args) {
+        public AfterSortingEventArgs(BeforeSortingEventArgs args)
+        {
             this.columnToGroupBy = args.ColumnToGroupBy;
             this.groupByOrder = args.GroupByOrder;
             this.columnToSort = args.ColumnToSort;
@@ -1183,7 +1270,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Create a ItemsChangedEventArgs
         /// </summary>
-        public ItemsChangedEventArgs() {
+        public ItemsChangedEventArgs()
+        {
         }
 
         /// <summary>
@@ -1191,7 +1279,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="oldObjectCount"></param>
         /// <param name="newObjectCount"></param>
-        public ItemsChangedEventArgs(int oldObjectCount, int newObjectCount) {
+        public ItemsChangedEventArgs(int oldObjectCount, int newObjectCount)
+        {
             this.oldObjectCount = oldObjectCount;
             this.newObjectCount = newObjectCount;
         }
@@ -1226,7 +1315,7 @@ namespace BrightIdeasSoftware
         {
             this.ObjectsToAdd = objectsToAdd;
         }
-        
+
         /// <summary>
         /// Create an ItemsAddingEventArgs
         /// </summary>
@@ -1450,7 +1539,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         public OlvListViewHitTestInfo HitTest {
             get { return hitTest; }
-            internal set { hitTest = value;  }
+            internal set { hitTest = value; }
         }
         private OlvListViewHitTestInfo hitTest;
 
@@ -1505,7 +1594,8 @@ namespace BrightIdeasSoftware
         /// Make a FreezeEventArgs
         /// </summary>
         /// <param name="freeze"></param>
-        public FreezeEventArgs(int freeze) {
+        public FreezeEventArgs(int freeze)
+        {
             this.FreezeLevel = freeze;
         }
 
@@ -1671,13 +1761,12 @@ namespace BrightIdeasSoftware
         /// Gets or set if this event completelely handled. If it was, no further processing
         /// will be done for it.
         /// </summary>
-        public bool Handled
-        {
+        public bool Handled {
             get { return handled; }
             set { handled = value; }
         }
         private bool handled;
-        
+
     }
 
     /// <summary>
@@ -1716,8 +1805,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the text of the cell 
         /// </summary>
-        public string Text
-        {
+        public string Text {
             get { return this.text; }
             internal set { this.text = value; }
         }
@@ -1727,20 +1815,19 @@ namespace BrightIdeasSoftware
         /// Gets or sets whether or not this cell is a hyperlink.
         /// Defaults to true for enabled rows and false for disabled rows. 
         /// </summary>
-        public bool IsHyperlink
-        {
+        public bool IsHyperlink {
             get { return this.isHyperlink; }
             set { this.isHyperlink = value; }
         }
         private bool isHyperlink;
-        
+
         /// <summary>
         /// Gets or sets the url that should be invoked when this cell is clicked.
         /// </summary>
         /// <remarks>Setting this to None or String.Empty means that this cell is not a hyperlink</remarks>
         public string Url;
     }
-    
+
     /// <summary>
     /// </summary>
     public class FormatRowEventArgs : EventArgs
@@ -1787,14 +1874,13 @@ namespace BrightIdeasSoftware
         public int DisplayIndex {
             get { return this.displayIndex; }
             internal set { this.displayIndex = value; }
-        }   
+        }
         private int displayIndex = -1;
 
         /// <summary>
         /// Should events be triggered for each cell in this row?
         /// </summary>
-        public bool UseCellFormatEvents
-        {
+        public bool UseCellFormatEvents {
             get { return useCellFormatEvents; }
             set { useCellFormatEvents = value; }
         }
@@ -1853,19 +1939,19 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the url that was associated with this cell.
         /// </summary>
-        public string Url
-        {
+        public string Url {
             get { return url; }
             set { url = value; }
         }
         private string url;
-        
+
     }
 
     /// <summary>
     /// The event args when the check box in a column header is changing
     /// </summary>
-    public class HeaderCheckBoxChangingEventArgs : CancelEventArgs {
+    public class HeaderCheckBoxChangingEventArgs : CancelEventArgs
+    {
 
         /// <summary>
         /// Get the column whose checkbox is changing
@@ -1895,13 +1981,12 @@ namespace BrightIdeasSoftware
         /// Gets or set if this event completelely handled. If it was, no further processing
         /// will be done for it.
         /// </summary>
-        public bool Handled
-        {
+        public bool Handled {
             get { return handled; }
             set { handled = value; }
         }
         private bool handled;
-            
+
         /// <summary>
         /// Gets the part of the cell that the mouse is over
         /// </summary>
@@ -1914,8 +1999,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets an extended indication of the part of item/subitem/group that the mouse is currently over
         /// </summary>
-        public virtual HitTestLocationEx HotCellHitLocationEx
-        {
+        public virtual HitTestLocationEx HotCellHitLocationEx {
             get { return this.hotCellHitLocationEx; }
             internal set { this.hotCellHitLocationEx = value; }
         }
@@ -1943,8 +2027,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the group that the mouse is over
         /// </summary>
-        public OLVGroup HotGroup
-        {
+        public OLVGroup HotGroup {
             get { return hotGroup; }
             internal set { hotGroup = value; }
         }
@@ -1962,8 +2045,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets an extended indication of the part of item/subitem/group that the mouse used to be over
         /// </summary>
-        public virtual HitTestLocationEx OldHotCellHitLocationEx
-        {
+        public virtual HitTestLocationEx OldHotCellHitLocationEx {
             get { return this.oldHotCellHitLocationEx; }
             internal set { this.oldHotCellHitLocationEx = value; }
         }
@@ -1990,8 +2072,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the group that the mouse used to be over
         /// </summary>
-        public OLVGroup OldHotGroup
-        {
+        public OLVGroup OldHotGroup {
             get { return oldHotGroup; }
             internal set { oldHotGroup = value; }
         }
@@ -2004,7 +2085,8 @@ namespace BrightIdeasSoftware
         /// A string that represents the current object.
         /// </returns>
         /// <filterpriority>2</filterpriority>
-        public override string ToString() {
+        public override string ToString()
+        {
             return string.Format("NewHotCellHitLocation: {0}, HotCellHitLocationEx: {1}, NewHotColumnIndex: {2}, NewHotRowIndex: {3}, HotGroup: {4}", this.newHotCellHitLocation, this.hotCellHitLocationEx, this.newHotColumnIndex, this.newHotRowIndex, this.hotGroup);
         }
     }
@@ -2102,13 +2184,12 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Has this event been cancelled by the event handler?
         /// </summary>
-        public bool Canceled
-        {
+        public bool Canceled {
             get { return canceled; }
             set { canceled = value; }
         }
         private bool canceled;
-        
+
     }
 
     /// <summary>
@@ -2124,8 +2205,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets which group was clicked
         /// </summary>
-        public OLVGroup Group
-        {
+        public OLVGroup Group {
             get { return this.group; }
         }
         private readonly OLVGroup group = group;
@@ -2140,16 +2220,19 @@ namespace BrightIdeasSoftware
         /// Create a GroupExpandingCollapsingEventArgs
         /// </summary>
         /// <param name="group"> </param>
-        public GroupExpandingCollapsingEventArgs(OLVGroup group) {
-            if (group == null) throw new ArgumentNullException("group");
+        public GroupExpandingCollapsingEventArgs(OLVGroup group)
+        {
+            if(group == null) {
+                throw new ArgumentNullException("group");
+            }
+
             this.olvGroup = group;
         }
 
         /// <summary>
         /// Gets which group is expanding/collapsing
         /// </summary>
-        public OLVGroup Group
-        {
+        public OLVGroup Group {
             get { return this.olvGroup; }
         }
         private readonly OLVGroup olvGroup;
@@ -2172,7 +2255,8 @@ namespace BrightIdeasSoftware
     /// <param name="group"></param>
     /// <param name="oldState"> </param>
     /// <param name="newState"> </param>
-    public class GroupStateChangedEventArgs(OLVGroup group, GroupState oldState, GroupState newState) : EventArgs {
+    public class GroupStateChangedEventArgs(OLVGroup group, GroupState oldState, GroupState newState) : EventArgs
+    {
 
         /// <summary>
         /// Gets whether the group was collapsed by this event
@@ -2217,10 +2301,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets whether the group was unfocused by this event
         /// </summary>
-        public bool Unfocused
-        {
-            get
-            {
+        public bool Unfocused {
+            get {
                 return ((oldState & GroupState.LVGS_FOCUSED) == GroupState.LVGS_FOCUSED) &&
                        ((newState & GroupState.LVGS_FOCUSED) != GroupState.LVGS_FOCUSED);
             }
@@ -2229,10 +2311,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets whether the group was unselected by this event
         /// </summary>
-        public bool Unselected
-        {
-            get
-            {
+        public bool Unselected {
+            get {
                 return ((oldState & GroupState.LVGS_SELECTED) == GroupState.LVGS_SELECTED) &&
                        ((newState & GroupState.LVGS_SELECTED) != GroupState.LVGS_SELECTED);
             }
@@ -2286,8 +2366,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the model that is about to expand. If null, all branches are going to be expanded.
         /// </summary>
-        public object Model
-        {
+        public object Model {
             get { return model; }
             private set { model = value; }
         }
@@ -2296,8 +2375,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the OLVListItem that is about to be expanded
         /// </summary>
-        public OLVListItem Item
-        {
+        public OLVListItem Item {
             get { return item; }
             private set { item = value; }
         }
@@ -2324,8 +2402,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the model that is was expanded. If null, all branches were expanded.
         /// </summary>
-        public object Model
-        {
+        public object Model {
             get { return model; }
             private set { model = value; }
         }
@@ -2334,8 +2411,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the OLVListItem that was expanded
         /// </summary>
-        public OLVListItem Item
-        {
+        public OLVListItem Item {
             get { return item; }
             private set { item = value; }
         }
@@ -2362,8 +2438,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the model that is about to collapse. If this is null, all models are going to collapse.
         /// </summary>
-        public object Model
-        {
+        public object Model {
             get { return model; }
             private set { model = value; }
         }
@@ -2372,8 +2447,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the OLVListItem that is about to be collapsed. Can be null
         /// </summary>
-        public OLVListItem Item
-        {
+        public OLVListItem Item {
             get { return item; }
             private set { item = value; }
         }
@@ -2400,8 +2474,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the model that is was collapsed. If null, all branches were collapsed
         /// </summary>
-        public object Model
-        {
+        public object Model {
             get { return model; }
             private set { model = value; }
         }
@@ -2410,8 +2483,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the OLVListItem that was collapsed
         /// </summary>
-        public OLVListItem Item
-        {
+        public OLVListItem Item {
             get { return item; }
             private set { item = value; }
         }

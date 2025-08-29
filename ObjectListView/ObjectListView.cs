@@ -688,11 +688,11 @@ namespace BrightIdeasSoftware
         {
             base.Dispose(disposing);
 
-            if (!disposing)
+            if(!disposing) {
                 return;
+            }
 
-            foreach (GlassPanelForm glassPanel in this.glassPanels)
-            {
+            foreach(GlassPanelForm glassPanel in this.glassPanels) {
                 glassPanel.Unbind();
                 glassPanel.Dispose();
             }
@@ -714,20 +714,19 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets whether or not the left mouse button is down at this very instant
         /// </summary>
-        public static bool IsLeftMouseDown
-        {
+        public static bool IsLeftMouseDown {
             get { return (Control.MouseButtons & MouseButtons.Left) == MouseButtons.Left; }
         }
 
         /// <summary>
         /// Gets whether the program running on Vista or later?
         /// </summary>
-        static public bool IsVistaOrLater
-        {
-            get
-            {
-                if (!ObjectListView.sIsVistaOrLater.HasValue)
+        static public bool IsVistaOrLater {
+            get {
+                if(!ObjectListView.sIsVistaOrLater.HasValue) {
                     ObjectListView.sIsVistaOrLater = Environment.OSVersion.Version.Major >= 6;
+                }
+
                 return ObjectListView.sIsVistaOrLater.Value;
             }
         }
@@ -736,12 +735,9 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets whether the program running on Win7 or later?
         /// </summary>
-        static public bool IsWin7OrLater
-        {
-            get
-            {
-                if (!ObjectListView.sIsWin7OrLater.HasValue)
-                {
+        static public bool IsWin7OrLater {
+            get {
+                if(!ObjectListView.sIsWin7OrLater.HasValue) {
                     // For some reason, Win7 is v6.1, not v7.0
                     Version version = Environment.OSVersion.Version;
                     ObjectListView.sIsWin7OrLater = version.Major > 6 || (version.Major == 6 && version.Minor > 0);
@@ -755,8 +751,7 @@ namespace BrightIdeasSoftware
         /// Gets or sets how what smoothing mode will be applied to graphic operations.
         /// </summary>
         [Browsable(true), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-        static public System.Drawing.Drawing2D.SmoothingMode SmoothingMode
-        {
+        static public System.Drawing.Drawing2D.SmoothingMode SmoothingMode {
             get { return ObjectListView.sSmoothingMode; }
             set { ObjectListView.sSmoothingMode = value; }
         }
@@ -769,8 +764,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets or sets how should text be renderered.
         /// </summary>
-        static public System.Drawing.Text.TextRenderingHint TextRenderingHint
-        {
+        static public System.Drawing.Text.TextRenderingHint TextRenderingHint {
             get { return ObjectListView.sTextRendereringHint; }
             set { ObjectListView.sTextRendereringHint = value; }
         }
@@ -786,8 +780,7 @@ namespace BrightIdeasSoftware
         /// Gets or sets the string that will be used to title groups when the group key is null.
         /// Exposed so it can be localized.
         /// </summary>
-        static public string GroupTitleDefault
-        {
+        static public string GroupTitleDefault {
             get { return ObjectListView.sGroupTitleDefault; }
             set { ObjectListView.sGroupTitleDefault = value ?? "{null}"; }
         }
@@ -805,27 +798,32 @@ namespace BrightIdeasSoftware
         /// </remarks>
         public static ArrayList EnumerableToArray(IEnumerable collection, bool alwaysCreate)
         {
-            if (collection == null)
+            if(collection == null) {
                 return new ArrayList();
-
-            if (!alwaysCreate)
-            {
-                ArrayList array = collection as ArrayList;
-                if (array != null)
-                    return array;
-
-                IList iList = collection as IList;
-                if (iList != null)
-                    return ArrayList.Adapter(iList);
             }
 
-            ICollection iCollection = collection as ICollection;
-            if (iCollection != null)
-                return new ArrayList(iCollection);
+            if(!alwaysCreate) {
+                var array = collection as ArrayList;
+                if(array != null) {
+                    return array;
+                }
 
-            ArrayList newObjects = new ArrayList();
-            foreach (object x in collection)
+                var iList = collection as IList;
+                if(iList != null) {
+                    return ArrayList.Adapter(iList);
+                }
+            }
+
+            var iCollection = collection as ICollection;
+            if(iCollection != null) {
+                return new ArrayList(iCollection);
+            }
+
+            var newObjects = new ArrayList();
+            foreach(var x in collection) {
                 newObjects.Add(x);
+            }
+
             return newObjects;
         }
 
@@ -838,17 +836,21 @@ namespace BrightIdeasSoftware
         /// <remarks>When we move to .NET 3.5, we can use LINQ and not need this method.</remarks>
         public static int EnumerableCount(IEnumerable collection)
         {
-            if (collection == null)
+            if(collection == null) {
                 return 0;
+            }
 
-            ICollection iCollection = collection as ICollection;
-            if (iCollection != null)
+            var iCollection = collection as ICollection;
+            if(iCollection != null) {
                 return iCollection.Count;
+            }
 
-            int i = 0;
+            var i = 0;
             // ReSharper disable once UnusedVariable
-            foreach (object x in collection)
+            foreach(var x in collection) {
                 i++;
+            }
+
             return i;
         }
 
@@ -897,8 +899,7 @@ namespace BrightIdeasSoftware
         /// <para>Be warned: if you set this to true, it can be very difficult to track down
         /// typing mistakes or name changes in AspectNames.</para>
         /// </remarks>
-        public static bool IgnoreMissingAspects
-        {
+        public static bool IgnoreMissingAspects {
             get { return Munger.IgnoreMissingAspects; }
             set { Munger.IgnoreMissingAspects = value; }
         }
@@ -922,8 +923,7 @@ namespace BrightIdeasSoftware
         /// </para>
         /// <para>As with all cell padding, this setting only takes effect when the control is owner drawn.</para>
         /// </remarks>
-        public static bool ShowCellPaddingBounds
-        {
+        public static bool ShowCellPaddingBounds {
             get { return sShowCellPaddingBounds; }
             set { sShowCellPaddingBounds = value; }
         }
@@ -932,12 +932,9 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the style that will be used by default to format disabled rows
         /// </summary>
-        public static SimpleItemStyle DefaultDisabledItemStyle
-        {
-            get
-            {
-                if (sDefaultDisabledItemStyle == null)
-                {
+        public static SimpleItemStyle DefaultDisabledItemStyle {
+            get {
+                if(sDefaultDisabledItemStyle == null) {
                     sDefaultDisabledItemStyle = new SimpleItemStyle();
                     sDefaultDisabledItemStyle.ForeColor = Color.DarkGray;
                 }
@@ -949,12 +946,9 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets the style that will be used by default to format hot rows
         /// </summary>
-        public static HotItemStyle DefaultHotItemStyle
-        {
-            get
-            {
-                if (sDefaultHotItemStyle == null)
-                {
+        public static HotItemStyle DefaultHotItemStyle {
+            get {
+                if(sDefaultHotItemStyle == null) {
                     sDefaultHotItemStyle = new HotItemStyle();
                     sDefaultHotItemStyle.BackColor = Color.FromArgb(224, 235, 253);
                 }
@@ -974,13 +968,13 @@ namespace BrightIdeasSoftware
         /// any column filtering, whereas setting this will combine this filter with the column filtering</remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual IModelFilter AdditionalFilter
-        {
+        public virtual IModelFilter AdditionalFilter {
             get { return this.additionalFilter; }
-            set
-            {
-                if (this.additionalFilter == value)
+            set {
+                if(this.additionalFilter == value) {
                     return;
+                }
+
                 this.additionalFilter = value;
                 this.UpdateColumnFiltering();
             }
@@ -1002,8 +996,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public virtual List<OLVColumn> AllColumns
-        {
+        public virtual List<OLVColumn> AllColumns {
             get { return this.allColumns; }
             set { this.allColumns = value ?? new List<OLVColumn>(); }
         }
@@ -1015,8 +1008,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("If using alternate colors, what color should the background of alterate rows be?"),
          DefaultValue(typeof(Color), "")]
-        public Color AlternateRowBackColor
-        {
+        public Color AlternateRowBackColor {
             get { return alternateRowBackColor; }
             set { alternateRowBackColor = value; }
         }
@@ -1026,10 +1018,8 @@ namespace BrightIdeasSoftware
         /// Gets the alternate row background color that has been set, or the default color
         /// </summary>
         [Browsable(false)]
-        public virtual Color AlternateRowBackColorOrDefault
-        {
-            get
-            {
+        public virtual Color AlternateRowBackColorOrDefault {
+            get {
                 return this.alternateRowBackColor == Color.Empty ? Color.LemonChiffon : this.alternateRowBackColor;
             }
         }
@@ -1039,8 +1029,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual OLVColumn AlwaysGroupByColumn
-        {
+        public virtual OLVColumn AlwaysGroupByColumn {
             get { return alwaysGroupByColumn; }
             set { alwaysGroupByColumn = value; }
         }
@@ -1053,8 +1042,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual SortOrder AlwaysGroupBySortOrder
-        {
+        public virtual SortOrder AlwaysGroupBySortOrder {
             get { return alwaysGroupBySortOrder; }
             set { alwaysGroupBySortOrder = value; }
         }
@@ -1069,8 +1057,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual ImageList BaseSmallImageList
-        {
+        public virtual ImageList BaseSmallImageList {
             get { return base.SmallImageList; }
             set { base.SmallImageList = value; }
         }
@@ -1083,14 +1070,13 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("How does the user indicate that they want to edit a cell?"),
          DefaultValue(CellEditActivateMode.None)]
-        public virtual CellEditActivateMode CellEditActivation
-        {
+        public virtual CellEditActivateMode CellEditActivation {
             get { return cellEditActivation; }
-            set
-            {
+            set {
                 cellEditActivation = value;
-                if (this.Created)
+                if(this.Created) {
                     this.Invalidate();
+                }
             }
         }
         private CellEditActivateMode cellEditActivation = CellEditActivateMode.None;
@@ -1115,8 +1101,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("When a cell is edited, should the whole cell be used?"),
          DefaultValue(true)]
-        public virtual bool CellEditUseWholeCell
-        {
+        public virtual bool CellEditUseWholeCell {
             get { return cellEditUseWholeCell; }
             set { cellEditUseWholeCell = value; }
         }
@@ -1128,8 +1113,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public CellEditKeyEngine CellEditKeyEngine
-        {
+        public CellEditKeyEngine CellEditKeyEngine {
             get { return this.cellEditKeyEngine ?? (this.cellEditKeyEngine = new CellEditKeyEngine()); }
             set { this.cellEditKeyEngine = value; }
         }
@@ -1140,10 +1124,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <remarks>This will obviously be null if no cell is being edited.</remarks>
         [Browsable(false)]
-        public Control CellEditor
-        {
-            get
-            {
+        public Control CellEditor {
+            get {
                 return this.cellEditor;
             }
         }
@@ -1158,19 +1140,14 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("Should Tab/Shift-Tab change rows while cell editing?"),
         DefaultValue(false)]
-        public virtual bool CellEditTabChangesRows
-        {
+        public virtual bool CellEditTabChangesRows {
             get { return cellEditTabChangesRows; }
-            set
-            {
+            set {
                 cellEditTabChangesRows = value;
-                if (cellEditTabChangesRows)
-                {
+                if(cellEditTabChangesRows) {
                     this.CellEditKeyEngine.SetKeyBehaviour(Keys.Tab, CellEditCharacterBehaviour.ChangeColumnRight, CellEditAtEdgeBehaviour.ChangeRow);
                     this.CellEditKeyEngine.SetKeyBehaviour(Keys.Tab | Keys.Shift, CellEditCharacterBehaviour.ChangeColumnLeft, CellEditAtEdgeBehaviour.ChangeRow);
-                }
-                else
-                {
+                } else {
                     this.CellEditKeyEngine.SetKeyBehaviour(Keys.Tab, CellEditCharacterBehaviour.ChangeColumnRight, CellEditAtEdgeBehaviour.Wrap);
                     this.CellEditKeyEngine.SetKeyBehaviour(Keys.Tab | Keys.Shift, CellEditCharacterBehaviour.ChangeColumnLeft, CellEditAtEdgeBehaviour.Wrap);
                 }
@@ -1187,19 +1164,14 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("Should Enter change rows while cell editing?"),
         DefaultValue(false)]
-        public virtual bool CellEditEnterChangesRows
-        {
+        public virtual bool CellEditEnterChangesRows {
             get { return cellEditEnterChangesRows; }
-            set
-            {
+            set {
                 cellEditEnterChangesRows = value;
-                if (cellEditEnterChangesRows)
-                {
+                if(cellEditEnterChangesRows) {
                     this.CellEditKeyEngine.SetKeyBehaviour(Keys.Enter, CellEditCharacterBehaviour.ChangeRowDown, CellEditAtEdgeBehaviour.ChangeColumn);
                     this.CellEditKeyEngine.SetKeyBehaviour(Keys.Enter | Keys.Shift, CellEditCharacterBehaviour.ChangeRowUp, CellEditAtEdgeBehaviour.ChangeColumn);
-                }
-                else
-                {
+                } else {
                     this.CellEditKeyEngine.SetKeyBehaviour(Keys.Enter, CellEditCharacterBehaviour.EndEdit, CellEditAtEdgeBehaviour.EndEdit);
                     this.CellEditKeyEngine.SetKeyBehaviour(Keys.Enter | Keys.Shift, CellEditCharacterBehaviour.EndEdit, CellEditAtEdgeBehaviour.EndEdit);
                 }
@@ -1211,12 +1183,9 @@ namespace BrightIdeasSoftware
         /// Gets the tool tip control that shows tips for the cells
         /// </summary>
         [Browsable(false)]
-        public ToolTipControl CellToolTip
-        {
-            get
-            {
-                if (this.cellToolTip == null)
-                {
+        public ToolTipControl CellToolTip {
+            get {
+                if(this.cellToolTip == null) {
                     this.CreateCellToolTip();
                 }
                 return this.cellToolTip;
@@ -1249,8 +1218,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("How much padding will be applied to each cell in this control?"),
          DefaultValue(null)]
-        public Rectangle? CellPadding
-        {
+        public Rectangle? CellPadding {
             get { return this.cellPadding; }
             set { this.cellPadding = value; }
         }
@@ -1264,8 +1232,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("How will cell values be vertically aligned?"),
          DefaultValue(StringAlignment.Center)]
-        public virtual StringAlignment CellVerticalAlignment
-        {
+        public virtual StringAlignment CellVerticalAlignment {
             get { return this.cellVerticalAlignment; }
             set { this.cellVerticalAlignment = value; }
         }
@@ -1282,8 +1249,7 @@ namespace BrightIdeasSoftware
             // Due to code in the base ListView class, turning off CheckBoxes on a virtual
             // list always throws an InvalidOperationException. We have to do some major hacking
             // to get around that
-            if (this.VirtualMode)
-            {
+            if(this.VirtualMode) {
                 // Leave virtual mode
                 this.StateImageList = null;
                 this.VirtualListSize = 0;
@@ -1298,9 +1264,7 @@ namespace BrightIdeasSoftware
                 // Re-enact the bits that we lost by switching to virtual mode
                 this.ShowGroups = this.ShowGroups;
                 this.BuildList(true);
-            }
-            else
-            {
+            } else {
                 base.CheckBoxes = value;
                 // Initialize the state image list so we can display indetermined values.
                 this.InitializeStateImageList();
@@ -1313,15 +1277,12 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual Object CheckedObject
-        {
-            get
-            {
+        public virtual Object CheckedObject {
+            get {
                 IList checkedObjects = this.CheckedObjects;
                 return checkedObjects.Count == 1 ? checkedObjects[0] : null;
             }
-            set
-            {
+            set {
                 this.CheckedObjects = new ArrayList(new Object[] { value });
             }
         }
@@ -1350,40 +1311,36 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual IList CheckedObjects
-        {
-            get
-            {
-                ArrayList list = new ArrayList();
-                if (this.GetCheckBoxes())
-                {
-                    for (int i = 0; i < this.GetItemCount(); i++)
-                    {
+        public virtual IList CheckedObjects {
+            get {
+                var list = new ArrayList();
+                if(this.GetCheckBoxes()) {
+                    for(var i = 0; i < this.GetItemCount(); i++) {
                         OLVListItem olvi = this.GetItem(i);
-                        if (olvi.CheckState == CheckState.Checked)
+                        if(olvi.CheckState == CheckState.Checked) {
                             list.Add(olvi.RowObject);
+                        }
                     }
                 }
                 return list;
             }
-            set
-            {
-                if (!this.GetCheckBoxes())
+            set {
+                if(!this.GetCheckBoxes()) {
                     return;
+                }
 
-                Stopwatch sw = Stopwatch.StartNew();
+                var sw = Stopwatch.StartNew();
 
                 // Set up an efficient way of testing for the presence of a particular model
-                Hashtable table = new Hashtable(this.GetItemCount());
-                if (value != null)
-                {
-                    foreach (object x in value)
+                var table = new Hashtable(this.GetItemCount());
+                if(value != null) {
+                    foreach(var x in value) {
                         table[x] = true;
+                    }
                 }
 
                 this.BeginUpdate();
-                foreach (Object x in this.Objects)
-                {
+                foreach(var x in this.Objects) {
                     this.SetObjectCheckedness(x, table.ContainsKey(x) ? CheckState.Checked : CheckState.Unchecked);
                 }
                 this.EndUpdate();
@@ -1404,14 +1361,11 @@ namespace BrightIdeasSoftware
         /// </example>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual IEnumerable CheckedObjectsEnumerable
-        {
-            get
-            {
+        public virtual IEnumerable CheckedObjectsEnumerable {
+            get {
                 return this.CheckedObjects;
             }
-            set
-            {
+            set {
                 this.CheckedObjects = ObjectListView.EnumerableToArray(value, true);
             }
         }
@@ -1421,10 +1375,8 @@ namespace BrightIdeasSoftware
         /// a specialised editor with it.
         /// </summary>
         [Editor("BrightIdeasSoftware.Design.OLVColumnCollectionEditor", "System.Drawing.Design.UITypeEditor")]
-        new public ListView.ColumnHeaderCollection Columns
-        {
-            get
-            {
+        new public ListView.ColumnHeaderCollection Columns {
+            get {
                 return base.Columns;
             }
         }
@@ -1435,8 +1387,7 @@ namespace BrightIdeasSoftware
         [Browsable(false),
         Obsolete("Use GetFilteredColumns() and OLVColumn.IsTileViewColumn instead"),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public List<OLVColumn> ColumnsForTileView
-        {
+        public List<OLVColumn> ColumnsForTileView {
             get { return this.GetFilteredColumns(View.Tile); }
         }
 
@@ -1444,13 +1395,10 @@ namespace BrightIdeasSoftware
         /// Return the visible columns in the order they are displayed to the user
         /// </summary>
         [Browsable(false)]
-        public virtual List<OLVColumn> ColumnsInDisplayOrder
-        {
-            get
-            {
-                OLVColumn[] columnsInDisplayOrder = new OLVColumn[this.Columns.Count];
-                foreach (OLVColumn col in this.Columns)
-                {
+        public virtual List<OLVColumn> ColumnsInDisplayOrder {
+            get {
+                var columnsInDisplayOrder = new OLVColumn[this.Columns.Count];
+                foreach(OLVColumn col in this.Columns) {
                     columnsInDisplayOrder[col.DisplayIndex] = col;
                 }
                 return new List<OLVColumn>(columnsInDisplayOrder);
@@ -1462,16 +1410,13 @@ namespace BrightIdeasSoftware
         /// Get the area of the control that shows the list, minus any header control
         /// </summary>
         [Browsable(false)]
-        public Rectangle ContentRectangle
-        {
-            get
-            {
+        public Rectangle ContentRectangle {
+            get {
                 Rectangle r = this.ClientRectangle;
 
                 // If the listview has a header control, remove the header from the control area
-                if ((this.View == View.Details || this.ShowHeaderInAllViews) && this.HeaderControl != null)
-                {
-                    Rectangle hdrBounds = new Rectangle();
+                if((this.View == View.Details || this.ShowHeaderInAllViews) && this.HeaderControl != null) {
+                    var hdrBounds = new Rectangle();
                     NativeMethods.GetClientRect(this.HeaderControl.Handle, ref hdrBounds);
                     r.Y = hdrBounds.Height;
                     r.Height = r.Height - hdrBounds.Height;
@@ -1487,8 +1432,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("Should the control copy the selection to the clipboard when the user presses Ctrl-C?"),
         DefaultValue(true)]
-        public virtual bool CopySelectionOnControlC
-        {
+        public virtual bool CopySelectionOnControlC {
             get { return copySelectionOnControlC; }
             set { copySelectionOnControlC = value; }
         }
@@ -1504,8 +1448,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("Should the Ctrl-C copy process use the DragSource to create the Clipboard data object?"),
         DefaultValue(true)]
-        public bool CopySelectionOnControlCUsesDragSource
-        {
+        public bool CopySelectionOnControlCUsesDragSource {
             get { return this.copySelectionOnControlCUsesDragSource; }
             set { this.copySelectionOnControlCUsesDragSource = value; }
         }
@@ -1523,8 +1466,7 @@ namespace BrightIdeasSoftware
         /// </para>
         /// </remarks>
         [Browsable(false)]
-        protected IList<IDecoration> Decorations
-        {
+        protected IList<IDecoration> Decorations {
             get { return this.decorations; }
         }
         private readonly List<IDecoration> decorations = new List<IDecoration>();
@@ -1536,8 +1478,7 @@ namespace BrightIdeasSoftware
         /// <remarks>If you try to set this to null, it will revert to a HighlightTextRenderer</remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public IRenderer DefaultRenderer
-        {
+        public IRenderer DefaultRenderer {
             get { return this.defaultRenderer; }
             set { this.defaultRenderer = value ?? new HighlightTextRenderer(); }
         }
@@ -1562,8 +1503,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("The style that will be applied to disabled items"),
         DefaultValue(null)]
-        public SimpleItemStyle DisabledItemStyle
-        {
+        public SimpleItemStyle DisabledItemStyle {
             get { return disabledItemStyle; }
             set { disabledItemStyle = value; }
         }
@@ -1575,14 +1515,11 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual IEnumerable DisabledObjects
-        {
-            get
-            {
+        public virtual IEnumerable DisabledObjects {
+            get {
                 return disabledObjects.Keys;
             }
-            set
-            {
+            set {
                 this.disabledObjects.Clear();
                 DisableObjects(value);
             }
@@ -1606,7 +1543,7 @@ namespace BrightIdeasSoftware
         /// <param name="model">Must not be null</param>
         public void DisableObject(object model)
         {
-            ArrayList list = new ArrayList();
+            var list = new ArrayList();
             list.Add(model);
             this.DisableObjects(list);
         }
@@ -1617,18 +1554,21 @@ namespace BrightIdeasSoftware
         /// <param name="models"></param>
         public void DisableObjects(IEnumerable models)
         {
-            if (models == null)
+            if(models == null) {
                 return;
+            }
+
             ArrayList list = ObjectListView.EnumerableToArray(models, false);
-            foreach (object model in list)
-            {
-                if (model == null)
+            foreach(var model in list) {
+                if(model == null) {
                     continue;
+                }
 
                 this.disabledObjects[model] = true;
-                int modelIndex = this.IndexOf(model);
-                if (modelIndex >= 0)
+                var modelIndex = this.IndexOf(model);
+                if(modelIndex >= 0) {
                     NativeMethods.DeselectOneItem(this, modelIndex);
+                }
             }
             this.RefreshObjects(list);
         }
@@ -1649,13 +1589,15 @@ namespace BrightIdeasSoftware
         /// <param name="models"></param>
         public void EnableObjects(IEnumerable models)
         {
-            if (models == null)
+            if(models == null) {
                 return;
+            }
+
             ArrayList list = ObjectListView.EnumerableToArray(models, false);
-            foreach (object model in list)
-            {
-                if (model != null)
+            foreach(var model in list) {
+                if(model != null) {
                     this.disabledObjects.Remove(model);
+                }
             }
             this.RefreshObjects(list);
         }
@@ -1673,8 +1615,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public IDragSource DragSource
-        {
+        public IDragSource DragSource {
             get { return this.dragSource; }
             set { this.dragSource = value; }
         }
@@ -1694,18 +1635,16 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public IDropSink DropSink
-        {
+        public IDropSink DropSink {
             get { return this.dropSink; }
-            set
-            {
-                if (this.dropSink == value)
+            set {
+                if(this.dropSink == value) {
                     return;
+                }
 
                 // Stop listening for events on the old sink
-                SimpleDropSink oldSink = this.dropSink as SimpleDropSink;
-                if (oldSink != null)
-                {
+                var oldSink = this.dropSink as SimpleDropSink;
+                if(oldSink != null) {
                     oldSink.CanDrop -= new EventHandler<OlvDropEventArgs>(this.DropSinkCanDrop);
                     oldSink.Dropped -= new EventHandler<OlvDropEventArgs>(this.DropSinkDropped);
                     oldSink.ModelCanDrop -= new EventHandler<ModelDropEventArgs>(this.DropSinkModelCanDrop);
@@ -1714,13 +1653,13 @@ namespace BrightIdeasSoftware
 
                 this.dropSink = value;
                 this.AllowDrop = (value != null);
-                if (this.dropSink != null)
+                if(this.dropSink != null) {
                     this.dropSink.ListView = this;
+                }
 
                 // Start listening for events on the new sink
-                SimpleDropSink newSink = value as SimpleDropSink;
-                if (newSink != null)
-                {
+                var newSink = value as SimpleDropSink;
+                if(newSink != null) {
                     newSink.CanDrop += new EventHandler<OlvDropEventArgs>(this.DropSinkCanDrop);
                     newSink.Dropped += new EventHandler<OlvDropEventArgs>(this.DropSinkDropped);
                     newSink.ModelCanDrop += new EventHandler<ModelDropEventArgs>(this.DropSinkModelCanDrop);
@@ -1755,18 +1694,14 @@ namespace BrightIdeasSoftware
          Description("When the list has no items, show this message in the control"),
          DefaultValue(null),
          Localizable(true)]
-        public virtual String EmptyListMsg
-        {
-            get
-            {
-                TextOverlay overlay = this.EmptyListMsgOverlay as TextOverlay;
+        public virtual String EmptyListMsg {
+            get {
+                var overlay = this.EmptyListMsgOverlay as TextOverlay;
                 return overlay == null ? null : overlay.Text;
             }
-            set
-            {
-                TextOverlay overlay = this.EmptyListMsgOverlay as TextOverlay;
-                if (overlay != null)
-                {
+            set {
+                var overlay = this.EmptyListMsgOverlay as TextOverlay;
+                if(overlay != null) {
                     overlay.Text = value;
                     this.Invalidate();
                 }
@@ -1781,18 +1716,16 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("What font should the 'list empty' message be drawn in?"),
         DefaultValue(null)]
-        public virtual Font EmptyListMsgFont
-        {
-            get
-            {
-                TextOverlay overlay = this.EmptyListMsgOverlay as TextOverlay;
+        public virtual Font EmptyListMsgFont {
+            get {
+                var overlay = this.EmptyListMsgOverlay as TextOverlay;
                 return overlay == null ? null : overlay.Font;
             }
-            set
-            {
-                TextOverlay overlay = this.EmptyListMsgOverlay as TextOverlay;
-                if (overlay != null)
+            set {
+                var overlay = this.EmptyListMsgOverlay as TextOverlay;
+                if(overlay != null) {
                     overlay.Font = value;
+                }
             }
         }
 
@@ -1800,10 +1733,8 @@ namespace BrightIdeasSoftware
         /// Return the font for the 'list empty' message or a reasonable default
         /// </summary>
         [Browsable(false)]
-        public virtual Font EmptyListMsgFontOrDefault
-        {
-            get
-            {
+        public virtual Font EmptyListMsgFontOrDefault {
+            get {
                 return this.EmptyListMsgFont ?? new Font("Tahoma", 14);
             }
         }
@@ -1813,13 +1744,10 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual IOverlay EmptyListMsgOverlay
-        {
+        public virtual IOverlay EmptyListMsgOverlay {
             get { return this.emptyListMsgOverlay; }
-            set
-            {
-                if (this.emptyListMsgOverlay != value)
-                {
+            set {
+                if(this.emptyListMsgOverlay != value) {
                     this.emptyListMsgOverlay = value;
                     this.Invalidate();
                 }
@@ -1842,12 +1770,11 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        virtual public IEnumerable FilteredObjects
-        {
-            get
-            {
-                if (this.UseFiltering)
+        virtual public IEnumerable FilteredObjects {
+            get {
+                if(this.UseFiltering) {
                     return this.FilterObjects(this.Objects, this.ModelFilter, this.ListFilter);
+                }
 
                 return this.Objects;
             }
@@ -1859,8 +1786,7 @@ namespace BrightIdeasSoftware
         /// <remarks>If this is null, no filter menu will be built.</remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public FilterMenuBuilder FilterMenuBuildStrategy
-        {
+        public FilterMenuBuilder FilterMenuBuildStrategy {
             get { return filterMenuBuilder; }
             set { filterMenuBuilder = value; }
         }
@@ -1880,14 +1806,13 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual Object FocusedObject
-        {
+        public virtual Object FocusedObject {
             get { return this.FocusedItem == null ? null : ((OLVListItem)this.FocusedItem).RowObject; }
-            set
-            {
+            set {
                 OLVListItem item = this.ModelToItem(value);
-                if (item != null)
+                if(item != null) {
                     item.Focused = true;
+                }
             }
         }
 
@@ -1896,8 +1821,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        new public ListViewGroupCollection Groups
-        {
+        new public ListViewGroupCollection Groups {
             get { return base.Groups; }
         }
 
@@ -1908,14 +1832,11 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("The image list from which group header will take their images"),
          DefaultValue(null)]
-        public ImageList GroupImageList
-        {
+        public ImageList GroupImageList {
             get { return this.groupImageList; }
-            set
-            {
+            set {
                 this.groupImageList = value;
-                if (this.Created)
-                {
+                if(this.Created) {
                     NativeMethods.SetGroupImageList(this, value);
                 }
             }
@@ -1938,8 +1859,7 @@ namespace BrightIdeasSoftware
          Description("The format to use when suffixing item counts to group titles"),
          DefaultValue(null),
          Localizable(true)]
-        public virtual string GroupWithItemCountFormat
-        {
+        public virtual string GroupWithItemCountFormat {
             get { return groupWithItemCountFormat; }
             set { groupWithItemCountFormat = value; }
         }
@@ -1949,10 +1869,8 @@ namespace BrightIdeasSoftware
         /// Return this.GroupWithItemCountFormat or a reasonable default
         /// </summary>
         [Browsable(false)]
-        public virtual string GroupWithItemCountFormatOrDefault
-        {
-            get
-            {
+        public virtual string GroupWithItemCountFormatOrDefault {
+            get {
                 return String.IsNullOrEmpty(this.GroupWithItemCountFormat) ? "{0} [{1} items]" : this.GroupWithItemCountFormat;
             }
         }
@@ -1972,8 +1890,7 @@ namespace BrightIdeasSoftware
          Description("The format to use when suffixing item counts to group titles"),
          DefaultValue(null),
          Localizable(true)]
-        public virtual string GroupWithItemCountSingularFormat
-        {
+        public virtual string GroupWithItemCountSingularFormat {
             get { return groupWithItemCountSingularFormat; }
             set { groupWithItemCountSingularFormat = value; }
         }
@@ -1983,10 +1900,8 @@ namespace BrightIdeasSoftware
         /// Gets GroupWithItemCountSingularFormat or a reasonable default
         /// </summary>
         [Browsable(false)]
-        public virtual string GroupWithItemCountSingularFormatOrDefault
-        {
-            get
-            {
+        public virtual string GroupWithItemCountSingularFormatOrDefault {
+            get {
                 return String.IsNullOrEmpty(this.GroupWithItemCountSingularFormat) ? "{0} [{1} item]" : this.GroupWithItemCountSingularFormat;
             }
         }
@@ -2001,8 +1916,7 @@ namespace BrightIdeasSoftware
          Category("ObjectListView"),
          Description("Should the groups in this control be collapsible (Vista and later only)."),
          DefaultValue(true)]
-        public bool HasCollapsibleGroups
-        {
+        public bool HasCollapsibleGroups {
             get { return hasCollapsibleGroups; }
             set { hasCollapsibleGroups = value; }
         }
@@ -2012,8 +1926,7 @@ namespace BrightIdeasSoftware
         /// Does this listview have a message that should be drawn when the list is empty?
         /// </summary>
         [Browsable(false)]
-        public virtual bool HasEmptyListMsg
-        {
+        public virtual bool HasEmptyListMsg {
             get { return !String.IsNullOrEmpty(this.EmptyListMsg); }
         }
 
@@ -2021,10 +1934,8 @@ namespace BrightIdeasSoftware
         /// Get whether there are any overlays to be drawn
         /// </summary>
         [Browsable(false)]
-        public bool HasOverlays
-        {
-            get
-            {
+        public bool HasOverlays {
+            get {
                 return (this.Overlays.Count > 2 ||
                     this.imageOverlay.Image != null ||
                     !String.IsNullOrEmpty(this.textOverlay.Text));
@@ -2035,8 +1946,7 @@ namespace BrightIdeasSoftware
         /// Gets the header control for the ListView
         /// </summary>
         [Browsable(false)]
-        public HeaderControl HeaderControl
-        {
+        public HeaderControl HeaderControl {
             get { return this.headerControl ?? (this.headerControl = new HeaderControl(this)); }
         }
         private HeaderControl headerControl;
@@ -2048,16 +1958,16 @@ namespace BrightIdeasSoftware
         [DefaultValue(null)]
         [Browsable(false)]
         [Obsolete("Use a HeaderFormatStyle instead", false)]
-        public Font HeaderFont
-        {
+        public Font HeaderFont {
             get { return this.HeaderFormatStyle == null ? null : this.HeaderFormatStyle.Normal.Font; }
-            set
-            {
-                if (value == null && this.HeaderFormatStyle == null)
+            set {
+                if(value == null && this.HeaderFormatStyle == null) {
                     return;
+                }
 
-                if (this.HeaderFormatStyle == null)
+                if(this.HeaderFormatStyle == null) {
                     this.HeaderFormatStyle = new HeaderFormatStyle();
+                }
 
                 this.HeaderFormatStyle.SetFont(value);
             }
@@ -2077,8 +1987,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("What style will be used to draw the control's header"),
          DefaultValue(null)]
-        public HeaderFormatStyle HeaderFormatStyle
-        {
+        public HeaderFormatStyle HeaderFormatStyle {
             get { return this.headerFormatStyle; }
             set { this.headerFormatStyle = value; }
         }
@@ -2090,8 +1999,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("What is the maximum height of the header? -1 means no maximum"),
          DefaultValue(-1)]
-        public int HeaderMaximumHeight
-        {
+        public int HeaderMaximumHeight {
             get { return headerMaximumHeight; }
             set { headerMaximumHeight = value; }
         }
@@ -2103,8 +2011,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("What is the minimum height of the header? -1 means no minimum"),
          DefaultValue(-1)]
-        public int HeaderMinimumHeight
-        {
+        public int HeaderMinimumHeight {
             get { return headerMinimumHeight; }
             set { headerMinimumHeight = value; }
         }
@@ -2131,8 +2038,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Will the column headers be drawn strictly according to OS theme?"),
          DefaultValue(false)]
-        public bool HeaderUsesThemes
-        {
+        public bool HeaderUsesThemes {
             get { return this.headerUsesThemes; }
             set { this.headerUsesThemes = value; }
         }
@@ -2152,14 +2058,13 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Will the text of the column headers be word wrapped?"),
          DefaultValue(false)]
-        public bool HeaderWordWrap
-        {
+        public bool HeaderWordWrap {
             get { return this.headerWordWrap; }
-            set
-            {
+            set {
                 this.headerWordWrap = value;
-                if (this.headerControl != null)
+                if(this.headerControl != null) {
                     this.headerControl.WordWrap = value;
+                }
             }
         }
         private bool headerWordWrap;
@@ -2168,10 +2073,8 @@ namespace BrightIdeasSoftware
         /// Gets the tool tip that shows tips for the column headers
         /// </summary>
         [Browsable(false)]
-        public ToolTipControl HeaderToolTip
-        {
-            get
-            {
+        public ToolTipControl HeaderToolTip {
+            get {
                 return this.HeaderControl.ToolTip;
             }
         }
@@ -2181,8 +2084,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual int HotRowIndex
-        {
+        public virtual int HotRowIndex {
             get { return this.hotRowIndex; }
             protected set { this.hotRowIndex = value; }
         }
@@ -2193,8 +2095,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual int HotColumnIndex
-        {
+        public virtual int HotColumnIndex {
             get { return this.hotColumnIndex; }
             protected set { this.hotColumnIndex = value; }
         }
@@ -2205,8 +2106,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual HitTestLocation HotCellHitLocation
-        {
+        public virtual HitTestLocation HotCellHitLocation {
             get { return this.hotCellHitLocation; }
             protected set { this.hotCellHitLocation = value; }
         }
@@ -2217,8 +2117,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual HitTestLocationEx HotCellHitLocationEx
-        {
+        public virtual HitTestLocationEx HotCellHitLocationEx {
             get { return this.hotCellHitLocationEx; }
             protected set { this.hotCellHitLocationEx = value; }
         }
@@ -2229,8 +2128,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public OLVGroup HotGroup
-        {
+        public OLVGroup HotGroup {
             get { return hotGroup; }
             internal set { hotGroup = value; }
         }
@@ -2241,8 +2139,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          Obsolete("Use HotRowIndex instead", false)]
-        public virtual int HotItemIndex
-        {
+        public virtual int HotItemIndex {
             get { return this.HotRowIndex; }
         }
 
@@ -2259,16 +2156,17 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("How should the row under the cursor be highlighted"),
          DefaultValue(null)]
-        public virtual HotItemStyle HotItemStyle
-        {
+        public virtual HotItemStyle HotItemStyle {
             get { return this.hotItemStyle; }
-            set
-            {
-                if (this.HotItemStyle != null)
+            set {
+                if(this.HotItemStyle != null) {
                     this.RemoveOverlay(this.HotItemStyle.Overlay);
+                }
+
                 this.hotItemStyle = value;
-                if (this.HotItemStyle != null)
+                if(this.HotItemStyle != null) {
                     this.AddOverlay(this.HotItemStyle.Overlay);
+                }
             }
         }
         private HotItemStyle hotItemStyle;
@@ -2278,8 +2176,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual HotItemStyle HotItemStyleOrDefault
-        {
+        public virtual HotItemStyle HotItemStyleOrDefault {
             get { return this.HotItemStyle ?? ObjectListView.DefaultHotItemStyle; }
         }
 
@@ -2289,8 +2186,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("How should hyperlinks be drawn"),
          DefaultValue(null)]
-        public virtual HyperlinkStyle HyperlinkStyle
-        {
+        public virtual HyperlinkStyle HyperlinkStyle {
             get { return this.hyperlinkStyle; }
             set { this.hyperlinkStyle = value; }
         }
@@ -2302,8 +2198,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("The background of selected rows when the control is owner drawn"),
          DefaultValue(typeof(Color), "")]
-        public virtual Color SelectedBackColor
-        {
+        public virtual Color SelectedBackColor {
             get { return this.selectedBackColor; }
             set { this.selectedBackColor = value; }
         }
@@ -2313,10 +2208,8 @@ namespace BrightIdeasSoftware
         /// Return the color should be used for the background of selected rows or a reasonable default
         /// </summary>
         [Browsable(false)]
-        public virtual Color SelectedBackColorOrDefault
-        {
-            get
-            {
+        public virtual Color SelectedBackColorOrDefault {
+            get {
                 return this.SelectedBackColor.IsEmpty ? SystemColors.Highlight : this.SelectedBackColor;
             }
         }
@@ -2327,8 +2220,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("The foreground color of selected rows (when the control is owner drawn)"),
          DefaultValue(typeof(Color), "")]
-        public virtual Color SelectedForeColor
-        {
+        public virtual Color SelectedForeColor {
             get { return this.selectedForeColor; }
             set { this.selectedForeColor = value; }
         }
@@ -2338,10 +2230,8 @@ namespace BrightIdeasSoftware
         /// Return the color should be used for the foreground of selected rows or a reasonable default
         /// </summary>
         [Browsable(false)]
-        public virtual Color SelectedForeColorOrDefault
-        {
-            get
-            {
+        public virtual Color SelectedForeColorOrDefault {
+            get {
                 return this.SelectedForeColor.IsEmpty ? SystemColors.HighlightText : this.SelectedForeColor;
             }
         }
@@ -2382,8 +2272,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("When rows are copied or dragged, will data in hidden columns be included in the text? If this is false, only visible columns will be included."),
         DefaultValue(false)]
-        public virtual bool IncludeHiddenColumnsInDataTransfer
-        {
+        public virtual bool IncludeHiddenColumnsInDataTransfer {
             get { return includeHiddenColumnsInDataTransfer; }
             set { includeHiddenColumnsInDataTransfer = value; }
         }
@@ -2397,8 +2286,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("When rows are copied, will column headers be in the text?."),
         DefaultValue(false)]
-        public virtual bool IncludeColumnHeadersInCopy
-        {
+        public virtual bool IncludeColumnHeadersInCopy {
             get { return includeColumnHeadersInCopy; }
             set { includeColumnHeadersInCopy = value; }
         }
@@ -2408,8 +2296,7 @@ namespace BrightIdeasSoftware
         /// Return true if a cell edit operation is currently happening
         /// </summary>
         [Browsable(false)]
-        public virtual bool IsCellEditing
-        {
+        public virtual bool IsCellEditing {
             get { return this.cellEditor != null; }
         }
 
@@ -2417,8 +2304,7 @@ namespace BrightIdeasSoftware
         /// Return true if the ObjectListView is being used within the development environment.
         /// </summary>
         [Browsable(false)]
-        public virtual bool IsDesignMode
-        {
+        public virtual bool IsDesignMode {
             get { return this.DesignMode; }
         }
 
@@ -2427,8 +2313,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        virtual public bool IsFiltering
-        {
+        virtual public bool IsFiltering {
             get { return this.UseFiltering && (this.ModelFilter != null || this.ListFilter != null); }
         }
 
@@ -2440,8 +2325,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("When the user types into a list, should the values in the current sort column be searched to find a match?"),
         DefaultValue(true)]
-        public virtual bool IsSearchOnSortColumn
-        {
+        public virtual bool IsSearchOnSortColumn {
             get { return isSearchOnSortColumn; }
             set { isSearchOnSortColumn = value; }
         }
@@ -2463,11 +2347,9 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("Should this control will use a SimpleDropSink to receive drops."),
         DefaultValue(false)]
-        public virtual bool IsSimpleDropSink
-        {
+        public virtual bool IsSimpleDropSink {
             get { return this.DropSink != null; }
-            set
-            {
+            set {
                 this.DropSink = value ? new SimpleDropSink() : null;
             }
         }
@@ -2479,11 +2361,9 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("Should this control use a SimpleDragSource to initiate drags out from this control"),
         DefaultValue(false)]
-        public virtual bool IsSimpleDragSource
-        {
+        public virtual bool IsSimpleDragSource {
             get { return this.DragSource != null; }
-            set
-            {
+            set {
                 this.DragSource = value ? new SimpleDragSource() : null;
             }
         }
@@ -2493,8 +2373,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        new public ListViewItemCollection Items
-        {
+        new public ListViewItemCollection Items {
             get { return base.Items; }
         }
 
@@ -2505,8 +2384,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("The owner drawn renderer that draws items when the list is in non-Details view."),
         DefaultValue(null)]
-        public IRenderer ItemRenderer
-        {
+        public IRenderer ItemRenderer {
             get { return itemRenderer; }
             set { itemRenderer = value; }
         }
@@ -2518,8 +2396,7 @@ namespace BrightIdeasSoftware
         /// <remarks>This is an alias for PrimarySortColumn</remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual OLVColumn LastSortColumn
-        {
+        public virtual OLVColumn LastSortColumn {
             get { return this.PrimarySortColumn; }
             set { this.PrimarySortColumn = value; }
         }
@@ -2530,8 +2407,7 @@ namespace BrightIdeasSoftware
         /// <remarks>This is an alias for PrimarySortOrder</remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual SortOrder LastSortOrder
-        {
+        public virtual SortOrder LastSortOrder {
             get { return this.PrimarySortOrder; }
             set { this.PrimarySortOrder = value; }
         }
@@ -2544,14 +2420,13 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual IListFilter ListFilter
-        {
+        public virtual IListFilter ListFilter {
             get { return listFilter; }
-            set
-            {
+            set {
                 listFilter = value;
-                if (this.UseFiltering)
+                if(this.UseFiltering) {
                     this.UpdateFiltering();
+                }
             }
         }
         private IListFilter listFilter;
@@ -2569,15 +2444,12 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual IModelFilter ModelFilter
-        {
+        public virtual IModelFilter ModelFilter {
             get { return modelFilter; }
-            set
-            {
+            set {
                 modelFilter = value;
                 this.NotifyNewModelFilter();
-                if (this.UseFiltering)
-                {
+                if(this.UseFiltering) {
                     this.UpdateFiltering();
 
                     // When the filter changes, it's likely/possible that the selection has also changed.
@@ -2595,8 +2467,7 @@ namespace BrightIdeasSoftware
         /// <remarks>Useful for hot item processing.</remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual OlvListViewHitTestInfo MouseMoveHitTest
-        {
+        public virtual OlvListViewHitTestInfo MouseMoveHitTest {
             get { return mouseMoveHitTest; }
             private set { mouseMoveHitTest = value; }
         }
@@ -2616,8 +2487,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public IList<OLVGroup> OLVGroups
-        {
+        public IList<OLVGroup> OLVGroups {
             get { return this.olvGroups; }
             set { this.olvGroups = value; }
         }
@@ -2628,32 +2498,28 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public IEnumerable<OLVGroup> CollapsedGroups
-        {
-            get
-            {
-                if (this.OLVGroups != null)
-                {
-                    foreach (OLVGroup group in this.OLVGroups)
-                    {
-                        if (group.Collapsed)
+        public IEnumerable<OLVGroup> CollapsedGroups {
+            get {
+                if(this.OLVGroups != null) {
+                    foreach(OLVGroup group in this.OLVGroups) {
+                        if(group.Collapsed) {
                             yield return group;
+                        }
                     }
                 }
             }
-            set
-            {
-                if (this.OLVGroups == null)
+            set {
+                if(this.OLVGroups == null) {
                     return;
-
-                Hashtable shouldCollapse = new Hashtable();
-                if (value != null)
-                {
-                    foreach (OLVGroup group in value)
-                        shouldCollapse[group.Key] = true;
                 }
-                foreach (OLVGroup group in this.OLVGroups)
-                {
+
+                var shouldCollapse = new Hashtable();
+                if(value != null) {
+                    foreach(OLVGroup group in value) {
+                        shouldCollapse[group.Key] = true;
+                    }
+                }
+                foreach(OLVGroup group in this.OLVGroups) {
                     group.Collapsed = shouldCollapse.ContainsKey(group.Key);
                 }
 
@@ -2672,8 +2538,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should the DrawColumnHeader event be triggered"),
          DefaultValue(false)]
-        public bool OwnerDrawnHeader
-        {
+        public bool OwnerDrawnHeader {
             get { return ownerDrawnHeader; }
             set { ownerDrawnHeader = value; }
         }
@@ -2697,8 +2562,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual IEnumerable Objects
-        {
+        public virtual IEnumerable Objects {
             get { return this.objects; }
             set { this.SetObjects(value, true); }
         }
@@ -2710,8 +2574,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual IEnumerable ObjectsForClustering
-        {
+        public virtual IEnumerable ObjectsForClustering {
             get { return this.Objects; }
         }
 
@@ -2721,13 +2584,12 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("The image that will be drawn over the top of the ListView"),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public ImageOverlay OverlayImage
-        {
+        public ImageOverlay OverlayImage {
             get { return this.imageOverlay; }
-            set
-            {
-                if (this.imageOverlay == value)
+            set {
+                if(this.imageOverlay == value) {
                     return;
+                }
 
                 this.RemoveOverlay(this.imageOverlay);
                 this.imageOverlay = value;
@@ -2742,13 +2604,12 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("The text that will be drawn over the top of the ListView"),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public TextOverlay OverlayText
-        {
+        public TextOverlay OverlayText {
             get { return this.textOverlay; }
-            set
-            {
-                if (this.textOverlay == value)
+            set {
+                if(this.textOverlay == value) {
                     return;
+                }
 
                 this.RemoveOverlay(this.textOverlay);
                 this.textOverlay = value;
@@ -2766,8 +2627,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public int OverlayTransparency
-        {
+        public int OverlayTransparency {
             get { return this.overlayTransparency; }
             set { this.overlayTransparency = Math.Min(255, Math.Max(0, value)); }
         }
@@ -2781,8 +2641,7 @@ namespace BrightIdeasSoftware
         /// don't mess with the overlays that you didn't create.
         /// </remarks>
         [Browsable(false)]
-        protected IList<IOverlay> Overlays
-        {
+        protected IList<IOverlay> Overlays {
             get { return this.overlays; }
         }
         private readonly List<IOverlay> overlays = new List<IOverlay>();
@@ -2801,8 +2660,7 @@ namespace BrightIdeasSoftware
         [Category("Appearance"),
          Description("Should the ListView do its own rendering"),
          DefaultValue(true)]
-        public new bool OwnerDraw
-        {
+        public new bool OwnerDraw {
             get { return base.OwnerDraw; }
             set { base.OwnerDraw = value; }
         }
@@ -2825,13 +2683,13 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Will primary checkboxes persistent their values across list rebuilds"),
          DefaultValue(true)]
-        public virtual bool PersistentCheckBoxes
-        {
+        public virtual bool PersistentCheckBoxes {
             get { return persistentCheckBoxes; }
-            set
-            {
-                if (persistentCheckBoxes == value)
+            set {
+                if(persistentCheckBoxes == value) {
                     return;
+                }
+
                 persistentCheckBoxes = value;
                 this.ClearPersistentCheckState();
             }
@@ -2842,8 +2700,7 @@ namespace BrightIdeasSoftware
         /// Gets or sets a dictionary that remembers the check state of model objects
         /// </summary>
         /// <remarks>This is used when PersistentCheckBoxes is true and for virtual lists.</remarks>
-        protected Dictionary<Object, CheckState> CheckStateMap
-        {
+        protected Dictionary<Object, CheckState> CheckStateMap {
             get { return checkStateMap ?? (checkStateMap = new Dictionary<object, CheckState>()); }
             set { checkStateMap = value; }
         }
@@ -2854,14 +2711,13 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual OLVColumn PrimarySortColumn
-        {
+        public virtual OLVColumn PrimarySortColumn {
             get { return this.primarySortColumn; }
-            set
-            {
+            set {
                 this.primarySortColumn = value;
-                if (this.TintSortColumn)
+                if(this.TintSortColumn) {
                     this.SelectedColumn = value;
+                }
             }
         }
         private OLVColumn primarySortColumn;
@@ -2871,8 +2727,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual SortOrder PrimarySortOrder
-        {
+        public virtual SortOrder PrimarySortOrder {
             get { return primarySortOrder; }
             set { primarySortOrder = value; }
         }
@@ -2887,8 +2742,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should non-editable checkboxes be drawn as disabled?"),
          DefaultValue(false)]
-        public virtual bool RenderNonEditableCheckboxesAsDisabled
-        {
+        public virtual bool RenderNonEditableCheckboxesAsDisabled {
             get { return renderNonEditableCheckboxesAsDisabled; }
             set { renderNonEditableCheckboxesAsDisabled = value; }
         }
@@ -2907,20 +2761,23 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Specify the height of each row in pixels. -1 indicates default height"),
          DefaultValue(-1)]
-        public virtual int RowHeight
-        {
+        public virtual int RowHeight {
             get { return rowHeight; }
-            set
-            {
-                if (value < 1)
+            set {
+                if(value < 1) {
                     rowHeight = -1;
-                else
+                } else {
                     rowHeight = value;
-                if (this.DesignMode)
+                }
+
+                if(this.DesignMode) {
                     return;
+                }
+
                 this.SetupBaseImageList();
-                if (this.GetCheckBoxes())
+                if(this.GetCheckBoxes()) {
                     this.InitializeStateImageList();
+                }
             }
         }
         private int rowHeight = -1;
@@ -2929,12 +2786,9 @@ namespace BrightIdeasSoftware
         /// How many pixels high is each row?
         /// </summary>
         [Browsable(false)]
-        public virtual int RowHeightEffective
-        {
-            get
-            {
-                switch (this.View)
-                {
+        public virtual int RowHeightEffective {
+            get {
+                switch(this.View) {
                     case View.List:
                     case View.SmallIcon:
                     case View.Details:
@@ -2944,8 +2798,9 @@ namespace BrightIdeasSoftware
                         return this.TileSize.Height;
 
                     case View.LargeIcon:
-                        if (this.LargeImageList == null)
+                        if(this.LargeImageList == null) {
                             return this.Font.Height;
+                        }
 
                         return Math.Max(this.LargeImageList.ImageSize.Height, this.Font.Height);
 
@@ -2960,10 +2815,8 @@ namespace BrightIdeasSoftware
         /// How many rows appear on each page of this control
         /// </summary>
         [Browsable(false)]
-        public virtual int RowsPerPage
-        {
-            get
-            {
+        public virtual int RowsPerPage {
+            get {
                 return NativeMethods.GetCountPerPage(this);
             }
         }
@@ -2974,8 +2827,7 @@ namespace BrightIdeasSoftware
         /// <remarks>There is no user interface for this setting. It must be set programmatically.</remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual OLVColumn SecondarySortColumn
-        {
+        public virtual OLVColumn SecondarySortColumn {
             get { return this.secondarySortColumn; }
             set { this.secondarySortColumn = value; }
         }
@@ -2986,8 +2838,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual SortOrder SecondarySortOrder
-        {
+        public virtual SortOrder SecondarySortOrder {
             get { return this.secondarySortOrder; }
             set { this.secondarySortOrder = value; }
         }
@@ -2999,8 +2850,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("Should the control select all rows when the user presses Ctrl-A?"),
         DefaultValue(true)]
-        public virtual bool SelectAllOnControlA
-        {
+        public virtual bool SelectAllOnControlA {
             get { return selectAllOnControlA; }
             set { selectAllOnControlA = value; }
         }
@@ -3015,18 +2865,14 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("When the user right clicks on the column headers, should a menu be presented which will allow them to choose which columns will be shown in the view?"),
         DefaultValue(true)]
-        public virtual bool SelectColumnsOnRightClick
-        {
+        public virtual bool SelectColumnsOnRightClick {
             get { return this.SelectColumnsOnRightClickBehaviour != ColumnSelectBehaviour.None; }
-            set
-            {
-                if (value)
-                {
-                    if (this.SelectColumnsOnRightClickBehaviour == ColumnSelectBehaviour.None)
+            set {
+                if(value) {
+                    if(this.SelectColumnsOnRightClickBehaviour == ColumnSelectBehaviour.None) {
                         this.SelectColumnsOnRightClickBehaviour = ColumnSelectBehaviour.InlineMenu;
-                }
-                else
-                {
+                    }
+                } else {
                     this.SelectColumnsOnRightClickBehaviour = ColumnSelectBehaviour.None;
                 }
             }
@@ -3038,8 +2884,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("When the user right clicks on the column headers, how will the user be able to select columns?"),
         DefaultValue(ColumnSelectBehaviour.InlineMenu)]
-        public virtual ColumnSelectBehaviour SelectColumnsOnRightClickBehaviour
-        {
+        public virtual ColumnSelectBehaviour SelectColumnsOnRightClickBehaviour {
             get { return selectColumnsOnRightClickBehaviour; }
             set { selectColumnsOnRightClickBehaviour = value; }
         }
@@ -3054,8 +2899,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("When the column select inline menu is open, should it stay open after an item is selected?"),
         DefaultValue(true)]
-        public virtual bool SelectColumnsMenuStaysOpen
-        {
+        public virtual bool SelectColumnsMenuStaysOpen {
             get { return selectColumnsMenuStaysOpen; }
             set { selectColumnsMenuStaysOpen = value; }
         }
@@ -3075,20 +2919,16 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public OLVColumn SelectedColumn
-        {
+        public OLVColumn SelectedColumn {
             get { return this.selectedColumn; }
-            set
-            {
+            set {
                 this.selectedColumn = value;
-                if (value == null)
-                {
+                if(value == null) {
                     this.RemoveDecoration(this.selectedColumnDecoration);
-                }
-                else
-                {
-                    if (!this.HasDecoration(this.selectedColumnDecoration))
+                } else {
+                    if(!this.HasDecoration(this.selectedColumnDecoration)) {
                         this.AddDecoration(this.selectedColumnDecoration);
+                    }
                 }
             }
         }
@@ -3100,8 +2940,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual IDecoration SelectedRowDecoration
-        {
+        public virtual IDecoration SelectedRowDecoration {
             get { return this.selectedRowDecoration; }
             set { this.selectedRowDecoration = value; }
         }
@@ -3117,11 +2956,9 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("The color that will be used to tint the selected column"),
          DefaultValue(typeof(Color), "")]
-        public virtual Color SelectedColumnTint
-        {
+        public virtual Color SelectedColumnTint {
             get { return selectedColumnTint; }
-            set
-            {
+            set {
                 this.selectedColumnTint = value.A == 255 ? Color.FromArgb(15, value) : value;
                 this.selectedColumnDecoration.Tint = this.selectedColumnTint;
             }
@@ -3134,14 +2971,13 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual int SelectedIndex
-        {
+        public virtual int SelectedIndex {
             get { return this.SelectedIndices.Count == 1 ? this.SelectedIndices[0] : -1; }
-            set
-            {
+            set {
                 this.SelectedIndices.Clear();
-                if (value >= 0 && value < this.Items.Count)
+                if(value >= 0 && value < this.Items.Count) {
                     this.SelectedIndices.Add(value);
+                }
             }
         }
 
@@ -3150,17 +2986,15 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual OLVListItem SelectedItem
-        {
-            get
-            {
+        public virtual OLVListItem SelectedItem {
+            get {
                 return this.SelectedIndices.Count == 1 ? this.GetItem(this.SelectedIndices[0]) : null;
             }
-            set
-            {
+            set {
                 this.SelectedIndices.Clear();
-                if (value != null)
+                if(value != null) {
                     this.SelectedIndices.Add(value.Index);
+                }
             }
         }
 
@@ -3172,18 +3006,16 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual Object SelectedObject
-        {
-            get
-            {
+        public virtual Object SelectedObject {
+            get {
                 return this.SelectedIndices.Count == 1 ? this.GetModelObject(this.SelectedIndices[0]) : null;
             }
-            set
-            {
+            set {
                 // If the given model is already selected, don't do anything else (prevents an flicker)
-                object selectedObject = this.SelectedObject;
-                if (selectedObject != null && selectedObject.Equals(value))
+                var selectedObject = this.SelectedObject;
+                if(selectedObject != null && selectedObject.Equals(value)) {
                     return;
+                }
 
                 this.SelectedIndices.Clear();
                 this.SelectObject(value, true);
@@ -3196,17 +3028,16 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual IList SelectedObjects
-        {
-            get
-            {
-                ArrayList list = new ArrayList();
-                foreach (int index in this.SelectedIndices)
+        public virtual IList SelectedObjects {
+            get {
+                var list = new ArrayList();
+                foreach(int index in this.SelectedIndices) {
                     list.Add(this.GetModelObject(index));
+                }
+
                 return list;
             }
-            set
-            {
+            set {
                 this.SelectedIndices.Clear();
                 this.SelectObjects(value);
             }
@@ -3219,8 +3050,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("When the user right clicks on the column headers, should a menu be presented which will allow them to perform common tasks on the listview?"),
         DefaultValue(false)]
-        public virtual bool ShowCommandMenuOnRightClick
-        {
+        public virtual bool ShowCommandMenuOnRightClick {
             get { return showCommandMenuOnRightClick; }
             set { showCommandMenuOnRightClick = value; }
         }
@@ -3233,8 +3063,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("If this is true, right clicking on a column header will show a Filter menu option"),
          DefaultValue(true)]
-        public bool ShowFilterMenuOnRightClick
-        {
+        public bool ShowFilterMenuOnRightClick {
             get { return showFilterMenuOnRightClick; }
             set { showFilterMenuOnRightClick = value; }
         }
@@ -3246,11 +3075,9 @@ namespace BrightIdeasSoftware
         [Category("Appearance"),
          Description("Should the list view show items in groups?"),
          DefaultValue(true)]
-        new public virtual bool ShowGroups
-        {
+        new public virtual bool ShowGroups {
             get { return base.ShowGroups; }
-            set
-            {
+            set {
                 this.GroupImageList = this.GroupImageList;
                 base.ShowGroups = value;
             }
@@ -3268,8 +3095,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should the list view show sort indicators in the column headers?"),
          DefaultValue(true)]
-        public virtual bool ShowSortIndicators
-        {
+        public virtual bool ShowSortIndicators {
             get { return showSortIndicators; }
             set { showSortIndicators = value; }
         }
@@ -3284,16 +3110,17 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should the list view show images on subitems?"),
          DefaultValue(false)]
-        public virtual bool ShowImagesOnSubItems
-        {
+        public virtual bool ShowImagesOnSubItems {
             get { return showImagesOnSubItems; }
-            set
-            {
+            set {
                 showImagesOnSubItems = value;
-                if (this.Created)
+                if(this.Created) {
                     this.ApplyExtendedStyles();
-                if (value && this.VirtualMode)
+                }
+
+                if(value && this.VirtualMode) {
                     this.OwnerDraw = true;
+                }
             }
         }
         private bool showImagesOnSubItems;
@@ -3307,8 +3134,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Will group titles be suffixed with a count of the items in the group?"),
          DefaultValue(false)]
-        public virtual bool ShowItemCountOnGroups
-        {
+        public virtual bool ShowItemCountOnGroups {
             get { return showItemCountOnGroups; }
             set { showItemCountOnGroups = value; }
         }
@@ -3339,30 +3165,30 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("Will the control will show column headers in all views?"),
         DefaultValue(true)]
-        public bool ShowHeaderInAllViews
-        {
+        public bool ShowHeaderInAllViews {
             get { return ObjectListView.IsVistaOrLater && showHeaderInAllViews; }
-            set
-            {
-                if (showHeaderInAllViews == value)
+            set {
+                if(showHeaderInAllViews == value) {
                     return;
+                }
 
                 showHeaderInAllViews = value;
 
                 // If the control isn't already created, everything is fine.
-                if (!this.Created)
+                if(!this.Created) {
                     return;
+                }
 
                 // If the header is being hidden, we have to recreate the control
                 // to remove the style (not sure why this is)
-                if (showHeaderInAllViews)
+                if(showHeaderInAllViews) {
                     this.ApplyExtendedStyles();
-                else
+                } else {
                     this.RecreateHandle();
+                }
 
                 // Still more complications. The change doesn't become visible until the View is changed
-                if (this.View != View.Details)
-                {
+                if(this.View != View.Details) {
                     View temp = this.View;
                     this.View = View.Details;
                     this.View = temp;
@@ -3386,8 +3212,10 @@ namespace BrightIdeasSoftware
         public void SetSmallImageList(ImageList value)
         {
             this.shadowedImageList = value;
-            if (this.UseSubItemCheckBoxes)
+            if(this.UseSubItemCheckBoxes) {
                 this.SetupSubItemCheckBoxes();
+            }
+
             this.SetupBaseImageList();
         }
         private ImageList shadowedImageList;
@@ -3396,10 +3224,8 @@ namespace BrightIdeasSoftware
         /// Return the size of the images in the small image list or a reasonable default
         /// </summary>
         [Browsable(false)]
-        public virtual Size SmallImageSize
-        {
-            get
-            {
+        public virtual Size SmallImageSize {
+            get {
                 return this.BaseSmallImageList == null ? new Size(16, 16) : this.BaseSmallImageList.ImageSize;
             }
         }
@@ -3411,8 +3237,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("When the listview is grouped, should the items be sorted by the primary column? If this is false, the items will be sorted by the same column as they are grouped."),
          DefaultValue(true)]
-        public virtual bool SortGroupItemsByPrimaryColumn
-        {
+        public virtual bool SortGroupItemsByPrimaryColumn {
             get { return this.sortGroupItemsByPrimaryColumn; }
             set { this.sortGroupItemsByPrimaryColumn = value; }
         }
@@ -3425,13 +3250,12 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("How many pixels of space will be between groups"),
          DefaultValue(0)]
-        public virtual int SpaceBetweenGroups
-        {
+        public virtual int SpaceBetweenGroups {
             get { return this.spaceBetweenGroups; }
-            set
-            {
-                if (this.spaceBetweenGroups == value)
+            set {
+                if(this.spaceBetweenGroups == value) {
                     return;
+                }
 
                 this.spaceBetweenGroups = value;
                 this.SetGroupSpacing();
@@ -3441,11 +3265,12 @@ namespace BrightIdeasSoftware
 
         private void SetGroupSpacing()
         {
-            if (!this.IsHandleCreated)
+            if(!this.IsHandleCreated) {
                 return;
+            }
 
-            NativeMethods.LVGROUPMETRICS metrics = new NativeMethods.LVGROUPMETRICS();
-            metrics.cbSize = ((uint)Marshal.SizeOf(typeof(NativeMethods.LVGROUPMETRICS)));
+            var metrics = new NativeMethods.LVGROUPMETRICS();
+            metrics.cbSize = ((uint)Marshal.SizeOf<NativeMethods.LVGROUPMETRICS>());
             metrics.mask = (uint)GroupMetricsMask.LVGMF_BORDERSIZE;
             metrics.Bottom = (uint)this.SpaceBetweenGroups;
             NativeMethods.SetGroupMetrics(this, metrics);
@@ -3457,16 +3282,15 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should the sort column show a slight tinting?"),
          DefaultValue(false)]
-        public virtual bool TintSortColumn
-        {
+        public virtual bool TintSortColumn {
             get { return this.tintSortColumn; }
-            set
-            {
+            set {
                 this.tintSortColumn = value;
-                if (value && this.PrimarySortColumn != null)
+                if(value && this.PrimarySortColumn != null) {
                     this.SelectedColumn = this.PrimarySortColumn;
-                else
+                } else {
                     this.SelectedColumn = null;
+                }
             }
         }
         private bool tintSortColumn;
@@ -3482,14 +3306,14 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should the primary column have a checkbox that behaves as a tri-state checkbox?"),
          DefaultValue(false)]
-        public virtual bool TriStateCheckBoxes
-        {
+        public virtual bool TriStateCheckBoxes {
             get { return triStateCheckBoxes; }
-            set
-            {
+            set {
                 triStateCheckBoxes = value;
-                if (value && !this.GetCheckBoxes())
+                if(value && !this.GetCheckBoxes()) {
                     this.SetCheckBoxes(true);
+                }
+
                 this.InitializeStateImageList();
             }
         }
@@ -3510,32 +3334,29 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual int TopItemIndex
-        {
-            get
-            {
-                if (this.View == View.Details && this.IsHandleCreated)
+        public virtual int TopItemIndex {
+            get {
+                if(this.View == View.Details && this.IsHandleCreated) {
                     return NativeMethods.GetTopIndex(this);
+                }
 
                 return -1;
             }
-            set
-            {
-                int newTopIndex = Math.Min(value, this.GetItemCount() - 1);
-                if (this.View != View.Details || newTopIndex < 0)
+            set {
+                var newTopIndex = Math.Min(value, this.GetItemCount() - 1);
+                if(this.View != View.Details || newTopIndex < 0) {
                     return;
+                }
 
-                try
-                {
+                try {
                     this.TopItem = this.Items[newTopIndex];
 
                     // Setting the TopItem sometimes gives off by one errors,
                     // that (bizarrely) are correct on a second attempt
-                    if (this.TopItem != null && this.TopItem.Index != newTopIndex)
+                    if(this.TopItem != null && this.TopItem.Index != newTopIndex) {
                         this.TopItem = this.GetItem(newTopIndex);
-                }
-                catch (NullReferenceException)
-                {
+                    }
+                } catch(NullReferenceException) {
                     // There is a bug in the .NET code where setting the TopItem
                     // will sometimes throw null reference exceptions
                     // There is nothing we can do to get around it.
@@ -3556,8 +3377,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should moving the mouse over the header trigger CellOver events?"),
          DefaultValue(true)]
-        public bool TriggerCellOverEventsWhenOverHeader
-        {
+        public bool TriggerCellOverEventsWhenOverHeader {
             get { return triggerCellOverEventsWhenOverHeader; }
             set { triggerCellOverEventsWhenOverHeader = value; }
         }
@@ -3584,8 +3404,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("When resizing a column by dragging its divider, should any space filling columns be resized at each mouse move?"),
         DefaultValue(true)]
-        public virtual bool UpdateSpaceFillingColumnsWhenDraggingColumnDivider
-        {
+        public virtual bool UpdateSpaceFillingColumnsWhenDraggingColumnDivider {
             get { return updateSpaceFillingColumnsWhenDraggingColumnDivider; }
             set { updateSpaceFillingColumnsWhenDraggingColumnDivider = value; }
         }
@@ -3597,8 +3416,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("The background color of selected rows when the control doesn't have the focus"),
          DefaultValue(typeof(Color), "")]
-        public virtual Color UnfocusedSelectedBackColor
-        {
+        public virtual Color UnfocusedSelectedBackColor {
             get { return this.unfocusedSelectedBackColor; }
             set { this.unfocusedSelectedBackColor = value; }
         }
@@ -3608,10 +3426,8 @@ namespace BrightIdeasSoftware
         /// Return the color should be used for the background of selected rows when the control doesn't have the focus or a reasonable default
         /// </summary>
         [Browsable(false)]
-        public virtual Color UnfocusedSelectedBackColorOrDefault
-        {
-            get
-            {
+        public virtual Color UnfocusedSelectedBackColorOrDefault {
+            get {
                 return this.UnfocusedSelectedBackColor.IsEmpty ? SystemColors.Control : this.UnfocusedSelectedBackColor;
             }
         }
@@ -3622,8 +3438,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("The foreground color of selected rows when the control is owner drawn and doesn't have the focus"),
          DefaultValue(typeof(Color), "")]
-        public virtual Color UnfocusedSelectedForeColor
-        {
+        public virtual Color UnfocusedSelectedForeColor {
             get { return this.unfocusedSelectedForeColor; }
             set { this.unfocusedSelectedForeColor = value; }
         }
@@ -3633,10 +3448,8 @@ namespace BrightIdeasSoftware
         /// Return the color should be used for the foreground of selected rows when the control doesn't have the focus or a reasonable default
         /// </summary>
         [Browsable(false)]
-        public virtual Color UnfocusedSelectedForeColorOrDefault
-        {
-            get
-            {
+        public virtual Color UnfocusedSelectedForeColorOrDefault {
+            get {
                 return this.UnfocusedSelectedForeColor.IsEmpty ? SystemColors.ControlText : this.UnfocusedSelectedForeColor;
             }
         }
@@ -3650,8 +3463,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should the list view use a different backcolor to alternate rows?"),
          DefaultValue(false)]
-        public virtual bool UseAlternatingBackColors
-        {
+        public virtual bool UseAlternatingBackColors {
             get { return useAlternatingBackColors; }
             set { useAlternatingBackColors = value; }
         }
@@ -3676,8 +3488,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should FormatCell events be triggered to every cell that is built?"),
          DefaultValue(false)]
-        public bool UseCellFormatEvents
-        {
+        public bool UseCellFormatEvents {
             get { return useCellFormatEvents; }
             set { useCellFormatEvents = value; }
         }
@@ -3690,8 +3501,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should the selected row be drawn with non-standard foreground and background colors?"),
          DefaultValue(false)]
-        public bool UseCustomSelectionColors
-        {
+        public bool UseCustomSelectionColors {
             get { return false; }
             // ReSharper disable once ValueParameterNotUsed
             set { }
@@ -3724,14 +3534,13 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should the list use the same hot item and selection mechanism as Vista?"),
          DefaultValue(false)]
-        public bool UseExplorerTheme
-        {
+        public bool UseExplorerTheme {
             get { return useExplorerTheme; }
-            set
-            {
+            set {
                 useExplorerTheme = value;
-                if (this.Created)
+                if(this.Created) {
                     NativeMethods.SetWindowTheme(this.Handle, value ? "explorer" : "", null);
+                }
 
                 this.OwnerDraw = !value;
             }
@@ -3744,13 +3553,13 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("Should the list enable filtering?"),
         DefaultValue(false)]
-        virtual public bool UseFiltering
-        {
+        virtual public bool UseFiltering {
             get { return useFiltering; }
-            set
-            {
-                if (useFiltering == value)
+            set {
+                if(useFiltering == value) {
                     return;
+                }
+
                 useFiltering = value;
                 this.UpdateFiltering();
             }
@@ -3766,16 +3575,18 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("Should an image be drawn in a column's header when that column is being used for filtering?"),
         DefaultValue(false)]
-        virtual public bool UseFilterIndicator
-        {
+        virtual public bool UseFilterIndicator {
             get { return useFilterIndicator; }
-            set
-            {
-                if (this.useFilterIndicator == value)
+            set {
+                if(this.useFilterIndicator == value) {
                     return;
+                }
+
                 useFilterIndicator = value;
-                if (this.useFilterIndicator)
+                if(this.useFilterIndicator) {
                     this.HeaderUsesThemes = false;
+                }
+
                 this.Invalidate();
             }
         }
@@ -3794,8 +3605,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should controls (checkboxes or buttons) that are under the mouse be drawn hot?"),
          DefaultValue(true)]
-        public bool UseHotControls
-        {
+        public bool UseHotControls {
             get { return this.useHotControls; }
             set { this.useHotControls = value; }
         }
@@ -3807,16 +3617,15 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should HotTracking be used? Hot tracking applies special formatting to the row under the cursor"),
          DefaultValue(false)]
-        public bool UseHotItem
-        {
+        public bool UseHotItem {
             get { return this.useHotItem; }
-            set
-            {
+            set {
                 this.useHotItem = value;
-                if (value)
+                if(value) {
                     this.AddOverlay(this.HotItemStyleOrDefault.Overlay);
-                else
+                } else {
                     this.RemoveOverlay(this.HotItemStyleOrDefault.Overlay);
+                }
             }
         }
         private bool useHotItem;
@@ -3827,14 +3636,13 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should hyperlinks be shown on this control?"),
          DefaultValue(false)]
-        public bool UseHyperlinks
-        {
+        public bool UseHyperlinks {
             get { return this.useHyperlinks; }
-            set
-            {
+            set {
                 this.useHyperlinks = value;
-                if (value && this.HyperlinkStyle == null)
+                if(value && this.HyperlinkStyle == null) {
                     this.HyperlinkStyle = new HyperlinkStyle();
+                }
             }
         }
         private bool useHyperlinks;
@@ -3847,8 +3655,7 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should this control show overlays"),
          DefaultValue(true)]
-        public bool UseOverlays
-        {
+        public bool UseOverlays {
             get { return this.useOverlays; }
             set { this.useOverlays = value; }
         }
@@ -3863,14 +3670,13 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should this control be configured to show check boxes on subitems."),
          DefaultValue(false)]
-        public bool UseSubItemCheckBoxes
-        {
+        public bool UseSubItemCheckBoxes {
             get { return this.useSubItemCheckBoxes; }
-            set
-            {
+            set {
                 this.useSubItemCheckBoxes = value;
-                if (value)
+                if(value) {
                     this.SetupSubItemCheckBoxes();
+                }
             }
         }
         private bool useSubItemCheckBoxes;
@@ -3895,23 +3701,20 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should the list use a translucent selection mechanism (like Vista)"),
          DefaultValue(false)]
-        public bool UseTranslucentSelection
-        {
+        public bool UseTranslucentSelection {
             get { return useTranslucentSelection; }
-            set
-            {
+            set {
                 useTranslucentSelection = value;
-                if (value)
-                {
-                    RowBorderDecoration rbd = new RowBorderDecoration();
+                if(value) {
+                    var rbd = new RowBorderDecoration();
                     rbd.BorderPen = new Pen(Color.FromArgb(154, 223, 251));
                     rbd.FillBrush = new SolidBrush(Color.FromArgb(48, 163, 217, 225));
                     rbd.BoundsPadding = new Size(0, 0);
                     rbd.CornerRounding = 6.0f;
                     this.SelectedRowDecoration = rbd;
-                }
-                else
+                } else {
                     this.SelectedRowDecoration = null;
+                }
             }
         }
         private bool useTranslucentSelection;
@@ -3932,26 +3735,24 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("Should the list use a translucent hot row highlighting mechanism (like Vista)"),
          DefaultValue(false)]
-        public bool UseTranslucentHotItem
-        {
+        public bool UseTranslucentHotItem {
             get { return useTranslucentHotItem; }
-            set
-            {
+            set {
                 useTranslucentHotItem = value;
-                if (value)
-                {
-                    RowBorderDecoration rbd = new RowBorderDecoration();
+                if(value) {
+                    var rbd = new RowBorderDecoration();
                     rbd.BorderPen = new Pen(Color.FromArgb(154, 223, 251));
                     rbd.BoundsPadding = new Size(0, 0);
                     rbd.CornerRounding = 6.0f;
                     rbd.FillGradientFrom = Color.FromArgb(0, 255, 255, 255);
                     rbd.FillGradientTo = Color.FromArgb(64, 183, 237, 240);
-                    HotItemStyle his = new HotItemStyle();
+                    var his = new HotItemStyle();
                     his.Decoration = rbd;
                     this.HotItemStyle = his;
-                }
-                else
+                } else {
                     this.HotItemStyle = null;
+                }
+
                 this.UseHotItem = value;
             }
         }
@@ -3965,25 +3766,22 @@ namespace BrightIdeasSoftware
         [Category("Appearance"),
          Description("Select the layout of the items within this control)"),
          DefaultValue(null)]
-        new public View View
-        {
+        new public View View {
             get { return base.View; }
-            set
-            {
-                if (base.View == value)
+            set {
+                if(base.View == value) {
                     return;
+                }
 
-                if (this.Frozen)
-                {
+                if(this.Frozen) {
                     base.View = value;
                     this.SetupBaseImageList();
-                }
-                else
-                {
+                } else {
                     this.Freeze();
 
-                    if (value == View.Tile)
+                    if(value == View.Tile) {
                         this.CalculateReasonableTileSize();
+                    }
 
                     base.View = value;
                     this.SetupBaseImageList();
@@ -4007,17 +3805,15 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual BooleanCheckStateGetterDelegate BooleanCheckStateGetter
-        {
-            set
-            {
-                if (value == null)
+        public virtual BooleanCheckStateGetterDelegate BooleanCheckStateGetter {
+            set {
+                if(value == null) {
                     this.CheckStateGetter = null;
-                else
-                    this.CheckStateGetter = delegate (Object x)
-                    {
+                } else {
+                    this.CheckStateGetter = delegate (Object x) {
                         return value(x) ? CheckState.Checked : CheckState.Unchecked;
                     };
+                }
             }
         }
 
@@ -4033,18 +3829,16 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual BooleanCheckStatePutterDelegate BooleanCheckStatePutter
-        {
-            set
-            {
-                if (value == null)
+        public virtual BooleanCheckStatePutterDelegate BooleanCheckStatePutter {
+            set {
+                if(value == null) {
                     this.CheckStatePutter = null;
-                else
-                    this.CheckStatePutter = delegate (Object x, CheckState state)
-                    {
-                        bool isChecked = (state == CheckState.Checked);
+                } else {
+                    this.CheckStatePutter = delegate (Object x, CheckState state) {
+                        var isChecked = (state == CheckState.Checked);
                         return value(x, isChecked) ? CheckState.Checked : CheckState.Unchecked;
                     };
+                }
             }
         }
 
@@ -4052,10 +3846,8 @@ namespace BrightIdeasSoftware
         /// Gets whether or not this listview is capabale of showing groups
         /// </summary>
         [Browsable(false)]
-        public virtual bool CanShowGroups
-        {
-            get
-            {
+        public virtual bool CanShowGroups {
+            get {
                 return true;
             }
         }
@@ -4071,8 +3863,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual bool CanUseApplicationIdle
-        {
+        public virtual bool CanUseApplicationIdle {
             get { return this.canUseApplicationIdle; }
             set { this.canUseApplicationIdle = value; }
         }
@@ -4092,8 +3883,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual CellRendererGetterDelegate CellRendererGetter
-        {
+        public virtual CellRendererGetterDelegate CellRendererGetter {
             get { return this.cellRendererGetter; }
             set { this.cellRendererGetter = value; }
         }
@@ -4110,8 +3900,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual CellToolTipGetterDelegate CellToolTipGetter
-        {
+        public virtual CellToolTipGetterDelegate CellToolTipGetter {
             get { return cellToolTipGetter; }
             set { cellToolTipGetter = value; }
         }
@@ -4130,34 +3919,31 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
          Description("The name of the property or field that holds the 'checkedness' of the model"),
          DefaultValue(null)]
-        public virtual string CheckedAspectName
-        {
+        public virtual string CheckedAspectName {
             get { return checkedAspectName; }
-            set
-            {
+            set {
                 checkedAspectName = value;
-                if (String.IsNullOrEmpty(checkedAspectName))
-                {
+                if(String.IsNullOrEmpty(checkedAspectName)) {
                     this.checkedAspectMunger = null;
                     this.CheckStateGetter = null;
                     this.CheckStatePutter = null;
-                }
-                else
-                {
+                } else {
                     this.checkedAspectMunger = new Munger(checkedAspectName);
-                    this.CheckStateGetter = delegate (Object modelObject)
-                    {
-                        bool? result = this.checkedAspectMunger.GetValue(modelObject) as bool?;
-                        if (result.HasValue)
+                    this.CheckStateGetter = delegate (Object modelObject) {
+                        var result = this.checkedAspectMunger.GetValue(modelObject) as bool?;
+                        if(result.HasValue) {
                             return result.Value ? CheckState.Checked : CheckState.Unchecked;
+                        }
+
                         return this.TriStateCheckBoxes ? CheckState.Indeterminate : CheckState.Unchecked;
                     };
-                    this.CheckStatePutter = delegate (Object modelObject, CheckState newValue)
-                    {
-                        if (this.TriStateCheckBoxes && newValue == CheckState.Indeterminate)
+                    this.CheckStatePutter = delegate (Object modelObject, CheckState newValue) {
+                        if(this.TriStateCheckBoxes && newValue == CheckState.Indeterminate) {
                             this.checkedAspectMunger.PutValue(modelObject, null);
-                        else
+                        } else {
                             this.checkedAspectMunger.PutValue(modelObject, newValue == CheckState.Checked);
+                        }
+
                         return this.CheckStateGetter(modelObject);
                     };
                 }
@@ -4176,8 +3962,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual CheckStateGetterDelegate CheckStateGetter
-        {
+        public virtual CheckStateGetterDelegate CheckStateGetter {
             get { return checkStateGetter; }
             set { checkStateGetter = value; }
         }
@@ -4190,8 +3975,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual CheckStatePutterDelegate CheckStatePutter
-        {
+        public virtual CheckStatePutterDelegate CheckStatePutter {
             get { return checkStatePutter; }
             set { checkStatePutter = value; }
         }
@@ -4213,8 +3997,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual SortDelegate CustomSorter
-        {
+        public virtual SortDelegate CustomSorter {
             get { return customSorter; }
             set { customSorter = value; }
         }
@@ -4230,8 +4013,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual HeaderToolTipGetterDelegate HeaderToolTipGetter
-        {
+        public virtual HeaderToolTipGetterDelegate HeaderToolTipGetter {
             get { return headerToolTipGetter; }
             set { headerToolTipGetter = value; }
         }
@@ -4257,8 +4039,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual RowFormatterDelegate RowFormatter
-        {
+        public virtual RowFormatterDelegate RowFormatter {
             get { return rowFormatter; }
             set { rowFormatter = value; }
         }
@@ -4275,10 +4056,11 @@ namespace BrightIdeasSoftware
         /// <remarks>See AddObjects() for more details</remarks>
         public virtual void AddObject(object modelObject)
         {
-            if (this.InvokeRequired)
+            if(this.InvokeRequired) {
                 this.Invoke((MethodInvoker)delegate () { this.AddObject(modelObject); });
-            else
+            } else {
                 this.AddObjects(new object[] { modelObject });
+            }
         }
 
         /// <summary>
@@ -4293,8 +4075,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         public virtual void AddObjects(ICollection modelObjects)
         {
-            if (this.InvokeRequired)
-            {
+            if(this.InvokeRequired) {
                 this.Invoke((MethodInvoker)delegate () { this.AddObjects(modelObjects); });
                 return;
             }
@@ -4307,8 +4088,7 @@ namespace BrightIdeasSoftware
         /// </summary>		
         public virtual void AutoResizeColumns()
         {
-            foreach (OLVColumn c in this.Columns)
-            {
+            foreach(OLVColumn c in this.Columns) {
                 this.AutoResizeColumn(c.Index, ColumnHeaderAutoResizeStyle.HeaderSize);
             }
         }
@@ -4331,10 +4111,8 @@ namespace BrightIdeasSoftware
             ColumnHeaderAutoResizeStyle resizeToContentStyle = this.GetItemCount() == 0 ?
                 ColumnHeaderAutoResizeStyle.HeaderSize :
                 ColumnHeaderAutoResizeStyle.ColumnContent;
-            foreach (ColumnHeader column in this.Columns)
-            {
-                switch (column.Width)
-                {
+            foreach(ColumnHeader column in this.Columns) {
+                switch(column.Width) {
                     case 0:
                         this.AutoResizeColumn(column.Index, resizeToContentStyle);
                         break;
@@ -4370,13 +4148,15 @@ namespace BrightIdeasSoftware
         public virtual void BuildGroups(OLVColumn column, SortOrder order)
         {
             // Sanity
-            if (this.GetItemCount() == 0 || this.Columns.Count == 0)
+            if(this.GetItemCount() == 0 || this.Columns.Count == 0) {
                 return;
+            }
 
             BeforeSortingEventArgs args = this.BuildBeforeSortingEventArgs(column, order);
             this.OnBeforeSorting(args);
-            if (args.Canceled)
+            if(args.Canceled) {
                 return;
+            }
 
             this.BuildGroups(args.ColumnToGroupBy, args.GroupByOrder,
                 args.ColumnToSort, args.SortOrder, args.SecondaryColumnToSort, args.SecondarySortOrder);
@@ -4388,22 +4168,25 @@ namespace BrightIdeasSoftware
         {
             OLVColumn groupBy = this.AlwaysGroupByColumn ?? column ?? this.GetColumn(0);
             SortOrder groupByOrder = this.AlwaysGroupBySortOrder;
-            if (order == SortOrder.None)
-            {
+            if(order == SortOrder.None) {
                 order = this.Sorting;
-                if (order == SortOrder.None)
+                if(order == SortOrder.None) {
                     order = SortOrder.Ascending;
+                }
             }
-            if (groupByOrder == SortOrder.None)
+            if(groupByOrder == SortOrder.None) {
                 groupByOrder = order;
+            }
 
-            BeforeSortingEventArgs args = new BeforeSortingEventArgs(
+            var args = new BeforeSortingEventArgs(
                 groupBy, groupByOrder,
                 column, order,
                 this.SecondarySortColumn ?? this.GetColumn(0),
                 this.SecondarySortOrder == SortOrder.None ? order : this.SecondarySortOrder);
-            if (column != null)
+            if(column != null) {
                 args.Canceled = !column.Sortable;
+            }
+
             return args;
         }
 
@@ -4421,15 +4204,16 @@ namespace BrightIdeasSoftware
             OLVColumn column, SortOrder order, OLVColumn secondaryColumn, SortOrder secondaryOrder)
         {
             // Sanity checks
-            if (groupByColumn == null)
+            if(groupByColumn == null) {
                 return;
+            }
 
             // Getting the Count forces any internal cache of the ListView to be flushed. Without
             // this, iterating over the Items will not work correctly if the ListView handle
             // has not yet been created.
 #pragma warning disable 168
             // ReSharper disable once UnusedVariable
-            int dummy = this.Items.Count;
+            var dummy = this.Items.Count;
 #pragma warning restore 168
 
             // Collect all the information that governs the creation of groups
@@ -4437,21 +4221,26 @@ namespace BrightIdeasSoftware
                 column, order, secondaryColumn, secondaryOrder);
 
             // Trigger an event to let the world create groups if they want
-            CreateGroupsEventArgs args = new CreateGroupsEventArgs(parms);
-            if (parms.GroupByColumn != null)
+            var args = new CreateGroupsEventArgs(parms);
+            if(parms.GroupByColumn != null) {
                 args.Canceled = !parms.GroupByColumn.Groupable;
+            }
+
             this.OnBeforeCreatingGroups(args);
-            if (args.Canceled)
+            if(args.Canceled) {
                 return;
+            }
 
             // If the event didn't create them for us, use our default strategy
-            if (args.Groups == null)
+            if(args.Groups == null) {
                 args.Groups = this.MakeGroups(parms);
+            }
 
             // Give the world a chance to munge the groups before they are created
             this.OnAboutToCreateGroups(args);
-            if (args.Canceled)
+            if(args.Canceled) {
                 return;
+            }
 
             // Create the groups now
             this.OLVGroups = args.Groups;
@@ -4473,17 +4262,16 @@ namespace BrightIdeasSoftware
 
             // If the user tries to group by a non-groupable column, keep the current group by
             // settings, but use the non-groupable column for sorting
-            if (!groupByColumn.Groupable && lastGroupingParameters != null)
-            {
+            if(!groupByColumn.Groupable && lastGroupingParameters != null) {
                 sortByColumn = groupByColumn;
                 sortByOrder = groupByOrder;
                 groupByColumn = lastGroupingParameters.GroupByColumn;
                 groupByOrder = lastGroupingParameters.GroupByOrder;
             }
 
-            string titleFormat = this.ShowItemCountOnGroups ? groupByColumn.GroupWithItemCountFormatOrDefault : null;
-            string titleSingularFormat = this.ShowItemCountOnGroups ? groupByColumn.GroupWithItemCountSingularFormatOrDefault : null;
-            GroupingParameters parms = new GroupingParameters(this, groupByColumn, groupByOrder,
+            var titleFormat = this.ShowItemCountOnGroups ? groupByColumn.GroupWithItemCountFormatOrDefault : null;
+            var titleSingularFormat = this.ShowItemCountOnGroups ? groupByColumn.GroupWithItemCountSingularFormatOrDefault : null;
+            var parms = new GroupingParameters(this, groupByColumn, groupByOrder,
                 sortByColumn, sortByOrder, secondaryColumn, secondaryOrder,
                 titleFormat, titleSingularFormat, this.SortGroupItemsByPrimaryColumn);
             return parms;
@@ -4503,59 +4291,56 @@ namespace BrightIdeasSoftware
             // Any changes made here may need to be reflected there
 
             // Separate the list view items into groups, using the group key as the descrimanent
-            NullableDictionary<object, List<OLVListItem>> map = new NullableDictionary<object, List<OLVListItem>>();
-            foreach (OLVListItem olvi in parms.ListView.Items)
-            {
-                object key = parms.GroupByColumn.GetGroupKey(olvi.RowObject);
-                if (!map.ContainsKey(key))
+            var map = new NullableDictionary<object, List<OLVListItem>>();
+            foreach(OLVListItem olvi in parms.ListView.Items) {
+                var key = parms.GroupByColumn.GetGroupKey(olvi.RowObject);
+                if(!map.ContainsKey(key)) {
                     map[key] = new List<OLVListItem>();
+                }
+
                 map[key].Add(olvi);
             }
 
             // Sort the items within each group (unless specifically turned off)
             OLVColumn sortColumn = parms.SortItemsByPrimaryColumn ? parms.ListView.GetColumn(0) : parms.PrimarySort;
-            if (sortColumn != null && parms.PrimarySortOrder != SortOrder.None)
-            {
+            if(sortColumn != null && parms.PrimarySortOrder != SortOrder.None) {
                 IComparer<OLVListItem> itemSorter = parms.ItemComparer ??
                     new ColumnComparer(sortColumn, parms.PrimarySortOrder, parms.SecondarySort, parms.SecondarySortOrder);
-                foreach (object key in map.Keys)
-                {
+                foreach(var key in map.Keys) {
                     map[key].Sort(itemSorter);
                 }
             }
 
             // Make a list of the required groups
-            List<OLVGroup> groups = new List<OLVGroup>();
-            foreach (object key in map.Keys)
-            {
-                string title = parms.GroupByColumn.ConvertGroupKeyToTitle(key);
-                if (!String.IsNullOrEmpty(parms.TitleFormat))
-                {
-                    int count = map[key].Count;
-                    string format = (count == 1 ? parms.TitleSingularFormat : parms.TitleFormat);
-                    try
-                    {
+            var groups = new List<OLVGroup>();
+            foreach(var key in map.Keys) {
+                var title = parms.GroupByColumn.ConvertGroupKeyToTitle(key);
+                if(!String.IsNullOrEmpty(parms.TitleFormat)) {
+                    var count = map[key].Count;
+                    var format = (count == 1 ? parms.TitleSingularFormat : parms.TitleFormat);
+                    try {
                         title = String.Format(format, title, count);
-                    }
-                    catch (FormatException)
-                    {
+                    } catch(FormatException) {
                         title = "Invalid group format: " + format;
                     }
                 }
 
-                OLVGroup lvg = new OLVGroup(title);
+                var lvg = new OLVGroup(title);
                 lvg.Collapsible = this.HasCollapsibleGroups;
                 lvg.Key = key;
                 lvg.SortValue = key as IComparable;
                 lvg.Items = map[key];
-                if (parms.GroupByColumn.GroupFormatter != null)
+                if(parms.GroupByColumn.GroupFormatter != null) {
                     parms.GroupByColumn.GroupFormatter(lvg, parms);
+                }
+
                 groups.Add(lvg);
             }
 
             // Sort the groups
-            if (parms.GroupByOrder != SortOrder.None)
+            if(parms.GroupByOrder != SortOrder.None) {
                 groups.Sort(parms.GroupComparer ?? new OLVGroupComparer(parms.GroupByOrder));
+            }
 
             return groups;
         }
@@ -4565,10 +4350,11 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual void BuildList()
         {
-            if (this.InvokeRequired)
+            if(this.InvokeRequired) {
                 this.Invoke(new MethodInvoker(this.BuildList));
-            else
+            } else {
                 this.BuildList(true);
+            }
         }
 
         /// <summary>
@@ -4585,57 +4371,52 @@ namespace BrightIdeasSoftware
         /// </remarks>
         public virtual void BuildList(bool shouldPreserveState)
         {
-            if (this.Frozen)
+            if(this.Frozen) {
                 return;
+            }
 
-            Stopwatch sw = Stopwatch.StartNew();
+            var sw = Stopwatch.StartNew();
 
             this.ApplyExtendedStyles();
             this.ClearHotItem();
-            int previousTopIndex = this.TopItemIndex;
+            var previousTopIndex = this.TopItemIndex;
             Point currentScrollPosition = this.LowLevelScrollPosition;
 
             IList previousSelection = new ArrayList();
             Object previousFocus = null;
-            if (shouldPreserveState && this.objects != null)
-            {
+            if(shouldPreserveState && this.objects != null) {
                 previousSelection = this.SelectedObjects;
-                OLVListItem focusedItem = this.FocusedItem as OLVListItem;
-                if (focusedItem != null)
+                var focusedItem = this.FocusedItem as OLVListItem;
+                if(focusedItem != null) {
                     previousFocus = focusedItem.RowObject;
+                }
             }
 
             IEnumerable objectsToDisplay = this.FilteredObjects;
 
             this.BeginUpdate();
-            try
-            {
+            try {
                 this.Items.Clear();
                 this.ListViewItemSorter = null;
 
-                if (objectsToDisplay != null)
-                {
+                if(objectsToDisplay != null) {
                     // Build a list of all our items and then display them. (Building
                     // a list and then doing one AddRange is about 10-15% faster than individual adds)
-                    List<ListViewItem> itemList = new List<ListViewItem>(); // use ListViewItem to avoid co-variant conversion
-                    foreach (object rowObject in objectsToDisplay)
-                    {
-                        OLVListItem lvi = new OLVListItem(rowObject);
+                    var itemList = new List<ListViewItem>(); // use ListViewItem to avoid co-variant conversion
+                    foreach(var rowObject in objectsToDisplay) {
+                        var lvi = new OLVListItem(rowObject);
                         this.FillInValues(lvi, rowObject);
                         itemList.Add(lvi);
                     }
                     this.Items.AddRange(itemList.ToArray());
                     this.Sort();
 
-                    if (shouldPreserveState)
-                    {
+                    if(shouldPreserveState) {
                         this.SelectedObjects = previousSelection;
                         this.FocusedItem = this.ModelToItem(previousFocus);
                     }
                 }
-            }
-            finally
-            {
+            } finally {
                 this.EndUpdate();
             }
 
@@ -4643,14 +4424,14 @@ namespace BrightIdeasSoftware
 
             // We can only restore the scroll position after the EndUpdate() because
             // of caching that the ListView does internally during a BeginUpdate/EndUpdate pair.
-            if (shouldPreserveState)
-            {
+            if(shouldPreserveState) {
                 // Restore the scroll position. TopItemIndex is best, but doesn't work
                 // when the control is grouped.
-                if (this.ShowGroups)
+                if(this.ShowGroups) {
                     this.LowLevelScroll(currentScrollPosition.X, currentScrollPosition.Y);
-                else
+                } else {
                     this.TopItemIndex = previousTopIndex;
+                }
             }
 
             // System.Diagnostics.Debug.WriteLine(String.Format("PERF - Building list for {2} objects took {0}ms / {1} ticks", sw.ElapsedMilliseconds, sw.ElapsedTicks, this.GetItemCount()));
@@ -4687,13 +4468,15 @@ namespace BrightIdeasSoftware
             const int LVS_EX_HEADERINALLVIEWS = 0x02000000;
 
             const int STYLE_MASK = LVS_EX_SUBITEMIMAGES | LVS_EX_HEADERINALLVIEWS;
-            int style = 0;
+            var style = 0;
 
-            if (this.ShowImagesOnSubItems && !this.VirtualMode)
+            if(this.ShowImagesOnSubItems && !this.VirtualMode) {
                 style ^= LVS_EX_SUBITEMIMAGES;
+            }
 
-            if (this.ShowHeaderInAllViews)
+            if(this.ShowHeaderInAllViews) {
                 style ^= LVS_EX_HEADERINALLVIEWS;
+            }
 
             NativeMethods.SetExtendedStyle(this, style, STYLE_MASK);
         }
@@ -4704,18 +4487,18 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual void CalculateReasonableTileSize()
         {
-            if (this.Columns.Count <= 0)
+            if(this.Columns.Count <= 0) {
                 return;
+            }
 
-            List<OLVColumn> columns = this.AllColumns.FindAll(delegate (OLVColumn x)
-            {
+            List<OLVColumn> columns = this.AllColumns.FindAll(delegate (OLVColumn x) {
                 return (x.Index == 0) || x.IsTileViewColumn;
             });
 
-            int imageHeight = (this.LargeImageList == null ? 16 : this.LargeImageList.ImageSize.Height);
-            int dataHeight = (this.Font.Height + 1) * columns.Count;
-            int tileWidth = (this.TileSize.Width == 0 ? 200 : this.TileSize.Width);
-            int tileHeight = Math.Max(this.TileSize.Height, Math.Max(imageHeight, dataHeight));
+            var imageHeight = (this.LargeImageList == null ? 16 : this.LargeImageList.ImageSize.Height);
+            var dataHeight = (this.Font.Height + 1) * columns.Count;
+            var tileWidth = (this.TileSize.Width == 0 ? 200 : this.TileSize.Width);
+            var tileHeight = Math.Max(this.TileSize.Height, Math.Max(imageHeight, dataHeight));
             this.TileSize = new Size(tileWidth, tileHeight);
         }
 
@@ -4728,35 +4511,37 @@ namespace BrightIdeasSoftware
             // Store the state
             this.SuspendSelectionEvents();
             IList previousSelection = this.SelectedObjects;
-            int previousTopIndex = this.TopItemIndex;
+            var previousTopIndex = this.TopItemIndex;
 
             this.Freeze();
             this.Clear();
             List<OLVColumn> columns = this.GetFilteredColumns(view);
-            if (view == View.Details || this.ShowHeaderInAllViews)
-            {
+            if(view == View.Details || this.ShowHeaderInAllViews) {
                 // Make sure all columns have a reasonable LastDisplayIndex
-                for (int index = 0; index < columns.Count; index++)
-                {
-                    if (columns[index].LastDisplayIndex == -1)
+                for(var index = 0; index < columns.Count; index++) {
+                    if(columns[index].LastDisplayIndex == -1) {
                         columns[index].LastDisplayIndex = index;
+                    }
                 }
                 // ListView will ignore DisplayIndex FOR ALL COLUMNS if there are any errors, 
                 // e.g. duplicates (two columns with the same DisplayIndex) or gaps. 
                 // LastDisplayIndex isn't guaranteed to be unique, so we just sort the columns by
                 // the last position they were displayed and use that to generate a sequence 
                 // we can use for the DisplayIndex values.
-                List<OLVColumn> columnsInDisplayOrder = new List<OLVColumn>(columns);
+                var columnsInDisplayOrder = new List<OLVColumn>(columns);
                 columnsInDisplayOrder.Sort(delegate (OLVColumn x, OLVColumn y) { return (x.LastDisplayIndex - y.LastDisplayIndex); });
-                int i = 0;
-                foreach (OLVColumn col in columnsInDisplayOrder)
+                var i = 0;
+                foreach(OLVColumn col in columnsInDisplayOrder) {
                     col.DisplayIndex = i++;
+                }
             }
 
             // ReSharper disable once CoVariantArrayConversion
             this.Columns.AddRange(columns.ToArray());
-            if (view == View.Details || this.ShowHeaderInAllViews)
+            if(view == View.Details || this.ShowHeaderInAllViews) {
                 this.ShowSortIndicator();
+            }
+
             this.UpdateFiltering();
             this.Unfreeze();
 
@@ -4772,10 +4557,11 @@ namespace BrightIdeasSoftware
         /// <remark>This method can safely be called from background threads.</remark>
         public virtual void ClearObjects()
         {
-            if (this.InvokeRequired)
+            if(this.InvokeRequired) {
                 this.Invoke(new MethodInvoker(this.ClearObjects));
-            else
+            } else {
                 this.SetObjects(null);
+            }
         }
 
         /// <summary>
@@ -4795,15 +4581,17 @@ namespace BrightIdeasSoftware
         public virtual void CopySelectionToClipboard()
         {
             IList selection = this.SelectedObjects;
-            if (selection.Count == 0)
+            if(selection.Count == 0) {
                 return;
+            }
 
             // Use the DragSource object to create the data object, if so configured.
             // This relies on the assumption that DragSource will handle the selected objects only.
             // It is legal for StartDrag to return null.
             object data = null;
-            if (this.CopySelectionOnControlCUsesDragSource && this.DragSource != null)
+            if(this.CopySelectionOnControlCUsesDragSource && this.DragSource != null) {
                 data = this.DragSource.StartDrag(this, MouseButtons.Left, this.ModelToItem(selection[0]));
+            }
 
             Clipboard.SetDataObject(data ?? new OLVDataObject(this, selection));
         }
@@ -4813,12 +4601,13 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual void CopyObjectsToClipboard(IList objectsToCopy)
         {
-            if (objectsToCopy.Count == 0)
+            if(objectsToCopy.Count == 0) {
                 return;
+            }
 
             // We don't know where these objects came from, so we can't use the DragSource to create
             // the data object, like we do with CopySelectionToClipboard() above.
-            OLVDataObject dataObject = new OLVDataObject(this, objectsToCopy);
+            var dataObject = new OLVDataObject(this, objectsToCopy);
             dataObject.CreateTextFormats();
             Clipboard.SetDataObject(dataObject);
         }
@@ -4828,10 +4617,11 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual string ObjectsToHtml(IList objectsToConvert)
         {
-            if (objectsToConvert.Count == 0)
+            if(objectsToConvert.Count == 0) {
                 return String.Empty;
+            }
 
-            OLVExporter exporter = new OLVExporter(this, objectsToConvert);
+            var exporter = new OLVExporter(this, objectsToConvert);
             return exporter.ExportTo(OLVExporter.ExportFormat.HTML);
         }
 
@@ -4852,26 +4642,31 @@ namespace BrightIdeasSoftware
         /// <returns>A ListViewItem</returns>
         public virtual OLVListItem GetNextItem(OLVListItem itemToFind)
         {
-            if (this.ShowGroups)
-            {
-                bool isFound = (itemToFind == null);
-                foreach (ListViewGroup group in this.Groups)
-                {
-                    foreach (OLVListItem olvi in group.Items)
-                    {
-                        if (isFound)
+            if(this.ShowGroups) {
+                var isFound = (itemToFind == null);
+                foreach(ListViewGroup group in this.Groups) {
+                    foreach(OLVListItem olvi in group.Items) {
+                        if(isFound) {
                             return olvi;
+                        }
+
                         isFound = (itemToFind == olvi);
                     }
                 }
                 return null;
             }
-            if (this.GetItemCount() == 0)
+            if(this.GetItemCount() == 0) {
                 return null;
-            if (itemToFind == null)
+            }
+
+            if(itemToFind == null) {
                 return this.GetItem(0);
-            if (itemToFind.Index == this.GetItemCount() - 1)
+            }
+
+            if(itemToFind.Index == this.GetItemCount() - 1) {
                 return null;
+            }
+
             return this.GetItem(itemToFind.Index + 1);
         }
 
@@ -4883,14 +4678,15 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         public virtual OLVListItem GetLastItemInDisplayOrder()
         {
-            if (!this.ShowGroups)
+            if(!this.ShowGroups) {
                 return this.GetItem(this.GetItemCount() - 1);
+            }
 
-            if (this.Groups.Count > 0)
-            {
+            if(this.Groups.Count > 0) {
                 ListViewGroup lastGroup = this.Groups[this.Groups.Count - 1];
-                if (lastGroup.Items.Count > 0)
+                if(lastGroup.Items.Count > 0) {
                     return (OLVListItem)lastGroup.Items[lastGroup.Items.Count - 1];
+                }
             }
 
             return null;
@@ -4905,13 +4701,14 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         public virtual OLVListItem GetNthItemInDisplayOrder(int n)
         {
-            if (!this.ShowGroups || this.Groups.Count == 0)
+            if(!this.ShowGroups || this.Groups.Count == 0) {
                 return this.GetItem(n);
+            }
 
-            foreach (ListViewGroup group in this.Groups)
-            {
-                if (n < group.Items.Count)
+            foreach(ListViewGroup group in this.Groups) {
+                if(n < group.Items.Count) {
                     return (OLVListItem)group.Items[n];
+                }
 
                 n -= group.Items.Count;
             }
@@ -4928,17 +4725,18 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         public virtual int GetDisplayOrderOfItemIndex(int itemIndex)
         {
-            if (!this.ShowGroups || this.Groups.Count == 0)
+            if(!this.ShowGroups || this.Groups.Count == 0) {
                 return itemIndex;
+            }
 
             // TODO: This could be optimized
-            int i = 0;
-            foreach (ListViewGroup lvg in this.Groups)
-            {
-                foreach (ListViewItem lvi in lvg.Items)
-                {
-                    if (lvi.Index == itemIndex)
+            var i = 0;
+            foreach(ListViewGroup lvg in this.Groups) {
+                foreach(ListViewItem lvi in lvg.Items) {
+                    if(lvi.Index == itemIndex) {
                         return i;
+                    }
+
                     i++;
                 }
             }
@@ -4955,27 +4753,31 @@ namespace BrightIdeasSoftware
         /// <returns>A ListViewItem</returns>
         public virtual OLVListItem GetPreviousItem(OLVListItem itemToFind)
         {
-            if (this.ShowGroups)
-            {
+            if(this.ShowGroups) {
                 OLVListItem previousItem = null;
-                foreach (ListViewGroup group in this.Groups)
-                {
-                    foreach (OLVListItem lvi in group.Items)
-                    {
-                        if (lvi == itemToFind)
+                foreach(ListViewGroup group in this.Groups) {
+                    foreach(OLVListItem lvi in group.Items) {
+                        if(lvi == itemToFind) {
                             return previousItem;
+                        }
 
                         previousItem = lvi;
                     }
                 }
                 return itemToFind == null ? previousItem : null;
             }
-            if (this.GetItemCount() == 0)
+            if(this.GetItemCount() == 0) {
                 return null;
-            if (itemToFind == null)
+            }
+
+            if(itemToFind == null) {
                 return this.GetItem(this.GetItemCount() - 1);
-            if (itemToFind.Index == 0)
+            }
+
+            if(itemToFind.Index == 0) {
                 return null;
+            }
+
             return this.GetItem(itemToFind.Index - 1);
         }
 
@@ -4994,25 +4796,25 @@ namespace BrightIdeasSoftware
         ///</remarks>
         public virtual void InsertObjects(int index, ICollection modelObjects)
         {
-            if (this.InvokeRequired)
-            {
-                this.Invoke((MethodInvoker)delegate ()
-                {
+            if(this.InvokeRequired) {
+                this.Invoke((MethodInvoker)delegate () {
                     this.InsertObjects(index, modelObjects);
                 });
                 return;
             }
-            if (modelObjects == null)
+            if(modelObjects == null) {
                 return;
+            }
 
             this.BeginUpdate();
-            try
-            {
+            try {
                 // Give the world a chance to cancel or change the added objects
-                ItemsAddingEventArgs args = new ItemsAddingEventArgs(modelObjects);
+                var args = new ItemsAddingEventArgs(modelObjects);
                 this.OnItemsAdding(args);
-                if (args.Canceled)
+                if(args.Canceled) {
                     return;
+                }
+
                 modelObjects = args.ObjectsToAdd;
 
                 this.TakeOwnershipOfObjects();
@@ -5020,31 +4822,25 @@ namespace BrightIdeasSoftware
 
                 // If we are filtering the list, there is no way to efficiently
                 // insert the objects, so just put them into our collection and rebuild.
-                if (this.IsFiltering)
-                {
+                if(this.IsFiltering) {
                     index = Math.Max(0, Math.Min(index, ourObjects.Count));
                     ourObjects.InsertRange(index, modelObjects);
                     this.BuildList(true);
-                }
-                else
-                {
+                } else {
                     this.ListViewItemSorter = null;
                     index = Math.Max(0, Math.Min(index, this.GetItemCount()));
-                    int i = index;
-                    foreach (object modelObject in modelObjects)
-                    {
-                        if (modelObject != null)
-                        {
+                    var i = index;
+                    foreach(var modelObject in modelObjects) {
+                        if(modelObject != null) {
                             ourObjects.Insert(i, modelObject);
-                            OLVListItem lvi = new OLVListItem(modelObject);
+                            var lvi = new OLVListItem(modelObject);
                             this.FillInValues(lvi, modelObject);
                             this.Items.Insert(i, lvi);
                             i++;
                         }
                     }
 
-                    for (i = index; i < this.GetItemCount(); i++)
-                    {
+                    for(i = index; i < this.GetItemCount(); i++) {
                         OLVListItem lvi = this.GetItem(i);
                         this.SetSubItemImages(lvi.Index, lvi);
                     }
@@ -5055,9 +4851,7 @@ namespace BrightIdeasSoftware
                 // Tell the world that the list has changed
                 this.SubscribeNotifications(modelObjects);
                 this.OnItemsChanged(new ItemsChangedEventArgs());
-            }
-            finally
-            {
+            } finally {
                 this.EndUpdate();
             }
         }
@@ -5098,10 +4892,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public Point LowLevelScrollPosition
-        {
-            get
-            {
+        public Point LowLevelScrollPosition {
+            get {
                 return new Point(NativeMethods.GetScrollPosition(this, true), NativeMethods.GetScrollPosition(this, false));
             }
         }
@@ -5130,18 +4922,16 @@ namespace BrightIdeasSoftware
             this.TakeOwnershipOfObjects();
             ArrayList ourObjects = ObjectListView.EnumerableToArray(this.Objects, false);
 
-            List<int> indicesToRemove = new List<int>();
-            foreach (object modelObject in modelObjects)
-            {
-                if (modelObject != null)
-                {
-                    int i = this.IndexOf(modelObject);
-                    if (i >= 0)
-                    {
+            var indicesToRemove = new List<int>();
+            foreach(var modelObject in modelObjects) {
+                if(modelObject != null) {
+                    var i = this.IndexOf(modelObject);
+                    if(i >= 0) {
                         indicesToRemove.Add(i);
                         ourObjects.Remove(modelObject);
-                        if (i <= index)
+                        if(i <= index) {
                             index--;
+                        }
                     }
                 }
             }
@@ -5150,17 +4940,13 @@ namespace BrightIdeasSoftware
             // deletes don't change the index of later ones
             indicesToRemove.Sort();
             indicesToRemove.Reverse();
-            try
-            {
+            try {
                 this.BeginUpdate();
-                foreach (int i in indicesToRemove)
-                {
+                foreach(var i in indicesToRemove) {
                     this.Items.RemoveAt(i);
                 }
                 this.InsertObjects(index, modelObjects);
-            }
-            finally
-            {
+            } finally {
                 this.EndUpdate();
             }
         }
@@ -5175,12 +4961,9 @@ namespace BrightIdeasSoftware
         {
             // Everything costs something. Playing with the layout of the header can cause problems
             // with the hit testing. If the header shrinks, the underlying control can throw a tantrum.
-            try
-            {
+            try {
                 return base.HitTest(x, y);
-            }
-            catch (ArgumentOutOfRangeException)
-            {
+            } catch(ArgumentOutOfRangeException) {
                 return new ListViewHitTestInfo(null, null, ListViewHitTestLocations.None);
             }
         }
@@ -5196,22 +4979,24 @@ namespace BrightIdeasSoftware
         {
 
             // If it's not even in the control, don't bother with anything else
-            if (!this.ClientRectangle.Contains(x, y))
+            if(!this.ClientRectangle.Contains(x, y)) {
                 return new OlvListViewHitTestInfo(null, null, 0, null, 0);
+            }
 
             // Is the point over the header?
             OlvListViewHitTestInfo.HeaderHitTestInfo headerHitTestInfo = this.HeaderControl.HitTest(x, y);
-            if (headerHitTestInfo != null)
+            if(headerHitTestInfo != null) {
                 return new OlvListViewHitTestInfo(this, headerHitTestInfo.ColumnIndex, headerHitTestInfo.IsOverCheckBox, headerHitTestInfo.OverDividerIndex);
+            }
 
             // Call the native hit test method, which is a little confusing.
-            NativeMethods.LVHITTESTINFO lParam = new NativeMethods.LVHITTESTINFO();
+            var lParam = new NativeMethods.LVHITTESTINFO();
             lParam.pt_x = x;
             lParam.pt_y = y;
-            int index = NativeMethods.HitTest(this, ref lParam);
+            var index = NativeMethods.HitTest(this, ref lParam);
 
             // Setup the various values we need to make our hit test structure
-            bool isGroupHit = (lParam.flags & (int)HitTestLocationEx.LVHT_EX_GROUP) != 0;
+            var isGroupHit = (lParam.flags & (int)HitTestLocationEx.LVHT_EX_GROUP) != 0;
             OLVListItem hitItem = isGroupHit || index == -1 ? null : this.GetItem(index);
             OLVListSubItem subItem = (this.View == View.Details && hitItem != null) ? hitItem.GetSubItem(lParam.iSubItem) : null;
 
@@ -5224,20 +5009,13 @@ namespace BrightIdeasSoftware
             //   - if the point is over a group, the returned value is the *id* of the hit group.
             //   - if the point is not over a group, the returned value is list view item index.
             OLVGroup group = null;
-            if (this.ShowGroups && this.OLVGroups != null)
-            {
-                if (this.VirtualMode)
-                {
+            if(this.ShowGroups && this.OLVGroups != null) {
+                if(this.VirtualMode) {
                     group = lParam.iGroup >= 0 && lParam.iGroup < this.OLVGroups.Count ? this.OLVGroups[lParam.iGroup] : null;
-                }
-                else
-                {
-                    if (isGroupHit)
-                    {
-                        foreach (OLVGroup olvGroup in this.OLVGroups)
-                        {
-                            if (olvGroup.GroupId == index)
-                            {
+                } else {
+                    if(isGroupHit) {
+                        foreach(OLVGroup olvGroup in this.OLVGroups) {
+                            if(olvGroup.GroupId == index) {
                                 group = olvGroup;
                                 break;
                             }
@@ -5245,7 +5023,7 @@ namespace BrightIdeasSoftware
                     }
                 }
             }
-            OlvListViewHitTestInfo olvListViewHitTest = new OlvListViewHitTestInfo(hitItem, subItem, lParam.flags, group, lParam.iSubItem);
+            var olvListViewHitTest = new OlvListViewHitTestInfo(hitItem, subItem, lParam.flags, group, lParam.iSubItem);
             // System.Diagnostics.Debug.WriteLine(String.Format("HitTest({0}, {1})=>{2}", x, y, olvListViewHitTest));
             return olvListViewHitTest;
         }
@@ -5287,26 +5065,26 @@ namespace BrightIdeasSoftware
 
             // Are we in the buggy context? Details view, not full row select, and
             // failing to find anything
-            if (hti.Item == null && !this.FullRowSelect && this.View == View.Details)
-            {
+            if(hti.Item == null && !this.FullRowSelect && this.View == View.Details) {
                 // Is the point within the column 0? If it is, maybe it should have been a hit.
                 // Let's test slightly to the right and then to left of column 0. Hopefully one
                 // of those will hit a subitem
                 Point sides = NativeMethods.GetScrolledColumnSides(this, 0);
-                if (x >= sides.X && x <= sides.Y)
-                {
+                if(x >= sides.X && x <= sides.Y) {
                     // We look for:
                     // - any subitem to the right of cell 0?
                     // - any subitem to the left of cell 0?
                     // - cell 0 at the left edge of the screen
                     hti = this.LowLevelHitTest(sides.Y + 4, y);
-                    if (hti.Item == null)
+                    if(hti.Item == null) {
                         hti = this.LowLevelHitTest(sides.X - 4, y);
-                    if (hti.Item == null)
-                        hti = this.LowLevelHitTest(4, y);
+                    }
 
-                    if (hti.Item != null)
-                    {
+                    if(hti.Item == null) {
+                        hti = this.LowLevelHitTest(4, y);
+                    }
+
+                    if(hti.Item != null) {
                         // We hit something! So, the original point must have been in cell 0
                         hti.ColumnIndex = 0;
                         hti.SubItem = hti.Item.GetSubItem(0);
@@ -5316,10 +5094,11 @@ namespace BrightIdeasSoftware
                 }
             }
 
-            if (this.OwnerDraw)
+            if(this.OwnerDraw) {
                 this.CalculateOwnerDrawnHitTest(hti, x, y);
-            else
+            } else {
                 this.CalculateStandardHitTest(hti, x, y);
+            }
 
             return hti;
         }
@@ -5334,12 +5113,13 @@ namespace BrightIdeasSoftware
         {
 
             // Standard hit test works fine for the primary column
-            if (this.View != View.Details || hti.ColumnIndex == 0 ||
-                hti.SubItem == null || hti.Column == null)
+            if(this.View != View.Details || hti.ColumnIndex == 0 ||
+                hti.SubItem == null || hti.Column == null) {
                 return;
+            }
 
             Rectangle cellBounds = hti.SubItem.Bounds;
-            bool hasImage = (this.GetActualImageIndex(hti.SubItem.ImageSelector) != -1);
+            var hasImage = (this.GetActualImageIndex(hti.SubItem.ImageSelector) != -1);
 
             // Unless we say otherwise, it was an general incell hit
             hti.HitTestLocation = HitTestLocation.InCell;
@@ -5348,15 +5128,12 @@ namespace BrightIdeasSoftware
             // If there is a checkbox or image there, tag it and exit.
             Rectangle r = cellBounds;
             r.Width = this.SmallImageSize.Width;
-            if (r.Contains(x, y))
-            {
-                if (hti.Column.CheckBoxes)
-                {
+            if(r.Contains(x, y)) {
+                if(hti.Column.CheckBoxes) {
                     hti.HitTestLocation = HitTestLocation.CheckBox;
                     return;
                 }
-                if (hasImage)
-                {
+                if(hasImage) {
                     hti.HitTestLocation = HitTestLocation.Image;
                     return;
                 }
@@ -5367,15 +5144,15 @@ namespace BrightIdeasSoftware
             // a hit on Text -- which is clearly not true.
             Rectangle textBounds = cellBounds;
             textBounds.X += 4;
-            if (hasImage)
+            if(hasImage) {
                 textBounds.X += this.SmallImageSize.Width;
+            }
 
-            Size proposedSize = new Size(textBounds.Width, textBounds.Height);
+            var proposedSize = new Size(textBounds.Width, textBounds.Height);
             Size textSize = TextRenderer.MeasureText(hti.SubItem.Text, this.Font, proposedSize, TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
             textBounds.Width = textSize.Width;
 
-            switch (hti.Column.TextAlign)
-            {
+            switch(hti.Column.TextAlign) {
                 case HorizontalAlignment.Center:
                     textBounds.X += (cellBounds.Right - cellBounds.Left - textSize.Width) / 2;
                     break;
@@ -5383,8 +5160,7 @@ namespace BrightIdeasSoftware
                     textBounds.X = cellBounds.Right - textSize.Width;
                     break;
             }
-            if (textBounds.Contains(x, y))
-            {
+            if(textBounds.Contains(x, y)) {
                 hti.HitTestLocation = HitTestLocation.Text;
             }
         }
@@ -5399,12 +5175,14 @@ namespace BrightIdeasSoftware
         protected virtual void CalculateOwnerDrawnHitTest(OlvListViewHitTestInfo hti, int x, int y)
         {
             // If the click wasn't on an item, give up
-            if (hti.Item == null)
+            if(hti.Item == null) {
                 return;
+            }
 
             // If the list is showing column, but they clicked outside the columns, also give up
-            if (this.View == View.Details && hti.Column == null)
+            if(this.View == View.Details && hti.Column == null) {
                 return;
+            }
 
             // Which renderer was responsible for drawing that point
             IRenderer renderer = this.View == View.Details
@@ -5412,8 +5190,9 @@ namespace BrightIdeasSoftware
                 : this.ItemRenderer;
 
             // We can't decide who was responsible. Give up
-            if (renderer == null)
+            if(renderer == null) {
                 return;
+            }
 
             // Ask the responsible renderer what is at that point
             renderer.HitTest(hti, x, y);
@@ -5425,12 +5204,12 @@ namespace BrightIdeasSoftware
         /// <param name="isPause">true to pause, false to unpause</param>
         public virtual void PauseAnimations(bool isPause)
         {
-            for (int i = 0; i < this.Columns.Count; i++)
-            {
+            for(var i = 0; i < this.Columns.Count; i++) {
                 OLVColumn col = this.GetColumn(i);
-                ImageRenderer renderer = col.Renderer as ImageRenderer;
-                if (renderer != null)
+                var renderer = col.Renderer as ImageRenderer;
+                if(renderer != null) {
                     renderer.Paused = isPause;
+                }
             }
         }
 
@@ -5451,10 +5230,11 @@ namespace BrightIdeasSoftware
         /// </remarks>
         public virtual void RemoveObject(object modelObject)
         {
-            if (this.InvokeRequired)
+            if(this.InvokeRequired) {
                 this.Invoke((MethodInvoker)delegate () { this.RemoveObject(modelObject); });
-            else
+            } else {
                 this.RemoveObjects(new object[] { modelObject });
+            }
         }
 
         /// <summary>
@@ -5467,38 +5247,39 @@ namespace BrightIdeasSoftware
         /// </remarks>
         public virtual void RemoveObjects(ICollection modelObjects)
         {
-            if (this.InvokeRequired)
-            {
+            if(this.InvokeRequired) {
                 this.Invoke((MethodInvoker)delegate () { this.RemoveObjects(modelObjects); });
                 return;
             }
-            if (modelObjects == null)
+            if(modelObjects == null) {
                 return;
+            }
 
             this.BeginUpdate();
-            try
-            {
+            try {
                 // Give the world a chance to cancel or change the added objects
-                ItemsRemovingEventArgs args = new ItemsRemovingEventArgs(modelObjects);
+                var args = new ItemsRemovingEventArgs(modelObjects);
                 this.OnItemsRemoving(args);
-                if (args.Canceled)
+                if(args.Canceled) {
                     return;
+                }
+
                 modelObjects = args.ObjectsToRemove;
 
                 this.TakeOwnershipOfObjects();
                 ArrayList ourObjects = ObjectListView.EnumerableToArray(this.Objects, false);
-                foreach (object modelObject in modelObjects)
-                {
-                    if (modelObject != null)
-                    {
+                foreach(var modelObject in modelObjects) {
+                    if(modelObject != null) {
                         // ReSharper disable PossibleMultipleEnumeration
-                        int i = ourObjects.IndexOf(modelObject);
-                        if (i >= 0)
+                        var i = ourObjects.IndexOf(modelObject);
+                        if(i >= 0) {
                             ourObjects.RemoveAt(i);
+                        }
                         // ReSharper restore PossibleMultipleEnumeration
                         i = this.IndexOf(modelObject);
-                        if (i >= 0)
+                        if(i >= 0) {
                             this.Items.RemoveAt(i);
+                        }
                     }
                 }
                 this.PostProcessRows();
@@ -5506,9 +5287,7 @@ namespace BrightIdeasSoftware
                 // Tell the world that the list has changed
                 this.UnsubscribeNotifications(modelObjects);
                 this.OnItemsChanged(new ItemsChangedEventArgs());
-            }
-            finally
-            {
+            } finally {
                 this.EndUpdate();
             }
         }
@@ -5604,22 +5383,25 @@ namespace BrightIdeasSoftware
         /// <param name="preserveState">Should the state of the list be preserved as far as is possible.</param>
         public virtual void SetObjects(IEnumerable collection, bool preserveState)
         {
-            if (this.InvokeRequired)
-            {
+            if(this.InvokeRequired) {
                 this.Invoke((MethodInvoker)delegate { this.SetObjects(collection, preserveState); });
                 return;
             }
 
             // Give the world a chance to cancel or change the assigned collection
-            ItemsChangingEventArgs args = new ItemsChangingEventArgs(this.objects, collection);
+            var args = new ItemsChangingEventArgs(this.objects, collection);
             this.OnItemsChanging(args);
-            if (args.Canceled)
+            if(args.Canceled) {
                 return;
+            }
+
             collection = args.NewObjects;
 
             // If we own the current list and they change to another list, we don't own it anymore
-            if (this.isOwnerOfObjects && !ReferenceEquals(this.objects, collection))
+            if(this.isOwnerOfObjects && !ReferenceEquals(this.objects, collection)) {
                 this.isOwnerOfObjects = false;
+            }
+
             this.objects = collection;
             this.BuildList(preserveState);
 
@@ -5642,10 +5424,11 @@ namespace BrightIdeasSoftware
         /// </remarks>
         public virtual void UpdateObject(object modelObject)
         {
-            if (this.InvokeRequired)
+            if(this.InvokeRequired) {
                 this.Invoke((MethodInvoker)delegate () { this.UpdateObject(modelObject); });
-            else
+            } else {
                 this.UpdateObjects(new object[] { modelObject });
+            }
         }
 
         /// <summary>
@@ -5661,36 +5444,31 @@ namespace BrightIdeasSoftware
         /// </remarks>
         public virtual void UpdateObjects(ICollection modelObjects)
         {
-            if (this.InvokeRequired)
-            {
+            if(this.InvokeRequired) {
                 this.Invoke((MethodInvoker)delegate () { this.UpdateObjects(modelObjects); });
                 return;
             }
-            if (modelObjects == null || modelObjects.Count == 0)
+            if(modelObjects == null || modelObjects.Count == 0) {
                 return;
+            }
 
             this.BeginUpdate();
-            try
-            {
+            try {
                 this.UnsubscribeNotifications(modelObjects);
 
-                ArrayList objectsToAdd = new ArrayList();
+                var objectsToAdd = new ArrayList();
 
                 this.TakeOwnershipOfObjects();
                 ArrayList ourObjects = ObjectListView.EnumerableToArray(this.Objects, false);
-                foreach (object modelObject in modelObjects)
-                {
-                    if (modelObject != null)
-                    {
-                        int i = ourObjects.IndexOf(modelObject);
-                        if (i < 0)
+                foreach(var modelObject in modelObjects) {
+                    if(modelObject != null) {
+                        var i = ourObjects.IndexOf(modelObject);
+                        if(i < 0) {
                             objectsToAdd.Add(modelObject);
-                        else
-                        {
+                        } else {
                             ourObjects[i] = modelObject;
                             OLVListItem olvi = this.ModelToItem(modelObject);
-                            if (olvi != null)
-                            {
+                            if(olvi != null) {
                                 olvi.RowObject = modelObject;
                                 this.RefreshItem(olvi);
                             }
@@ -5704,9 +5482,7 @@ namespace BrightIdeasSoftware
                 // Tell the world that the list has changed
                 this.SubscribeNotifications(modelObjects);
                 this.OnItemsChanged(new ItemsChangedEventArgs());
-            }
-            finally
-            {
+            } finally {
                 this.EndUpdate();
             }
         }
@@ -5720,8 +5496,9 @@ namespace BrightIdeasSoftware
         /// <param name="collection"></param>
         protected virtual void UpdateNotificationSubscriptions(IEnumerable collection)
         {
-            if (!this.UseNotifyPropertyChanged)
+            if(!this.UseNotifyPropertyChanged) {
                 return;
+            }
 
             // We could calculate a symmetric difference between the old models and the new models
             // except that we don't have the previous models at this point.
@@ -5746,18 +5523,19 @@ namespace BrightIdeasSoftware
         [Category("ObjectListView"),
         Description("Should ObjectListView listen for property changed events on the model objects?"),
         DefaultValue(false)]
-        public bool UseNotifyPropertyChanged
-        {
+        public bool UseNotifyPropertyChanged {
             get { return this.useNotifyPropertyChanged; }
-            set
-            {
-                if (this.useNotifyPropertyChanged == value)
+            set {
+                if(this.useNotifyPropertyChanged == value) {
                     return;
+                }
+
                 this.useNotifyPropertyChanged = value;
-                if (value)
+                if(value) {
                     this.SubscribeNotifications(this.Objects);
-                else
+                } else {
                     this.UnsubscribeNotifications(null);
+                }
             }
         }
         private bool useNotifyPropertyChanged;
@@ -5768,13 +5546,13 @@ namespace BrightIdeasSoftware
         /// <param name="models"></param>
         protected void SubscribeNotifications(IEnumerable models)
         {
-            if (!this.UseNotifyPropertyChanged || models == null)
+            if(!this.UseNotifyPropertyChanged || models == null) {
                 return;
-            foreach (object x in models)
-            {
-                INotifyPropertyChanged notifier = x as INotifyPropertyChanged;
-                if (notifier != null && !subscribedModels.ContainsKey(notifier))
-                {
+            }
+
+            foreach(var x in models) {
+                var notifier = x as INotifyPropertyChanged;
+                if(notifier != null && !subscribedModels.ContainsKey(notifier)) {
                     notifier.PropertyChanged += HandleModelOnPropertyChanged;
                     subscribedModels[notifier] = notifier;
                 }
@@ -5788,21 +5566,15 @@ namespace BrightIdeasSoftware
         /// <param name="models"></param>
         protected void UnsubscribeNotifications(IEnumerable models)
         {
-            if (models == null)
-            {
-                foreach (INotifyPropertyChanged notifier in this.subscribedModels.Keys)
-                {
+            if(models == null) {
+                foreach(INotifyPropertyChanged notifier in this.subscribedModels.Keys) {
                     notifier.PropertyChanged -= HandleModelOnPropertyChanged;
                 }
                 subscribedModels = new Hashtable();
-            }
-            else
-            {
-                foreach (object x in models)
-                {
-                    INotifyPropertyChanged notifier = x as INotifyPropertyChanged;
-                    if (notifier != null)
-                    {
+            } else {
+                foreach(var x in models) {
+                    var notifier = x as INotifyPropertyChanged;
+                    if(notifier != null) {
                         notifier.PropertyChanged -= HandleModelOnPropertyChanged;
                         subscribedModels.Remove(notifier);
                     }
@@ -5843,7 +5615,7 @@ namespace BrightIdeasSoftware
         /// <returns>A byte array representing the state of the ObjectListView</returns>
         public virtual byte[] SaveState()
         {
-            ObjectListViewState olvState = new ObjectListViewState();
+            var olvState = new ObjectListViewState();
             olvState.VersionNumber = 1;
             olvState.NumberOfColumns = this.AllColumns.Count;
             olvState.CurrentView = this.View;
@@ -5852,35 +5624,35 @@ namespace BrightIdeasSoftware
             // case, it's Index will be -1. So we calculate its index directly. Technically, the sort
             // column does not even have to a member of AllColumns, in which case IndexOf will return -1,
             // which is works fine since we have no way of restoring such a column anyway.
-            if (this.PrimarySortColumn != null)
+            if(this.PrimarySortColumn != null) {
                 olvState.SortColumn = this.AllColumns.IndexOf(this.PrimarySortColumn);
+            }
+
             olvState.LastSortOrder = this.PrimarySortOrder;
             olvState.IsShowingGroups = this.ShowGroups;
 
-            if (this.AllColumns.Count > 0 && this.AllColumns[0].LastDisplayIndex == -1)
+            if(this.AllColumns.Count > 0 && this.AllColumns[0].LastDisplayIndex == -1) {
                 this.RememberDisplayIndicies();
+            }
 
-            foreach (OLVColumn column in this.AllColumns)
-            {
+            foreach(OLVColumn column in this.AllColumns) {
                 olvState.ColumnIsVisible.Add(column.IsVisible);
                 olvState.ColumnDisplayIndicies.Add(column.LastDisplayIndex);
                 olvState.ColumnWidths.Add(column.Width);
             }
 
             // Now that we have stored our state, convert it to a byte array
-            using (MemoryStream ms = new MemoryStream())
-            {
+            using(var ms = new MemoryStream()) {
                 //BinaryFormatter serializer = new BinaryFormatter();
                 //serializer.AssemblyFormat = FormatterAssemblyStyle.Simple;
                 //serializer.Serialize(ms, olvState);
                 //return ms.ToArray();
 
                 // Use System.Text.Json for serialization instead of BinaryFormatter
-                var options = new JsonSerializerOptions
-                {
+                var options = new JsonSerializerOptions {
                     WriteIndented = false
                 };
-                byte[] serializedData = JsonSerializer.SerializeToUtf8Bytes(olvState, options);
+                var serializedData = JsonSerializer.SerializeToUtf8Bytes(olvState, options);
                 ms.Write(serializedData, 0, serializedData.Length);
                 return ms.ToArray();
             }
@@ -5894,8 +5666,7 @@ namespace BrightIdeasSoftware
         /// <returns>Returns true if the state was restored</returns>
         public virtual bool RestoreState(byte[] state)
         {
-            using (MemoryStream ms = new MemoryStream(state))
-            {
+            using(var ms = new MemoryStream(state)) {
                 /*
                 BinaryFormatter deserializer = new BinaryFormatter();
                 ObjectListViewState olvState;
@@ -5938,43 +5709,41 @@ namespace BrightIdeasSoftware
                     this.View = olvState.CurrentView;
                 */
                 ObjectListViewState olvState;
-                try
-                {
+                try {
                     olvState = JsonSerializer.Deserialize<ObjectListViewState>(ms.ToArray());
-                }
-                catch (JsonException)
-                {
+                } catch(JsonException) {
                     return false;
                 }
                 // The number of columns has changed. We have no way to match old
                 // columns to the new ones, so we just give up.
-                if (olvState == null || olvState.NumberOfColumns != this.AllColumns.Count)
+                if(olvState == null || olvState.NumberOfColumns != this.AllColumns.Count) {
                     return false;
-                if (olvState.SortColumn == -1)
-                {
+                }
+
+                if(olvState.SortColumn == -1) {
                     this.PrimarySortColumn = null;
                     this.PrimarySortOrder = SortOrder.None;
-                }
-                else
-                {
+                } else {
                     this.PrimarySortColumn = this.AllColumns[olvState.SortColumn];
                     this.PrimarySortOrder = olvState.LastSortOrder;
                 }
-                for (int i = 0; i < olvState.NumberOfColumns; i++)
-                {
+                for(var i = 0; i < olvState.NumberOfColumns; i++) {
                     OLVColumn column = this.AllColumns[i];
                     column.Width = (int)olvState.ColumnWidths[i];
                     column.IsVisible = (bool)olvState.ColumnIsVisible[i];
                     column.LastDisplayIndex = (int)olvState.ColumnDisplayIndicies[i];
                 }
                 // ReSharper disable RedundantCheckBeforeAssignment
-                if (olvState.IsShowingGroups != this.ShowGroups)
+                if(olvState.IsShowingGroups != this.ShowGroups) {
                     // ReSharper restore RedundantCheckBeforeAssignment
                     this.ShowGroups = olvState.IsShowingGroups;
-                if (this.View == olvState.CurrentView)
+                }
+
+                if(this.View == olvState.CurrentView) {
                     this.RebuildColumns();
-                else
+                } else {
                     this.View = olvState.CurrentView;
+                }
             }
 
             return true;
@@ -6042,21 +5811,20 @@ namespace BrightIdeasSoftware
         {
             //System.Diagnostics.Debug.WriteLine("LVN_BEGINSCROLL");
 
-            NativeMethods.NMLVSCROLL nmlvscroll = (NativeMethods.NMLVSCROLL)m.GetLParam(typeof(NativeMethods.NMLVSCROLL));
-            if (nmlvscroll.dx != 0)
-            {
-                int scrollPositionH = NativeMethods.GetScrollPosition(this, true);
-                ScrollEventArgs args = new ScrollEventArgs(ScrollEventType.EndScroll, scrollPositionH - nmlvscroll.dx, scrollPositionH, ScrollOrientation.HorizontalScroll);
+            var nmlvscroll = (NativeMethods.NMLVSCROLL)m.GetLParam(typeof(NativeMethods.NMLVSCROLL));
+            if(nmlvscroll.dx != 0) {
+                var scrollPositionH = NativeMethods.GetScrollPosition(this, true);
+                var args = new ScrollEventArgs(ScrollEventType.EndScroll, scrollPositionH - nmlvscroll.dx, scrollPositionH, ScrollOrientation.HorizontalScroll);
                 this.OnScroll(args);
 
                 // Force any empty list msg to redraw when the list is scrolled horizontally
-                if (this.GetItemCount() == 0)
+                if(this.GetItemCount() == 0) {
                     this.Invalidate();
+                }
             }
-            if (nmlvscroll.dy != 0)
-            {
-                int scrollPositionV = NativeMethods.GetScrollPosition(this, false);
-                ScrollEventArgs args = new ScrollEventArgs(ScrollEventType.EndScroll, scrollPositionV - nmlvscroll.dy, scrollPositionV, ScrollOrientation.VerticalScroll);
+            if(nmlvscroll.dy != 0) {
+                var scrollPositionV = NativeMethods.GetScrollPosition(this, false);
+                var args = new ScrollEventArgs(ScrollEventType.EndScroll, scrollPositionV - nmlvscroll.dy, scrollPositionV, ScrollOrientation.VerticalScroll);
                 this.OnScroll(args);
             }
 
@@ -6077,8 +5845,7 @@ namespace BrightIdeasSoftware
             // KB 813791, but I couldn't find it anywhere. You can follow this thread to see the discussion
             // http://www.ureader.com/msg/1484143.aspx
 
-            if (!ObjectListView.IsVistaOrLater && ObjectListView.IsLeftMouseDown && this.GridLines)
-            {
+            if(!ObjectListView.IsVistaOrLater && ObjectListView.IsLeftMouseDown && this.GridLines) {
                 this.Invalidate();
                 this.Update();
             }
@@ -6095,13 +5862,11 @@ namespace BrightIdeasSoftware
         {
             //System.Diagnostics.Debug.WriteLine("HandleLinkClick");
 
-            NativeMethods.NMLVLINK nmlvlink = (NativeMethods.NMLVLINK)m.GetLParam(typeof(NativeMethods.NMLVLINK));
+            var nmlvlink = (NativeMethods.NMLVLINK)m.GetLParam(typeof(NativeMethods.NMLVLINK));
 
             // Find the group that was clicked and trigger an event
-            foreach (OLVGroup x in this.OLVGroups)
-            {
-                if (x.GroupId == nmlvlink.iSubItem)
-                {
+            foreach(OLVGroup x in this.OLVGroups) {
+                if(x.GroupId == nmlvlink.iSubItem) {
                     this.OnGroupTaskClicked(new GroupTaskClickedEventArgs(x));
                     return true;
                 }
@@ -6118,8 +5883,7 @@ namespace BrightIdeasSoftware
         protected virtual void HandleCellToolTipShowing(object sender, ToolTipShowingEventArgs e)
         {
             this.BuildCellEvent(e, this.PointToClient(Cursor.Position));
-            if (e.Item != null)
-            {
+            if(e.Item != null) {
                 e.Text = this.GetCellToolTip(e.ColumnIndex, e.RowIndex);
                 this.OnCellToolTip(e);
             }
@@ -6143,8 +5907,9 @@ namespace BrightIdeasSoftware
         protected virtual void HandleHeaderToolTipShowing(object sender, ToolTipShowingEventArgs e)
         {
             e.ColumnIndex = this.HeaderControl.ColumnIndexUnderCursor;
-            if (e.ColumnIndex < 0)
+            if(e.ColumnIndex < 0) {
                 return;
+            }
 
             e.RowIndex = -1;
             e.Model = null;
@@ -6159,22 +5924,21 @@ namespace BrightIdeasSoftware
         /// </summary>
         protected virtual void HandleColumnClick(object sender, ColumnClickEventArgs e)
         {
-            if (!this.PossibleFinishCellEditing())
+            if(!this.PossibleFinishCellEditing()) {
                 return;
+            }
 
             // Toggle the sorting direction on successive clicks on the same column
-            if (this.PrimarySortColumn != null && e.Column == this.PrimarySortColumn.Index)
+            if(this.PrimarySortColumn != null && e.Column == this.PrimarySortColumn.Index) {
                 this.PrimarySortOrder = (this.PrimarySortOrder == SortOrder.Descending ? SortOrder.Ascending : SortOrder.Descending);
-            else
+            } else {
                 this.PrimarySortOrder = SortOrder.Ascending;
+            }
 
             this.BeginUpdate();
-            try
-            {
+            try {
                 this.Sort(e.Column);
-            }
-            finally
-            {
+            } finally {
                 this.EndUpdate();
             }
         }
@@ -6191,88 +5955,116 @@ namespace BrightIdeasSoftware
         {
 
             // System.Diagnostics.Debug.WriteLine(m.Msg);
-            switch (m.Msg)
-            {
+            switch(m.Msg) {
                 case 2: // WM_DESTROY
-                    if (!this.HandleDestroy(ref m))
+                    if(!this.HandleDestroy(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 //case 0x14: // WM_ERASEBKGND
                 //    Can't do anything here since, when the control is double buffered, anything
                 //    done here is immediately over-drawn
                 //    break;
                 case 0x0F: // WM_PAINT
-                    if (!this.HandlePaint(ref m))
+                    if(!this.HandlePaint(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x46: // WM_WINDOWPOSCHANGING
-                    if (this.PossibleFinishCellEditing() && !this.HandleWindowPosChanging(ref m))
+                    if(this.PossibleFinishCellEditing() && !this.HandleWindowPosChanging(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x4E: // WM_NOTIFY
-                    if (!this.HandleNotify(ref m))
+                    if(!this.HandleNotify(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x0100: // WM_KEY_DOWN
-                    if (!this.HandleKeyDown(ref m))
+                    if(!this.HandleKeyDown(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x0102: // WM_CHAR
-                    if (!this.HandleChar(ref m))
+                    if(!this.HandleChar(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x0200: // WM_MOUSEMOVE
-                    if (!this.HandleMouseMove(ref m))
+                    if(!this.HandleMouseMove(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x0201: // WM_LBUTTONDOWN
-                    if (this.PossibleFinishCellEditing() && !this.HandleLButtonDown(ref m))
+                    if(this.PossibleFinishCellEditing() && !this.HandleLButtonDown(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x202:  // WM_LBUTTONUP
-                    if (this.PossibleFinishCellEditing() && !this.HandleLButtonUp(ref m))
+                    if(this.PossibleFinishCellEditing() && !this.HandleLButtonUp(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x0203: // WM_LBUTTONDBLCLK
-                    if (this.PossibleFinishCellEditing() && !this.HandleLButtonDoubleClick(ref m))
+                    if(this.PossibleFinishCellEditing() && !this.HandleLButtonDoubleClick(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x0204: // WM_RBUTTONDOWN
-                    if (this.PossibleFinishCellEditing() && !this.HandleRButtonDown(ref m))
+                    if(this.PossibleFinishCellEditing() && !this.HandleRButtonDown(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x0206: // WM_RBUTTONDBLCLK
-                    if (this.PossibleFinishCellEditing() && !this.HandleRButtonDoubleClick(ref m))
+                    if(this.PossibleFinishCellEditing() && !this.HandleRButtonDoubleClick(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x204E: // WM_REFLECT_NOTIFY
-                    if (!this.HandleReflectNotify(ref m))
+                    if(!this.HandleReflectNotify(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x114: // WM_HSCROLL:
                 case 0x115: // WM_VSCROLL:
                     //System.Diagnostics.Debug.WriteLine("WM_VSCROLL");
-                    if (this.PossibleFinishCellEditing())
+                    if(this.PossibleFinishCellEditing()) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x20A: // WM_MOUSEWHEEL:
                 case 0x20E: // WM_MOUSEHWHEEL:
-                    if (this.PossibleFinishCellEditing())
+                    if(this.PossibleFinishCellEditing()) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x7B: // WM_CONTEXTMENU
-                    if (!this.HandleContextMenu(ref m))
+                    if(!this.HandleContextMenu(ref m)) {
                         base.WndProc(ref m);
+                    }
+
                     break;
                 case 0x1000 + 18: // LVM_HITTEST:
                     //System.Diagnostics.Debug.WriteLine("LVM_HITTEST");
-                    if (this.skipNextHitTest)
-                    {
+                    if(this.skipNextHitTest) {
                         //System.Diagnostics.Debug.WriteLine("SKIPPING LVM_HITTEST");
                         this.skipNextHitTest = false;
-                    }
-                    else
-                    {
+                    } else {
                         base.WndProc(ref m);
                     }
                     break;
@@ -6292,91 +6084,88 @@ namespace BrightIdeasSoftware
 
             // Trigger a normal KeyPress event, which listeners can handle if they want.
             // Handling the event stops ObjectListView's fancy search-by-typing.
-            if (this.ProcessKeyEventArgs(ref m))
+            if(this.ProcessKeyEventArgs(ref m)) {
                 return true;
+            }
 
             const int MILLISECONDS_BETWEEN_KEYPRESSES = 1000;
 
             // What character did the user type and was it part of a longer string?
-            char character = (char)m.WParam.ToInt32(); //TODO: Will this work on 64 bit or MBCS?
-            if (character == (char)Keys.Back)
-            {
+            var character = (char)m.WParam.ToInt32(); //TODO: Will this work on 64 bit or MBCS?
+            if(character == (char)Keys.Back) {
                 // Backspace forces the next key to be considered the start of a new search
                 this.timeLastCharEvent = 0;
                 return true;
             }
 
-            if (System.Environment.TickCount < (this.timeLastCharEvent + MILLISECONDS_BETWEEN_KEYPRESSES))
+            if(System.Environment.TickCount < (this.timeLastCharEvent + MILLISECONDS_BETWEEN_KEYPRESSES)) {
                 this.lastSearchString += character;
-            else
+            } else {
                 this.lastSearchString = character.ToString(CultureInfo.InvariantCulture);
+            }
 
             // If this control is showing checkboxes, we want to ignore single space presses,
             // since they are used to toggle the selected checkboxes.
-            if (this.GetCheckBoxes() && this.lastSearchString == " ")
-            {
+            if(this.GetCheckBoxes() && this.lastSearchString == " ") {
                 this.timeLastCharEvent = 0;
                 return true;
             }
 
             // Where should the search start?
-            int start = 0;
+            var start = 0;
             ListViewItem focused = this.FocusedItem;
-            if (focused != null)
-            {
+            if(focused != null) {
                 start = this.GetDisplayOrderOfItemIndex(focused.Index);
 
                 // If the user presses a single key, we search from after the focused item,
                 // being careful not to march past the end of the list
-                if (this.lastSearchString.Length == 1)
-                {
+                if(this.lastSearchString.Length == 1) {
                     start += 1;
-                    if (start == this.GetItemCount())
+                    if(start == this.GetItemCount()) {
                         start = 0;
+                    }
                 }
             }
 
             // Give the world a chance to fiddle with or completely avoid the searching process
-            BeforeSearchingEventArgs args = new BeforeSearchingEventArgs(this.lastSearchString, start);
+            var args = new BeforeSearchingEventArgs(this.lastSearchString, start);
             this.OnBeforeSearching(args);
-            if (args.Canceled)
+            if(args.Canceled) {
                 return true;
+            }
 
             // The parameters of the search may have been changed
-            string searchString = args.StringToFind;
+            var searchString = args.StringToFind;
             start = args.StartSearchFrom;
 
             // Do the actual search
-            int found = this.FindMatchingRow(searchString, start, SearchDirectionHint.Down);
-            if (found >= 0)
-            {
+            var found = this.FindMatchingRow(searchString, start, SearchDirectionHint.Down);
+            if(found >= 0) {
                 // Select and focus on the found item
                 this.BeginUpdate();
-                try
-                {
+                try {
                     this.SelectedIndices.Clear();
                     OLVListItem lvi = this.GetNthItemInDisplayOrder(found);
-                    if (lvi != null)
-                    {
-                        if (lvi.Enabled)
+                    if(lvi != null) {
+                        if(lvi.Enabled) {
                             lvi.Selected = true;
+                        }
+
                         lvi.Focused = true;
                         this.EnsureVisible(lvi.Index);
                     }
-                }
-                finally
-                {
+                } finally {
                     this.EndUpdate();
                 }
             }
 
             // Tell the world that a search has occurred
-            AfterSearchingEventArgs args2 = new AfterSearchingEventArgs(searchString, found);
+            var args2 = new AfterSearchingEventArgs(searchString, found);
             this.OnAfterSearching(args2);
-            if (!args2.Handled)
-            {
-                if (found < 0)
+            if(!args2.Handled) {
+                if(found < 0) {
                     System.Media.SystemSounds.Beep.Play();
+                }
             }
 
             // When did this event occur?
@@ -6397,24 +6186,28 @@ namespace BrightIdeasSoftware
         protected virtual bool HandleContextMenu(ref Message m)
         {
             // Don't try to handle context menu commands at design time.
-            if (this.DesignMode)
+            if(this.DesignMode) {
                 return false;
+            }
 
             // If the context menu command was generated by the keyboard, LParam will be -1.
             // We don't want to process these.
-            if (m.LParam == this.minusOne)
+            if(m.LParam == this.minusOne) {
                 return false;
+            }
 
             // If the context menu came from somewhere other than the header control,
             // we also don't want to ignore it
-            if (m.WParam != this.HeaderControl.Handle)
+            if(m.WParam != this.HeaderControl.Handle) {
                 return false;
+            }
 
             // OK. Looks like a right click in the header
-            if (!this.PossibleFinishCellEditing())
+            if(!this.PossibleFinishCellEditing()) {
                 return true;
+            }
 
-            int columnIndex = this.HeaderControl.ColumnIndexUnderCursor;
+            var columnIndex = this.HeaderControl.ColumnIndexUnderCursor;
             return this.HandleHeaderRightClick(columnIndex);
         }
         readonly IntPtr minusOne = new IntPtr(-1);
@@ -6449,21 +6242,22 @@ namespace BrightIdeasSoftware
             // to be sent to the control *outside* of a WmPaint event. AFAIK, these custom draw events
             // are spurious and only serve to make the control flicker annoyingly.
             // So, we ignore messages that are outside of a paint event.
-            if (!this.isInWmPaintEvent)
+            if(!this.isInWmPaintEvent) {
                 return true;
+            }
 
             // One more complication! Sometimes with owner drawn virtual lists, the act of drawing
             // the overlays triggers a second attempt to paint the control -- which makes an annoying
             // flicker. So, we only do the custom drawing once per WmPaint event.
-            if (!this.shouldDoCustomDrawing)
+            if(!this.shouldDoCustomDrawing) {
                 return true;
+            }
 
-            NativeMethods.NMLVCUSTOMDRAW nmcustomdraw = (NativeMethods.NMLVCUSTOMDRAW)m.GetLParam(typeof(NativeMethods.NMLVCUSTOMDRAW));
+            var nmcustomdraw = (NativeMethods.NMLVCUSTOMDRAW)m.GetLParam(typeof(NativeMethods.NMLVCUSTOMDRAW));
             //System.Diagnostics.Debug.WriteLine(String.Format("cd: {0:x}, {1}, {2}", nmcustomdraw.nmcd.dwDrawStage, nmcustomdraw.dwItemType, nmcustomdraw.nmcd.dwItemSpec));
 
             // Ignore drawing of group items
-            if (nmcustomdraw.dwItemType == 1)
-            {
+            if(nmcustomdraw.dwItemType == 1) {
                 // This is the basis of an idea about how to owner draw group headers
 
                 //nmcustomdraw.clrText = ColorTranslator.ToWin32(Color.DeepPink);
@@ -6477,13 +6271,13 @@ namespace BrightIdeasSoftware
                 return true;
             }
 
-            switch (nmcustomdraw.nmcd.dwDrawStage)
-            {
+            switch(nmcustomdraw.nmcd.dwDrawStage) {
                 case CDDS_PREPAINT:
                     //System.Diagnostics.Debug.WriteLine("CDDS_PREPAINT");
                     // Remember which items were drawn during this paint cycle
-                    if (this.prePaintLevel == 0)
+                    if(this.prePaintLevel == 0) {
                         this.drawnItems = new List<OLVListItem>();
+                    }
 
                     // If there are any items, we have to wait until at least one has been painted
                     // before we draw the overlays. If there aren't any items, there will never be any
@@ -6506,13 +6300,11 @@ namespace BrightIdeasSoftware
                     // On Vista, we have a different problem. On Vista, the control nests calls
                     // to PREPAINT and POSTPAINT. We only want to draw overlays on the outermost
                     // POSTPAINT.
-                    if (this.prePaintLevel == 0 && (this.isMarqueSelecting || this.isAfterItemPaint))
-                    {
+                    if(this.prePaintLevel == 0 && (this.isMarqueSelecting || this.isAfterItemPaint)) {
                         this.shouldDoCustomDrawing = false;
 
                         // Draw our overlays after everything has been drawn
-                        using (Graphics g = Graphics.FromHdc(nmcustomdraw.nmcd.hdc))
-                        {
+                        using(var g = Graphics.FromHdc(nmcustomdraw.nmcd.hdc)) {
                             this.DrawAllDecorations(g, this.drawnItems);
                         }
                     }
@@ -6532,13 +6324,11 @@ namespace BrightIdeasSoftware
                     // .NET's handling of Tile view and let the underlying control
                     // do its stuff. Strangely, if the Tile view is
                     // completely owner drawn, those erasures don't happen.
-                    if (this.View == View.Tile)
-                    {
-                        if (this.OwnerDraw && this.ItemRenderer != null)
+                    if(this.View == View.Tile) {
+                        if(this.OwnerDraw && this.ItemRenderer != null) {
                             base.WndProc(ref m);
-                    }
-                    else
-                    {
+                        }
+                    } else {
                         base.WndProc(ref m);
                     }
 
@@ -6549,11 +6339,11 @@ namespace BrightIdeasSoftware
                     //System.Diagnostics.Debug.WriteLine("CDDS_ITEMPOSTPAINT");
                     // Remember which items have been drawn so we can draw any decorations for them
                     // once all other painting is finished
-                    if (this.Columns.Count > 0)
-                    {
+                    if(this.Columns.Count > 0) {
                         OLVListItem olvi = this.GetItem((int)nmcustomdraw.nmcd.dwItemSpec);
-                        if (olvi != null)
+                        if(olvi != null) {
                             this.drawnItems.Add(olvi);
+                        }
                     }
                     break;
 
@@ -6573,32 +6363,35 @@ namespace BrightIdeasSoftware
                     // trigger our own DrawSubItem, and then prevent the default processing from occuring.
 
                     // Are we owner drawing column 0 when it's in any column except 0?
-                    if (!this.OwnerDraw)
+                    if(!this.OwnerDraw) {
                         return false;
+                    }
 
-                    int columnIndex = nmcustomdraw.iSubItem;
-                    if (columnIndex != 0)
+                    var columnIndex = nmcustomdraw.iSubItem;
+                    if(columnIndex != 0) {
                         return false;
+                    }
 
-                    int displayIndex = this.Columns[0].DisplayIndex;
-                    if (displayIndex == 0)
+                    var displayIndex = this.Columns[0].DisplayIndex;
+                    if(displayIndex == 0) {
                         return false;
+                    }
 
-                    int rowIndex = (int)nmcustomdraw.nmcd.dwItemSpec;
+                    var rowIndex = (int)nmcustomdraw.nmcd.dwItemSpec;
                     OLVListItem item = this.GetItem(rowIndex);
-                    if (item == null)
+                    if(item == null) {
                         return false;
+                    }
 
                     // OK. We have the error condition, so lets do what the .NET framework should do.
                     // Trigger an event to draw column 0 when it is not at display index 0
-                    using (Graphics g = Graphics.FromHdc(nmcustomdraw.nmcd.hdc))
-                    {
+                    using(var g = Graphics.FromHdc(nmcustomdraw.nmcd.hdc)) {
 
                         // Correctly calculate the bounds of cell 0
                         Rectangle r = item.GetSubItemBounds(0);
 
                         // We can hardcode "0" here since we know we are only doing this for column 0
-                        DrawListViewSubItemEventArgs args = new DrawListViewSubItemEventArgs(g, r, item, item.SubItems[0], rowIndex, 0,
+                        var args = new DrawListViewSubItemEventArgs(g, r, item, item.SubItems[0], rowIndex, 0,
                             this.Columns[0], (ListViewItemStates)nmcustomdraw.nmcd.uItemState);
                         this.OnDrawSubItem(args);
 
@@ -6652,11 +6445,9 @@ namespace BrightIdeasSoftware
             this.headerControl = null;
 
             // When the underlying control is destroyed, we need to recreate and reconfigure its tooltip
-            if (this.cellToolTip != null)
-            {
+            if(this.cellToolTip != null) {
                 this.cellToolTip.PushSettings();
-                this.BeginInvoke((MethodInvoker)delegate
-                {
+                this.BeginInvoke((MethodInvoker)delegate {
                     this.UpdateCellToolTipHandle();
                     this.cellToolTip.PopSettings();
                 });
@@ -6677,13 +6468,14 @@ namespace BrightIdeasSoftware
 
             const int LVFI_STRING = 0x0002;
 
-            NativeMethods.LVFINDINFO findInfo = (NativeMethods.LVFINDINFO)m.GetLParam(typeof(NativeMethods.LVFINDINFO));
+            var findInfo = (NativeMethods.LVFINDINFO)m.GetLParam(typeof(NativeMethods.LVFINDINFO));
 
             // We can only handle string searches
-            if ((findInfo.flags & LVFI_STRING) != LVFI_STRING)
+            if((findInfo.flags & LVFI_STRING) != LVFI_STRING) {
                 return false;
+            }
 
-            int start = m.WParam.ToInt32();
+            var start = m.WParam.ToInt32();
             m.Result = (IntPtr)this.FindMatchingRow(findInfo.psz, start, SearchDirectionHint.Down);
             return true;
         }
@@ -6702,28 +6494,29 @@ namespace BrightIdeasSoftware
         public virtual int FindMatchingRow(string text, int start, SearchDirectionHint direction)
         {
             // We also can't do anything if we don't have data
-            int rowCount = this.GetItemCount();
-            if (rowCount == 0)
+            var rowCount = this.GetItemCount();
+            if(rowCount == 0) {
                 return -1;
+            }
 
             // Which column are we going to use for our comparing?
             OLVColumn column = this.GetColumn(0);
-            if (this.IsSearchOnSortColumn && this.View == View.Details && this.PrimarySortColumn != null)
+            if(this.IsSearchOnSortColumn && this.View == View.Details && this.PrimarySortColumn != null) {
                 column = this.PrimarySortColumn;
+            }
 
             // Do two searches if necessary to find a match. The second search is the wrap-around part of searching
             int i;
-            if (direction == SearchDirectionHint.Down)
-            {
+            if(direction == SearchDirectionHint.Down) {
                 i = this.FindMatchInRange(text, start, rowCount - 1, column);
-                if (i == -1 && start > 0)
+                if(i == -1 && start > 0) {
                     i = this.FindMatchInRange(text, 0, start - 1, column);
-            }
-            else
-            {
+                }
+            } else {
                 i = this.FindMatchInRange(text, start, 0, column);
-                if (i == -1 && start != rowCount)
+                if(i == -1 && start != rowCount) {
                     i = this.FindMatchInRange(text, rowCount - 1, start + 1, column);
+                }
             }
 
             return i;
@@ -6739,22 +6532,19 @@ namespace BrightIdeasSoftware
         /// <returns>The index of the matched row, or -1</returns>
         protected virtual int FindMatchInRange(string text, int first, int last, OLVColumn column)
         {
-            if (first <= last)
-            {
-                for (int i = first; i <= last; i++)
-                {
-                    string data = column.GetStringValue(this.GetNthItemInDisplayOrder(i).RowObject);
-                    if (data.StartsWith(text, StringComparison.CurrentCultureIgnoreCase))
+            if(first <= last) {
+                for(var i = first; i <= last; i++) {
+                    var data = column.GetStringValue(this.GetNthItemInDisplayOrder(i).RowObject);
+                    if(data.StartsWith(text, StringComparison.CurrentCultureIgnoreCase)) {
                         return i;
+                    }
                 }
-            }
-            else
-            {
-                for (int i = first; i >= last; i--)
-                {
-                    string data = column.GetStringValue(this.GetNthItemInDisplayOrder(i).RowObject);
-                    if (data.StartsWith(text, StringComparison.CurrentCultureIgnoreCase))
+            } else {
+                for(var i = first; i >= last; i--) {
+                    var data = column.GetStringValue(this.GetNthItemInDisplayOrder(i).RowObject);
+                    if(data.StartsWith(text, StringComparison.CurrentCultureIgnoreCase)) {
                         return i;
+                    }
                 }
             }
 
@@ -6768,21 +6558,20 @@ namespace BrightIdeasSoftware
         /// <returns>True if the message has been handled</returns>
         protected virtual bool HandleGroupInfo(ref Message m)
         {
-            NativeMethods.NMLVGROUP nmlvgroup = (NativeMethods.NMLVGROUP)m.GetLParam(typeof(NativeMethods.NMLVGROUP));
+            var nmlvgroup = (NativeMethods.NMLVGROUP)m.GetLParam(typeof(NativeMethods.NMLVGROUP));
 
             //System.Diagnostics.Debug.WriteLine(String.Format("group: {0}, old state: {1}, new state: {2}",
             //    nmlvgroup.iGroupId, OLVGroup.StateToString(nmlvgroup.uOldState), OLVGroup.StateToString(nmlvgroup.uNewState)));
 
             // Ignore state changes that aren't related to selection, focus or collapsedness
             const uint INTERESTING_STATES = (uint)(GroupState.LVGS_COLLAPSED | GroupState.LVGS_FOCUSED | GroupState.LVGS_SELECTED);
-            if ((nmlvgroup.uOldState & INTERESTING_STATES) == (nmlvgroup.uNewState & INTERESTING_STATES))
+            if((nmlvgroup.uOldState & INTERESTING_STATES) == (nmlvgroup.uNewState & INTERESTING_STATES)) {
                 return false;
+            }
 
-            foreach (OLVGroup group in this.OLVGroups)
-            {
-                if (group.GroupId == nmlvgroup.iGroupId)
-                {
-                    GroupStateChangedEventArgs args = new GroupStateChangedEventArgs(group, (GroupState)nmlvgroup.uOldState, (GroupState)nmlvgroup.uNewState);
+            foreach(OLVGroup group in this.OLVGroups) {
+                if(group.GroupId == nmlvgroup.iGroupId) {
+                    var args = new GroupStateChangedEventArgs(group, (GroupState)nmlvgroup.uOldState, (GroupState)nmlvgroup.uNewState);
                     this.OnGroupStateChanged(args);
                     break;
                 }
@@ -6816,42 +6605,41 @@ namespace BrightIdeasSoftware
         {
 
             // If this is a checkbox list, toggle the selected rows when the user presses Space
-            if (this.GetCheckBoxes() && m.WParam.ToInt32() == (int)Keys.Space && this.SelectedIndices.Count > 0)
-            {
+            if(this.GetCheckBoxes() && m.WParam.ToInt32() == (int)Keys.Space && this.SelectedIndices.Count > 0) {
                 this.ToggleSelectedRowCheckBoxes();
                 return true;
             }
 
             // Remember the scroll position so we can decide if the listview has scrolled in the
             // handling of the event.
-            int scrollPositionH = NativeMethods.GetScrollPosition(this, true);
-            int scrollPositionV = NativeMethods.GetScrollPosition(this, false);
+            var scrollPositionH = NativeMethods.GetScrollPosition(this, true);
+            var scrollPositionV = NativeMethods.GetScrollPosition(this, false);
 
             base.WndProc(ref m);
 
             // It's possible that the processing in base.WndProc has actually destroyed this control
-            if (this.IsDisposed)
+            if(this.IsDisposed) {
                 return true;
+            }
 
             // If the keydown processing changed the scroll position, trigger a Scroll event
-            int newScrollPositionH = NativeMethods.GetScrollPosition(this, true);
-            int newScrollPositionV = NativeMethods.GetScrollPosition(this, false);
+            var newScrollPositionH = NativeMethods.GetScrollPosition(this, true);
+            var newScrollPositionV = NativeMethods.GetScrollPosition(this, false);
 
-            if (scrollPositionH != newScrollPositionH)
-            {
-                ScrollEventArgs args = new ScrollEventArgs(ScrollEventType.EndScroll,
+            if(scrollPositionH != newScrollPositionH) {
+                var args = new ScrollEventArgs(ScrollEventType.EndScroll,
                     scrollPositionH, newScrollPositionH, ScrollOrientation.HorizontalScroll);
                 this.OnScroll(args);
             }
-            if (scrollPositionV != newScrollPositionV)
-            {
-                ScrollEventArgs args = new ScrollEventArgs(ScrollEventType.EndScroll,
+            if(scrollPositionV != newScrollPositionV) {
+                var args = new ScrollEventArgs(ScrollEventType.EndScroll,
                     scrollPositionV, newScrollPositionV, ScrollOrientation.VerticalScroll);
                 this.OnScroll(args);
             }
 
-            if (scrollPositionH != newScrollPositionH || scrollPositionV != newScrollPositionV)
+            if(scrollPositionH != newScrollPositionH || scrollPositionV != newScrollPositionV) {
                 this.RefreshHotItem();
+            }
 
             return true;
         }
@@ -6871,15 +6659,17 @@ namespace BrightIdeasSoftware
         /// </remarks>
         public void ToggleSelectedRowCheckBoxes()
         {
-            if (this.SelectedIndices.Count == 0)
+            if(this.SelectedIndices.Count == 0) {
                 return;
-            Object primaryModel = this.GetItem(this.SelectedIndices[0]).RowObject;
+            }
+
+            var primaryModel = this.GetItem(this.SelectedIndices[0]).RowObject;
             this.ToggleCheckObject(primaryModel);
             CheckState? state = this.GetCheckState(primaryModel);
-            if (state.HasValue)
-            {
-                foreach (Object x in this.SelectedObjects)
+            if(state.HasValue) {
+                foreach(var x in this.SelectedObjects) {
                     this.SetObjectCheckedness(x, state.Value);
+                }
             }
         }
 
@@ -6897,8 +6687,8 @@ namespace BrightIdeasSoftware
             // mouse down event was to check/uncheck, we have to hide this mouse
             // down event from the control.
 
-            int x = m.LParam.ToInt32() & 0xFFFF;
-            int y = (m.LParam.ToInt32() >> 16) & 0xFFFF;
+            var x = m.LParam.ToInt32() & 0xFFFF;
+            var y = (m.LParam.ToInt32() >> 16) & 0xFFFF;
 
             return this.ProcessLButtonDown(this.OlvHitTest(x, y));
         }
@@ -6912,30 +6702,33 @@ namespace BrightIdeasSoftware
         protected virtual bool ProcessLButtonDown(OlvListViewHitTestInfo hti)
         {
 
-            if (hti.Item == null)
+            if(hti.Item == null) {
                 return false;
+            }
 
             // If the click occurs on a button, ignore it so the row isn't selected
-            if (hti.HitTestLocation == HitTestLocation.Button)
-            {
+            if(hti.HitTestLocation == HitTestLocation.Button) {
                 this.Invalidate();
 
                 return true;
             }
 
             // If they didn't click checkbox, we can just return
-            if (hti.HitTestLocation != HitTestLocation.CheckBox)
+            if(hti.HitTestLocation != HitTestLocation.CheckBox) {
                 return false;
+            }
 
             // Disabled rows cannot change checkboxes
-            if (!hti.Item.Enabled)
+            if(!hti.Item.Enabled) {
                 return true;
+            }
 
             // Did they click a sub item checkbox?
-            if (hti.Column != null && hti.Column.Index > 0)
-            {
-                if (hti.Column.IsEditable && hti.Item.Enabled)
+            if(hti.Column != null && hti.Column.Index > 0) {
+                if(hti.Column.IsEditable && hti.Item.Enabled) {
                     this.ToggleSubItemCheckBox(hti.RowObject, hti.Column);
+                }
+
                 return true;
             }
 
@@ -6944,13 +6737,12 @@ namespace BrightIdeasSoftware
 
             // If they change the checkbox of a selected row, all the rows in the selection
             // should be given the same state
-            if (hti.Item.Selected)
-            {
+            if(hti.Item.Selected) {
                 CheckState? state = this.GetCheckState(hti.RowObject);
-                if (state.HasValue)
-                {
-                    foreach (Object x in this.SelectedObjects)
+                if(state.HasValue) {
+                    foreach(var x in this.SelectedObjects) {
                         this.SetObjectCheckedness(x, state.Value);
+                    }
                 }
             }
 
@@ -6964,23 +6756,21 @@ namespace BrightIdeasSoftware
         /// <returns>bool to indicate if the msg has been handled</returns>
         protected virtual bool HandleLButtonUp(ref Message m)
         {
-            if (this.MouseMoveHitTest == null)
+            if(this.MouseMoveHitTest == null) {
                 return false;
+            }
 
-            int x = m.LParam.ToInt32() & 0xFFFF;
-            int y = (m.LParam.ToInt32() >> 16) & 0xFFFF;
+            var x = m.LParam.ToInt32() & 0xFFFF;
+            var y = (m.LParam.ToInt32() >> 16) & 0xFFFF;
 
             // Did they click an enabled, non-empty button?
-            if (this.MouseMoveHitTest.HitTestLocation == HitTestLocation.Button)
-            {
+            if(this.MouseMoveHitTest.HitTestLocation == HitTestLocation.Button) {
                 // If a button was hit, Item and Column must be non-null
-                if (this.MouseMoveHitTest.Item.Enabled || this.MouseMoveHitTest.Column.EnableButtonWhenItemIsDisabled)
-                {
-                    string buttonText = this.MouseMoveHitTest.Column.GetStringValue(this.MouseMoveHitTest.RowObject);
-                    if (!String.IsNullOrEmpty(buttonText))
-                    {
+                if(this.MouseMoveHitTest.Item.Enabled || this.MouseMoveHitTest.Column.EnableButtonWhenItemIsDisabled) {
+                    var buttonText = this.MouseMoveHitTest.Column.GetStringValue(this.MouseMoveHitTest.RowObject);
+                    if(!String.IsNullOrEmpty(buttonText)) {
                         this.Invalidate();
-                        CellClickEventArgs args = new CellClickEventArgs();
+                        var args = new CellClickEventArgs();
                         this.BuildCellEvent(args, new Point(x, y), this.MouseMoveHitTest);
                         this.OnButtonClick(args);
                         return true;
@@ -6989,14 +6779,15 @@ namespace BrightIdeasSoftware
             }
 
             // Are they trying to expand/collapse a group?
-            if (this.MouseMoveHitTest.HitTestLocation == HitTestLocation.GroupExpander)
-            {
-                if (this.TriggerGroupExpandCollapse(this.MouseMoveHitTest.Group))
+            if(this.MouseMoveHitTest.HitTestLocation == HitTestLocation.GroupExpander) {
+                if(this.TriggerGroupExpandCollapse(this.MouseMoveHitTest.Group)) {
                     return true;
+                }
             }
 
-            if (ObjectListView.IsVistaOrLater && this.HasCollapsibleGroups)
+            if(ObjectListView.IsVistaOrLater && this.HasCollapsibleGroups) {
                 base.DefWndProc(ref m);
+            }
 
             return false;
         }
@@ -7008,7 +6799,7 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         protected virtual bool TriggerGroupExpandCollapse(OLVGroup group)
         {
-            GroupExpandingCollapsingEventArgs args = new GroupExpandingCollapsingEventArgs(group);
+            var args = new GroupExpandingCollapsingEventArgs(group);
             this.OnGroupExpandingCollapsing(args);
             return args.Canceled;
         }
@@ -7020,8 +6811,8 @@ namespace BrightIdeasSoftware
         /// <returns>bool to indicate if the msg has been handled</returns>
         protected virtual bool HandleRButtonDown(ref Message m)
         {
-            int x = m.LParam.ToInt32() & 0xFFFF;
-            int y = (m.LParam.ToInt32() >> 16) & 0xFFFF;
+            var x = m.LParam.ToInt32() & 0xFFFF;
+            var y = (m.LParam.ToInt32() >> 16) & 0xFFFF;
 
             return this.ProcessRButtonDown(this.OlvHitTest(x, y));
         }
@@ -7034,8 +6825,9 @@ namespace BrightIdeasSoftware
         /// <returns>True if the message has been handled</returns>
         protected virtual bool ProcessRButtonDown(OlvListViewHitTestInfo hti)
         {
-            if (hti.Item == null)
+            if(hti.Item == null) {
                 return false;
+            }
 
             // Ignore clicks on checkboxes
             return (hti.HitTestLocation == HitTestLocation.CheckBox);
@@ -7048,8 +6840,8 @@ namespace BrightIdeasSoftware
         /// <returns>bool to indicate if the msg has been handled</returns>
         protected virtual bool HandleLButtonDoubleClick(ref Message m)
         {
-            int x = m.LParam.ToInt32() & 0xFFFF;
-            int y = (m.LParam.ToInt32() >> 16) & 0xFFFF;
+            var x = m.LParam.ToInt32() & 0xFFFF;
+            var y = (m.LParam.ToInt32() >> 16) & 0xFFFF;
 
             return this.ProcessLButtonDoubleClick(this.OlvHitTest(x, y));
         }
@@ -7074,8 +6866,8 @@ namespace BrightIdeasSoftware
         /// <returns>bool to indicate if the msg has been handled</returns>
         protected virtual bool HandleRButtonDoubleClick(ref Message m)
         {
-            int x = m.LParam.ToInt32() & 0xFFFF;
-            int y = (m.LParam.ToInt32() >> 16) & 0xFFFF;
+            var x = m.LParam.ToInt32() & 0xFFFF;
+            var y = (m.LParam.ToInt32() >> 16) & 0xFFFF;
 
             return this.ProcessRButtonDoubleClick(this.OlvHitTest(x, y));
         }
@@ -7138,15 +6930,14 @@ namespace BrightIdeasSoftware
             //const int LVIS_FOCUSED = 1;
             const int LVIS_SELECTED = 2;
 
-            bool isMsgHandled = false;
+            var isMsgHandled = false;
 
             // TODO: Don't do any logic in this method. Create separate methods for each message
 
-            NativeMethods.NMHDR nmhdr = (NativeMethods.NMHDR)m.GetLParam(typeof(NativeMethods.NMHDR));
+            var nmhdr = (NativeMethods.NMHDR)m.GetLParam(typeof(NativeMethods.NMHDR));
             //System.Diagnostics.Debug.WriteLine(String.Format("rn: {0}", nmhdr->code));
 
-            switch (nmhdr.code)
-            {
+            switch(nmhdr.code) {
                 case NM_CLICK:
                     // The standard ListView does some strange stuff here when the list has checkboxes.
                     // If you shift click on non-primary columns when FullRowSelect is true, the 
@@ -7182,7 +6973,7 @@ namespace BrightIdeasSoftware
                 case LVN_GETINFOTIP:
                     //System.Diagnostics.Debug.WriteLine("LVN_GETINFOTIP");
                     // When virtual lists are in SmallIcon view, they generates tooltip message with invalid item indicies.
-                    NativeMethods.NMLVGETINFOTIP nmGetInfoTip = (NativeMethods.NMLVGETINFOTIP)m.GetLParam(typeof(NativeMethods.NMLVGETINFOTIP));
+                    var nmGetInfoTip = (NativeMethods.NMLVGETINFOTIP)m.GetLParam(typeof(NativeMethods.NMLVGETINFOTIP));
                     isMsgHandled = nmGetInfoTip.iItem >= this.GetItemCount();
                     break;
 
@@ -7200,8 +6991,7 @@ namespace BrightIdeasSoftware
                 case NM_DBLCLK:
                     // The default behavior of a .NET ListView with checkboxes is to toggle the checkbox on
                     // double-click. That's just silly, if you ask me :)
-                    if (this.GetCheckBoxes())
-                    {
+                    if(this.GetCheckBoxes()) {
                         // How do we make ListView not do that silliness? We could just ignore the message
                         // but the last part of the base code sets up state information, and without that
                         // state, the ListView doesn't trigger MouseDoubleClick events. So we fake a
@@ -7214,47 +7004,40 @@ namespace BrightIdeasSoftware
 
                 case LVN_ITEMCHANGED:
                     //System.Diagnostics.Debug.WriteLine("LVN_ITEMCHANGED");
-                    NativeMethods.NMLISTVIEW nmlistviewPtr2 = (NativeMethods.NMLISTVIEW)m.GetLParam(typeof(NativeMethods.NMLISTVIEW));
-                    if ((nmlistviewPtr2.uChanged & LVIF_STATE) != 0)
-                    {
+                    var nmlistviewPtr2 = (NativeMethods.NMLISTVIEW)m.GetLParam(typeof(NativeMethods.NMLISTVIEW));
+                    if((nmlistviewPtr2.uChanged & LVIF_STATE) != 0) {
                         CheckState currentValue = this.CalculateCheckState(nmlistviewPtr2.uOldState);
                         CheckState newCheckValue = this.CalculateCheckState(nmlistviewPtr2.uNewState);
-                        if (currentValue != newCheckValue)
-                        {
+                        if(currentValue != newCheckValue) {
                             // Remove the state indicies so that we don't trigger the OnItemChecked method
                             // when we call our base method after exiting this method
                             nmlistviewPtr2.uOldState = (nmlistviewPtr2.uOldState & 0x0FFF);
                             nmlistviewPtr2.uNewState = (nmlistviewPtr2.uNewState & 0x0FFF);
                             Marshal.StructureToPtr(nmlistviewPtr2, m.LParam, false);
-                        }
-                        else
-                        {
-                            bool isSelected = (nmlistviewPtr2.uNewState & LVIS_SELECTED) == LVIS_SELECTED;
+                        } else {
+                            var isSelected = (nmlistviewPtr2.uNewState & LVIS_SELECTED) == LVIS_SELECTED;
 
-                            if (isSelected)
-                            {
+                            if(isSelected) {
                                 // System.Diagnostics.Debug.WriteLine(String.Format("Selected: {0}", nmlistviewPtr2.iItem));
-                                bool isShiftDown = (Control.ModifierKeys & Keys.Shift) == Keys.Shift;
+                                var isShiftDown = (Control.ModifierKeys & Keys.Shift) == Keys.Shift;
 
                                 // -1 indicates that all rows are to be selected -- in fact, they already have been.
                                 // We now have to deselect all the disabled objects.
-                                if (nmlistviewPtr2.iItem == -1 || isShiftDown)
-                                {
-                                    Stopwatch sw = Stopwatch.StartNew();
-                                    foreach (object disabledModel in this.DisabledObjects)
-                                    {
-                                        int modelIndex = this.IndexOf(disabledModel);
-                                        if (modelIndex >= 0)
+                                if(nmlistviewPtr2.iItem == -1 || isShiftDown) {
+                                    var sw = Stopwatch.StartNew();
+                                    foreach(var disabledModel in this.DisabledObjects) {
+                                        var modelIndex = this.IndexOf(disabledModel);
+                                        if(modelIndex >= 0) {
                                             NativeMethods.DeselectOneItem(this, modelIndex);
+                                        }
                                     }
                                     System.Diagnostics.Debug.WriteLine(String.Format("PERF - Deselecting took {0}ms / {1} ticks", sw.ElapsedMilliseconds, sw.ElapsedTicks));
-                                }
-                                else
-                                {
+                                } else {
                                     // If the object just selected is disabled, explicitly de-select it
                                     OLVListItem olvi = this.GetItem(nmlistviewPtr2.iItem);
-                                    if (olvi != null && !olvi.Enabled)
+                                    if(olvi != null && !olvi.Enabled) {
                                         NativeMethods.DeselectOneItem(this, nmlistviewPtr2.iItem);
+                                    }
                                 }
                             }
                         }
@@ -7263,14 +7046,12 @@ namespace BrightIdeasSoftware
 
                 case LVN_ITEMCHANGING:
                     //System.Diagnostics.Debug.WriteLine("LVN_ITEMCHANGING");
-                    NativeMethods.NMLISTVIEW nmlistviewPtr = (NativeMethods.NMLISTVIEW)m.GetLParam(typeof(NativeMethods.NMLISTVIEW));
-                    if ((nmlistviewPtr.uChanged & LVIF_STATE) != 0)
-                    {
+                    var nmlistviewPtr = (NativeMethods.NMLISTVIEW)m.GetLParam(typeof(NativeMethods.NMLISTVIEW));
+                    if((nmlistviewPtr.uChanged & LVIF_STATE) != 0) {
                         CheckState currentValue = this.CalculateCheckState(nmlistviewPtr.uOldState);
                         CheckState newCheckValue = this.CalculateCheckState(nmlistviewPtr.uNewState);
 
-                        if (currentValue != newCheckValue)
-                        {
+                        if(currentValue != newCheckValue) {
                             // Prevent the base method from seeing the state change,
                             // since we handled it elsewhere
                             nmlistviewPtr.uChanged &= ~LVIF_STATE;
@@ -7301,8 +7082,7 @@ namespace BrightIdeasSoftware
 
         private CheckState CalculateCheckState(int state)
         {
-            switch ((state & 0xf000) >> 12)
-            {
+            switch((state & 0xf000) >> 12) {
                 case 1:
                     return CheckState.Unchecked;
                 case 2:
@@ -7321,7 +7101,7 @@ namespace BrightIdeasSoftware
         /// <returns>bool to indicate if the msg has been handled</returns>
         protected bool HandleNotify(ref Message m)
         {
-            bool isMsgHandled = false;
+            var isMsgHandled = false;
 
             const int NM_CUSTOMDRAW = -12;
 
@@ -7340,7 +7120,7 @@ namespace BrightIdeasSoftware
             const int HDN_TRACKW = (HDN_FIRST - 28);
 
             // Handle the notification, remembering to handle both ANSI and Unicode versions
-            NativeMethods.NMHEADER nmheader = (NativeMethods.NMHEADER)m.GetLParam(typeof(NativeMethods.NMHEADER));
+            var nmheader = (NativeMethods.NMHEADER)m.GetLParam(typeof(NativeMethods.NMHEADER));
             //System.Diagnostics.Debug.WriteLine(String.Format("not: {0}", nmhdr->code));
 
             //if (nmhdr.code < HDN_FIRST)
@@ -7359,18 +7139,18 @@ namespace BrightIdeasSoftware
             // If we are willing to compile with unsafe code enabled, we can modify the size of the column in place, using the
             // commented out code below. But without unsafe code, the best we can do is allow the user to drag the column to
             // any width, and then spring it back to within bounds once they release the mouse button. UI-wise it's very ugly.
-            switch (nmheader.nhdr.code)
-            {
+            switch(nmheader.nhdr.code) {
 
                 case NM_CUSTOMDRAW:
-                    if (!this.OwnerDrawnHeader)
+                    if(!this.OwnerDrawnHeader) {
                         isMsgHandled = this.HeaderControl.HandleHeaderCustomDraw(ref m);
+                    }
+
                     break;
 
                 case HDN_ITEMCLICKA:
                 case HDN_ITEMCLICKW:
-                    if (!this.PossibleFinishCellEditing())
-                    {
+                    if(!this.PossibleFinishCellEditing()) {
                         m.Result = (IntPtr)1; // prevent the change from happening
                         isMsgHandled = true;
                     }
@@ -7380,18 +7160,15 @@ namespace BrightIdeasSoftware
                 case HDN_DIVIDERDBLCLICKW:
                 case HDN_BEGINTRACKA:
                 case HDN_BEGINTRACKW:
-                    if (!this.PossibleFinishCellEditing())
-                    {
+                    if(!this.PossibleFinishCellEditing()) {
                         m.Result = (IntPtr)1; // prevent the change from happening
                         isMsgHandled = true;
                         break;
                     }
-                    if (nmheader.iItem >= 0 && nmheader.iItem < this.Columns.Count)
-                    {
+                    if(nmheader.iItem >= 0 && nmheader.iItem < this.Columns.Count) {
                         OLVColumn column = this.GetColumn(nmheader.iItem);
                         // Space filling columns can't be dragged or double-click resized
-                        if (column.FillsFreeSpace)
-                        {
+                        if(column.FillsFreeSpace) {
                             m.Result = (IntPtr)1; // prevent the change from happening
                             isMsgHandled = true;
                         }
@@ -7404,14 +7181,15 @@ namespace BrightIdeasSoftware
                     break;
                 case HDN_TRACKA:
                 case HDN_TRACKW:
-                    if (nmheader.iItem >= 0 && nmheader.iItem < this.Columns.Count)
-                    {
-                        NativeMethods.HDITEM hditem = (NativeMethods.HDITEM)Marshal.PtrToStructure(nmheader.pHDITEM, typeof(NativeMethods.HDITEM));
+                    if(nmheader.iItem >= 0 && nmheader.iItem < this.Columns.Count) {
+                        NativeMethods.HDITEM hditem = Marshal.PtrToStructure<NativeMethods.HDITEM>(nmheader.pHDITEM);
                         OLVColumn column = this.GetColumn(nmheader.iItem);
-                        if (hditem.cxy < column.MinimumWidth)
+                        if(hditem.cxy < column.MinimumWidth) {
                             hditem.cxy = column.MinimumWidth;
-                        else if (column.MaximumWidth != -1 && hditem.cxy > column.MaximumWidth)
+                        } else if(column.MaximumWidth != -1 && hditem.cxy > column.MaximumWidth) {
                             hditem.cxy = column.MaximumWidth;
+                        }
+
                         Marshal.StructureToPtr(hditem, nmheader.pHDITEM, false);
                     }
                     break;
@@ -7419,16 +7197,13 @@ namespace BrightIdeasSoftware
                 case HDN_ITEMCHANGINGA:
                 case HDN_ITEMCHANGINGW:
                     nmheader = (NativeMethods.NMHEADER)m.GetLParam(typeof(NativeMethods.NMHEADER));
-                    if (nmheader.iItem >= 0 && nmheader.iItem < this.Columns.Count)
-                    {
-                        NativeMethods.HDITEM hditem = (NativeMethods.HDITEM)Marshal.PtrToStructure(nmheader.pHDITEM, typeof(NativeMethods.HDITEM));
+                    if(nmheader.iItem >= 0 && nmheader.iItem < this.Columns.Count) {
+                        NativeMethods.HDITEM hditem = Marshal.PtrToStructure<NativeMethods.HDITEM>(nmheader.pHDITEM);
                         OLVColumn column = this.GetColumn(nmheader.iItem);
                         // Check the mask to see if the width field is valid, and if it is, make sure it's within range
-                        if ((hditem.mask & 1) == 1)
-                        {
-                            if (hditem.cxy < column.MinimumWidth ||
-                                (column.MaximumWidth != -1 && hditem.cxy > column.MaximumWidth))
-                            {
+                        if((hditem.mask & 1) == 1) {
+                            if(hditem.cxy < column.MinimumWidth ||
+                                (column.MaximumWidth != -1 && hditem.cxy > column.MaximumWidth)) {
                                 m.Result = (IntPtr)1; // prevent the change from happening
                                 isMsgHandled = true;
                             }
@@ -7438,20 +7213,26 @@ namespace BrightIdeasSoftware
 
                 case ToolTipControl.TTN_SHOW:
                     //System.Diagnostics.Debug.WriteLine("olv TTN_SHOW");
-                    if (this.CellToolTip.Handle == nmheader.nhdr.hwndFrom)
+                    if(this.CellToolTip.Handle == nmheader.nhdr.hwndFrom) {
                         isMsgHandled = this.CellToolTip.HandleShow(ref m);
+                    }
+
                     break;
 
                 case ToolTipControl.TTN_POP:
                     //System.Diagnostics.Debug.WriteLine("olv TTN_POP");
-                    if (this.CellToolTip.Handle == nmheader.nhdr.hwndFrom)
+                    if(this.CellToolTip.Handle == nmheader.nhdr.hwndFrom) {
                         isMsgHandled = this.CellToolTip.HandlePop(ref m);
+                    }
+
                     break;
 
                 case ToolTipControl.TTN_GETDISPINFO:
                     //System.Diagnostics.Debug.WriteLine("olv TTN_GETDISPINFO");
-                    if (this.CellToolTip.Handle == nmheader.nhdr.hwndFrom)
+                    if(this.CellToolTip.Handle == nmheader.nhdr.hwndFrom) {
                         isMsgHandled = this.CellToolTip.HandleGetDispInfo(ref m);
+                    }
+
                     break;
 
                     //                default:
@@ -7480,8 +7261,9 @@ namespace BrightIdeasSoftware
         /// </summary>
         protected virtual void UpdateCellToolTipHandle()
         {
-            if (this.cellToolTip != null && this.cellToolTip.Handle == IntPtr.Zero)
+            if(this.cellToolTip != null && this.cellToolTip.Handle == IntPtr.Zero) {
                 this.cellToolTip.AssignHandle(NativeMethods.GetTooltipControl(this));
+            }
         }
 
         /// <summary>
@@ -7547,12 +7329,13 @@ namespace BrightIdeasSoftware
         {
             const int SWP_NOSIZE = 1;
 
-            NativeMethods.WINDOWPOS pos = (NativeMethods.WINDOWPOS)m.GetLParam(typeof(NativeMethods.WINDOWPOS));
-            if ((pos.flags & SWP_NOSIZE) == 0)
-            {
-                if (pos.cx < this.Bounds.Width) // only when shrinking
+            var pos = (NativeMethods.WINDOWPOS)m.GetLParam(typeof(NativeMethods.WINDOWPOS));
+            if((pos.flags & SWP_NOSIZE) == 0) {
+                if(pos.cx < this.Bounds.Width) // only when shrinking
+{
                     // pos.cx is the window width, not the client area width, so we have to subtract the border widths
                     this.ResizeFreeSpaceFillingColumns(pos.cx - (this.Bounds.Width - this.ClientSize.Width));
+                }
             }
 
             return false;
@@ -7568,7 +7351,7 @@ namespace BrightIdeasSoftware
         /// <returns>Return true if this event has been handle</returns>
         protected virtual bool HandleHeaderRightClick(int columnIndex)
         {
-            ColumnClickEventArgs eventArgs = new ColumnClickEventArgs(columnIndex);
+            var eventArgs = new ColumnClickEventArgs(columnIndex);
             this.OnColumnRightClick(eventArgs);
 
             // TODO: Allow users to say they have handled this event
@@ -7586,8 +7369,7 @@ namespace BrightIdeasSoftware
         protected virtual bool ShowHeaderRightClickMenu(int columnIndex, Point pt)
         {
             ToolStripDropDown m = this.MakeHeaderRightClickMenu(columnIndex);
-            if (m.Items.Count > 0)
-            {
+            if(m.Items.Count > 0) {
                 m.Show(pt);
                 return true;
             }
@@ -7606,14 +7388,15 @@ namespace BrightIdeasSoftware
         {
             ToolStripDropDown m = new ContextMenuStrip();
 
-            if (columnIndex >= 0 && this.UseFiltering && this.ShowFilterMenuOnRightClick)
+            if(columnIndex >= 0 && this.UseFiltering && this.ShowFilterMenuOnRightClick) {
                 m = this.MakeFilteringMenu(m, columnIndex);
+            }
 
-            if (columnIndex >= 0 && this.ShowCommandMenuOnRightClick)
+            if(columnIndex >= 0 && this.ShowCommandMenuOnRightClick) {
                 m = this.MakeColumnCommandMenu(m, columnIndex);
+            }
 
-            if (this.SelectColumnsOnRightClickBehaviour != ColumnSelectBehaviour.None)
-            {
+            if(this.SelectColumnsOnRightClickBehaviour != ColumnSelectBehaviour.None) {
                 m = this.MakeColumnSelectMenu(m);
             }
 
@@ -7652,10 +7435,11 @@ namespace BrightIdeasSoftware
         protected virtual void ShowColumnCommandMenu(int columnIndex, Point pt)
         {
             ToolStripDropDown m = this.MakeColumnCommandMenu(new ContextMenuStrip(), columnIndex);
-            if (this.SelectColumnsOnRightClick)
-            {
-                if (m.Items.Count > 0)
+            if(this.SelectColumnsOnRightClick) {
+                if(m.Items.Count > 0) {
                     m.Items.Add(new ToolStripSeparator());
+                }
+
                 this.MakeColumnSelectMenu(m);
             }
             m.Show(pt);
@@ -7665,8 +7449,7 @@ namespace BrightIdeasSoftware
         /// Gets or set the text to be used for the sorting ascending command
         /// </summary>
         [Category("Labels - ObjectListView"), DefaultValue("Sort ascending by '{0}'"), Localizable(true)]
-        public string MenuLabelSortAscending
-        {
+        public string MenuLabelSortAscending {
             get { return this.menuLabelSortAscending; }
             set { this.menuLabelSortAscending = value; }
         }
@@ -7676,8 +7459,7 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         [Category("Labels - ObjectListView"), DefaultValue("Sort descending by '{0}'"), Localizable(true)]
-        public string MenuLabelSortDescending
-        {
+        public string MenuLabelSortDescending {
             get { return this.menuLabelSortDescending; }
             set { this.menuLabelSortDescending = value; }
         }
@@ -7687,8 +7469,7 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         [Category("Labels - ObjectListView"), DefaultValue("Group by '{0}'"), Localizable(true)]
-        public string MenuLabelGroupBy
-        {
+        public string MenuLabelGroupBy {
             get { return this.menuLabelGroupBy; }
             set { this.menuLabelGroupBy = value; }
         }
@@ -7698,8 +7479,7 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         [Category("Labels - ObjectListView"), DefaultValue("Lock grouping on '{0}'"), Localizable(true)]
-        public string MenuLabelLockGroupingOn
-        {
+        public string MenuLabelLockGroupingOn {
             get { return this.menuLabelLockGroupingOn; }
             set { this.menuLabelLockGroupingOn = value; }
         }
@@ -7709,8 +7489,7 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         [Category("Labels - ObjectListView"), DefaultValue("Unlock grouping from '{0}'"), Localizable(true)]
-        public string MenuLabelUnlockGroupingOn
-        {
+        public string MenuLabelUnlockGroupingOn {
             get { return this.menuLabelUnlockGroupingOn; }
             set { this.menuLabelUnlockGroupingOn = value; }
         }
@@ -7720,8 +7499,7 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         [Category("Labels - ObjectListView"), DefaultValue("Turn off groups"), Localizable(true)]
-        public string MenuLabelTurnOffGroups
-        {
+        public string MenuLabelTurnOffGroups {
             get { return this.menuLabelTurnOffGroups; }
             set { this.menuLabelTurnOffGroups = value; }
         }
@@ -7731,8 +7509,7 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         [Category("Labels - ObjectListView"), DefaultValue("Unsort"), Localizable(true)]
-        public string MenuLabelUnsort
-        {
+        public string MenuLabelUnsort {
             get { return this.menuLabelUnsort; }
             set { this.menuLabelUnsort = value; }
         }
@@ -7742,8 +7519,7 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         [Category("Labels - ObjectListView"), DefaultValue("Columns"), Localizable(true)]
-        public string MenuLabelColumns
-        {
+        public string MenuLabelColumns {
             get { return this.menuLabelColumns; }
             set { this.menuLabelColumns = value; }
         }
@@ -7753,8 +7529,7 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         [Category("Labels - ObjectListView"), DefaultValue("Select Columns..."), Localizable(true)]
-        public string MenuLabelSelectColumns
-        {
+        public string MenuLabelSelectColumns {
             get { return this.menuLabelSelectColumns; }
             set { this.menuLabelSelectColumns = value; }
         }
@@ -7779,35 +7554,30 @@ namespace BrightIdeasSoftware
         public virtual ToolStripDropDown MakeColumnCommandMenu(ToolStripDropDown strip, int columnIndex)
         {
             OLVColumn column = this.GetColumn(columnIndex);
-            if (column == null)
+            if(column == null) {
                 return strip;
+            }
 
-            if (strip.Items.Count > 0)
+            if(strip.Items.Count > 0) {
                 strip.Items.Add(new ToolStripSeparator());
+            }
 
-            string label = String.Format(this.MenuLabelSortAscending, column.Text);
-            if (column.Sortable && !String.IsNullOrEmpty(label))
-            {
-                strip.Items.Add(label, ObjectListView.SortAscendingImage, (EventHandler)delegate (object sender, EventArgs args)
-                {
+            var label = String.Format(this.MenuLabelSortAscending, column.Text);
+            if(column.Sortable && !String.IsNullOrEmpty(label)) {
+                strip.Items.Add(label, ObjectListView.SortAscendingImage, (EventHandler)delegate (object sender, EventArgs args) {
                     this.Sort(column, SortOrder.Ascending);
                 });
             }
             label = String.Format(this.MenuLabelSortDescending, column.Text);
-            if (column.Sortable && !String.IsNullOrEmpty(label))
-            {
-                strip.Items.Add(label, ObjectListView.SortDescendingImage, (EventHandler)delegate (object sender, EventArgs args)
-                {
+            if(column.Sortable && !String.IsNullOrEmpty(label)) {
+                strip.Items.Add(label, ObjectListView.SortDescendingImage, (EventHandler)delegate (object sender, EventArgs args) {
                     this.Sort(column, SortOrder.Descending);
                 });
             }
-            if (this.CanShowGroups)
-            {
+            if(this.CanShowGroups) {
                 label = String.Format(this.MenuLabelGroupBy, column.Text);
-                if (column.Groupable && !String.IsNullOrEmpty(label))
-                {
-                    strip.Items.Add(label, null, (EventHandler)delegate (object sender, EventArgs args)
-                    {
+                if(column.Groupable && !String.IsNullOrEmpty(label)) {
+                    strip.Items.Add(label, null, (EventHandler)delegate (object sender, EventArgs args) {
                         this.ShowGroups = true;
                         this.PrimarySortColumn = column;
                         this.PrimarySortOrder = SortOrder.Ascending;
@@ -7815,28 +7585,20 @@ namespace BrightIdeasSoftware
                     });
                 }
             }
-            if (this.ShowGroups)
-            {
-                if (this.AlwaysGroupByColumn == column)
-                {
+            if(this.ShowGroups) {
+                if(this.AlwaysGroupByColumn == column) {
                     label = String.Format(this.MenuLabelUnlockGroupingOn, column.Text);
-                    if (!String.IsNullOrEmpty(label))
-                    {
-                        strip.Items.Add(label, null, (EventHandler)delegate (object sender, EventArgs args)
-                        {
+                    if(!String.IsNullOrEmpty(label)) {
+                        strip.Items.Add(label, null, (EventHandler)delegate (object sender, EventArgs args) {
                             this.AlwaysGroupByColumn = null;
                             this.AlwaysGroupBySortOrder = SortOrder.None;
                             this.BuildList();
                         });
                     }
-                }
-                else
-                {
+                } else {
                     label = String.Format(this.MenuLabelLockGroupingOn, column.Text);
-                    if (column.Groupable && !String.IsNullOrEmpty(label))
-                    {
-                        strip.Items.Add(label, null, (EventHandler)delegate (object sender, EventArgs args)
-                        {
+                    if(column.Groupable && !String.IsNullOrEmpty(label)) {
+                        strip.Items.Add(label, null, (EventHandler)delegate (object sender, EventArgs args) {
                             this.ShowGroups = true;
                             this.AlwaysGroupByColumn = column;
                             this.AlwaysGroupBySortOrder = SortOrder.Ascending;
@@ -7845,22 +7607,16 @@ namespace BrightIdeasSoftware
                     }
                 }
                 label = String.Format(this.MenuLabelTurnOffGroups, column.Text);
-                if (!String.IsNullOrEmpty(label))
-                {
-                    strip.Items.Add(label, null, (EventHandler)delegate (object sender, EventArgs args)
-                    {
+                if(!String.IsNullOrEmpty(label)) {
+                    strip.Items.Add(label, null, (EventHandler)delegate (object sender, EventArgs args) {
                         this.ShowGroups = false;
                         this.BuildList();
                     });
                 }
-            }
-            else
-            {
+            } else {
                 label = String.Format(this.MenuLabelUnsort, column.Text);
-                if (column.Sortable && !String.IsNullOrEmpty(label) && this.PrimarySortOrder != SortOrder.None)
-                {
-                    strip.Items.Add(label, null, (EventHandler)delegate (object sender, EventArgs args)
-                    {
+                if(column.Sortable && !String.IsNullOrEmpty(label) && this.PrimarySortOrder != SortOrder.None) {
+                    strip.Items.Add(label, null, (EventHandler)delegate (object sender, EventArgs args) {
                         this.Unsort();
                     });
                 }
@@ -7880,30 +7636,28 @@ namespace BrightIdeasSoftware
             System.Diagnostics.Debug.Assert(this.SelectColumnsOnRightClickBehaviour != ColumnSelectBehaviour.None);
 
             // Append a separator if the menu isn't empty and the last item isn't already a separator
-            if (strip.Items.Count > 0 && (!(strip.Items[strip.Items.Count - 1] is ToolStripSeparator)))
+            if(strip.Items.Count > 0 && (!(strip.Items[strip.Items.Count - 1] is ToolStripSeparator))) {
                 strip.Items.Add(new ToolStripSeparator());
+            }
 
-            if (this.AllColumns.Count > 0 && this.AllColumns[0].LastDisplayIndex == -1)
+            if(this.AllColumns.Count > 0 && this.AllColumns[0].LastDisplayIndex == -1) {
                 this.RememberDisplayIndicies();
+            }
 
-            if (this.SelectColumnsOnRightClickBehaviour == ColumnSelectBehaviour.ModelDialog)
-            {
-                strip.Items.Add(this.MenuLabelSelectColumns, null, delegate (object sender, EventArgs args)
-                {
+            if(this.SelectColumnsOnRightClickBehaviour == ColumnSelectBehaviour.ModelDialog) {
+                strip.Items.Add(this.MenuLabelSelectColumns, null, delegate (object sender, EventArgs args) {
                     (new ColumnSelectionForm()).OpenOn(this);
                 });
             }
 
-            if (this.SelectColumnsOnRightClickBehaviour == ColumnSelectBehaviour.Submenu)
-            {
-                ToolStripMenuItem menu = new ToolStripMenuItem(this.MenuLabelColumns);
+            if(this.SelectColumnsOnRightClickBehaviour == ColumnSelectBehaviour.Submenu) {
+                var menu = new ToolStripMenuItem(this.MenuLabelColumns);
                 menu.DropDownItemClicked += new ToolStripItemClickedEventHandler(this.ColumnSelectMenuItemClicked);
                 strip.Items.Add(menu);
                 this.AddItemsToColumnSelectMenu(menu.DropDownItems);
             }
 
-            if (this.SelectColumnsOnRightClickBehaviour == ColumnSelectBehaviour.InlineMenu)
-            {
+            if(this.SelectColumnsOnRightClickBehaviour == ColumnSelectBehaviour.InlineMenu) {
                 strip.ItemClicked += new ToolStripItemClickedEventHandler(this.ColumnSelectMenuItemClicked);
                 strip.Closing += new ToolStripDropDownClosingEventHandler(this.ColumnSelectMenuClosing);
                 this.AddItemsToColumnSelectMenu(strip.Items);
@@ -7921,13 +7675,12 @@ namespace BrightIdeasSoftware
         {
 
             // Sort columns by display order
-            List<OLVColumn> columns = new List<OLVColumn>(this.AllColumns);
+            var columns = new List<OLVColumn>(this.AllColumns);
             columns.Sort(delegate (OLVColumn x, OLVColumn y) { return (x.LastDisplayIndex - y.LastDisplayIndex); });
 
             // Build menu from sorted columns
-            foreach (OLVColumn col in columns)
-            {
-                ToolStripMenuItem mi = new ToolStripMenuItem(col.Text);
+            foreach(OLVColumn col in columns) {
+                var mi = new ToolStripMenuItem(col.Text);
                 mi.Checked = col.IsVisible;
                 mi.Tag = col;
 
@@ -7941,12 +7694,16 @@ namespace BrightIdeasSoftware
         private void ColumnSelectMenuItemClicked(object sender, ToolStripItemClickedEventArgs e)
         {
             this.contextMenuStaysOpen = false;
-            ToolStripMenuItem menuItemClicked = e.ClickedItem as ToolStripMenuItem;
-            if (menuItemClicked == null)
+            var menuItemClicked = e.ClickedItem as ToolStripMenuItem;
+            if(menuItemClicked == null) {
                 return;
-            OLVColumn col = menuItemClicked.Tag as OLVColumn;
-            if (col == null)
+            }
+
+            var col = menuItemClicked.Tag as OLVColumn;
+            if(col == null) {
                 return;
+            }
+
             menuItemClicked.Checked = !menuItemClicked.Checked;
             col.IsVisible = menuItemClicked.Checked;
             this.contextMenuStaysOpen = this.SelectColumnsMenuStaysOpen;
@@ -7969,12 +7726,14 @@ namespace BrightIdeasSoftware
         public virtual ToolStripDropDown MakeFilteringMenu(ToolStripDropDown strip, int columnIndex)
         {
             OLVColumn column = this.GetColumn(columnIndex);
-            if (column == null)
+            if(column == null) {
                 return strip;
+            }
 
             FilterMenuBuilder strategy = this.FilterMenuBuildStrategy;
-            if (strategy == null)
+            if(strategy == null) {
                 return strip;
+            }
 
             return strategy.MakeFilterMenu(strip, this, column);
         }
@@ -7997,8 +7756,9 @@ namespace BrightIdeasSoftware
         private void RememberDisplayIndicies()
         {
             // Remember the display indexes so we can put them back at a later date
-            foreach (OLVColumn x in this.AllColumns)
+            foreach(OLVColumn x in this.AllColumns) {
                 x.LastDisplayIndex = x.DisplayIndex;
+            }
         }
 
         /// <summary>
@@ -8008,15 +7768,15 @@ namespace BrightIdeasSoftware
         /// <param name="e"></param>
         protected virtual void HandleColumnWidthChanging(object sender, ColumnWidthChangingEventArgs e)
         {
-            if (this.UpdateSpaceFillingColumnsWhenDraggingColumnDivider && !this.GetColumn(e.ColumnIndex).FillsFreeSpace)
-            {
+            if(this.UpdateSpaceFillingColumnsWhenDraggingColumnDivider && !this.GetColumn(e.ColumnIndex).FillsFreeSpace) {
                 // If the width of a column is increasing, resize any space filling columns allowing the extra
                 // space that the new column width is going to consume
-                int oldWidth = this.GetColumn(e.ColumnIndex).Width;
-                if (e.NewWidth > oldWidth)
+                var oldWidth = this.GetColumn(e.ColumnIndex).Width;
+                if(e.NewWidth > oldWidth) {
                     this.ResizeFreeSpaceFillingColumns(this.ClientSize.Width - (e.NewWidth - oldWidth));
-                else
+                } else {
                     this.ResizeFreeSpaceFillingColumns();
+                }
             }
         }
 
@@ -8027,8 +7787,9 @@ namespace BrightIdeasSoftware
         /// <param name="e"></param>
         protected virtual void HandleColumnWidthChanged(object sender, ColumnWidthChangedEventArgs e)
         {
-            if (!this.GetColumn(e.ColumnIndex).FillsFreeSpace)
+            if(!this.GetColumn(e.ColumnIndex).FillsFreeSpace) {
                 this.ResizeFreeSpaceFillingColumns();
+            }
         }
 
         /// <summary>
@@ -8040,8 +7801,7 @@ namespace BrightIdeasSoftware
         {
             // We have to delay executing the recalculation of the columns, since virtual lists
             // get terribly confused if we resize the column widths during this event.
-            if (!this.hasResizeColumnsHandler)
-            {
+            if(!this.hasResizeColumnsHandler) {
                 this.hasResizeColumnsHandler = true;
                 this.RunWhenIdle(this.HandleApplicationIdleResizeColumns);
             }
@@ -8050,8 +7810,7 @@ namespace BrightIdeasSoftware
         private void RunWhenIdle(EventHandler eventHandler)
         {
             Application.Idle += eventHandler;
-            if (!this.CanUseApplicationIdle)
-            {
+            if(!this.CanUseApplicationIdle) {
                 SynchronizationContext.Current.Post(delegate (object x) { Application.RaiseIdle(EventArgs.Empty); }, null);
             }
         }
@@ -8070,43 +7829,42 @@ namespace BrightIdeasSoftware
         protected virtual void ResizeFreeSpaceFillingColumns(int freeSpace)
         {
             // It's too confusing to dynamically resize columns at design time.
-            if (this.DesignMode)
+            if(this.DesignMode) {
                 return;
+            }
 
-            if (this.Frozen)
+            if(this.Frozen) {
                 return;
+            }
 
             // Calculate the free space available
-            int totalProportion = 0;
-            List<OLVColumn> spaceFillingColumns = new List<OLVColumn>();
-            for (int i = 0; i < this.Columns.Count; i++)
-            {
+            var totalProportion = 0;
+            var spaceFillingColumns = new List<OLVColumn>();
+            for(var i = 0; i < this.Columns.Count; i++) {
                 OLVColumn col = this.GetColumn(i);
-                if (col.FillsFreeSpace)
-                {
+                if(col.FillsFreeSpace) {
                     spaceFillingColumns.Add(col);
                     totalProportion += col.FreeSpaceProportion;
-                }
-                else
+                } else {
                     freeSpace -= col.Width;
+                }
             }
             freeSpace = Math.Max(0, freeSpace);
 
             // Any space filling column that would hit it's Minimum or Maximum
             // width must be treated as a fixed column.
-            foreach (OLVColumn col in spaceFillingColumns.ToArray())
-            {
-                int newWidth = (freeSpace * col.FreeSpaceProportion) / totalProportion;
+            foreach(OLVColumn col in spaceFillingColumns.ToArray()) {
+                var newWidth = (freeSpace * col.FreeSpaceProportion) / totalProportion;
 
-                if (col.MinimumWidth != -1 && newWidth < col.MinimumWidth)
+                if(col.MinimumWidth != -1 && newWidth < col.MinimumWidth) {
                     newWidth = col.MinimumWidth;
-                else if (col.MaximumWidth != -1 && newWidth > col.MaximumWidth)
+                } else if(col.MaximumWidth != -1 && newWidth > col.MaximumWidth) {
                     newWidth = col.MaximumWidth;
-                else
+                } else {
                     newWidth = 0;
+                }
 
-                if (newWidth > 0)
-                {
+                if(newWidth > 0) {
                     col.Width = newWidth;
                     freeSpace -= newWidth;
                     totalProportion -= col.FreeSpaceProportion;
@@ -8115,8 +7873,7 @@ namespace BrightIdeasSoftware
             }
 
             // Distribute the free space between the columns
-            foreach (OLVColumn col in spaceFillingColumns)
-            {
+            foreach(OLVColumn col in spaceFillingColumns) {
                 col.Width = (freeSpace * col.FreeSpaceProportion) / totalProportion;
             }
         }
@@ -8141,8 +7898,9 @@ namespace BrightIdeasSoftware
         /// <param name="column"></param>
         public virtual void CheckHeaderCheckBox(OLVColumn column)
         {
-            if (column == null)
+            if(column == null) {
                 return;
+            }
 
             ChangeHeaderCheckBoxState(column, CheckState.Checked);
         }
@@ -8153,8 +7911,9 @@ namespace BrightIdeasSoftware
         /// <param name="column"></param>
         public virtual void CheckIndeterminateHeaderCheckBox(OLVColumn column)
         {
-            if (column == null)
+            if(column == null) {
                 return;
+            }
 
             ChangeHeaderCheckBoxState(column, CheckState.Indeterminate);
         }
@@ -8183,8 +7942,9 @@ namespace BrightIdeasSoftware
         /// <param name="modelObjects">The model object to be checked</param>
         public virtual void CheckObjects(IEnumerable modelObjects)
         {
-            foreach (object model in modelObjects)
+            foreach(var model in modelObjects) {
                 this.CheckObject(model);
+            }
         }
 
         /// <summary>
@@ -8194,8 +7954,9 @@ namespace BrightIdeasSoftware
         /// <param name="column"></param>
         public virtual void CheckSubItem(object rowObject, OLVColumn column)
         {
-            if (column == null || rowObject == null || !column.CheckBoxes)
+            if(column == null || rowObject == null || !column.CheckBoxes) {
                 return;
+            }
 
             column.PutCheckState(rowObject, CheckState.Checked);
             this.RefreshObject(rowObject);
@@ -8208,8 +7969,9 @@ namespace BrightIdeasSoftware
         /// <param name="column"></param>
         public virtual void CheckIndeterminateSubItem(object rowObject, OLVColumn column)
         {
-            if (column == null || rowObject == null || !column.CheckBoxes)
+            if(column == null || rowObject == null || !column.CheckBoxes) {
                 return;
+            }
 
             column.PutCheckState(rowObject, CheckState.Indeterminate);
             this.RefreshObject(rowObject);
@@ -8244,8 +8006,10 @@ namespace BrightIdeasSoftware
         /// <param name="column"></param>
         public virtual bool IsSubItemChecked(object rowObject, OLVColumn column)
         {
-            if (column == null || rowObject == null || !column.CheckBoxes)
+            if(column == null || rowObject == null || !column.CheckBoxes) {
                 return false;
+            }
+
             return (column.GetCheckState(rowObject) == CheckState.Checked);
         }
 
@@ -8257,8 +8021,10 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         protected virtual CheckState? GetCheckState(Object modelObject)
         {
-            if (this.CheckStateGetter != null)
+            if(this.CheckStateGetter != null) {
                 return this.CheckStateGetter(modelObject);
+            }
+
             return this.PersistentCheckBoxes ? this.GetPersistentCheckState(modelObject) : (CheckState?)null;
         }
 
@@ -8272,8 +8038,10 @@ namespace BrightIdeasSoftware
         /// the control.</returns>
         protected virtual CheckState PutCheckState(Object modelObject, CheckState state)
         {
-            if (this.CheckStatePutter != null)
+            if(this.CheckStatePutter != null) {
                 return this.CheckStatePutter(modelObject, state);
+            }
+
             return this.PersistentCheckBoxes ? this.SetPersistentCheckState(modelObject, state) : state;
         }
 
@@ -8289,23 +8057,24 @@ namespace BrightIdeasSoftware
         protected virtual bool SetObjectCheckedness(object modelObject, CheckState state)
         {
 
-            if (GetCheckState(modelObject) == state)
+            if(GetCheckState(modelObject) == state) {
                 return false;
+            }
 
             OLVListItem olvi = this.ModelToItem(modelObject);
 
             // If we didn't find the given, we still try to record the check state.
-            if (olvi == null)
-            {
+            if(olvi == null) {
                 this.PutCheckState(modelObject, state);
                 return true;
             }
 
             // Trigger checkbox changing event
-            ItemCheckEventArgs ice = new ItemCheckEventArgs(olvi.Index, state, olvi.CheckState);
+            var ice = new ItemCheckEventArgs(olvi.Index, state, olvi.CheckState);
             this.OnItemCheck(ice);
-            if (ice.NewValue == olvi.CheckState)
+            if(ice.NewValue == olvi.CheckState) {
                 return false;
+            }
 
             olvi.CheckState = this.PutCheckState(modelObject, state);
             this.RefreshItem(olvi);
@@ -8325,19 +8094,18 @@ namespace BrightIdeasSoftware
         public virtual void ToggleCheckObject(object modelObject)
         {
             OLVListItem olvi = this.ModelToItem(modelObject);
-            if (olvi == null)
+            if(olvi == null) {
                 return;
+            }
 
             CheckState newState = CheckState.Checked;
 
-            if (olvi.CheckState == CheckState.Checked)
-            {
+            if(olvi.CheckState == CheckState.Checked) {
                 newState = this.TriStateCheckBoxes ? CheckState.Indeterminate : CheckState.Unchecked;
-            }
-            else
-            {
-                if (olvi.CheckState == CheckState.Indeterminate && this.TriStateCheckBoxes)
+            } else {
+                if(olvi.CheckState == CheckState.Indeterminate && this.TriStateCheckBoxes) {
                     newState = CheckState.Unchecked;
+                }
             }
             this.SetObjectCheckedness(modelObject, newState);
         }
@@ -8349,8 +8117,9 @@ namespace BrightIdeasSoftware
         /// <param name="column"></param>
         public virtual void ToggleHeaderCheckBox(OLVColumn column)
         {
-            if (column == null)
+            if(column == null) {
                 return;
+            }
 
             CheckState newState = CalculateToggledCheckState(column.HeaderCheckState, column.HeaderTriStateCheckBox, column.HeaderCheckBoxDisabled);
             ChangeHeaderCheckBoxState(column, newState);
@@ -8359,25 +8128,26 @@ namespace BrightIdeasSoftware
         private void ChangeHeaderCheckBoxState(OLVColumn column, CheckState newState)
         {
             // Tell the world the checkbox was clicked
-            HeaderCheckBoxChangingEventArgs args = new HeaderCheckBoxChangingEventArgs();
+            var args = new HeaderCheckBoxChangingEventArgs();
             args.Column = column;
             args.NewCheckState = newState;
 
             this.OnHeaderCheckBoxChanging(args);
-            if (args.Cancel || column.HeaderCheckState == args.NewCheckState)
+            if(args.Cancel || column.HeaderCheckState == args.NewCheckState) {
                 return;
+            }
 
-            Stopwatch sw = Stopwatch.StartNew();
+            var sw = Stopwatch.StartNew();
 
             column.HeaderCheckState = args.NewCheckState;
             this.HeaderControl.Invalidate(column);
 
-            if (column.HeaderCheckBoxUpdatesRowCheckBoxes)
-            {
-                if (column.Index == 0)
+            if(column.HeaderCheckBoxUpdatesRowCheckBoxes) {
+                if(column.Index == 0) {
                     this.UpdateAllPrimaryCheckBoxes(column);
-                else
+                } else {
                     this.UpdateAllSubItemCheckBoxes(column);
+                }
             }
 
             Debug.WriteLine(String.Format("PERF - Changing row checkboxes on {2} objects took {0}ms / {1} ticks", sw.ElapsedMilliseconds, sw.ElapsedTicks, this.GetItemCount()));
@@ -8385,22 +8155,27 @@ namespace BrightIdeasSoftware
 
         private void UpdateAllPrimaryCheckBoxes(OLVColumn column)
         {
-            if (!this.GetCheckBoxes() || column.HeaderCheckState == CheckState.Indeterminate)
+            if(!this.GetCheckBoxes() || column.HeaderCheckState == CheckState.Indeterminate) {
                 return;
+            }
 
-            if (column.HeaderCheckState == CheckState.Checked)
+            if(column.HeaderCheckState == CheckState.Checked) {
                 CheckAll();
-            else
+            } else {
                 UncheckAll();
+            }
         }
 
         private void UpdateAllSubItemCheckBoxes(OLVColumn column)
         {
-            if (!column.CheckBoxes || column.HeaderCheckState == CheckState.Indeterminate)
+            if(!column.CheckBoxes || column.HeaderCheckState == CheckState.Indeterminate) {
                 return;
+            }
 
-            foreach (object model in this.Objects)
+            foreach(var model in this.Objects) {
                 column.PutCheckState(model, column.HeaderCheckState);
+            }
+
             this.BuildList(true);
         }
 
@@ -8414,13 +8189,13 @@ namespace BrightIdeasSoftware
             CheckState currentState = column.GetCheckState(rowObject);
             CheckState newState = CalculateToggledCheckState(currentState, column.TriStateCheckBoxes, false);
 
-            SubItemCheckingEventArgs args = new SubItemCheckingEventArgs(column, this.ModelToItem(rowObject), column.Index, currentState, newState);
+            var args = new SubItemCheckingEventArgs(column, this.ModelToItem(rowObject), column.Index, currentState, newState);
             this.OnSubItemChecking(args);
-            if (args.Canceled)
+            if(args.Canceled) {
                 return;
+            }
 
-            switch (args.NewValue)
-            {
+            switch(args.NewValue) {
                 case CheckState.Checked:
                     this.CheckSubItem(rowObject, column);
                     break;
@@ -8456,8 +8231,9 @@ namespace BrightIdeasSoftware
         /// <param name="modelObjects">The model object to be checked</param>
         public virtual void UncheckObjects(IEnumerable modelObjects)
         {
-            foreach (object model in modelObjects)
+            foreach(var model in modelObjects) {
                 this.UncheckObject(model);
+            }
         }
 
         /// <summary>
@@ -8466,8 +8242,9 @@ namespace BrightIdeasSoftware
         /// <param name="column"></param>
         public virtual void UncheckHeaderCheckBox(OLVColumn column)
         {
-            if (column == null)
+            if(column == null) {
                 return;
+            }
 
             ChangeHeaderCheckBoxState(column, CheckState.Unchecked);
         }
@@ -8479,8 +8256,9 @@ namespace BrightIdeasSoftware
         /// <param name="column"></param>
         public virtual void UncheckSubItem(object rowObject, OLVColumn column)
         {
-            if (column == null || rowObject == null || !column.CheckBoxes)
+            if(column == null || rowObject == null || !column.CheckBoxes) {
                 return;
+            }
 
             column.PutCheckState(rowObject, CheckState.Unchecked);
             this.RefreshObject(rowObject);
@@ -8507,10 +8285,10 @@ namespace BrightIdeasSoftware
         /// <returns>An OLVColumn</returns>
         public virtual OLVColumn GetColumn(string name)
         {
-            foreach (ColumnHeader column in this.Columns)
-            {
-                if (column.Text == name)
+            foreach(ColumnHeader column in this.Columns) {
+                if(column.Text == name) {
                     return (OLVColumn)column;
+                }
             }
             return null;
         }
@@ -8528,9 +8306,8 @@ namespace BrightIdeasSoftware
             // that property returns -1. So, we track the index of
             // the column header, and always include the first header.
 
-            int index = 0;
-            return this.AllColumns.FindAll(delegate (OLVColumn x)
-            {
+            var index = 0;
+            return this.AllColumns.FindAll(delegate (OLVColumn x) {
                 return (index++ == 0) || x.IsVisible;
             });
         }
@@ -8552,8 +8329,9 @@ namespace BrightIdeasSoftware
         /// <returns>An OLVListItem</returns>
         public virtual OLVListItem GetItem(int index)
         {
-            if (index < 0 || index >= this.GetItemCount())
+            if(index < 0 || index >= this.GetItemCount()) {
                 return null;
+            }
 
             return (OLVListItem)this.Items[index];
         }
@@ -8580,12 +8358,12 @@ namespace BrightIdeasSoftware
         {
             hitColumn = null;
             ListViewHitTestInfo info = this.HitTest(x, y);
-            if (info.Item == null)
+            if(info.Item == null) {
                 return null;
+            }
 
-            if (info.SubItem != null)
-            {
-                int subItemIndex = info.Item.SubItems.IndexOf(info.SubItem);
+            if(info.SubItem != null) {
+                var subItemIndex = info.Item.SubItems.IndexOf(info.SubItem);
                 hitColumn = this.GetColumn(subItemIndex);
             }
 
@@ -8622,18 +8400,16 @@ namespace BrightIdeasSoftware
         /// </remarks>
         public virtual void EnsureGroupVisible(ListViewGroup lvg)
         {
-            if (!this.ShowGroups || lvg == null)
+            if(!this.ShowGroups || lvg == null) {
                 return;
-
-            int groupIndex = this.Groups.IndexOf(lvg);
-            if (groupIndex <= 0)
-            {
-                // There is no easy way to scroll back to the beginning of the list
-                int delta = 0 - NativeMethods.GetScrollPosition(this, false);
-                NativeMethods.Scroll(this, 0, delta);
             }
-            else
-            {
+
+            var groupIndex = this.Groups.IndexOf(lvg);
+            if(groupIndex <= 0) {
+                // There is no easy way to scroll back to the beginning of the list
+                var delta = 0 - NativeMethods.GetScrollPosition(this, false);
+                NativeMethods.Scroll(this, 0, delta);
+            } else {
                 // Find the display rectangle of the last item in the previous group
                 ListViewGroup previousGroup = this.Groups[groupIndex - 1];
                 ListViewItem lastItemInGroup = previousGroup.Items[previousGroup.Items.Count - 1];
@@ -8641,7 +8417,7 @@ namespace BrightIdeasSoftware
 
                 // Scroll so that the last item of the previous group is just out of sight,
                 // which will make the desired group header visible.
-                int delta = r.Y + r.Height / 2;
+                var delta = r.Y + r.Height / 2;
                 NativeMethods.Scroll(this, 0, delta);
             }
         }
@@ -8652,9 +8428,10 @@ namespace BrightIdeasSoftware
         /// <param name="modelObject">The model object to be revealed</param>
         public virtual void EnsureModelVisible(Object modelObject)
         {
-            int index = this.IndexOf(modelObject);
-            if (index >= 0)
+            var index = this.IndexOf(modelObject);
+            if(index >= 0) {
                 this.EnsureVisible(index);
+            }
         }
 
         /// <summary>
@@ -8706,10 +8483,10 @@ namespace BrightIdeasSoftware
         /// <returns>The index of the object. -1 means the object was not present</returns>
         public virtual int IndexOf(Object modelObject)
         {
-            for (int i = 0; i < this.GetItemCount(); i++)
-            {
-                if (this.GetModelObject(i).Equals(modelObject))
+            for(var i = 0; i < this.GetItemCount(); i++) {
+                if(this.GetModelObject(i).Equals(modelObject)) {
                     return i;
+                }
             }
             return -1;
         }
@@ -8759,16 +8536,13 @@ namespace BrightIdeasSoftware
         /// </remarks>
         public virtual void RefreshObjects(IList modelObjects)
         {
-            if (this.InvokeRequired)
-            {
+            if(this.InvokeRequired) {
                 this.Invoke((MethodInvoker)delegate { this.RefreshObjects(modelObjects); });
                 return;
             }
-            foreach (object modelObject in modelObjects)
-            {
+            foreach(var modelObject in modelObjects) {
                 OLVListItem olvi = this.ModelToItem(modelObject);
-                if (olvi != null)
-                {
+                if(olvi != null) {
                     this.ReplaceModel(olvi, modelObject);
                     this.RefreshItem(olvi);
                 }
@@ -8777,14 +8551,16 @@ namespace BrightIdeasSoftware
 
         private void ReplaceModel(OLVListItem olvi, object newModel)
         {
-            if (ReferenceEquals(olvi.RowObject, newModel))
+            if(ReferenceEquals(olvi.RowObject, newModel)) {
                 return;
+            }
 
             this.TakeOwnershipOfObjects();
             ArrayList array = ObjectListView.EnumerableToArray(this.Objects, false);
-            int i = array.IndexOf(olvi.RowObject);
-            if (i >= 0)
+            var i = array.IndexOf(olvi.RowObject);
+            if(i >= 0) {
                 array[i] = newModel;
+            }
 
             olvi.RowObject = newModel;
         }
@@ -8795,8 +8571,9 @@ namespace BrightIdeasSoftware
         /// <remarks>This method does not resort or regroup the view.</remarks>
         public virtual void RefreshSelectedObjects()
         {
-            foreach (ListViewItem lvi in this.SelectedItems)
+            foreach(ListViewItem lvi in this.SelectedItems) {
                 this.RefreshItem((OLVListItem)lvi);
+            }
         }
 
         /// <summary>
@@ -8818,11 +8595,11 @@ namespace BrightIdeasSoftware
         public virtual void SelectObject(object modelObject, bool setFocus)
         {
             OLVListItem olvi = this.ModelToItem(modelObject);
-            if (olvi != null && olvi.Enabled)
-            {
+            if(olvi != null && olvi.Enabled) {
                 olvi.Selected = true;
-                if (setFocus)
+                if(setFocus) {
                     olvi.Focused = true;
+                }
             }
         }
 
@@ -8834,14 +8611,15 @@ namespace BrightIdeasSoftware
         {
             this.SelectedIndices.Clear();
 
-            if (modelObjects == null)
+            if(modelObjects == null) {
                 return;
+            }
 
-            foreach (object modelObject in modelObjects)
-            {
+            foreach(var modelObject in modelObjects) {
                 OLVListItem olvi = this.ModelToItem(modelObject);
-                if (olvi != null && olvi.Enabled)
+                if(olvi != null && olvi.Enabled) {
                     olvi.Selected = true;
+                }
             }
         }
 
@@ -8860,15 +8638,12 @@ namespace BrightIdeasSoftware
         /// </example>
         [Browsable(false),
          DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public virtual bool Frozen
-        {
+        public virtual bool Frozen {
             get { return freezeCount > 0; }
-            set
-            {
-                if (value)
+            set {
+                if(value) {
                     Freeze();
-                else if (freezeCount > 0)
-                {
+                } else if(freezeCount > 0) {
                     freezeCount = 1;
                     Unfreeze();
                 }
@@ -8882,8 +8657,9 @@ namespace BrightIdeasSoftware
         /// <remarks>Freeze()/Unfreeze() calls nest correctly</remarks>
         public virtual void Freeze()
         {
-            if (freezeCount == 0)
+            if(freezeCount == 0) {
                 DoFreeze();
+            }
 
             freezeCount++;
             this.OnFreezing(new FreezeEventArgs(freezeCount));
@@ -8896,12 +8672,14 @@ namespace BrightIdeasSoftware
         /// <remarks>Freeze()/Unfreeze() calls nest correctly</remarks>
         public virtual void Unfreeze()
         {
-            if (freezeCount <= 0)
+            if(freezeCount <= 0) {
                 return;
+            }
 
             freezeCount--;
-            if (freezeCount == 0)
+            if(freezeCount == 0) {
                 DoUnfreeze();
+            }
 
             this.OnFreezing(new FreezeEventArgs(freezeCount));
         }
@@ -8931,8 +8709,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         [Browsable(false),
         DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected bool SelectionEventsSuspended
-        {
+        protected bool SelectionEventsSuspended {
             get { return this.suspendSelectionEventCount > 0; }
         }
 
@@ -9013,8 +8790,9 @@ namespace BrightIdeasSoftware
         /// <param name="columnToSortIndex">The index of the column whose values will be used for the sorting</param>
         public virtual void Sort(int columnToSortIndex)
         {
-            if (columnToSortIndex >= 0 && columnToSortIndex < this.Columns.Count)
+            if(columnToSortIndex >= 0 && columnToSortIndex < this.Columns.Count) {
                 this.Sort(this.GetColumn(columnToSortIndex), this.PrimarySortOrder);
+            }
         }
 
         /// <summary>
@@ -9023,12 +8801,9 @@ namespace BrightIdeasSoftware
         /// <param name="columnToSort">The column whose values will be used for the sorting</param>
         public virtual void Sort(OLVColumn columnToSort)
         {
-            if (this.InvokeRequired)
-            {
+            if(this.InvokeRequired) {
                 this.Invoke((MethodInvoker)delegate { this.Sort(columnToSort); });
-            }
-            else
-            {
+            } else {
                 this.Sort(columnToSort, this.PrimarySortOrder);
             }
         }
@@ -9045,12 +8820,9 @@ namespace BrightIdeasSoftware
         /// and the rows within each group will be sorted by the given column.</remarks>
         public virtual void Sort(OLVColumn columnToSort, SortOrder order)
         {
-            if (this.InvokeRequired)
-            {
+            if(this.InvokeRequired) {
                 this.Invoke((MethodInvoker)delegate { this.Sort(columnToSort, order); });
-            }
-            else
-            {
+            } else {
                 this.DoSort(columnToSort, order);
                 this.PostProcessRows();
             }
@@ -9059,26 +8831,27 @@ namespace BrightIdeasSoftware
         private void DoSort(OLVColumn columnToSort, SortOrder order)
         {
             // Sanity checks
-            if (this.GetItemCount() == 0 || this.Columns.Count == 0)
+            if(this.GetItemCount() == 0 || this.Columns.Count == 0) {
                 return;
+            }
 
             // Fill in default values, if the parameters don't make sense
-            if (this.ShowGroups)
-            {
+            if(this.ShowGroups) {
                 columnToSort = columnToSort ?? this.GetColumn(0);
-                if (order == SortOrder.None)
-                {
+                if(order == SortOrder.None) {
                     order = this.Sorting;
-                    if (order == SortOrder.None)
+                    if(order == SortOrder.None) {
                         order = SortOrder.Ascending;
+                    }
                 }
             }
 
             // Give the world a chance to fiddle with or completely avoid the sorting process
             BeforeSortingEventArgs args = this.BuildBeforeSortingEventArgs(columnToSort, order);
             this.OnBeforeSorting(args);
-            if (args.Canceled)
+            if(args.Canceled) {
                 return;
+            }
 
             // Virtual lists don't preserve selection, so we have to do it specifically
             // THINK: Do we need to preserve focus too?
@@ -9088,30 +8861,32 @@ namespace BrightIdeasSoftware
             this.ClearHotItem();
 
             // Finally, do the work of sorting, unless an event handler has already done the sorting for us
-            if (!args.Handled)
-            {
+            if(!args.Handled) {
                 // Sanity checks
-                if (args.ColumnToSort != null && args.SortOrder != SortOrder.None)
-                {
-                    if (this.ShowGroups)
+                if(args.ColumnToSort != null && args.SortOrder != SortOrder.None) {
+                    if(this.ShowGroups) {
                         this.BuildGroups(args.ColumnToGroupBy, args.GroupByOrder, args.ColumnToSort, args.SortOrder,
                             args.SecondaryColumnToSort, args.SecondarySortOrder);
-                    else if (this.CustomSorter != null)
+                    } else if(this.CustomSorter != null) {
                         this.CustomSorter(args.ColumnToSort, args.SortOrder);
-                    else
+                    } else {
                         this.ListViewItemSorter = new ColumnComparer(args.ColumnToSort, args.SortOrder,
                             args.SecondaryColumnToSort, args.SecondarySortOrder);
+                    }
                 }
             }
 
-            if (this.ShowSortIndicators)
+            if(this.ShowSortIndicators) {
                 this.ShowSortIndicator(args.ColumnToSort, args.SortOrder);
+            }
 
             this.PrimarySortColumn = args.ColumnToSort;
             this.PrimarySortOrder = args.SortOrder;
 
-            if (selection != null && selection.Count > 0)
+            if(selection != null && selection.Count > 0) {
                 this.SelectedObjects = selection;
+            }
+
             this.ResumeSelectionEvents();
 
             this.RefreshHotItem();
@@ -9124,8 +8899,9 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual void ShowSortIndicator()
         {
-            if (this.ShowSortIndicators && this.PrimarySortOrder != SortOrder.None)
+            if(this.ShowSortIndicators && this.PrimarySortOrder != SortOrder.None) {
                 this.ShowSortIndicator(this.PrimarySortColumn, this.PrimarySortOrder);
+            }
         }
 
         /// <summary>
@@ -9135,29 +8911,28 @@ namespace BrightIdeasSoftware
         /// <param name="sortOrder">The sort order in effect on that column</param>
         protected virtual void ShowSortIndicator(OLVColumn columnToSort, SortOrder sortOrder)
         {
-            int imageIndex = -1;
+            var imageIndex = -1;
 
-            if (!NativeMethods.HasBuiltinSortIndicators())
-            {
+            if(!NativeMethods.HasBuiltinSortIndicators()) {
                 // If we can't use builtin image, we have to make and then locate the index of the
                 // sort indicator we want to use. SortOrder.None doesn't show an image.
-                if (this.GetSmallImageList() == null || !this.GetSmallImageList().Images.ContainsKey(SORT_INDICATOR_UP_KEY))
+                if(this.GetSmallImageList() == null || !this.GetSmallImageList().Images.ContainsKey(SORT_INDICATOR_UP_KEY)) {
                     MakeSortIndicatorImages();
+                }
 
-                if (this.GetSmallImageList() != null)
-                {
-                    string key = sortOrder == SortOrder.Ascending ? SORT_INDICATOR_UP_KEY : SORT_INDICATOR_DOWN_KEY;
+                if(this.GetSmallImageList() != null) {
+                    var key = sortOrder == SortOrder.Ascending ? SORT_INDICATOR_UP_KEY : SORT_INDICATOR_DOWN_KEY;
                     imageIndex = this.GetSmallImageList().Images.IndexOfKey(key);
                 }
             }
 
             // Set the image for each column
-            for (int i = 0; i < this.Columns.Count; i++)
-            {
-                if (columnToSort != null && i == columnToSort.Index)
+            for(var i = 0; i < this.Columns.Count; i++) {
+                if(columnToSort != null && i == columnToSort.Index) {
                     NativeMethods.SetColumnImage(this, i, sortOrder, imageIndex);
-                else
+                } else {
                     NativeMethods.SetColumnImage(this, i, SortOrder.None, -1);
+                }
             }
         }
 
@@ -9179,36 +8954,34 @@ namespace BrightIdeasSoftware
         protected virtual void MakeSortIndicatorImages()
         {
             // Don't mess with the image list in design mode
-            if (this.DesignMode)
+            if(this.DesignMode) {
                 return;
+            }
 
             ImageList il = this.GetSmallImageList();
-            if (il == null)
-            {
+            if(il == null) {
                 il = new ImageList();
                 il.ImageSize = new Size(16, 16);
                 il.ColorDepth = ColorDepth.Depth32Bit;
             }
 
             // This arrangement of points works well with (16,16) images, and OK with others
-            int midX = il.ImageSize.Width / 2;
-            int midY = (il.ImageSize.Height / 2) - 1;
-            int deltaX = midX - 2;
-            int deltaY = deltaX / 2;
+            var midX = il.ImageSize.Width / 2;
+            var midY = (il.ImageSize.Height / 2) - 1;
+            var deltaX = midX - 2;
+            var deltaY = deltaX / 2;
 
-            if (il.Images.IndexOfKey(SORT_INDICATOR_UP_KEY) == -1)
-            {
-                Point pt1 = new Point(midX - deltaX, midY + deltaY);
-                Point pt2 = new Point(midX, midY - deltaY - 1);
-                Point pt3 = new Point(midX + deltaX, midY + deltaY);
+            if(il.Images.IndexOfKey(SORT_INDICATOR_UP_KEY) == -1) {
+                var pt1 = new Point(midX - deltaX, midY + deltaY);
+                var pt2 = new Point(midX, midY - deltaY - 1);
+                var pt3 = new Point(midX + deltaX, midY + deltaY);
                 il.Images.Add(SORT_INDICATOR_UP_KEY, this.MakeTriangleBitmap(il.ImageSize, new Point[] { pt1, pt2, pt3 }));
             }
 
-            if (il.Images.IndexOfKey(SORT_INDICATOR_DOWN_KEY) == -1)
-            {
-                Point pt1 = new Point(midX - deltaX, midY - deltaY);
-                Point pt2 = new Point(midX, midY + deltaY);
-                Point pt3 = new Point(midX + deltaX, midY - deltaY);
+            if(il.Images.IndexOfKey(SORT_INDICATOR_DOWN_KEY) == -1) {
+                var pt1 = new Point(midX - deltaX, midY - deltaY);
+                var pt2 = new Point(midX, midY + deltaY);
+                var pt3 = new Point(midX + deltaX, midY - deltaY);
                 il.Images.Add(SORT_INDICATOR_DOWN_KEY, this.MakeTriangleBitmap(il.ImageSize, new Point[] { pt1, pt2, pt3 }));
             }
 
@@ -9217,8 +8990,8 @@ namespace BrightIdeasSoftware
 
         private Bitmap MakeTriangleBitmap(Size sz, Point[] pts)
         {
-            Bitmap bm = new Bitmap(sz.Width, sz.Height);
-            Graphics g = Graphics.FromImage(bm);
+            var bm = new Bitmap(sz.Width, sz.Height);
+            var g = Graphics.FromImage(bm);
             g.FillPolygon(new SolidBrush(Color.Gray), pts);
             return bm;
         }
@@ -9240,10 +9013,11 @@ namespace BrightIdeasSoftware
 
         private static CheckState CalculateToggledCheckState(CheckState currentState, bool isTriState, bool isDisabled)
         {
-            if (isDisabled)
+            if(isDisabled) {
                 return currentState;
-            switch (currentState)
-            {
+            }
+
+            switch(currentState) {
                 case CheckState.Checked: return isTriState ? CheckState.Indeterminate : CheckState.Unchecked;
                 case CheckState.Indeterminate: return CheckState.Unchecked;
                 default: return CheckState.Checked;
@@ -9258,8 +9032,7 @@ namespace BrightIdeasSoftware
         {
             this.Groups.Clear();
             // The group must be added before it is given items, otherwise an exception is thrown (is this documented?)
-            foreach (OLVGroup group in groups)
-            {
+            foreach(OLVGroup group in groups) {
                 group.InsertGroupOldStyle(this);
                 group.SetItemsOldStyle();
             }
@@ -9284,8 +9057,9 @@ namespace BrightIdeasSoftware
         /// <param name="rowObject">the model object from which values will be taken</param>
         protected virtual void FillInValues(OLVListItem lvi, object rowObject)
         {
-            if (this.Columns.Count == 0)
+            if(this.Columns.Count == 0) {
                 return;
+            }
 
             OLVListSubItem subItem = this.MakeSubItem(rowObject, this.GetColumn(0));
             lvi.SubItems[0] = subItem;
@@ -9300,55 +9074,50 @@ namespace BrightIdeasSoftware
             lvi.Enabled = !this.IsDisabled(rowObject);
 
             // Only Details and Tile views have subitems
-            switch (this.View)
-            {
+            switch(this.View) {
                 case View.Details:
-                    for (int i = 1; i < this.Columns.Count; i++)
-                    {
+                    for(var i = 1; i < this.Columns.Count; i++) {
                         lvi.SubItems.Add(this.MakeSubItem(rowObject, this.GetColumn(i)));
                     }
                     break;
                 case View.Tile:
-                    for (int i = 1; i < this.Columns.Count; i++)
-                    {
+                    for(var i = 1; i < this.Columns.Count; i++) {
                         OLVColumn column = this.GetColumn(i);
-                        if (column.IsTileViewColumn)
+                        if(column.IsTileViewColumn) {
                             lvi.SubItems.Add(this.MakeSubItem(rowObject, column));
+                        }
                     }
                     break;
             }
 
             // Should the row be selectable?
-            if (!lvi.Enabled)
-            {
+            if(!lvi.Enabled) {
                 lvi.UseItemStyleForSubItems = false;
                 ApplyRowStyle(lvi, this.DisabledItemStyle ?? ObjectListView.DefaultDisabledItemStyle);
             }
 
             // Set the check state of the row, if we are showing check boxes
-            if (this.GetCheckBoxes())
-            {
+            if(this.GetCheckBoxes()) {
                 CheckState? state = this.GetCheckState(lvi.RowObject);
-                if (state.HasValue)
+                if(state.HasValue) {
                     lvi.CheckState = state.Value;
+                }
             }
 
             // Give the RowFormatter a chance to mess with the item
-            if (this.RowFormatter != null)
-            {
+            if(this.RowFormatter != null) {
                 this.RowFormatter(lvi);
             }
         }
 
         private OLVListSubItem MakeSubItem(object rowObject, OLVColumn column)
         {
-            object cellValue = column.GetValue(rowObject);
-            OLVListSubItem subItem = new OLVListSubItem(cellValue,
+            var cellValue = column.GetValue(rowObject);
+            var subItem = new OLVListSubItem(cellValue,
                                                         column.ValueToString(cellValue),
                                                         column.GetImage(rowObject));
-            if (this.UseHyperlinks && column.Hyperlink)
-            {
-                IsHyperlinkEventArgs args = new IsHyperlinkEventArgs();
+            if(this.UseHyperlinks && column.Hyperlink) {
+                var args = new IsHyperlinkEventArgs();
                 args.ListView = this;
                 args.Model = rowObject;
                 args.Column = column;
@@ -9365,14 +9134,16 @@ namespace BrightIdeasSoftware
         private void ApplyHyperlinkStyle(OLVListItem olvi)
         {
 
-            for (int i = 0; i < this.Columns.Count; i++)
-            {
+            for(var i = 0; i < this.Columns.Count; i++) {
                 OLVListSubItem subItem = olvi.GetSubItem(i);
-                if (subItem == null)
+                if(subItem == null) {
                     continue;
+                }
+
                 OLVColumn column = this.GetColumn(i);
-                if (column.Hyperlink && !String.IsNullOrEmpty(subItem.Url))
+                if(column.Hyperlink && !String.IsNullOrEmpty(subItem.Url)) {
                     this.ApplyCellStyle(olvi, i, this.IsUrlVisited(subItem.Url) ? this.HyperlinkStyle.Visited : this.HyperlinkStyle.Normal);
+                }
             }
         }
 
@@ -9385,8 +9156,9 @@ namespace BrightIdeasSoftware
         protected virtual void ForceSubItemImagesExStyle()
         {
             // Virtual lists can't show subitem images natively, so don't turn on this flag
-            if (!this.VirtualMode)
+            if(!this.VirtualMode) {
                 NativeMethods.ForceSubItemImagesExStyle(this);
+            }
         }
 
         /// <summary>
@@ -9397,15 +9169,18 @@ namespace BrightIdeasSoftware
         /// <returns>Index of the image in the imageList, or -1</returns>
         protected virtual int GetActualImageIndex(Object imageSelector)
         {
-            if (imageSelector == null)
+            if(imageSelector == null) {
                 return -1;
+            }
 
-            if (imageSelector is Int32)
+            if(imageSelector is Int32) {
                 return (int)imageSelector;
+            }
 
-            String imageSelectorAsString = imageSelector as String;
-            if (imageSelectorAsString != null && this.GetSmallImageList() != null)
+            var imageSelectorAsString = imageSelector as String;
+            if(imageSelectorAsString != null && this.GetSmallImageList() != null) {
                 return this.GetSmallImageList().Images.IndexOfKey(imageSelectorAsString);
+            }
 
             return -1;
         }
@@ -9418,11 +9193,15 @@ namespace BrightIdeasSoftware
         public virtual String GetHeaderToolTip(int columnIndex)
         {
             OLVColumn column = this.GetColumn(columnIndex);
-            if (column == null)
+            if(column == null) {
                 return null;
-            String tooltip = column.ToolTipText;
-            if (this.HeaderToolTipGetter != null)
+            }
+
+            var tooltip = column.ToolTipText;
+            if(this.HeaderToolTipGetter != null) {
                 tooltip = this.HeaderToolTipGetter(column);
+            }
+
             return tooltip;
         }
 
@@ -9434,16 +9213,17 @@ namespace BrightIdeasSoftware
         /// <returns>A string or null if no tool tip is to be shown</returns>
         public virtual String GetCellToolTip(int columnIndex, int rowIndex)
         {
-            if (this.CellToolTipGetter != null)
+            if(this.CellToolTipGetter != null) {
                 return this.CellToolTipGetter(this.GetColumn(columnIndex), this.GetModelObject(rowIndex));
+            }
 
             // Show the URL in the tooltip if it's different to the text
-            if (columnIndex >= 0)
-            {
+            if(columnIndex >= 0) {
                 OLVListSubItem subItem = this.GetSubItem(rowIndex, columnIndex);
-                if (subItem != null && !String.IsNullOrEmpty(subItem.Url) && subItem.Url != subItem.Text &&
-                    this.HotCellHitLocation == HitTestLocation.Text)
+                if(subItem != null && !String.IsNullOrEmpty(subItem.Url) && subItem.Url != subItem.Text &&
+                    this.HotCellHitLocation == HitTestLocation.Text) {
                     return subItem.Url;
+                }
             }
 
             return null;
@@ -9457,13 +9237,14 @@ namespace BrightIdeasSoftware
         /// <remarks>This method has O(n) performance.</remarks>
         public virtual OLVListItem ModelToItem(object modelObject)
         {
-            if (modelObject == null)
+            if(modelObject == null) {
                 return null;
+            }
 
-            foreach (OLVListItem olvi in this.Items)
-            {
-                if (olvi.RowObject != null && olvi.RowObject.Equals(modelObject))
+            foreach(OLVListItem olvi in this.Items) {
+                if(olvi.RowObject != null && olvi.RowObject.Equals(modelObject)) {
                     return olvi;
+                }
             }
             return null;
         }
@@ -9477,25 +9258,19 @@ namespace BrightIdeasSoftware
             // Items collection are cached. Getting the Count flushes that cache.
 #pragma warning disable 168
             // ReSharper disable once UnusedVariable
-            int count = this.Items.Count;
+            var count = this.Items.Count;
 #pragma warning restore 168
 
-            int i = 0;
-            if (this.ShowGroups)
-            {
-                foreach (ListViewGroup group in this.Groups)
-                {
-                    foreach (OLVListItem olvi in group.Items)
-                    {
+            var i = 0;
+            if(this.ShowGroups) {
+                foreach(ListViewGroup group in this.Groups) {
+                    foreach(OLVListItem olvi in group.Items) {
                         this.PostProcessOneRow(olvi.Index, i, olvi);
                         i++;
                     }
                 }
-            }
-            else
-            {
-                foreach (OLVListItem olvi in this.Items)
-                {
+            } else {
+                foreach(OLVListItem olvi in this.Items) {
                     this.PostProcessOneRow(olvi.Index, i, olvi);
                     i++;
                 }
@@ -9507,32 +9282,31 @@ namespace BrightIdeasSoftware
         /// </summary>
         protected virtual void PostProcessOneRow(int rowIndex, int displayIndex, OLVListItem olvi)
         {
-            if (this.UseAlternatingBackColors && this.View == View.Details && olvi.Enabled)
-            {
+            if(this.UseAlternatingBackColors && this.View == View.Details && olvi.Enabled) {
                 olvi.UseItemStyleForSubItems = true;
                 olvi.BackColor = displayIndex % 2 == 1 ? this.AlternateRowBackColorOrDefault : this.BackColor;
             }
-            if (this.ShowImagesOnSubItems && !this.VirtualMode)
+            if(this.ShowImagesOnSubItems && !this.VirtualMode) {
                 this.SetSubItemImages(rowIndex, olvi);
+            }
 
-            bool needToTriggerFormatCellEvents = this.TriggerFormatRowEvent(rowIndex, displayIndex, olvi);
+            var needToTriggerFormatCellEvents = this.TriggerFormatRowEvent(rowIndex, displayIndex, olvi);
 
             // We only need cell level events if we are in details view
-            if (this.View != View.Details)
+            if(this.View != View.Details) {
                 return;
+            }
 
             // If we're going to have per cell formatting, we need to copy the formatting
             // of the item into each cell, before triggering the cell format events
-            if (needToTriggerFormatCellEvents)
-            {
+            if(needToTriggerFormatCellEvents) {
                 PropagateFormatFromRowToCells(olvi);
                 this.TriggerFormatCellEvents(rowIndex, displayIndex, olvi);
             }
 
             // Similarly, if any cell in the row has hyperlinks, we have to copy formatting
             // from the item into each cell before applying the hyperlink style
-            if (this.UseHyperlinks && olvi.HasAnyHyperlinks)
-            {
+            if(this.UseHyperlinks && olvi.HasAnyHyperlinks) {
                 PropagateFormatFromRowToCells(olvi);
                 this.ApplyHyperlinkStyle(olvi);
             }
@@ -9584,11 +9358,11 @@ namespace BrightIdeasSoftware
         /// <param name="shouldClearImages">will existing images be cleared if no new image is provided?</param>
         protected virtual void SetSubItemImages(int rowIndex, OLVListItem item, bool shouldClearImages)
         {
-            if (!this.ShowImagesOnSubItems || this.OwnerDraw)
+            if(!this.ShowImagesOnSubItems || this.OwnerDraw) {
                 return;
+            }
 
-            for (int i = 1; i < item.SubItems.Count; i++)
-            {
+            for(var i = 1; i < item.SubItems.Count; i++) {
                 this.SetSubItemImage(rowIndex, i, item.GetSubItem(i), shouldClearImages);
             }
         }
@@ -9602,9 +9376,10 @@ namespace BrightIdeasSoftware
         /// <param name="shouldClearImages"></param>
         public virtual void SetSubItemImage(int rowIndex, int subItemIndex, OLVListSubItem subItem, bool shouldClearImages)
         {
-            int imageIndex = this.GetActualImageIndex(subItem.ImageSelector);
-            if (shouldClearImages || imageIndex != -1)
+            var imageIndex = this.GetActualImageIndex(subItem.ImageSelector);
+            if(shouldClearImages || imageIndex != -1) {
                 NativeMethods.SetSubItemImage(this, rowIndex, subItemIndex, imageIndex);
+            }
         }
 
         /// <summary>
@@ -9622,8 +9397,9 @@ namespace BrightIdeasSoftware
         /// </remarks>
         protected virtual void TakeOwnershipOfObjects()
         {
-            if (this.isOwnerOfObjects)
+            if(this.isOwnerOfObjects) {
                 return;
+            }
 
             this.isOwnerOfObjects = true;
 
@@ -9638,7 +9414,7 @@ namespace BrightIdeasSoftware
         /// <param name="olvi"></param>
         protected virtual bool TriggerFormatRowEvent(int rowIndex, int displayIndex, OLVListItem olvi)
         {
-            FormatRowEventArgs args = new FormatRowEventArgs();
+            var args = new FormatRowEventArgs();
             args.ListView = this;
             args.RowIndex = rowIndex;
             args.DisplayIndex = displayIndex;
@@ -9660,13 +9436,12 @@ namespace BrightIdeasSoftware
             PropagateFormatFromRowToCells(olvi);
 
             // Fire one event per cell
-            FormatCellEventArgs args2 = new FormatCellEventArgs();
+            var args2 = new FormatCellEventArgs();
             args2.ListView = this;
             args2.RowIndex = rowIndex;
             args2.DisplayIndex = displayIndex;
             args2.Item = olvi;
-            for (int i = 0; i < this.Columns.Count; i++)
-            {
+            for(var i = 0; i < this.Columns.Count; i++) {
                 args2.ColumnIndex = i;
                 args2.Column = this.GetColumn(i);
                 args2.SubItem = olvi.GetSubItem(i);
@@ -9681,16 +9456,16 @@ namespace BrightIdeasSoftware
             // the colors of the ListView instead of the colors of the row. 
 
             // If we've already done this, don't do it again
-            if (olvi.UseItemStyleForSubItems == false)
+            if(olvi.UseItemStyleForSubItems == false) {
                 return;
+            }
 
             // So we have to explicitly give each cell the fore and back colors and the font that it should have.
             olvi.UseItemStyleForSubItems = false;
             Color backColor = olvi.BackColor;
             Color foreColor = olvi.ForeColor;
             Font font = olvi.Font;
-            foreach (OLVListSubItem subitem in olvi.SubItems)
-            {
+            foreach(OLVListSubItem subitem in olvi.SubItems) {
                 subitem.BackColor = backColor;
                 subitem.ForeColor = foreColor;
                 subitem.Font = font;
@@ -9726,15 +9501,16 @@ namespace BrightIdeasSoftware
 
         void ISupportInitialize.EndInit()
         {
-            if (this.RowHeight != -1)
-            {
+            if(this.RowHeight != -1) {
                 this.SetSmallImageList(this.GetSmallImageList());
-                if (this.GetCheckBoxes())
+                if(this.GetCheckBoxes()) {
                     this.InitializeStateImageList();
+                }
             }
 
-            if (this.UseSubItemCheckBoxes || (this.VirtualMode && this.GetCheckBoxes()))
+            if(this.UseSubItemCheckBoxes || (this.VirtualMode && this.GetCheckBoxes())) {
                 this.SetupSubItemCheckBoxes();
+            }
 
             this.Frozen = false;
         }
@@ -9749,13 +9525,12 @@ namespace BrightIdeasSoftware
         private void SetupBaseImageList()
         {
             // If a row height hasn't been set, or an image list has been give which is the required size, just assign it
-            if (rowHeight == -1 ||
+            if(rowHeight == -1 ||
                 this.View != View.Details ||
-                (this.shadowedImageList != null && this.shadowedImageList.ImageSize.Height == rowHeight))
+                (this.shadowedImageList != null && this.shadowedImageList.ImageSize.Height == rowHeight)) {
                 this.BaseSmallImageList = this.shadowedImageList;
-            else
-            {
-                int width = (this.shadowedImageList == null ? 16 : this.shadowedImageList.ImageSize.Width);
+            } else {
+                var width = (this.shadowedImageList == null ? 16 : this.shadowedImageList.ImageSize.Width);
                 this.BaseSmallImageList = this.MakeResizedImageList(width, rowHeight, shadowedImageList);
             }
         }
@@ -9770,26 +9545,25 @@ namespace BrightIdeasSoftware
         /// <returns>A new image list</returns>
         private ImageList MakeResizedImageList(int width, int height, ImageList source)
         {
-            ImageList il = new ImageList();
+            var il = new ImageList();
             il.ImageSize = new Size(width, height);
 
             // If there's nothing to copy, just return the new list
-            if (source == null)
+            if(source == null) {
                 return il;
+            }
 
             il.TransparentColor = source.TransparentColor;
             il.ColorDepth = source.ColorDepth;
 
             // Fill the imagelist with resized copies from the source
-            for (int i = 0; i < source.Images.Count; i++)
-            {
+            for(var i = 0; i < source.Images.Count; i++) {
                 Bitmap bm = this.MakeResizedImage(width, height, source.Images[i], source.TransparentColor);
                 il.Images.Add(bm);
             }
 
             // Give each image the same key it has in the original
-            foreach (String key in source.Images.Keys)
-            {
+            foreach(var key in source.Images.Keys) {
                 il.Images.SetKeyName(source.Images.IndexOfKey(key), key);
             }
 
@@ -9806,11 +9580,11 @@ namespace BrightIdeasSoftware
         /// <returns>A new bitmap</returns>
         private Bitmap MakeResizedImage(int width, int height, Image image, Color transparent)
         {
-            Bitmap bm = new Bitmap(width, height);
-            Graphics g = Graphics.FromImage(bm);
+            var bm = new Bitmap(width, height);
+            var g = Graphics.FromImage(bm);
             g.Clear(transparent);
-            int x = Math.Max(0, (bm.Size.Width - image.Size.Width) / 2);
-            int y = Math.Max(0, (bm.Size.Height - image.Size.Height) / 2);
+            var x = Math.Max(0, (bm.Size.Width - image.Size.Width) / 2);
+            var y = Math.Max(0, (bm.Size.Height - image.Size.Height) / 2);
             g.DrawImage(image, x, y, image.Size.Width, image.Size.Height);
             return bm;
         }
@@ -9820,23 +9594,23 @@ namespace BrightIdeasSoftware
         /// </summary>
         protected virtual void InitializeStateImageList()
         {
-            if (this.DesignMode)
+            if(this.DesignMode) {
                 return;
+            }
 
-            if (!this.GetCheckBoxes())
+            if(!this.GetCheckBoxes()) {
                 return;
+            }
 
-            if (this.StateImageList == null)
-            {
+            if(this.StateImageList == null) {
                 this.StateImageList = new ImageList();
                 this.StateImageList.ImageSize = new Size(16, this.RowHeight == -1 ? 16 : this.RowHeight);
                 this.StateImageList.ColorDepth = ColorDepth.Depth32Bit;
             }
 
-            if (this.RowHeight != -1 &&
+            if(this.RowHeight != -1 &&
                 this.View == View.Details &&
-                this.StateImageList.ImageSize.Height != this.RowHeight)
-            {
+                this.StateImageList.ImageSize.Height != this.RowHeight) {
                 this.StateImageList = new ImageList();
                 this.StateImageList.ImageSize = new Size(16, this.RowHeight);
                 this.StateImageList.ColorDepth = ColorDepth.Depth32Bit;
@@ -9845,16 +9619,20 @@ namespace BrightIdeasSoftware
             // The internal logic of ListView cycles through the state images when the primary
             // checkbox is clicked. So we have to get exactly the right number of images in the 
             // image list.
-            if (this.StateImageList.Images.Count == 0)
+            if(this.StateImageList.Images.Count == 0) {
                 this.AddCheckStateBitmap(this.StateImageList, UNCHECKED_KEY, CheckBoxState.UncheckedNormal);
-            if (this.StateImageList.Images.Count <= 1)
+            }
+
+            if(this.StateImageList.Images.Count <= 1) {
                 this.AddCheckStateBitmap(this.StateImageList, CHECKED_KEY, CheckBoxState.CheckedNormal);
-            if (this.TriStateCheckBoxes && this.StateImageList.Images.Count <= 2)
+            }
+
+            if(this.TriStateCheckBoxes && this.StateImageList.Images.Count <= 2) {
                 this.AddCheckStateBitmap(this.StateImageList, INDETERMINATE_KEY, CheckBoxState.MixedNormal);
-            else
-            {
-                if (this.StateImageList.Images.ContainsKey(INDETERMINATE_KEY))
+            } else {
+                if(this.StateImageList.Images.ContainsKey(INDETERMINATE_KEY)) {
                     this.StateImageList.Images.RemoveByKey(INDETERMINATE_KEY);
+                }
             }
         }
 
@@ -9881,8 +9659,9 @@ namespace BrightIdeasSoftware
         public virtual void SetupSubItemCheckBoxes()
         {
             this.ShowImagesOnSubItems = true;
-            if (this.GetSmallImageList() == null || !this.GetSmallImageList().Images.ContainsKey(CHECKED_KEY))
+            if(this.GetSmallImageList() == null || !this.GetSmallImageList().Images.ContainsKey(CHECKED_KEY)) {
                 this.InitializeSubItemCheckBoxImages();
+            }
         }
 
         /// <summary>
@@ -9904,12 +9683,12 @@ namespace BrightIdeasSoftware
         protected virtual void InitializeSubItemCheckBoxImages()
         {
             // Don't mess with the image list in design mode
-            if (this.DesignMode)
+            if(this.DesignMode) {
                 return;
+            }
 
             ImageList il = this.GetSmallImageList();
-            if (il == null)
-            {
+            if(il == null) {
                 il = new ImageList();
                 il.ImageSize = new Size(16, 16);
                 il.ColorDepth = ColorDepth.Depth32Bit;
@@ -9924,10 +9703,10 @@ namespace BrightIdeasSoftware
 
         private void AddCheckStateBitmap(ImageList il, string key, CheckBoxState boxState)
         {
-            Bitmap b = new Bitmap(il.ImageSize.Width, il.ImageSize.Height);
-            Graphics g = Graphics.FromImage(b);
+            var b = new Bitmap(il.ImageSize.Width, il.ImageSize.Height);
+            var g = Graphics.FromImage(b);
             g.Clear(il.TransparentColor);
-            Point location = new Point(b.Width / 2 - 5, b.Height / 2 - 6);
+            var location = new Point(b.Width / 2 - 5, b.Height / 2 - 6);
             CheckBoxRenderer.DrawCheckBox(g, location, boxState);
             il.Images.Add(key, b);
         }
@@ -9952,21 +9731,20 @@ namespace BrightIdeasSoftware
         /// <param name="e"></param>
         protected override void OnDrawItem(DrawListViewItemEventArgs e)
         {
-            if (this.View == View.Details)
+            if(this.View == View.Details) {
                 e.DrawDefault = false;
-            else
-            {
-                if (this.ItemRenderer == null)
+            } else {
+                if(this.ItemRenderer == null) {
                     e.DrawDefault = true;
-                else
-                {
-                    Object row = ((OLVListItem)e.Item).RowObject;
+                } else {
+                    var row = ((OLVListItem)e.Item).RowObject;
                     e.DrawDefault = !this.ItemRenderer.RenderItem(e, e.Graphics, e.Bounds, row);
                 }
             }
 
-            if (e.DrawDefault)
+            if(e.DrawDefault) {
                 base.OnDrawItem(e);
+            }
         }
 
         /// <summary>
@@ -9977,13 +9755,12 @@ namespace BrightIdeasSoftware
         {
             //System.Diagnostics.Debug.WriteLine(String.Format("OnDrawSubItem ({0}, {1})", e.ItemIndex, e.ColumnIndex));
             // Don't try to do owner drawing at design time
-            if (this.DesignMode)
-            {
+            if(this.DesignMode) {
                 e.DrawDefault = true;
                 return;
             }
 
-            object rowObject = ((OLVListItem)e.Item).RowObject;
+            var rowObject = ((OLVListItem)e.Item).RowObject;
 
             // Calculate where the subitem should be drawn
             Rectangle r = e.Bounds;
@@ -10008,8 +9785,10 @@ namespace BrightIdeasSoftware
             // Finally, give the renderer a chance to draw something
             e.DrawDefault = !renderer.RenderSubItem(e, g, r, rowObject);
 
-            if (!e.DrawDefault)
+            if(!e.DrawDefault) {
                 buffer.Render();
+            }
+
             buffer.Dispose();
         }
 
@@ -10037,8 +9816,9 @@ namespace BrightIdeasSoftware
         {
             base.OnMouseLeave(e);
 
-            if (!this.Created)
+            if(!this.Created) {
                 return;
+            }
 
             this.UpdateHotItem(new Point(-1, -1));
         }
@@ -10059,8 +9839,9 @@ namespace BrightIdeasSoftware
         {
             base.OnMouseMove(e);
 
-            if (this.Created)
+            if(this.Created) {
                 HandleMouseMove(e.Location);
+            }
         }
 
         internal void HandleMouseMove(Point pt)
@@ -10068,13 +9849,14 @@ namespace BrightIdeasSoftware
 
             //System.Diagnostics.Debug.WriteLine(String.Format("HandleMouseMove: {0}", pt));
 
-            CellOverEventArgs args = new CellOverEventArgs();
+            var args = new CellOverEventArgs();
             this.BuildCellEvent(args, pt);
             this.OnCellOver(args);
             this.MouseMoveHitTest = args.HitTest;
 
-            if (!args.Handled)
+            if(!args.Handled) {
                 this.UpdateHotItem(args.HitTest);
+            }
         }
 
         /// <summary>
@@ -10088,11 +9870,11 @@ namespace BrightIdeasSoftware
 
             base.OnMouseUp(e);
 
-            if (!this.Created)
+            if(!this.Created) {
                 return;
+            }
 
-            if (e.Button == MouseButtons.Right)
-            {
+            if(e.Button == MouseButtons.Right) {
                 this.OnRightMouseUp(e);
                 return;
             }
@@ -10109,40 +9891,44 @@ namespace BrightIdeasSoftware
             //
 
             // Tell the world about a cell click. If someone handles it, don't do anything else
-            CellClickEventArgs args = new CellClickEventArgs();
+            var args = new CellClickEventArgs();
             this.BuildCellEvent(args, e.Location);
             args.ClickCount = this.lastMouseDownClickCount;
             this.OnCellClick(args);
-            if (args.Handled)
+            if(args.Handled) {
                 return;
+            }
 
             // Did the user click a hyperlink?
-            if (this.UseHyperlinks &&
+            if(this.UseHyperlinks &&
                 args.HitTest.HitTestLocation == HitTestLocation.Text &&
                 args.SubItem != null &&
-                !String.IsNullOrEmpty(args.SubItem.Url))
-            {
+                !String.IsNullOrEmpty(args.SubItem.Url)) {
                 // We have to delay the running of this process otherwise we can generate
                 // a series of MouseUp events (don't ask me why)
                 this.BeginInvoke((MethodInvoker)delegate { this.ProcessHyperlinkClicked(args); });
             }
 
             // No one handled it so check to see if we should start editing.
-            if (!this.ShouldStartCellEdit(e))
+            if(!this.ShouldStartCellEdit(e)) {
                 return;
+            }
 
             // We only start the edit if the user clicked on the image or text.
-            if (args.HitTest.HitTestLocation == HitTestLocation.Nothing)
+            if(args.HitTest.HitTestLocation == HitTestLocation.Nothing) {
                 return;
+            }
 
             // We don't edit the primary column by single clicks -- only subitems.
-            if (this.CellEditActivation == CellEditActivateMode.SingleClick && args.ColumnIndex <= 0)
+            if(this.CellEditActivation == CellEditActivateMode.SingleClick && args.ColumnIndex <= 0) {
                 return;
+            }
 
             // Don't start a cell edit operation when the user clicks on the background of a checkbox column -- it just looks wrong.
             // If the user clicks on the actual checkbox, changing the checkbox state is handled elsewhere.
-            if (args.Column != null && args.Column.CheckBoxes)
+            if(args.Column != null && args.Column.CheckBoxes) {
                 return;
+            }
 
             this.EditSubItem(args.Item, args.ColumnIndex);
         }
@@ -10154,7 +9940,7 @@ namespace BrightIdeasSoftware
         /// <param name="e"></param>
         protected virtual void ProcessHyperlinkClicked(CellClickEventArgs e)
         {
-            HyperlinkClickedEventArgs args = new HyperlinkClickedEventArgs();
+            var args = new HyperlinkClickedEventArgs();
             args.HitTest = e.HitTest;
             args.ListView = this;
             args.Location = new Point(-1, -1);
@@ -10167,8 +9953,7 @@ namespace BrightIdeasSoftware
             args.ModifierKeys = Control.ModifierKeys;
             args.Url = e.SubItem.Url;
             this.OnHyperlinkClicked(args);
-            if (!args.Handled)
-            {
+            if(!args.Handled) {
                 this.StandardHyperlinkClickedProcessing(args);
             }
         }
@@ -10181,18 +9966,13 @@ namespace BrightIdeasSoftware
         protected virtual void StandardHyperlinkClickedProcessing(HyperlinkClickedEventArgs args)
         {
             Cursor originalCursor = this.Cursor;
-            try
-            {
+            try {
                 this.Cursor = Cursors.WaitCursor;
                 System.Diagnostics.Process.Start(args.Url);
-            }
-            catch (Win32Exception)
-            {
+            } catch(Win32Exception) {
                 System.Media.SystemSounds.Beep.Play();
                 // ignore it
-            }
-            finally
-            {
+            } finally {
                 this.Cursor = originalCursor;
             }
             this.MarkUrlVisited(args.Url);
@@ -10205,13 +9985,11 @@ namespace BrightIdeasSoftware
         /// <param name="e"></param>
         protected virtual void OnRightMouseUp(MouseEventArgs e)
         {
-            CellRightClickEventArgs args = new CellRightClickEventArgs();
+            var args = new CellRightClickEventArgs();
             this.BuildCellEvent(args, e.Location);
             this.OnCellRightClick(args);
-            if (!args.Handled)
-            {
-                if (args.MenuStrip != null)
-                {
+            if(!args.Handled) {
+                if(args.MenuStrip != null) {
                     args.MenuStrip.Show(this, args.Location);
                 }
             }
@@ -10232,14 +10010,15 @@ namespace BrightIdeasSoftware
             args.Model = hitTest.RowObject;
             args.ColumnIndex = hitTest.ColumnIndex;
             args.Column = hitTest.Column;
-            if (hitTest.Item != null)
+            if(hitTest.Item != null) {
                 args.RowIndex = hitTest.Item.Index;
+            }
+
             args.ModifierKeys = Control.ModifierKeys;
 
             // In non-details view, we want any hit on an item to act as if it was a hit
             // on column 0 -- which, effectively, it was.
-            if (args.Item != null && args.ListView.View != View.Details)
-            {
+            if(args.Item != null && args.ListView.View != View.Details) {
                 args.ColumnIndex = 0;
                 args.Column = args.ListView.GetColumn(0);
                 args.SubItem = args.Item.GetSubItem(0);
@@ -10254,16 +10033,16 @@ namespace BrightIdeasSoftware
         /// <param name="e"></param>
         protected override void OnSelectedIndexChanged(EventArgs e)
         {
-            if (this.SelectionEventsSuspended)
+            if(this.SelectionEventsSuspended) {
                 return;
+            }
 
             base.OnSelectedIndexChanged(e);
 
             // If we haven't already scheduled an event, schedule it to be triggered
             // By using idle time, we will wait until all select events for the same
             // user action have finished before triggering the event.
-            if (!this.hasIdleHandler)
-            {
+            if(!this.hasIdleHandler) {
                 this.hasIdleHandler = true;
                 this.RunWhenIdle(HandleApplicationIdle);
             }
@@ -10304,8 +10083,9 @@ namespace BrightIdeasSoftware
             this.RememberDisplayIndicies();
             this.SetGroupSpacing();
 
-            if (this.VirtualMode)
+            if(this.VirtualMode) {
                 this.ApplyExtendedStyles();
+            }
         }
 
         #endregion
@@ -10319,19 +10099,23 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         protected virtual bool ShouldStartCellEdit(MouseEventArgs e)
         {
-            if (this.IsCellEditing)
+            if(this.IsCellEditing) {
                 return false;
+            }
 
-            if (e.Button != MouseButtons.Left && e.Button != MouseButtons.Right)
+            if(e.Button != MouseButtons.Left && e.Button != MouseButtons.Right) {
                 return false;
+            }
 
-            if ((Control.ModifierKeys & (Keys.Shift | Keys.Control | Keys.Alt)) != 0)
+            if((Control.ModifierKeys & (Keys.Shift | Keys.Control | Keys.Alt)) != 0) {
                 return false;
+            }
 
-            if (this.lastMouseDownClickCount == 1 && (
+            if(this.lastMouseDownClickCount == 1 && (
                 this.CellEditActivation == CellEditActivateMode.SingleClick ||
-                this.CellEditActivation == CellEditActivateMode.SingleClickAlways))
+                this.CellEditActivation == CellEditActivateMode.SingleClickAlways)) {
                 return true;
+            }
 
             return (this.lastMouseDownClickCount == 2 && this.CellEditActivation == CellEditActivateMode.DoubleClick);
         }
@@ -10345,26 +10129,24 @@ namespace BrightIdeasSoftware
         protected override bool ProcessDialogKey(Keys keyData)
         {
 
-            if (this.IsCellEditing)
+            if(this.IsCellEditing) {
                 return this.CellEditKeyEngine.HandleKey(this, keyData);
+            }
 
             // Treat F2 as a request to edit the primary column
-            if (keyData == Keys.F2)
-            {
+            if(keyData == Keys.F2) {
                 this.EditSubItem((OLVListItem)this.FocusedItem, 0);
                 return base.ProcessDialogKey(keyData);
             }
 
             // Treat Ctrl-C as Copy To Clipboard. 
-            if (this.CopySelectionOnControlC && keyData == (Keys.C | Keys.Control))
-            {
+            if(this.CopySelectionOnControlC && keyData == (Keys.C | Keys.Control)) {
                 this.CopySelectionToClipboard();
                 return true;
             }
 
             // Treat Ctrl-A as Select All.
-            if (this.SelectAllOnControlA && keyData == (Keys.A | Keys.Control))
-            {
+            if(this.SelectAllOnControlA && keyData == (Keys.A | Keys.Control)) {
                 this.SelectAll();
                 return true;
             }
@@ -10387,13 +10169,12 @@ namespace BrightIdeasSoftware
         public virtual void EditModel(object rowModel)
         {
             OLVListItem olvItem = this.ModelToItem(rowModel);
-            if (olvItem == null)
+            if(olvItem == null) {
                 return;
+            }
 
-            for (int i = 0; i < olvItem.SubItems.Count; i++)
-            {
-                if (this.GetColumn(i).IsEditable)
-                {
+            for(var i = 0; i < olvItem.SubItems.Count; i++) {
+                if(this.GetColumn(i).IsEditable) {
                     this.StartCellEdit(olvItem, i);
                     return;
                 }
@@ -10408,20 +10189,25 @@ namespace BrightIdeasSoftware
         /// <param name="subItemIndex">The index of the cell to be edited</param>
         public virtual void EditSubItem(OLVListItem item, int subItemIndex)
         {
-            if (item == null)
+            if(item == null) {
                 return;
+            }
 
-            if (subItemIndex < 0 && subItemIndex >= item.SubItems.Count)
+            if(subItemIndex < 0 && subItemIndex >= item.SubItems.Count) {
                 return;
+            }
 
-            if (this.CellEditActivation == CellEditActivateMode.None)
+            if(this.CellEditActivation == CellEditActivateMode.None) {
                 return;
+            }
 
-            if (!this.GetColumn(subItemIndex).IsEditable)
+            if(!this.GetColumn(subItemIndex).IsEditable) {
                 return;
+            }
 
-            if (!item.Enabled)
+            if(!item.Enabled) {
                 return;
+            }
 
             this.StartCellEdit(item, subItemIndex);
         }
@@ -10447,8 +10233,9 @@ namespace BrightIdeasSoftware
             // Give the outside world the chance to munge with the process
             this.CellEditEventArgs = new CellEditEventArgs(column, c, cellBounds, item, subItemIndex);
             this.OnCellEditStarting(this.CellEditEventArgs);
-            if (this.CellEditEventArgs.Cancel)
+            if(this.CellEditEventArgs.Cancel) {
                 return;
+            }
 
             // The event handler may have completely changed the control, so we need to remember it
             this.cellEditor = this.CellEditEventArgs.Control;
@@ -10493,11 +10280,11 @@ namespace BrightIdeasSoftware
                 ? this.GetCellRenderer(item.RowObject, this.GetColumn(subItemIndex))
                 : this.ItemRenderer;
 
-            if (renderer == null)
+            if(renderer == null) {
                 return r;
+            }
 
-            using (Graphics g = this.CreateGraphics())
-            {
+            using(Graphics g = this.CreateGraphics()) {
                 return renderer.GetEditRectangle(g, r, item, subItemIndex, preferredSize);
             }
         }
@@ -10513,48 +10300,47 @@ namespace BrightIdeasSoftware
         /// <returns>A rectangle that is the bounds of the cell editor</returns>
         protected Rectangle CalculateCellEditorBoundsStandard(OLVListItem item, int subItemIndex, Rectangle cellBounds, Size preferredSize)
         {
-            if (this.View == View.Tile)
+            if(this.View == View.Tile) {
                 return cellBounds;
+            }
 
             // Center the editor vertically
-            if (cellBounds.Height != preferredSize.Height)
+            if(cellBounds.Height != preferredSize.Height) {
                 cellBounds.Y += (cellBounds.Height - preferredSize.Height) / 2;
+            }
 
             // Only Details view needs more processing
-            if (this.View != View.Details)
+            if(this.View != View.Details) {
                 return cellBounds;
+            }
 
             // Allow for image (if there is one). 
-            int offset = 0;
+            var offset = 0;
             object imageSelector = null;
-            if (subItemIndex == 0)
+            if(subItemIndex == 0) {
                 imageSelector = item.ImageSelector;
-            else
-            {
+            } else {
                 // We only check for subitem images if we are owner drawn or showing subitem images
-                if (this.OwnerDraw || this.ShowImagesOnSubItems)
+                if(this.OwnerDraw || this.ShowImagesOnSubItems) {
                     imageSelector = item.GetSubItem(subItemIndex).ImageSelector;
+                }
             }
-            if (this.GetActualImageIndex(imageSelector) != -1)
-            {
+            if(this.GetActualImageIndex(imageSelector) != -1) {
                 offset += this.SmallImageSize.Width + 2;
             }
 
             // Allow for checkbox
-            if (this.GetCheckBoxes() && this.StateImageList != null && subItemIndex == 0)
-            {
+            if(this.GetCheckBoxes() && this.StateImageList != null && subItemIndex == 0) {
                 offset += this.StateImageList.ImageSize.Width + 2;
             }
 
             // Allow for indent (first column only)
-            if (subItemIndex == 0 && item.IndentCount > 0)
-            {
+            if(subItemIndex == 0 && item.IndentCount > 0) {
                 offset += (this.SmallImageSize.Width * item.IndentCount);
             }
 
             // Do the adjustment
-            if (offset > 0)
-            {
+            if(offset > 0) {
                 cellBounds.X += offset;
                 cellBounds.Width -= offset;
             }
@@ -10572,30 +10358,28 @@ namespace BrightIdeasSoftware
         protected virtual void SetControlValue(Control control, Object value, String stringValue)
         {
             // Handle combobox explicitly
-            ComboBox cb = control as ComboBox;
-            if (cb != null)
-            {
-                if (cb.Created)
+            var cb = control as ComboBox;
+            if(cb != null) {
+                if(cb.Created) {
                     cb.SelectedValue = value;
-                else
-                    this.BeginInvoke(new MethodInvoker(delegate
-                    {
+                } else {
+                    this.BeginInvoke(new MethodInvoker(delegate {
                         cb.SelectedValue = value;
                     }));
+                }
+
                 return;
             }
 
-            if (Munger.PutProperty(control, "Value", value))
+            if(Munger.PutProperty(control, "Value", value)) {
                 return;
+            }
 
             // There wasn't a Value property, or we couldn't set it, so set the text instead
-            try
-            {
-                String valueAsString = value as String;
+            try {
+                var valueAsString = value as String;
                 control.Text = valueAsString ?? stringValue;
-            }
-            catch (ArgumentOutOfRangeException)
-            {
+            } catch(ArgumentOutOfRangeException) {
                 // The value couldn't be set via the Text property.
             }
         }
@@ -10616,31 +10400,30 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         protected virtual Object GetControlValue(Control control)
         {
-            if (control == null)
+            if(control == null) {
                 return null;
+            }
 
-            TextBox box = control as TextBox;
-            if (box != null)
+            var box = control as TextBox;
+            if(box != null) {
                 return box.Text;
+            }
 
-            ComboBox comboBox = control as ComboBox;
-            if (comboBox != null)
+            var comboBox = control as ComboBox;
+            if(comboBox != null) {
                 return comboBox.SelectedValue;
+            }
 
-            CheckBox checkBox = control as CheckBox;
-            if (checkBox != null)
+            var checkBox = control as CheckBox;
+            if(checkBox != null) {
                 return checkBox.Checked;
+            }
 
-            try
-            {
+            try {
                 return control.GetType().InvokeMember("Value", BindingFlags.GetProperty, null, control, null);
-            }
-            catch (MissingMethodException)
-            { // Microsoft throws this
+            } catch(MissingMethodException) { // Microsoft throws this
                 return control.Text;
-            }
-            catch (MissingFieldException)
-            { // Mono throws this
+            } catch(MissingFieldException) { // Mono throws this
                 return control.Text;
             }
         }
@@ -10656,13 +10439,12 @@ namespace BrightIdeasSoftware
             this.CellEditEventArgs.NewValue = this.GetControlValue(this.cellEditor);
             this.OnCellEditorValidating(this.CellEditEventArgs);
 
-            if (this.CellEditEventArgs.Cancel)
-            {
+            if(this.CellEditEventArgs.Cancel) {
                 this.CellEditEventArgs.Control.Select();
                 e.Cancel = true;
-            }
-            else
+            } else {
                 FinishCellEdit();
+            }
         }
 
         /// <summary>
@@ -10679,8 +10461,9 @@ namespace BrightIdeasSoftware
 
             // TODO - Check on XP
 
-            if (this.View != View.Details)
+            if(this.View != View.Details) {
                 return this.GetItemRect(item.Index, ItemBoundsPortion.Label);
+            }
 
             Rectangle r = item.GetSubItemBounds(subItemIndex);
             r.Width -= 1;
@@ -10707,17 +10490,18 @@ namespace BrightIdeasSoftware
         private Rectangle CalculateCellBounds(OLVListItem item, int subItemIndex, ItemBoundsPortion portion)
         {
             // SubItem.Bounds works for every subitem, except the first.
-            if (subItemIndex > 0)
+            if(subItemIndex > 0) {
                 return item.GetSubItemBounds(subItemIndex);
+            }
 
             // For non detail views, we just use the requested portion
             Rectangle r = this.GetItemRect(item.Index, portion);
-            if (r.Y < -10000000 || r.Y > 10000000)
-            {
+            if(r.Y < -10000000 || r.Y > 10000000) {
                 r.Y = item.Bounds.Y;
             }
-            if (this.View != View.Details)
+            if(this.View != View.Details) {
                 return r;
+            }
 
             // Finding the bounds of cell 0 should not be a difficult task, but it is. Problems:
             // 1) item.SubItem[0].Bounds is always the full bounds of the entire row, not just cell 0.
@@ -10744,25 +10528,27 @@ namespace BrightIdeasSoftware
         public virtual Rectangle CalculateColumnVisibleBounds(Rectangle bounds, OLVColumn column)
         {
             // Sanity checks
-            if (column == null ||
+            if(column == null ||
                 this.View != System.Windows.Forms.View.Details ||
                 this.GetItemCount() == 0 ||
-                !column.IsVisible)
+                !column.IsVisible) {
                 return Rectangle.Empty;
+            }
 
             Point sides = NativeMethods.GetScrolledColumnSides(this, column.Index);
-            if (sides.X == -1)
+            if(sides.X == -1) {
                 return Rectangle.Empty;
+            }
 
-            Rectangle columnBounds = new Rectangle(sides.X, bounds.Top, sides.Y - sides.X, bounds.Bottom);
+            var columnBounds = new Rectangle(sides.X, bounds.Top, sides.Y - sides.X, bounds.Bottom);
 
             // Find the bottom of the last item. The column only extends to there.
             OLVListItem lastItem = this.GetLastItemInDisplayOrder();
-            if (lastItem != null)
-            {
+            if(lastItem != null) {
                 Rectangle lastItemBounds = lastItem.Bounds;
-                if (!lastItemBounds.IsEmpty && lastItemBounds.Bottom < columnBounds.Bottom)
+                if(!lastItemBounds.IsEmpty && lastItemBounds.Bottom < columnBounds.Bottom) {
                     columnBounds.Height = lastItemBounds.Bottom - columnBounds.Top;
+                }
             }
 
             return columnBounds;
@@ -10777,7 +10563,7 @@ namespace BrightIdeasSoftware
         protected virtual Control GetCellEditor(OLVListItem item, int subItemIndex)
         {
             OLVColumn column = this.GetColumn(subItemIndex);
-            Object value = column.GetValue(item.RowObject) ?? this.GetFirstNonNullValue(column);
+            var value = column.GetValue(item.RowObject) ?? this.GetFirstNonNullValue(column);
 
             // TODO: What do we do if value is still null here?
 
@@ -10797,11 +10583,11 @@ namespace BrightIdeasSoftware
         /// <returns>The first non-null value, or null if no non-null values were found</returns>
         internal object GetFirstNonNullValue(OLVColumn column)
         {
-            for (int i = 0; i < Math.Min(this.GetItemCount(), 1000); i++)
-            {
-                object value = column.GetValue(this.GetModelObject(i));
-                if (value != null)
+            for(var i = 0; i < Math.Min(this.GetItemCount(), 1000); i++) {
+                var value = column.GetValue(this.GetModelObject(i));
+                if(value != null) {
                     return value;
+                }
             }
             return null;
         }
@@ -10813,9 +10599,11 @@ namespace BrightIdeasSoftware
         /// <returns></returns>
         protected virtual Control MakeDefaultCellEditor(OLVColumn column)
         {
-            TextBox tb = new TextBox();
-            if (column.AutoCompleteEditor)
+            var tb = new TextBox();
+            if(column.AutoCompleteEditor) {
                 this.ConfigureAutoComplete(tb, column);
+            }
+
             return tb;
         }
 
@@ -10849,13 +10637,11 @@ namespace BrightIdeasSoftware
             // CONSIDER: Should we use ClusteringStrategy here?
 
             // Build a list of unique values, to be used as autocomplete on the editor
-            Dictionary<string, bool> alreadySeen = new Dictionary<string, bool>();
-            List<string> values = new List<string>();
-            for (int i = 0; i < maxRows; i++)
-            {
-                string valueAsString = column.GetStringValue(this.GetModelObject(i));
-                if (!String.IsNullOrEmpty(valueAsString) && !alreadySeen.ContainsKey(valueAsString))
-                {
+            var alreadySeen = new Dictionary<string, bool>();
+            var values = new List<string>();
+            for(var i = 0; i < maxRows; i++) {
+                var valueAsString = column.GetStringValue(this.GetModelObject(i));
+                if(!String.IsNullOrEmpty(valueAsString) && !alreadySeen.ContainsKey(valueAsString)) {
                     values.Add(valueAsString);
                     alreadySeen[valueAsString] = true;
                 }
@@ -10871,8 +10657,9 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual void CancelCellEdit()
         {
-            if (!this.IsCellEditing)
+            if(!this.IsCellEditing) {
                 return;
+            }
 
             // Let the world know that the user has cancelled the edit operation
             this.CellEditEventArgs.Cancel = true;
@@ -10910,15 +10697,17 @@ namespace BrightIdeasSoftware
         /// edited immediately after this cell finishes editing</param>
         public virtual bool PossibleFinishCellEditing(bool expectingCellEdit)
         {
-            if (!this.IsCellEditing)
+            if(!this.IsCellEditing) {
                 return true;
+            }
 
             this.CellEditEventArgs.Cancel = false;
             this.CellEditEventArgs.NewValue = this.GetControlValue(this.cellEditor);
             this.OnCellEditorValidating(this.CellEditEventArgs);
 
-            if (this.CellEditEventArgs.Cancel)
+            if(this.CellEditEventArgs.Cancel) {
                 return false;
+            }
 
             this.FinishCellEdit(expectingCellEdit);
 
@@ -10944,16 +10733,16 @@ namespace BrightIdeasSoftware
         /// edited immediately after this cell finishes editing</param>
         public virtual void FinishCellEdit(bool expectingCellEdit)
         {
-            if (!this.IsCellEditing)
+            if(!this.IsCellEditing) {
                 return;
+            }
 
             this.CellEditEventArgs.Cancel = false;
             this.CellEditEventArgs.NewValue = this.GetControlValue(this.cellEditor);
             this.OnCellEditFinishing(this.CellEditEventArgs);
 
             // If someone doesn't cancel the editing process, write the value back into the model
-            if (!this.CellEditEventArgs.Cancel)
-            {
+            if(!this.CellEditEventArgs.Cancel) {
                 this.CellEditEventArgs.Column.PutValue(this.CellEditEventArgs.RowObject, this.CellEditEventArgs.NewValue);
                 this.RefreshItem(this.CellEditEventArgs.ListViewItem);
             }
@@ -10972,8 +10761,9 @@ namespace BrightIdeasSoftware
         /// <param name="disposeOfCellEditor">True if the cell editor should be disposed </param>
         protected virtual void CleanupCellEdit(bool expectingCellEdit, bool disposeOfCellEditor)
         {
-            if (this.cellEditor == null)
+            if(this.cellEditor == null) {
                 return;
+            }
 
             this.cellEditor.Validating -= new CancelEventHandler(CellEditor_Validating);
 
@@ -10986,28 +10776,31 @@ namespace BrightIdeasSoftware
             // momentarily (after the cell editor is remove and before the new one is created)
             // causing the list's selection to flash momentarily.
             EventHandler toBeRun = null;
-            toBeRun = delegate (object sender, EventArgs e)
-            {
+            toBeRun = delegate (object sender, EventArgs e) {
                 Application.Idle -= toBeRun;
                 this.Controls.Remove(soonToBeOldCellEditor);
-                if (disposeOfCellEditor)
+                if(disposeOfCellEditor) {
                     soonToBeOldCellEditor.Dispose();
+                }
+
                 this.Invalidate();
 
-                if (!this.IsCellEditing)
-                {
-                    if (this.Focused)
+                if(!this.IsCellEditing) {
+                    if(this.Focused) {
                         this.Select();
+                    }
+
                     this.PauseAnimations(false);
                 }
             };
 
             // We only want to delay the removal of the control if we are expecting another cell
             // to be edited. Otherwise, we remove the control immediately.
-            if (expectingCellEdit)
+            if(expectingCellEdit) {
                 this.RunWhenIdle(toBeRun);
-            else
+            } else {
                 toBeRun(null, null);
+            }
         }
 
         #endregion
@@ -11055,31 +10848,32 @@ namespace BrightIdeasSoftware
             // columns that have checkboxes or buttons, so we just abdicate responsibililty and 
             // provide a property (UseHotControls) which lets the programmer say whether to do
             // the hot processing or not.
-            if (!this.UseHotItem && !this.UseHyperlinks && !this.UseHotControls)
+            if(!this.UseHotItem && !this.UseHyperlinks && !this.UseHotControls) {
                 return;
+            }
 
-            int newHotRow = hti.RowIndex;
-            int newHotColumn = hti.ColumnIndex;
+            var newHotRow = hti.RowIndex;
+            var newHotColumn = hti.ColumnIndex;
             HitTestLocation newHotCellHitLocation = hti.HitTestLocation;
             HitTestLocationEx newHotCellHitLocationEx = hti.HitTestLocationEx;
             OLVGroup newHotGroup = hti.Group;
 
             // In non-details view, we treat any hit on a row as if it were a hit
             // on column 0 -- which (effectively) it is!
-            if (newHotRow >= 0 && this.View != View.Details)
+            if(newHotRow >= 0 && this.View != View.Details) {
                 newHotColumn = 0;
+            }
 
-            if (this.HotRowIndex == newHotRow &&
+            if(this.HotRowIndex == newHotRow &&
                 this.HotColumnIndex == newHotColumn &&
                 this.HotCellHitLocation == newHotCellHitLocation &&
                 this.HotCellHitLocationEx == newHotCellHitLocationEx &&
-                this.HotGroup == newHotGroup)
-            {
+                this.HotGroup == newHotGroup) {
                 return;
             }
 
             // Trigger the hotitem changed event
-            HotItemChangedEventArgs args = new HotItemChangedEventArgs();
+            var args = new HotItemChangedEventArgs();
             args.HotCellHitLocation = newHotCellHitLocation;
             args.HotCellHitLocationEx = newHotCellHitLocationEx;
             args.HotColumnIndex = newHotColumn;
@@ -11100,39 +10894,33 @@ namespace BrightIdeasSoftware
             this.HotGroup = newHotGroup;
 
             // If the event handler handled it complete, don't do anything else
-            if (args.Handled)
+            if(args.Handled) {
                 return;
+            }
 
             //            System.Diagnostics.Debug.WriteLine(String.Format("Changed hot item: {0}", args));
 
             this.BeginUpdate();
-            try
-            {
+            try {
                 this.Invalidate();
-                if (args.OldHotRowIndex != -1)
+                if(args.OldHotRowIndex != -1) {
                     this.UnapplyHotItem(args.OldHotRowIndex);
+                }
 
-                if (this.HotRowIndex != -1)
-                {
+                if(this.HotRowIndex != -1) {
                     // Virtual lists apply hot item style when fetching their rows
-                    if (this.VirtualMode)
-                    {
+                    if(this.VirtualMode) {
                         this.ClearCachedInfo();
                         this.RedrawItems(this.HotRowIndex, this.HotRowIndex, true);
-                    }
-                    else
-                    {
+                    } else {
                         this.UpdateHotRow(this.HotRowIndex, this.HotColumnIndex, this.HotCellHitLocation, hti.Item);
                     }
                 }
 
-                if (this.UseHotItem && this.HotItemStyleOrDefault.Overlay != null)
-                {
+                if(this.UseHotItem && this.HotItemStyleOrDefault.Overlay != null) {
                     this.RefreshOverlays();
                 }
-            }
-            finally
-            {
+            } finally {
                 this.EndUpdate();
             }
         }
@@ -11155,30 +10943,25 @@ namespace BrightIdeasSoftware
         /// <param name="olvi"></param>
         protected virtual void UpdateHotRow(int rowIndex, int columnIndex, HitTestLocation hitLocation, OLVListItem olvi)
         {
-            if (rowIndex < 0 || columnIndex < 0)
+            if(rowIndex < 0 || columnIndex < 0) {
                 return;
+            }
 
             // System.Diagnostics.Debug.WriteLine(String.Format("UpdateHotRow: {0}, {1}, {2}", rowIndex, columnIndex, hitLocation));
 
-            if (this.UseHyperlinks)
-            {
+            if(this.UseHyperlinks) {
                 OLVColumn column = this.GetColumn(columnIndex);
                 OLVListSubItem subItem = olvi.GetSubItem(columnIndex);
-                if (column.Hyperlink && hitLocation == HitTestLocation.Text && !String.IsNullOrEmpty(subItem.Url))
-                {
+                if(column.Hyperlink && hitLocation == HitTestLocation.Text && !String.IsNullOrEmpty(subItem.Url)) {
                     this.ApplyCellStyle(olvi, columnIndex, this.HyperlinkStyle.Over);
                     this.Cursor = this.HyperlinkStyle.OverCursor ?? Cursors.Default;
-                }
-                else
-                {
+                } else {
                     this.Cursor = Cursors.Default;
                 }
             }
 
-            if (this.UseHotItem)
-            {
-                if (!olvi.Selected && olvi.Enabled)
-                {
+            if(this.UseHotItem) {
+                if(!olvi.Selected && olvi.Enabled) {
                     this.ApplyRowStyle(olvi, this.HotItemStyleOrDefault);
                 }
             }
@@ -11191,44 +10974,43 @@ namespace BrightIdeasSoftware
         /// <param name="style"></param>
         public virtual void ApplyRowStyle(OLVListItem olvi, IItemStyle style)
         {
-            if (style == null)
+            if(style == null) {
                 return;
+            }
 
             Font font = style.Font ?? olvi.Font;
 
-            if (style.FontStyle != FontStyle.Regular)
+            if(style.FontStyle != FontStyle.Regular) {
                 font = new Font(font ?? this.Font, style.FontStyle);
+            }
 
-            if (!Equals(font, olvi.Font))
-            {
-                if (olvi.UseItemStyleForSubItems)
+            if(!Equals(font, olvi.Font)) {
+                if(olvi.UseItemStyleForSubItems) {
                     olvi.Font = font;
-                else
-                {
-                    foreach (ListViewItem.ListViewSubItem x in olvi.SubItems)
+                } else {
+                    foreach(ListViewItem.ListViewSubItem x in olvi.SubItems) {
                         x.Font = font;
+                    }
                 }
             }
 
-            if (!style.ForeColor.IsEmpty)
-            {
-                if (olvi.UseItemStyleForSubItems)
+            if(!style.ForeColor.IsEmpty) {
+                if(olvi.UseItemStyleForSubItems) {
                     olvi.ForeColor = style.ForeColor;
-                else
-                {
-                    foreach (ListViewItem.ListViewSubItem x in olvi.SubItems)
+                } else {
+                    foreach(ListViewItem.ListViewSubItem x in olvi.SubItems) {
                         x.ForeColor = style.ForeColor;
+                    }
                 }
             }
 
-            if (!style.BackColor.IsEmpty)
-            {
-                if (olvi.UseItemStyleForSubItems)
+            if(!style.BackColor.IsEmpty) {
+                if(olvi.UseItemStyleForSubItems) {
                     olvi.BackColor = style.BackColor;
-                else
-                {
-                    foreach (ListViewItem.ListViewSubItem x in olvi.SubItems)
+                } else {
+                    foreach(ListViewItem.ListViewSubItem x in olvi.SubItems) {
                         x.BackColor = style.BackColor;
+                    }
                 }
             }
         }
@@ -11241,27 +11023,33 @@ namespace BrightIdeasSoftware
         /// <param name="style"></param>
         protected virtual void ApplyCellStyle(OLVListItem olvi, int columnIndex, IItemStyle style)
         {
-            if (style == null)
+            if(style == null) {
                 return;
+            }
 
             // Don't apply formatting to subitems when not in Details view
-            if (this.View != View.Details && columnIndex > 0)
+            if(this.View != View.Details && columnIndex > 0) {
                 return;
+            }
 
             olvi.UseItemStyleForSubItems = false;
 
             ListViewItem.ListViewSubItem subItem = olvi.SubItems[columnIndex];
-            if (style.Font != null)
+            if(style.Font != null) {
                 subItem.Font = style.Font;
+            }
 
-            if (style.FontStyle != FontStyle.Regular)
+            if(style.FontStyle != FontStyle.Regular) {
                 subItem.Font = new Font(subItem.Font ?? olvi.Font ?? this.Font, style.FontStyle);
+            }
 
-            if (!style.ForeColor.IsEmpty)
+            if(!style.ForeColor.IsEmpty) {
                 subItem.ForeColor = style.ForeColor;
+            }
 
-            if (!style.BackColor.IsEmpty)
+            if(!style.BackColor.IsEmpty) {
                 subItem.BackColor = style.BackColor;
+            }
         }
 
         /// <summary>
@@ -11272,16 +11060,13 @@ namespace BrightIdeasSoftware
         {
             this.Cursor = Cursors.Default;
             // Virtual lists will apply the appropriate formatting when the row is fetched
-            if (this.VirtualMode)
-            {
-                if (index < this.VirtualListSize)
+            if(this.VirtualMode) {
+                if(index < this.VirtualListSize) {
                     this.RedrawItems(index, index, true);
-            }
-            else
-            {
+                }
+            } else {
                 OLVListItem olvi = this.GetItem(index);
-                if (olvi != null)
-                {
+                if(olvi != null) {
                     //this.PostProcessOneRow(index, index, olvi);
                     this.RefreshItem(olvi);
                 }
@@ -11301,12 +11086,12 @@ namespace BrightIdeasSoftware
         {
             base.OnItemDrag(e);
 
-            if (this.DragSource == null)
+            if(this.DragSource == null) {
                 return;
+            }
 
-            Object data = this.DragSource.StartDrag(this, e.Button, (OLVListItem)e.Item);
-            if (data != null)
-            {
+            var data = this.DragSource.StartDrag(this, e.Button, (OLVListItem)e.Item);
+            if(data != null) {
                 DragDropEffects effect = this.DoDragDrop(data, this.DragSource.GetAllowedEffects(data));
                 this.DragSource.EndDrag(data, effect);
             }
@@ -11320,8 +11105,9 @@ namespace BrightIdeasSoftware
         {
             base.OnDragEnter(args);
 
-            if (this.DropSink != null)
+            if(this.DropSink != null) {
                 this.DropSink.Enter(args);
+            }
         }
 
         /// <summary>
@@ -11332,8 +11118,9 @@ namespace BrightIdeasSoftware
         {
             base.OnDragOver(args);
 
-            if (this.DropSink != null)
+            if(this.DropSink != null) {
                 this.DropSink.Over(args);
+            }
         }
 
         /// <summary>
@@ -11344,8 +11131,9 @@ namespace BrightIdeasSoftware
         {
             base.OnDragDrop(args);
 
-            if (this.DropSink != null)
+            if(this.DropSink != null) {
                 this.DropSink.Drop(args);
+            }
         }
 
         /// <summary>
@@ -11356,8 +11144,9 @@ namespace BrightIdeasSoftware
         {
             base.OnDragLeave(e);
 
-            if (this.DropSink != null)
+            if(this.DropSink != null) {
                 this.DropSink.Leave();
+            }
         }
 
         /// <summary>
@@ -11368,8 +11157,9 @@ namespace BrightIdeasSoftware
         {
             base.OnGiveFeedback(args);
 
-            if (this.DropSink != null)
+            if(this.DropSink != null) {
                 this.DropSink.GiveFeedback(args);
+            }
         }
 
         /// <summary>
@@ -11380,8 +11170,9 @@ namespace BrightIdeasSoftware
         {
             base.OnQueryContinueDrag(args);
 
-            if (this.DropSink != null)
+            if(this.DropSink != null) {
                 this.DropSink.QueryContinue(args);
+            }
         }
 
         #endregion
@@ -11397,8 +11188,10 @@ namespace BrightIdeasSoftware
         /// </remarks>
         public virtual void AddDecoration(IDecoration decoration)
         {
-            if (decoration == null)
+            if(decoration == null) {
                 return;
+            }
+
             this.Decorations.Add(decoration);
             this.Invalidate();
         }
@@ -11409,8 +11202,10 @@ namespace BrightIdeasSoftware
         /// <param name="overlay">The overlay</param>
         public virtual void AddOverlay(IOverlay overlay)
         {
-            if (overlay == null)
+            if(overlay == null) {
                 return;
+            }
+
             this.Overlays.Add(overlay);
             this.Invalidate();
         }
@@ -11427,43 +11222,34 @@ namespace BrightIdeasSoftware
 
             Rectangle contentRectangle = this.ContentRectangle;
 
-            if (this.HasEmptyListMsg && this.GetItemCount() == 0)
-            {
+            if(this.HasEmptyListMsg && this.GetItemCount() == 0) {
                 this.EmptyListMsgOverlay.Draw(this, g, contentRectangle);
             }
 
             // Let the drop sink draw whatever feedback it likes
-            if (this.DropSink != null)
-            {
+            if(this.DropSink != null) {
                 this.DropSink.DrawFeedback(g, contentRectangle);
             }
 
             // Draw our item and subitem decorations
-            foreach (OLVListItem olvi in itemsThatWereRedrawn)
-            {
-                if (olvi.HasDecoration)
-                {
-                    foreach (IDecoration d in olvi.Decorations)
-                    {
+            foreach(OLVListItem olvi in itemsThatWereRedrawn) {
+                if(olvi.HasDecoration) {
+                    foreach(IDecoration d in olvi.Decorations) {
                         d.ListItem = olvi;
                         d.SubItem = null;
                         d.Draw(this, g, contentRectangle);
                     }
                 }
-                foreach (OLVListSubItem subItem in olvi.SubItems)
-                {
-                    if (subItem.HasDecoration)
-                    {
-                        foreach (IDecoration d in subItem.Decorations)
-                        {
+                foreach(OLVListSubItem subItem in olvi.SubItems) {
+                    if(subItem.HasDecoration) {
+                        foreach(IDecoration d in subItem.Decorations) {
                             d.ListItem = olvi;
                             d.SubItem = subItem;
                             d.Draw(this, g, contentRectangle);
                         }
                     }
                 }
-                if (this.SelectedRowDecoration != null && olvi.Selected && olvi.Enabled)
-                {
+                if(this.SelectedRowDecoration != null && olvi.Selected && olvi.Enabled) {
                     this.SelectedRowDecoration.ListItem = olvi;
                     this.SelectedRowDecoration.SubItem = null;
                     this.SelectedRowDecoration.Draw(this, g, contentRectangle);
@@ -11471,22 +11257,18 @@ namespace BrightIdeasSoftware
             }
 
             // Now draw the specifically registered decorations
-            foreach (IDecoration decoration in this.Decorations)
-            {
+            foreach(IDecoration decoration in this.Decorations) {
                 decoration.ListItem = null;
                 decoration.SubItem = null;
                 decoration.Draw(this, g, contentRectangle);
             }
 
             // Finally, draw any hot item decoration
-            if (this.UseHotItem)
-            {
+            if(this.UseHotItem) {
                 IDecoration hotItemDecoration = this.HotItemStyleOrDefault.Decoration;
-                if (hotItemDecoration != null)
-                {
+                if(hotItemDecoration != null) {
                     hotItemDecoration.ListItem = this.GetItem(this.HotRowIndex);
-                    if (hotItemDecoration.ListItem == null || hotItemDecoration.ListItem.Enabled)
-                    {
+                    if(hotItemDecoration.ListItem == null || hotItemDecoration.ListItem.Enabled) {
                         hotItemDecoration.SubItem = hotItemDecoration.ListItem == null ? null : hotItemDecoration.ListItem.GetSubItem(this.HotColumnIndex);
                         hotItemDecoration.Draw(this, g, contentRectangle);
                     }
@@ -11495,10 +11277,8 @@ namespace BrightIdeasSoftware
 
             // If we are in design mode, we don't want to use the glass panels,
             // so we draw the background overlays here
-            if (this.DesignMode)
-            {
-                foreach (IOverlay overlay in this.Overlays)
-                {
+            if(this.DesignMode) {
+                foreach(IOverlay overlay in this.Overlays) {
                     overlay.Draw(this, g, contentRectangle);
                 }
             }
@@ -11531,8 +11311,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         public virtual void HideOverlays()
         {
-            foreach (GlassPanelForm glassPanel in this.glassPanels)
-            {
+            foreach(GlassPanelForm glassPanel in this.glassPanels) {
                 glassPanel.HideGlass();
             }
         }
@@ -11542,7 +11321,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         protected virtual void InitializeEmptyListMsgOverlay()
         {
-            TextOverlay overlay = new TextOverlay();
+            var overlay = new TextOverlay();
             overlay.Alignment = System.Drawing.ContentAlignment.MiddleCenter;
             overlay.TextColor = SystemColors.ControlDarkDark;
             overlay.BackColor = Color.BlanchedAlmond;
@@ -11568,25 +11347,22 @@ namespace BrightIdeasSoftware
         public virtual void ShowOverlays()
         {
             // If we shouldn't show overlays, then don't create glass panels
-            if (!this.ShouldShowOverlays())
+            if(!this.ShouldShowOverlays()) {
                 return;
+            }
 
             // Make sure that each overlay has its own glass panels
-            if (this.Overlays.Count != this.glassPanels.Count)
-            {
-                foreach (IOverlay overlay in this.Overlays)
-                {
+            if(this.Overlays.Count != this.glassPanels.Count) {
+                foreach(IOverlay overlay in this.Overlays) {
                     GlassPanelForm glassPanel = this.FindGlassPanelForOverlay(overlay);
-                    if (glassPanel == null)
-                    {
+                    if(glassPanel == null) {
                         glassPanel = new GlassPanelForm();
                         glassPanel.Bind(this, overlay);
                         this.glassPanels.Add(glassPanel);
                     }
                 }
             }
-            foreach (GlassPanelForm glassPanel in this.glassPanels)
-            {
+            foreach(GlassPanelForm glassPanel in this.glassPanels) {
                 glassPanel.ShowGlass();
             }
         }
@@ -11594,22 +11370,26 @@ namespace BrightIdeasSoftware
         private bool ShouldShowOverlays()
         {
             // If we are in design mode, we dont show the overlays
-            if (this.DesignMode)
+            if(this.DesignMode) {
                 return false;
+            }
 
             // If we are explicitly not using overlays, also don't show them
-            if (!this.UseOverlays)
+            if(!this.UseOverlays) {
                 return false;
+            }
 
             // If there are no overlays, guess...
-            if (!this.HasOverlays)
+            if(!this.HasOverlays) {
                 return false;
+            }
 
             // If we don't have 32-bit display, alpha blending doesn't work, so again, no overlays
             // TODO: This should actually figure out which screen(s) the control is on, and make sure
             // that each one is 32-bit.
-            if (Screen.PrimaryScreen.BitsPerPixel < 32)
+            if(Screen.PrimaryScreen.BitsPerPixel < 32) {
                 return false;
+            }
 
             // Finally, we can show the overlays
             return true;
@@ -11625,8 +11405,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual void RefreshOverlays()
         {
-            foreach (GlassPanelForm glassPanel in this.glassPanels)
-            {
+            foreach(GlassPanelForm glassPanel in this.glassPanels) {
                 glassPanel.Invalidate();
             }
         }
@@ -11637,8 +11416,9 @@ namespace BrightIdeasSoftware
         public virtual void RefreshOverlay(IOverlay overlay)
         {
             GlassPanelForm glassPanel = this.FindGlassPanelForOverlay(overlay);
-            if (glassPanel != null)
+            if(glassPanel != null) {
                 glassPanel.Invalidate();
+            }
         }
 
         /// <summary>
@@ -11647,8 +11427,10 @@ namespace BrightIdeasSoftware
         /// <param name="decoration">The decoration to remove</param>
         public virtual void RemoveDecoration(IDecoration decoration)
         {
-            if (decoration == null)
+            if(decoration == null) {
                 return;
+            }
+
             this.Decorations.Remove(decoration);
             this.Invalidate();
         }
@@ -11659,12 +11441,13 @@ namespace BrightIdeasSoftware
         /// <param name="overlay">The overlay</param>
         public virtual void RemoveOverlay(IOverlay overlay)
         {
-            if (overlay == null)
+            if(overlay == null) {
                 return;
+            }
+
             this.Overlays.Remove(overlay);
             GlassPanelForm glassPanel = this.FindGlassPanelForOverlay(overlay);
-            if (glassPanel != null)
-            {
+            if(glassPanel != null) {
                 this.glassPanels.Remove(glassPanel);
                 glassPanel.Unbind();
                 glassPanel.Dispose();
@@ -11681,12 +11464,12 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual IModelFilter CreateColumnFilter()
         {
-            List<IModelFilter> filters = new List<IModelFilter>();
-            foreach (OLVColumn column in this.Columns)
-            {
+            var filters = new List<IModelFilter>();
+            foreach(OLVColumn column in this.Columns) {
                 IModelFilter filter = column.ValueBasedFilter;
-                if (filter != null)
+                if(filter != null) {
                     filters.Add(filter);
+                }
             }
             return (filters.Count == 0) ? null : new CompositeAllFilter(filters);
         }
@@ -11705,23 +11488,24 @@ namespace BrightIdeasSoftware
 
             // Tell the world to filter the objects. If they do so, don't do anything else
             // ReSharper disable PossibleMultipleEnumeration
-            FilterEventArgs args = new FilterEventArgs(originalObjects);
+            var args = new FilterEventArgs(originalObjects);
             this.OnFilter(args);
-            if (args.FilteredObjects != null)
+            if(args.FilteredObjects != null) {
                 return args.FilteredObjects;
+            }
 
             // Apply a filter to the list as a whole
-            if (aListFilter != null)
+            if(aListFilter != null) {
                 originalObjects = aListFilter.Filter(originalObjects);
+            }
 
             // Apply the object filter if there is one
-            if (aModelFilter != null)
-            {
-                ArrayList filteredObjects = new ArrayList();
-                foreach (object model in originalObjects)
-                {
-                    if (aModelFilter.Filter(model))
+            if(aModelFilter != null) {
+                var filteredObjects = new ArrayList();
+                foreach(var model in originalObjects) {
+                    if(aModelFilter.Filter(model)) {
                         filteredObjects.Add(model);
+                    }
                 }
                 originalObjects = filteredObjects;
             }
@@ -11735,8 +11519,7 @@ namespace BrightIdeasSoftware
         /// </summary>
         public virtual void ResetColumnFiltering()
         {
-            foreach (OLVColumn column in this.Columns)
-            {
+            foreach(OLVColumn column in this.Columns) {
                 column.ValuesChosenForFiltering.Clear();
             }
             this.UpdateColumnFiltering();
@@ -11756,16 +11539,14 @@ namespace BrightIdeasSoftware
             //    filters.Add(this.AdditionalFilter);
             //this.ModelFilter = filters.Count == 0 ? null : new CompositeAllFilter(filters);
 
-            if (this.AdditionalFilter == null)
+            if(this.AdditionalFilter == null) {
                 this.ModelFilter = this.CreateColumnFilter();
-            else
-            {
+            } else {
                 IModelFilter columnFilter = this.CreateColumnFilter();
-                if (columnFilter == null)
+                if(columnFilter == null) {
                     this.ModelFilter = this.AdditionalFilter;
-                else
-                {
-                    List<IModelFilter> filters = new List<IModelFilter>();
+                } else {
+                    var filters = new List<IModelFilter>();
                     filters.Add(columnFilter);
                     filters.Add(this.AdditionalFilter);
                     this.ModelFilter = new CompositeAllFilter(filters);
@@ -11786,15 +11567,16 @@ namespace BrightIdeasSoftware
         /// </summary>
         protected virtual void NotifyNewModelFilter()
         {
-            IFilterAwareRenderer filterAware = this.DefaultRenderer as IFilterAwareRenderer;
-            if (filterAware != null)
+            var filterAware = this.DefaultRenderer as IFilterAwareRenderer;
+            if(filterAware != null) {
                 filterAware.Filter = this.ModelFilter;
+            }
 
-            foreach (OLVColumn column in this.AllColumns)
-            {
+            foreach(OLVColumn column in this.AllColumns) {
                 filterAware = column.Renderer as IFilterAwareRenderer;
-                if (filterAware != null)
+                if(filterAware != null) {
                     filterAware.Filter = this.ModelFilter;
+                }
             }
         }
 
@@ -11810,8 +11592,10 @@ namespace BrightIdeasSoftware
         protected virtual CheckState GetPersistentCheckState(object model)
         {
             CheckState state;
-            if (model != null && this.CheckStateMap.TryGetValue(model, out state))
+            if(model != null && this.CheckStateMap.TryGetValue(model, out state)) {
                 return state;
+            }
+
             return CheckState.Unchecked;
         }
 
@@ -11823,8 +11607,9 @@ namespace BrightIdeasSoftware
         /// <returns>The state given to the method</returns>
         protected virtual CheckState SetPersistentCheckState(object model, CheckState state)
         {
-            if (model == null)
+            if(model == null) {
                 return CheckState.Unchecked;
+            }
 
             this.CheckStateMap[model] = state;
             return state;

@@ -41,8 +41,14 @@ namespace mRemoteNG.UI.Forms
 
         private void ApplyTheme()
         {
-            if (!ThemeManager.getInstance().ThemingActive) return;
-            if (!ThemeManager.getInstance().ActiveAndExtended) return;
+            if(!ThemeManager.getInstance().ThemingActive) {
+                return;
+            }
+
+            if(!ThemeManager.getInstance().ActiveAndExtended) {
+                return;
+            }
+
             pnlBottom.BackColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("Dialog_Background");
             pnlBottom.ForeColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("Dialog_Foreground");
         }
@@ -55,48 +61,20 @@ namespace mRemoteNG.UI.Forms
             Hide();
         }
 
-        private void llLicense_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            OpenUrl("https://raw.githubusercontent.com/mRemoteNG/mRemoteNG/v" + Assembly.GetExecutingAssembly().GetName().Version.ToString().Substring(0, Assembly.GetExecutingAssembly().GetName().Version.ToString().Length - 2) + "-" + Properties.OptionsUpdatesPage.Default.CurrentUpdateChannelType + "/COPYING.txt");
-            Close();
-        }
-
-        private void llChangelog_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            OpenUrl("https://raw.githubusercontent.com/mRemoteNG/mRemoteNG/v" + Assembly.GetExecutingAssembly().GetName().Version.ToString().Substring(0, Assembly.GetExecutingAssembly().GetName().Version.ToString().Length - 2) + "-" + Properties.OptionsUpdatesPage.Default.CurrentUpdateChannelType + "/CHANGELOG.md");
-            Close();
-        }
-
-        private void llCredits_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            OpenUrl("https://raw.githubusercontent.com/mRemoteNG/mRemoteNG/v" + Assembly.GetExecutingAssembly().GetName().Version.ToString().Substring(0, Assembly.GetExecutingAssembly().GetName().Version.ToString().Length - 2) + "-" + Properties.OptionsUpdatesPage.Default.CurrentUpdateChannelType + "/CREDITS.md");
-            Close();
-        }
-
         private void OpenUrl(string url)
         {
-            try
-            {
+            try {
                 Process.Start(url);
-            }
-            catch
-            {
+            } catch {
                 // hack because of this: https://github.com/dotnet/corefx/issues/10361
-                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                {
+                if(RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) {
                     url = url.Replace("&", "^&");
                     Process.Start(new ProcessStartInfo("cmd", $"/c start {url}") { CreateNoWindow = true });
-                }
-                else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-                {
+                } else if(RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) {
                     Process.Start("xdg-open", url);
-                }
-                else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-                {
+                } else if(RuntimeInformation.IsOSPlatform(OSPlatform.OSX)) {
                     Process.Start("open", url);
-                }
-                else
-                {
+                } else {
                     throw;
                 }
             }

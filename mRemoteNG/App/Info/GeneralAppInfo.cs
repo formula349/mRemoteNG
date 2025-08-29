@@ -14,7 +14,6 @@ namespace mRemoteNG.App.Info
     public static class GeneralAppInfo
     {
         public const string UrlHome = "https://mremoteng.org";
-        public const string UrlDonate = "https://mremoteng.org/contribute";
         public const string UrlForum = "https://www.reddit.com/r/mRemoteNG";
         public const string UrlBugs = "https://bugs.mremoteng.org";
         public const string UrlDocumentation = "https://mremoteng.readthedocs.io/en/latest/";
@@ -23,10 +22,8 @@ namespace mRemoteNG.App.Info
         public static readonly string Copyright = ((AssemblyCopyrightAttribute)Attribute.GetCustomAttribute(Assembly.GetExecutingAssembly(), typeof(AssemblyCopyrightAttribute), false))?.Copyright;
         public static readonly string HomePath = Path.GetDirectoryName(Assembly.GetEntryAssembly()?.Location);
 
-        public static string UserAgent
-        {
-            get
-            {
+        public static string UserAgent {
+            get {
                 List<string> details =
                 [
                     "compatible",
@@ -34,14 +31,13 @@ namespace mRemoteNG.App.Info
                         ? $"Windows NT {OSVersion.Version.Major}.{OSVersion.Version.Minor}"
                         : OSVersion.VersionString
                 ];
-                if (Is64BitProcess)
-                {
+                if(Is64BitProcess) {
                     details.Add("WOW64");
                 }
 
                 details.Add(Thread.CurrentThread.CurrentUICulture.Name);
                 details.Add($".NET CLR {Environment.Version}");
-                string detailsString = string.Join("; ", [.. details]);
+                var detailsString = string.Join("; ", [.. details]);
 
                 return $"Mozilla/5.0 ({detailsString}) {ProductName}/{ApplicationVersion}";
             }
@@ -49,10 +45,10 @@ namespace mRemoteNG.App.Info
 
         public static Version GetApplicationVersion()
         {
-            string cleanedVersion = ApplicationVersion.Split(' ')[0].Replace("(", "").Replace(")", "").Replace("Build", "");
+            var cleanedVersion = ApplicationVersion.Split(' ')[0].Replace("(", "").Replace(")", "").Replace("Build", "");
             cleanedVersion = cleanedVersion + "." + ApplicationVersion.Split(' ')[^1].Replace(")", "");
 
-            _ = System.Version.TryParse(cleanedVersion, out Version parsedVersion);
+            _ = System.Version.TryParse(cleanedVersion, out Version? parsedVersion);
             return parsedVersion;
         }
     }

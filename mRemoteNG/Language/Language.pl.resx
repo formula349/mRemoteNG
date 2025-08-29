@@ -2286,29 +2286,11 @@ Kanał nocny obejmuje wersje alfa, beta i RC (gotowe do wydania).</value>
   <data name="FileMenuWillBeHiddenNow" xml:space="preserve">
     <value>Menu Plik jest teraz uktyte. Naciśnij Alt, aby podejrzeć</value>
   </data>
-  <data name="ECPDelineaSecretServer" xml:space="preserve">
-    <value>Delinea Secret Server</value>
-  </data>
   <data name="ECPNone" xml:space="preserve">
     <value>Brak</value>
   </data>
-  <data name="EAPAmazonWebServices" xml:space="preserve">
-    <value>AmazonEC2</value>
-  </data>
   <data name="EAPNone" xml:space="preserve">
     <value>Brak</value>
-  </data>
-  <data name="ExternalCredentialProvider" xml:space="preserve">
-    <value>Zewnętrzny dostawca poświadczeń</value>
-  </data>
-  <data name="PropertyDescriptionExternalCredentialProvider" xml:space="preserve">
-    <value>Zewnętrzny dostawca poświadczeń / skarbiec do pobierania poświadczeń</value>
-  </data>
-  <data name="PropertyDescriptionExternalAddressProvider" xml:space="preserve">
-    <value>Zewnętrzny dostawca, od którego można pobrać adres hosta</value>
-  </data>
-  <data name="ExternalAddressProvider" xml:space="preserve">
-    <value>Dostawca adresu zewnętrznego</value>
   </data>
   <data name="UseExternalCredentialProvider" xml:space="preserve">
     <value>Użyj zewnętrznego dostawcy poświadczeń</value>

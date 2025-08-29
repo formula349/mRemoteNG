@@ -12,6 +12,7 @@ using mRemoteNG.UI.Forms;
 using MySql.Data.Types;
 using mRemoteNG.Resources.Language;
 using System.Runtime.Versioning;
+using mRemoteNG.Connection;
 
 namespace mRemoteNG.Tools
 {
@@ -20,17 +21,12 @@ namespace mRemoteNG.Tools
     {
         public static Icon? GetIconFromFile(string FileName)
         {
-            try
-            {
+            try {
                 return File.Exists(FileName) ? Icon.ExtractAssociatedIcon(FileName) : null;
-            }
-            catch (ArgumentException AEx)
-            {
+            } catch(ArgumentException AEx) {
                 Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, "GetIconFromFile failed (Tools.Misc) - using default icon" + Environment.NewLine + AEx.Message, true);
                 return Properties.Resources.mRemoteNG_Icon;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, "GetIconFromFile failed (Tools.Misc)" + Environment.NewLine + ex.Message, true);
                 return null;
             }
@@ -48,30 +44,23 @@ namespace mRemoteNG.Tools
             return passwordForm.GetKey();
         }
 
-        public static string LeadingZero(string Number)
+        public static bool ConnectDialog(ConnectionInfo connectionInfo)
         {
-            if (Convert.ToInt32(Number) < 10)
-            {
-                return "0" + Number;
-            }
-
-            return Number;
+            FrmConnect frm = new(connectionInfo);
+            return frm.ShowConnect();
         }
 
         public static bool GetBooleanValue(object dataObject)
         {
             Type type = dataObject.GetType();
 
-            if (type == typeof(bool))
-            {
+            if(type == typeof(bool)) {
                 return (bool)dataObject;
             }
-            if (type == typeof(string))
-            {
+            if(type == typeof(string)) {
                 return (string)dataObject == "1";
             }
-            if (type == typeof(sbyte))
-            {
+            if(type == typeof(sbyte)) {
                 return (sbyte)dataObject == 1;
             }
 
@@ -80,40 +69,37 @@ namespace mRemoteNG.Tools
         }
 
         public static string DBDate(DateTime Dt)
-		{
-			switch (Properties.OptionsDBsPage.Default.SQLServerType)
-			{
-				case "mysql":
-					return Dt.ToString("yyyy/MM/dd HH:mm:ss");
-				case "mssql":
-				default:
-					return Dt.ToString("yyyyMMdd HH:mm:ss");
-			}
-		}
+        {
+            switch(Properties.OptionsDBsPage.Default.SQLServerType) {
+                case "mysql":
+                    return Dt.ToString("yyyy/MM/dd HH:mm:ss");
+                case "mssql":
+                default:
+                    return Dt.ToString("yyyyMMdd HH:mm:ss");
+            }
+        }
 
-		public static Type DBTimeStampType()
-		{
-			switch (Properties.OptionsDBsPage.Default.SQLServerType)
-			{
-				case "mysql":
-					return typeof(MySqlDateTime);
-				case "mssql":
-				default:
-					return typeof(SqlDateTime);
-			}
-		}
+        public static Type DBTimeStampType()
+        {
+            switch(Properties.OptionsDBsPage.Default.SQLServerType) {
+                case "mysql":
+                    return typeof(MySqlDateTime);
+                case "mssql":
+                default:
+                    return typeof(SqlDateTime);
+            }
+        }
 
-		public static object DBTimeStampNow()
-		{
-			switch (Properties.OptionsDBsPage.Default.SQLServerType)
-			{
-				case "mysql":
-					return new MySqlDateTime(DateTime.Now.ToUniversalTime());
-				case "mssql":
-				default:
-					return DateTime.Now.ToUniversalTime();
-			}
-		}
+        public static object DBTimeStampNow()
+        {
+            switch(Properties.OptionsDBsPage.Default.SQLServerType) {
+                case "mysql":
+                    return new MySqlDateTime(DateTime.Now.ToUniversalTime());
+                case "mssql":
+                default:
+                    return DateTime.Now.ToUniversalTime();
+            }
+        }
 
         public static string PrepareValueForDB(string Text)
         {
@@ -127,9 +113,12 @@ namespace mRemoteNG.Tools
 
         private static string GetExceptionMessageRecursive(Exception ex, string separator)
         {
-            string message = ex.Message;
-            if (ex.InnerException == null) return message;
-            string innerMessage = GetExceptionMessageRecursive(ex.InnerException, separator);
+            var message = ex.Message;
+            if(ex.InnerException == null) {
+                return message;
+            }
+
+            var innerMessage = GetExceptionMessageRecursive(ex.InnerException, separator);
             message = String.Join(separator, message, innerMessage);
             return message;
         }
@@ -137,18 +126,14 @@ namespace mRemoteNG.Tools
 
         public static Image? TakeScreenshot(UI.Tabs.ConnectionTab sender)
         {
-            try
-            {
-                if (sender != null)
-                {
+            try {
+                if(sender != null) {
                     Bitmap bmp = new(sender.Width, sender.Height, PixelFormat.Format32bppRgb);
-                    Graphics g = Graphics.FromImage(bmp);
+                    var g = Graphics.FromImage(bmp);
                     g.CopyFromScreen(sender.PointToScreen(System.Drawing.Point.Empty), System.Drawing.Point.Empty, bmp.Size, CopyPixelOperation.SourceCopy);
                     return bmp;
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("Taking Screenshot failed", ex);
             }
 
@@ -166,21 +151,21 @@ namespace mRemoteNG.Tools
 
             public override object ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type? destType)
             {
-                if (value == null) return string.Empty;
+                if(value == null) {
+                    return string.Empty;
+                }
 
-                string? enumName = Enum.GetName(_enumType, value);
-                if (enumName == null)
-                {
+                var enumName = Enum.GetName(_enumType, value);
+                if(enumName == null) {
                     throw new ArgumentException("Invalid enum value provided.");
                 }
 
                 System.Reflection.FieldInfo? fi = _enumType.GetField(enumName);
-                if (fi == null)
-                {
+                if(fi == null) {
                     throw new ArgumentException("FieldInfo could not be retrieved for the provided enum value.");
                 }
 
-                DescriptionAttribute? dna = (DescriptionAttribute?)Attribute.GetCustomAttribute(fi, typeof(DescriptionAttribute));
+                var dna = (DescriptionAttribute?)Attribute.GetCustomAttribute(fi, typeof(DescriptionAttribute));
                 return dna?.Description ?? value.ToString() ?? string.Empty;
             }
 
@@ -191,14 +176,11 @@ namespace mRemoteNG.Tools
 
             public override object ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object? value)
             {
-                if (value is string stringValue)
-                {
-                    foreach (System.Reflection.FieldInfo fi in _enumType.GetFields())
-                    {
-                        DescriptionAttribute? dna = (DescriptionAttribute?)Attribute.GetCustomAttribute(fi, typeof(DescriptionAttribute));
+                if(value is string stringValue) {
+                    foreach(System.Reflection.FieldInfo fi in _enumType.GetFields()) {
+                        var dna = (DescriptionAttribute?)Attribute.GetCustomAttribute(fi, typeof(DescriptionAttribute));
 
-                        if (dna != null && string.Equals(stringValue, dna.Description, StringComparison.Ordinal))
-                        {
+                        if(dna != null && string.Equals(stringValue, dna.Description, StringComparison.Ordinal)) {
                             return Enum.Parse(_enumType, fi.Name);
                         }
                     }
@@ -223,21 +205,18 @@ namespace mRemoteNG.Tools
 
             public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object? value)
             {
-                if (value is not string stringValue)
-                {
+                if(value is not string stringValue) {
                     // Ensure 'value' is not null before passing it to the base method
                     return value != null
                         ? base.ConvertFrom(context, culture, value)
                         : throw new ArgumentNullException(nameof(value), "Value cannot be null.");
                 }
 
-                if (string.Equals(stringValue, Language.Yes, StringComparison.CurrentCultureIgnoreCase))
-                {
+                if(string.Equals(stringValue, Language.Yes, StringComparison.CurrentCultureIgnoreCase)) {
                     return true;
                 }
 
-                if (string.Equals(stringValue, Language.No, StringComparison.CurrentCultureIgnoreCase))
-                {
+                if(string.Equals(stringValue, Language.No, StringComparison.CurrentCultureIgnoreCase)) {
                     return false;
                 }
 
@@ -246,8 +225,7 @@ namespace mRemoteNG.Tools
 
             public override object ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
             {
-                if (destinationType == typeof(string))
-                {
+                if(destinationType == typeof(string)) {
                     return Convert.ToBoolean(value) ? Language.Yes : Language.No;
                 }
 

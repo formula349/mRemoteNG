@@ -55,15 +55,16 @@ namespace mRemoteNG.Themes
         {
             Color retColor = ExtColorPalette.ContainsKey(colorKey) ? ExtColorPalette[colorKey] : Color.Empty;
             //Invisible colors are not good, might  indicate missing color from the palette as is represented by 00000000
-            if (retColor != Color.Empty && retColor.A != 0) return retColor;
-            if (DefaultColorPalette != null)
-            {
+            if(retColor != Color.Empty && retColor.A != 0) {
+                return retColor;
+            }
+
+            if(DefaultColorPalette != null) {
                 retColor = DefaultColorPalette.ContainsKey(colorKey) ? DefaultColorPalette[colorKey] : Color.Empty;
             }
 
             //why are we here?, just avoid a crash
-            if (retColor == Color.Empty)
-            {
+            if(retColor == Color.Empty) {
                 //Fail to pink , because why not
                 retColor = Color.Pink;
             }

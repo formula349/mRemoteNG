@@ -12,29 +12,26 @@ using mRemoteNG.Connection.Protocol.RDP;
 using mRemoteNG.Messages;
 using mRemoteNG.Properties;
 using mRemoteNG.Themes;
-using mRemoteNG.Tools;
 using mRemoteNG.UI.Forms;
 using mRemoteNG.UI.Tabs;
 using mRemoteNG.UI.TaskDialog;
 using WeifenLuo.WinFormsUI.Docking;
 using mRemoteNG.Resources.Language;
 using System.Runtime.Versioning;
-using mRemoteNG.Security;
 
 namespace mRemoteNG.UI.Window
 {
     [SupportedOSPlatform("windows")]
     public partial class ConnectionWindow : BaseWindow
     {
-        private VisualStudioToolStripExtender _vsToolStripExtender;
+        private VisualStudioToolStripExtender? _vsToolStripExtender;
         private readonly ToolStripRenderer _toolStripProfessionalRenderer = new ToolStripProfessionalRenderer();
 
         #region Public Methods
 
         public ConnectionWindow(DockContent panel, string formText = "")
         {
-            if (formText == "")
-            {
+            if(formText == "") {
                 formText = Language.NewPanel;
             }
 
@@ -87,34 +84,35 @@ namespace mRemoteNG.UI.Window
             GotFocus += ConnectionWindow_GotFocus;
         }
 
-        private void ConnectionWindow_GotFocus(object sender, EventArgs e)
+        private void ConnectionWindow_GotFocus(object? sender, EventArgs e)
         {
             TabHelper.Instance.CurrentPanel = this;
         }
 
         public ConnectionTab AddConnectionTab(ConnectionInfo connectionInfo)
         {
-            try
-            {
+            try {
                 //Set the connection text based on name and preferences
                 string titleText;
-                if (Properties.OptionsTabsPanelsPage.Default.ShowProtocolOnTabs)
+                if(OptionsTabsPanelsPage.Default.ShowProtocolOnTabs) {
                     titleText = connectionInfo.Protocol + @": ";
-                else
+                } else {
                     titleText = "";
+                }
 
                 titleText += connectionInfo.Name;
 
-                if (Properties.OptionsTabsPanelsPage.Default.ShowLogonInfoOnTabs)
-                {
+                if(OptionsTabsPanelsPage.Default.ShowLogonInfoOnTabs) {
                     titleText += @" (";
-                    if (connectionInfo.Domain != "")
+                    if(connectionInfo.Domain != "") {
                         titleText += connectionInfo.Domain;
+                    }
 
-                    if (connectionInfo.Username != "")
-                    {
-                        if (connectionInfo.Domain != "")
+                    if(connectionInfo.Username != "") {
+                        if(connectionInfo.Domain != "") {
                             titleText += @"\";
+                        }
+
                         titleText += connectionInfo.Username;
                     }
 
@@ -123,8 +121,7 @@ namespace mRemoteNG.UI.Window
 
                 titleText = titleText.Replace("&", "&&");
 
-                ConnectionTab conTab = new()
-                {
+                ConnectionTab conTab = new() {
                     Tag = connectionInfo,
                     DockAreas = DockAreas.Document | DockAreas.Float,
                     Icon = ConnectionIcon.FromString(connectionInfo.Icon),
@@ -141,9 +138,7 @@ namespace mRemoteNG.UI.Window
                 conTab.Show(connDock, DockState.Document);
                 conTab.Focus();
                 return conTab;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("AddConnectionTab (UI.Window.ConnectionWindow) failed", ex);
             }
 
@@ -155,22 +150,17 @@ namespace mRemoteNG.UI.Window
         public void ReconnectAll(IConnectionInitiator initiator)
         {
             List<InterfaceControl> controlList = new();
-            try
-            {
-                foreach (IDockContent dockContent in connDock.DocumentsToArray())
-                {
-                    ConnectionTab tab = (ConnectionTab)dockContent;
+            try {
+                foreach(IDockContent dockContent in connDock.DocumentsToArray()) {
+                    var tab = (ConnectionTab)dockContent;
                     controlList.Add((InterfaceControl)tab.Tag);
                 }
 
-                foreach (InterfaceControl iControl in controlList)
-                {
+                foreach(InterfaceControl iControl in controlList) {
                     iControl.Protocol.Close();
                     initiator.OpenConnection(iControl.Info, ConnectionInfo.Force.DoNotJump);
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("reconnectAll (UI.Window.ConnectionWindow) failed", ex);
             }
 
@@ -180,7 +170,7 @@ namespace mRemoteNG.UI.Window
 
         #region Form
 
-        private void Connection_Load(object sender, EventArgs e)
+        private void Connection_Load(object? sender, EventArgs e)
         {
             ApplyTheme();
             ThemeManager.getInstance().ThemeChanged += ApplyTheme;
@@ -189,67 +179,60 @@ namespace mRemoteNG.UI.Window
 
         private new void ApplyTheme()
         {
-            if (!ThemeManager.getInstance().ThemingActive)
-            {
+            if(!ThemeManager.getInstance().ThemingActive) {
                 connDock.Theme = ThemeManager.getInstance().DefaultTheme.Theme;
                 return;
             }
 
             base.ApplyTheme();
-            try
-            {
+            try {
                 connDock.Theme = ThemeManager.getInstance().ActiveTheme.Theme;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("UI.Window.ConnectionWindow.ApplyTheme() failed", ex);
             }
 
-            _vsToolStripExtender = new VisualStudioToolStripExtender(components)
-            {
+            _vsToolStripExtender = new VisualStudioToolStripExtender(components) {
                 DefaultRenderer = _toolStripProfessionalRenderer
             };
             _vsToolStripExtender.SetStyle(cmenTab, ThemeManager.getInstance().ActiveTheme.Version, ThemeManager.getInstance().ActiveTheme.Theme);
 
-            if (!ThemeManager.getInstance().ActiveAndExtended) return;
+            if(!ThemeManager.getInstance().ActiveAndExtended) {
+                return;
+            }
+
             connDock.DockBackColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("Tab_Item_Background");
         }
 
         private bool _documentHandlersAdded;
         private bool _floatHandlersAdded;
 
-        private void Connection_DockStateChanged(object sender, EventArgs e)
+        private void Connection_DockStateChanged(object? sender, EventArgs e)
         {
-            switch (DockState)
-            {
-                case DockState.Float:
-                    {
-                        if (_documentHandlersAdded)
-                        {
-                            FrmMain.Default.ResizeBegin -= Connection_ResizeBegin;
-                            FrmMain.Default.ResizeEnd -= Connection_ResizeEnd;
-                            _documentHandlersAdded = false;
-                        }
-
-                        DockHandler.FloatPane.FloatWindow.ResizeBegin += Connection_ResizeBegin;
-                        DockHandler.FloatPane.FloatWindow.ResizeEnd += Connection_ResizeEnd;
-                        _floatHandlersAdded = true;
-                        break;
+            switch(DockState) {
+                case DockState.Float: {
+                    if(_documentHandlersAdded) {
+                        FrmMain.Default.ResizeBegin -= Connection_ResizeBegin;
+                        FrmMain.Default.ResizeEnd -= Connection_ResizeEnd;
+                        _documentHandlersAdded = false;
                     }
-                case DockState.Document:
-                    {
-                        if (_floatHandlersAdded)
-                        {
-                            DockHandler.FloatPane.FloatWindow.ResizeBegin -= Connection_ResizeBegin;
-                            DockHandler.FloatPane.FloatWindow.ResizeEnd -= Connection_ResizeEnd;
-                            _floatHandlersAdded = false;
-                        }
 
-                        FrmMain.Default.ResizeBegin += Connection_ResizeBegin;
-                        FrmMain.Default.ResizeEnd += Connection_ResizeEnd;
-                        _documentHandlersAdded = true;
-                        break;
+                    DockHandler.FloatPane.FloatWindow.ResizeBegin += Connection_ResizeBegin;
+                    DockHandler.FloatPane.FloatWindow.ResizeEnd += Connection_ResizeEnd;
+                    _floatHandlersAdded = true;
+                    break;
+                }
+                case DockState.Document: {
+                    if(_floatHandlersAdded) {
+                        DockHandler.FloatPane.FloatWindow.ResizeBegin -= Connection_ResizeBegin;
+                        DockHandler.FloatPane.FloatWindow.ResizeEnd -= Connection_ResizeEnd;
+                        _floatHandlersAdded = false;
                     }
+
+                    FrmMain.Default.ResizeBegin += Connection_ResizeBegin;
+                    FrmMain.Default.ResizeEnd += Connection_ResizeEnd;
+                    _documentHandlersAdded = true;
+                    break;
+                }
             }
         }
 
@@ -273,13 +256,12 @@ namespace mRemoteNG.UI.Window
             cmenTabDisconnectOthersRight.Text = Language.DisconnectOthersRight;
         }
 
-        private void Connection_FormClosing(object sender, FormClosingEventArgs e)
+        private void Connection_FormClosing(object? sender, FormClosingEventArgs e)
         {
-            if (!FrmMain.Default.IsClosing &&
+            if(!FrmMain.Default.IsClosing &&
                 (Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.All & connDock.Documents.Any() ||
                  Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.Multiple &
-                 connDock.Documents.Count() > 1))
-            {
+                 connDock.Documents.Count() > 1)) {
                 DialogResult result = CTaskDialog.MessageBox(this, GeneralAppInfo.ProductName,
                                                     string
                                                         .Format(Language.ConfirmCloseConnectionPanelMainInstruction,
@@ -287,44 +269,41 @@ namespace mRemoteNG.UI.Window
                                                     Language.CheckboxDoNotShowThisMessageAgain,
                                                     ETaskDialogButtons.YesNo, ESysIcons.Question,
                                                     ESysIcons.Question);
-                if (CTaskDialog.VerificationChecked)
-                {
+                if(CTaskDialog.VerificationChecked) {
                     Settings.Default.ConfirmCloseConnection--;
                 }
 
-                if (result == DialogResult.No)
-                {
+                if(result == DialogResult.No) {
                     e.Cancel = true;
                     return;
                 }
             }
 
-            try
-            {
-                foreach (IDockContent dockContent in connDock.Documents.ToArray())
-                {
-                    ConnectionTab tabP = (ConnectionTab)dockContent;
-                    if (tabP.Tag == null) continue;
+            try {
+                foreach(IDockContent dockContent in connDock.Documents.ToArray()) {
+                    var tabP = (ConnectionTab)dockContent;
+                    if(tabP.Tag == null) {
+                        continue;
+                    }
+
                     tabP.silentClose = true;
                     tabP.Close();
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("UI.Window.Connection.Connection_FormClosing() failed", ex);
             }
         }
 
         public new event EventHandler ResizeBegin;
 
-        private void Connection_ResizeBegin(object sender, EventArgs e)
+        private void Connection_ResizeBegin(object? sender, EventArgs e)
         {
             ResizeBegin?.Invoke(this, e);
         }
 
         public new event EventHandler ResizeEnd;
 
-        private void Connection_ResizeEnd(object sender, EventArgs e)
+        private void Connection_ResizeEnd(object? sender, EventArgs e)
         {
             ResizeEnd?.Invoke(sender, e);
         }
@@ -333,10 +312,13 @@ namespace mRemoteNG.UI.Window
 
         #region Events
 
-        private void ConnDockOnActiveContentChanged(object sender, EventArgs e)
+        private void ConnDockOnActiveContentChanged(object? sender, EventArgs e)
         {
             InterfaceControl ic = GetInterfaceControl();
-            if (ic?.Info == null) return;
+            if(ic?.Info == null) {
+                return;
+            }
+
             FrmMain.Default.SelectedConnection = ic.Info;
         }
 
@@ -344,26 +326,23 @@ namespace mRemoteNG.UI.Window
 
         #region Tab Menu
 
-        private void ShowHideMenuButtons(object sender, CancelEventArgs e)
+        private void ShowHideMenuButtons(object? sender, CancelEventArgs e)
         {
-            try
-            {
+            try {
                 InterfaceControl interfaceControl = GetInterfaceControl();
-                if (interfaceControl == null) return;
+                if(interfaceControl == null) {
+                    return;
+                }
 
-                if (interfaceControl.Protocol is ISupportsViewOnly viewOnly)
-                {
+                if(interfaceControl.Protocol is ISupportsViewOnly viewOnly) {
                     cmenTabViewOnly.Visible = true;
                     cmenTabViewOnly.Checked = viewOnly.ViewOnly;
-                }
-                else
-                {
+                } else {
                     cmenTabViewOnly.Visible = false;
                 }
 
-                if (interfaceControl.Info.Protocol == ProtocolType.RDP)
-                {
-                    RdpProtocol rdp = (RdpProtocol)interfaceControl.Protocol;
+                if(interfaceControl.Info.Protocol == ProtocolType.RDP) {
+                    var rdp = (RdpProtocol)interfaceControl.Protocol;
                     cmenTabFullscreen.Visible = true;
                     cmenTabFullscreen.Checked = rdp.Fullscreen;
                     cmenTabSmartSize.Visible = true;
@@ -374,9 +353,7 @@ namespace mRemoteNG.UI.Window
                 cmenTabStartChat.Visible = false;
                 cmenTabRefreshScreen.Visible = false;
                 cmenTabTransferFile.Visible = false;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("ShowHideMenuButtons (UI.Window.ConnectionWindow) failed", ex);
             }
         }
@@ -387,50 +364,41 @@ namespace mRemoteNG.UI.Window
 
         private void ToggleSmartSize()
         {
-            try
-            {
+            try {
                 InterfaceControl interfaceControl = GetInterfaceControl();
 
-                switch (interfaceControl.Protocol)
-                {
+                switch(interfaceControl.Protocol) {
                     case RdpProtocol rdp:
                         rdp.ToggleSmartSize();
                         break;
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("ToggleSmartSize (UI.Window.ConnectionWindow) failed", ex);
             }
         }
 
         private void ToggleViewOnly()
         {
-            try
-            {
+            try {
                 InterfaceControl interfaceControl = GetInterfaceControl();
-                if (!(interfaceControl?.Protocol is ISupportsViewOnly viewOnly))
+                if(!(interfaceControl?.Protocol is ISupportsViewOnly viewOnly)) {
                     return;
+                }
 
                 cmenTabViewOnly.Checked = !cmenTabViewOnly.Checked;
                 viewOnly.ToggleViewOnly();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("ToggleViewOnly (UI.Window.ConnectionWindow) failed", ex);
             }
         }
 
         private void ToggleFullscreen()
         {
-            try
-            {
+            try {
                 InterfaceControl interfaceControl = GetInterfaceControl();
-                RdpProtocol rdp = interfaceControl?.Protocol as RdpProtocol;
+                var rdp = interfaceControl?.Protocol as RdpProtocol;
                 rdp?.ToggleFullscreen();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("ToggleFullscreen (UI.Window.ConnectionWindow) failed",
                                                              ex);
             }
@@ -438,47 +406,44 @@ namespace mRemoteNG.UI.Window
 
         private void CloseTabMenu()
         {
-            ConnectionTab selectedTab = (ConnectionTab)GetInterfaceControl()?.Parent;
-            if (selectedTab == null) return;
-
-            try
-            {
-                selectedTab.Close();
+            var selectedTab = (ConnectionTab)GetInterfaceControl()?.Parent;
+            if(selectedTab == null) {
+                return;
             }
-            catch (Exception ex)
-            {
+
+            try {
+                selectedTab.Close();
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("CloseTabMenu (UI.Window.ConnectionWindow) failed", ex);
             }
         }
 
         private void CloseOtherTabs()
         {
-            ConnectionTab selectedTab = (ConnectionTab)GetInterfaceControl()?.Parent;
-            if (selectedTab == null) return;
-            if (Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.Multiple)
-            {
+            var selectedTab = (ConnectionTab)GetInterfaceControl()?.Parent;
+            if(selectedTab == null) {
+                return;
+            }
+
+            if(Settings.Default.ConfirmCloseConnection == (int)ConfirmCloseEnum.Multiple) {
                 DialogResult result = CTaskDialog.MessageBox(this, GeneralAppInfo.ProductName,
                                                     string.Format(Language.ConfirmCloseConnectionOthersInstruction,
                                                                   selectedTab.TabText), "", "", "",
                                                     Language.CheckboxDoNotShowThisMessageAgain,
                                                     ETaskDialogButtons.YesNo, ESysIcons.Question,
                                                     ESysIcons.Question);
-                if (CTaskDialog.VerificationChecked)
-                {
+                if(CTaskDialog.VerificationChecked) {
                     Settings.Default.ConfirmCloseConnection--;
                 }
 
-                if (result == DialogResult.No)
-                {
+                if(result == DialogResult.No) {
                     return;
                 }
             }
 
-            foreach (IDockContent dockContent in connDock.DocumentsToArray())
-            {
-                ConnectionTab tab = (ConnectionTab)dockContent;
-                if (selectedTab != tab)
-                {
+            foreach(IDockContent dockContent in connDock.DocumentsToArray()) {
+                var tab = (ConnectionTab)dockContent;
+                if(selectedTab != tab) {
                     tab.Close();
                 }
             }
@@ -486,86 +451,85 @@ namespace mRemoteNG.UI.Window
 
         private void CloseOtherTabsToTheRight()
         {
-            try
-            {
-                ConnectionTab selectedTab = (ConnectionTab)GetInterfaceControl()?.Parent;
-                if (selectedTab == null) return;
+            try {
+                var selectedTab = (ConnectionTab)GetInterfaceControl()?.Parent;
+                if(selectedTab == null) {
+                    return;
+                }
+
                 DockPane dockPane = selectedTab.Pane;
 
-                bool pastTabToKeepAlive = false;
+                var pastTabToKeepAlive = false;
                 List<ConnectionTab> connectionsToClose = new();
-                foreach (IDockContent dockContent in dockPane.Contents)
-                {
-                    ConnectionTab tab = (ConnectionTab)dockContent;
-                    if (pastTabToKeepAlive)
+                foreach(IDockContent dockContent in dockPane.Contents) {
+                    var tab = (ConnectionTab)dockContent;
+                    if(pastTabToKeepAlive) {
                         connectionsToClose.Add(tab);
+                    }
 
-                    if (selectedTab == tab)
+                    if(selectedTab == tab) {
                         pastTabToKeepAlive = true;
+                    }
                 }
 
-                foreach (ConnectionTab tab in connectionsToClose)
-                {
+                foreach(ConnectionTab tab in connectionsToClose) {
                     tab.Close();
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("CloseTabMenu (UI.Window.ConnectionWindow) failed", ex);
             }
         }
 
         private void DuplicateTab()
         {
-            try
-            {
+            try {
                 InterfaceControl interfaceControl = GetInterfaceControl();
-                if (interfaceControl == null) return;
+                if(interfaceControl == null) {
+                    return;
+                }
+
                 Runtime.ConnectionInitiator.OpenConnection(interfaceControl.Info, ConnectionInfo.Force.DoNotJump);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("DuplicateTab (UI.Window.ConnectionWindow) failed", ex);
             }
         }
 
         private void Reconnect()
         {
-            try
-            {
+            try {
                 InterfaceControl interfaceControl = GetInterfaceControl();
-                if (interfaceControl == null)
-                {
+                if(interfaceControl == null) {
                     Runtime.MessageCollector.AddMessage(MessageClass.WarningMsg, "Reconnect (UI.Window.ConnectionWindow) failed. Could not find InterfaceControl.");
                     return;
                 }
 
                 Invoke(new Action(() => Prot_Event_Closed(interfaceControl.Protocol)));
                 Runtime.ConnectionInitiator.OpenConnection(interfaceControl.Info, ConnectionInfo.Force.DoNotJump);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("Reconnect (UI.Window.ConnectionWindow) failed", ex);
             }
         }
 
         private void RenameTab()
         {
-            try
-            {
+            try {
                 InterfaceControl interfaceControl = GetInterfaceControl();
-                if (interfaceControl == null) return;
-                using (FrmInputBox frmInputBox = new(Language.NewTitle, Language.NewTitle,
-                                                         ((ConnectionTab)interfaceControl.Parent).TabText))
-                {
-                    DialogResult dr = frmInputBox.ShowDialog();
-                    if (dr != DialogResult.OK) return;
-                    if (!string.IsNullOrEmpty(frmInputBox.returnValue))
-                        ((ConnectionTab)interfaceControl.Parent).TabText = frmInputBox.returnValue.Replace("&", "&&");
+                if(interfaceControl == null) {
+                    return;
                 }
-            }
-            catch (Exception ex)
-            {
+
+                using(FrmInputBox frmInputBox = new(Language.NewTitle, Language.NewTitle,
+                                                         ((ConnectionTab)interfaceControl.Parent).TabText)) {
+                    DialogResult dr = frmInputBox.ShowDialog();
+                    if(dr != DialogResult.OK) {
+                        return;
+                    }
+
+                    if(!string.IsNullOrEmpty(frmInputBox.returnValue)) {
+                        ((ConnectionTab)interfaceControl.Parent).TabText = frmInputBox.returnValue.Replace("&", "&&");
+                    }
+                }
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("RenameTab (UI.Window.ConnectionWindow) failed", ex);
             }
         }
@@ -574,11 +538,17 @@ namespace mRemoteNG.UI.Window
 
         #region Protocols
 
-        public void Prot_Event_Closed(object sender)
+        public void Prot_Event_Closed(object? sender)
         {
-            ProtocolBase protocolBase = sender as ProtocolBase;
-            if (!(protocolBase?.InterfaceControl.Parent is ConnectionTab tabPage)) return;
-            if (tabPage.Disposing || tabPage.IsDisposed) return;
+            var protocolBase = sender as ProtocolBase;
+            if(!(protocolBase?.InterfaceControl.Parent is ConnectionTab tabPage)) {
+                return;
+            }
+
+            if(tabPage.Disposing || tabPage.IsDisposed) {
+                return;
+            }
+
             tabPage.protocolClose = true;
             Invoke(new Action(() => tabPage.Close()));
         }

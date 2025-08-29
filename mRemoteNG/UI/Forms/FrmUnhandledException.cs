@@ -26,8 +26,9 @@ namespace mRemoteNG.UI.Forms
             InitializeComponent();
             SetLanguage();
 
-            if (exception == null)
+            if(exception == null) {
                 return;
+            }
 
             textBoxExceptionMessage.Text = exception.Message;
             textBoxStackTrace.Text = exception.StackTrace;
@@ -65,7 +66,7 @@ namespace mRemoteNG.UI.Forms
 
         private void buttonCopyAll_Click(object sender, EventArgs e)
         {
-            string text = new StringBuilder()
+            var text = new StringBuilder()
                .AppendLine("```")
                .AppendLine(labelExceptionMessageHeader.Text)
                .AppendLine("\"" + textBoxExceptionMessage.Text + "\"")
@@ -83,8 +84,9 @@ namespace mRemoteNG.UI.Forms
 
         private void buttonClose_Click(object sender, EventArgs e)
         {
-            if (_isFatal)
+            if(_isFatal) {
                 Shutdown.Quit();
+            }
 
             Close();
         }

@@ -20,8 +20,7 @@ namespace mRemoteNG.Tools.Cmdline
 
         public void Add(params string[] argumentArray)
         {
-            foreach (string argument in argumentArray)
-            {
+            foreach(var argument in argumentArray) {
                 Add(argument);
             }
         }
@@ -39,19 +38,20 @@ namespace mRemoteNG.Tools.Cmdline
 
         public static string PrefixFileName(string argument)
         {
-            if (string.IsNullOrEmpty(argument))
+            if(string.IsNullOrEmpty(argument)) {
                 return argument;
+            }
 
-            if (argument.StartsWith("-"))
+            if(argument.StartsWith("-")) {
                 argument = ".\\" + argument;
+            }
 
             return argument;
         }
 
         public static string EscapeBackslashes(string argument)
         {
-            if (string.IsNullOrEmpty(argument))
-            {
+            if(string.IsNullOrEmpty(argument)) {
                 return argument;
             }
 
@@ -62,8 +62,7 @@ namespace mRemoteNG.Tools.Cmdline
 
         public static string EscapeBackslashesForTrailingQuote(string argument)
         {
-            if (string.IsNullOrEmpty(argument))
-            {
+            if(string.IsNullOrEmpty(argument)) {
                 return argument;
             }
 
@@ -75,8 +74,7 @@ namespace mRemoteNG.Tools.Cmdline
 
         public static string QuoteArgument(string argument, bool forceQuotes = false)
         {
-            if (!forceQuotes && !string.IsNullOrEmpty(argument) && !argument.Contains(" "))
-            {
+            if(!forceQuotes && !string.IsNullOrEmpty(argument) && !argument.Contains(" ")) {
                 return argument;
             }
 
@@ -94,17 +92,15 @@ namespace mRemoteNG.Tools.Cmdline
 
         protected static string ProcessArgument(Argument argument, bool escapeForShell = false)
         {
-            string text = argument.Text;
+            var text = argument.Text;
 
-            if (argument.IsFileName)
-            {
+            if(argument.IsFileName) {
                 text = PrefixFileName(text);
             }
 
             text = EscapeBackslashes(text);
             text = QuoteArgument(text, argument.ForceQuotes);
-            if (escapeForShell)
-            {
+            if(escapeForShell) {
                 text = EscapeShellMetacharacters(text);
             }
 

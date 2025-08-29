@@ -9,10 +9,9 @@ namespace mRemoteNG.Connection.Protocol.RDP
     {
         public static string EncryptAuthCookieString(string cookieString)
         {
-            byte[] cookieBytes = TsCryptEncryptString(cookieString);
+            var cookieBytes = TsCryptEncryptString(cookieString);
 
-            if (cookieBytes != null)
-            {
+            if(cookieBytes != null) {
                 return Convert.ToBase64String(cookieBytes);
             }
 
@@ -71,17 +70,16 @@ namespace mRemoteNG.Connection.Protocol.RDP
             DataBlob outputBlob;
             byte[] outputData = null;
 
-            byte[] stringBytes = Encoding.Unicode.GetBytes(inputString);
-            byte[] inputData = new byte[stringBytes.Length + 2];
+            var stringBytes = Encoding.Unicode.GetBytes(inputString);
+            var inputData = new byte[stringBytes.Length + 2];
             Buffer.BlockCopy(stringBytes, 0, inputData, 0, stringBytes.Length);
 
             inputBlob.Size = inputData.Length;
             inputBlob.Data = Marshal.AllocHGlobal(inputData.Length);
             Marshal.Copy(inputData, 0, inputBlob.Data, inputBlob.Size);
 
-            if (CryptProtectData(ref inputBlob, IntPtr.Zero, IntPtr.Zero,
-                IntPtr.Zero, IntPtr.Zero, CRYPTPROTECT_UI_FORBIDDEN, out outputBlob))
-            {
+            if(CryptProtectData(ref inputBlob, IntPtr.Zero, IntPtr.Zero,
+                IntPtr.Zero, IntPtr.Zero, CRYPTPROTECT_UI_FORBIDDEN, out outputBlob)) {
                 outputData = new byte[outputBlob.Size];
                 Marshal.Copy(outputBlob.Data, outputData, 0, outputBlob.Size);
             }
@@ -102,9 +100,8 @@ namespace mRemoteNG.Connection.Protocol.RDP
             inputBlob.Data = Marshal.AllocHGlobal(inputBytes.Length);
             Marshal.Copy(inputBytes, 0, inputBlob.Data, inputBlob.Size);
 
-            if (CryptUnprotectData(ref inputBlob, IntPtr.Zero, IntPtr.Zero,
-                IntPtr.Zero, IntPtr.Zero, CRYPTPROTECT_UI_FORBIDDEN, out outputBlob))
-            {
+            if(CryptUnprotectData(ref inputBlob, IntPtr.Zero, IntPtr.Zero,
+                IntPtr.Zero, IntPtr.Zero, CRYPTPROTECT_UI_FORBIDDEN, out outputBlob)) {
                 outputData = new byte[outputBlob.Size];
                 Marshal.Copy(outputBlob.Data, outputData, 0, outputBlob.Size);
             }
@@ -112,8 +109,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
             Marshal.FreeHGlobal(inputBlob.Data);
             Marshal.FreeHGlobal(outputBlob.Data);
 
-            if (outputData != null)
-            {
+            if(outputData != null) {
                 return Encoding.Unicode.GetString(outputData).TrimEnd((Char)0);
             }
 

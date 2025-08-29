@@ -8,7 +8,10 @@ namespace mRemoteNG.Security
     {
         public SaveFilter(bool disableEverything = false)
         {
-            if (disableEverything) return;
+            if(disableEverything) {
+                return;
+            }
+
             SaveUsername = CommonRegistrySettings.AllowSaveUsernames;
             SavePassword = CommonRegistrySettings.AllowSavePasswords;
             SaveDomain = true;

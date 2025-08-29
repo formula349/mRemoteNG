@@ -5,13 +5,10 @@ namespace mRemoteNG.UI.Controls
 {
     public class MrngToolStripSplitButton : System.Windows.Forms.ToolStripSplitButton
     {
-        public new ToolStripDropDown DropDown
-        {
+        public new ToolStripDropDown DropDown {
             get => base.DropDown;
-            set
-            {
-                if (base.DropDown != value)
-                {
+            set {
+                if(base.DropDown != value) {
                     base.DropDown = value;
                     base.DropDown.Closing += DropDown_Closing;
                 }
@@ -20,8 +17,7 @@ namespace mRemoteNG.UI.Controls
 
         private void DropDown_Closing(object sender, ToolStripDropDownClosingEventArgs e)
         {
-            if (e.CloseReason != ToolStripDropDownCloseReason.AppClicked)
-            {
+            if(e.CloseReason != ToolStripDropDownCloseReason.AppClicked) {
                 return;
             }
 
@@ -30,8 +26,7 @@ namespace mRemoteNG.UI.Controls
             Rectangle dropDownButtonBoundsScreen =
                 GetCurrentParent().RectangleToScreen(dropDownButtonBoundsClient); // Relative to the screen
 
-            if (dropDownButtonBoundsScreen.Contains(Control.MousePosition))
-            {
+            if(dropDownButtonBoundsScreen.Contains(Control.MousePosition)) {
                 e.Cancel = true;
             }
         }
@@ -44,12 +39,9 @@ namespace mRemoteNG.UI.Controls
 
         protected override void OnMouseUp(MouseEventArgs e)
         {
-            if (_dropDownVisibleOnMouseDown)
-            {
+            if(_dropDownVisibleOnMouseDown) {
                 DropDown.Close();
-            }
-            else
-            {
+            } else {
                 base.OnMouseUp(e);
             }
         }

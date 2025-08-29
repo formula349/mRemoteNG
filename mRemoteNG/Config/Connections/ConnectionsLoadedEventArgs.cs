@@ -42,12 +42,17 @@ namespace mRemoteNG.Config.Connections
                                           bool newSourceIsDatabase,
                                           string newSourcePath)
         {
-            if (previousTreeModelModel == null)
+            if(previousTreeModelModel == null) {
                 throw new ArgumentNullException(nameof(previousTreeModelModel));
-            if (newTreeModelModel == null)
+            }
+
+            if(newTreeModelModel == null) {
                 throw new ArgumentNullException(nameof(newTreeModelModel));
-            if (newSourcePath == null)
+            }
+
+            if(newSourcePath == null) {
                 throw new ArgumentNullException(nameof(newSourcePath));
+            }
 
             PreviousConnectionTreeModel = previousTreeModelModel;
             PreviousSourceWasDatabase = previousSourceWasDatabase;

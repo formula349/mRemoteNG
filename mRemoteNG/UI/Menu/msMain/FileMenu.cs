@@ -137,10 +137,8 @@ namespace mRemoteNG.UI.Menu
 
         private void mMenFileNew_Click(object sender, EventArgs e)
         {
-            using (SaveFileDialog saveFileDialog = DialogFactory.ConnectionsSaveAsDialog())
-            {
-                if (saveFileDialog.ShowDialog() != DialogResult.OK)
-                {
+            using(SaveFileDialog saveFileDialog = DialogFactory.ConnectionsSaveAsDialog()) {
+                if(saveFileDialog.ShowDialog() != DialogResult.OK) {
                     return;
                 }
 
@@ -150,13 +148,11 @@ namespace mRemoteNG.UI.Menu
 
         private void mMenFileLoad_Click(object sender, EventArgs e)
         {
-            if (Runtime.ConnectionsService.IsConnectionsFileLoaded)
-            {
+            if(Runtime.ConnectionsService.IsConnectionsFileLoaded) {
                 DialogResult msgBoxResult = MessageBox.Show(Language.SaveConnectionsFileBeforeOpeningAnother,
                                                    Language.Save, MessageBoxButtons.YesNoCancel);
                 // ReSharper disable once SwitchStatementMissingSomeCases
-                switch (msgBoxResult)
-                {
+                switch(msgBoxResult) {
                     case DialogResult.Yes:
                         Runtime.ConnectionsService.SaveConnections();
                         break;
@@ -175,21 +171,18 @@ namespace mRemoteNG.UI.Menu
 
         private void mMenFileSaveAs_Click(object sender, EventArgs e)
         {
-            using (SaveFileDialog saveFileDialog = DialogFactory.ConnectionsSaveAsDialog())
-            {
-                if (saveFileDialog.ShowDialog(FrmMain.Default) != DialogResult.OK)
+            using(SaveFileDialog saveFileDialog = DialogFactory.ConnectionsSaveAsDialog()) {
+                if(saveFileDialog.ShowDialog(FrmMain.Default) != DialogResult.OK) {
                     return;
+                }
 
-                string newFileName = saveFileDialog.FileName;
+                var newFileName = saveFileDialog.FileName;
 
                 Runtime.ConnectionsService.SaveConnections(Runtime.ConnectionsService.ConnectionTreeModel, false, new SaveFilter(), newFileName);
 
-                if (newFileName == Runtime.ConnectionsService.GetDefaultStartupConnectionFileName())
-                {
+                if(newFileName == Runtime.ConnectionsService.GetDefaultStartupConnectionFileName()) {
                     Properties.OptionsBackupPage.Default.LoadConsFromCustomLocation = false;
-                }
-                else
-                {
+                } else {
                     Properties.OptionsBackupPage.Default.LoadConsFromCustomLocation = true;
                     Properties.OptionsBackupPage.Default.BackupLocation = newFileName;
                 }

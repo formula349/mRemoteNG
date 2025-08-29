@@ -35,8 +35,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
 
         public DataTable Serialize(ConnectionTreeModel connectionTreeModel)
         {
-            try
-            {
+            try {
                 _dataTable = BuildTable();
 
                 _currentNodeIndex = 0;
@@ -44,9 +43,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
                 ContainerInfo rootNode = connectionTreeModel.RootNodes.First(node => node is RootNodeInfo);
 
                 return Serialize(rootNode);
-            }
-            catch (Exception)
-            {
+            } catch(Exception) {
                 return _dataTable;
             }
         }
@@ -60,10 +57,9 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             // Register add or update row
             SerializeNodesRecursive(serializationTarget);
 
-            List<string> entryToDelete = _sourcePrimaryKeyDict.Keys.ToList();
+            var entryToDelete = _sourcePrimaryKeyDict.Keys.ToList();
 
-            foreach (string entry in entryToDelete)
-            {
+            foreach(var entry in entryToDelete) {
                 _dataTable.Rows.Find(entry)?.Delete();
             }
 
@@ -74,12 +70,15 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
         {
             DataTable dataTable = _sourceDataTable ?? new DataTable(TABLE_NAME);
 
-            if (dataTable.Columns.Count == 0) CreateSchema(dataTable);
+            if(dataTable.Columns.Count == 0) {
+                CreateSchema(dataTable);
+            }
 
-            if (dataTable.PrimaryKey.Length == 0) SetPrimaryKey(dataTable);
+            if(dataTable.PrimaryKey.Length == 0) {
+                SetPrimaryKey(dataTable);
+            }
 
-            foreach (DataRow row in dataTable.Rows)
-            {
+            foreach(DataRow row in dataTable.Rows) {
                 _sourcePrimaryKeyDict.Add((string)row["ConstantID"], DELETE);
             }
 
@@ -265,23 +264,23 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
 
         private void SerializeNodesRecursive(ConnectionInfo connectionInfo)
         {
-            if (connectionInfo is not RootNodeInfo)
-            {
+            if(connectionInfo is not RootNodeInfo) {
                 SerializeConnectionInfo(connectionInfo);
             }
 
-            ContainerInfo containerInfo = connectionInfo as ContainerInfo;
-            if (containerInfo == null) return;
+            var containerInfo = connectionInfo as ContainerInfo;
+            if(containerInfo == null) {
+                return;
+            }
 
-            foreach (ConnectionInfo child in containerInfo.Children)
-            {
+            foreach(ConnectionInfo child in containerInfo.Children) {
                 SerializeNodesRecursive(child);
             }
         }
 
         private bool IsRowUpdated(ConnectionInfo connectionInfo, DataRow dataRow)
         {
-            bool isFieldNotChange = dataRow["Name"].Equals(connectionInfo.Name) &&
+            var isFieldNotChange = dataRow["Name"].Equals(connectionInfo.Name) &&
             dataRow["Type"].Equals(connectionInfo.GetTreeNodeType().ToString()) &&
             dataRow["ParentID"].Equals(connectionInfo.Parent?.ConstantID ?? "") &&
             dataRow["PositionID"].Equals(_currentNodeIndex) &&
@@ -322,30 +321,18 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             isFieldNotChange = isFieldNotChange && dataRow["RDPAuthenticationLevel"].Equals(connectionInfo.RDPAuthenticationLevel.ToString());
             isFieldNotChange = isFieldNotChange && dataRow["RDPMinutesToIdleTimeout"].Equals(connectionInfo.RDPMinutesToIdleTimeout);
             isFieldNotChange = isFieldNotChange && dataRow["RdpVersion"].Equals(connectionInfo.RdpVersion.ToString());
-            isFieldNotChange = isFieldNotChange && dataRow["RedirectAudioCapture"].Equals(connectionInfo.RedirectAudioCapture);
-            isFieldNotChange = isFieldNotChange && dataRow["RedirectClipboard"].Equals(connectionInfo.RedirectClipboard);
-            isFieldNotChange = isFieldNotChange && dataRow["RedirectDiskDrives"].Equals(connectionInfo.RedirectDiskDrives.ToString());
-            isFieldNotChange = isFieldNotChange && dataRow["RedirectDiskDrivesCustom"].Equals(connectionInfo.RedirectDiskDrivesCustom);
-            isFieldNotChange = isFieldNotChange && dataRow["RedirectKeys"].Equals(connectionInfo.RedirectKeys);
-            isFieldNotChange = isFieldNotChange && dataRow["RedirectPorts"].Equals(connectionInfo.RedirectPorts);
-            isFieldNotChange = isFieldNotChange && dataRow["RedirectPrinters"].Equals(connectionInfo.RedirectPrinters);
-            isFieldNotChange = isFieldNotChange && dataRow["RedirectSmartCards"].Equals(connectionInfo.RedirectSmartCards);
-            isFieldNotChange = isFieldNotChange && dataRow["RedirectSound"].Equals(connectionInfo.RedirectSound.ToString());
             isFieldNotChange = isFieldNotChange && dataRow["Resolution"].Equals(connectionInfo.Resolution.ToString());
-            isFieldNotChange = isFieldNotChange && dataRow["SoundQuality"].Equals(connectionInfo.SoundQuality.ToString());
             isFieldNotChange = isFieldNotChange && dataRow["StartProgram"].Equals(connectionInfo.RDPStartProgram);
             isFieldNotChange = isFieldNotChange && dataRow["StartProgramWorkDir"].Equals(connectionInfo.RDPStartProgramWorkDir);
             isFieldNotChange = isFieldNotChange && dataRow["UseCredSsp"].Equals(connectionInfo.UseCredSsp);
             isFieldNotChange = isFieldNotChange && dataRow["UseEnhancedMode"].Equals(connectionInfo.UseEnhancedMode);
             isFieldNotChange = isFieldNotChange && dataRow["UseRCG"].Equals(connectionInfo.UseRCG);
             isFieldNotChange = isFieldNotChange && dataRow["UseRestrictedAdmin"].Equals(connectionInfo.UseRestrictedAdmin);
-            isFieldNotChange = isFieldNotChange && dataRow["UseVmId"].Equals(connectionInfo.UseVmId);
             isFieldNotChange = isFieldNotChange && dataRow["UserField"].Equals(connectionInfo.UserField);
             isFieldNotChange = isFieldNotChange && dataRow["UserViaAPI"].Equals(connectionInfo.UserViaAPI);
 
-            bool isInheritanceFieldNotChange = false;
-            if (_saveFilter.SaveInheritance)
-            {
+            var isInheritanceFieldNotChange = false;
+            if(_saveFilter.SaveInheritance) {
                 isInheritanceFieldNotChange =
                     dataRow["InheritAutomaticResize"].Equals(connectionInfo.Inheritance.AutomaticResize) &&
                     dataRow["InheritCacheBitmaps"].Equals(connectionInfo.Inheritance.CacheBitmaps) &&
@@ -360,7 +347,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
                     dataRow["InheritDomain"].Equals(connectionInfo.Inheritance.Domain) &&
                     dataRow["InheritEnableDesktopComposition"].Equals(connectionInfo.Inheritance.EnableDesktopComposition) &&
                     dataRow["InheritEnableFontSmoothing"].Equals(connectionInfo.Inheritance.EnableFontSmoothing) &&
-                    dataRow["InheritExtApp"].Equals(connectionInfo.Inheritance.ExtApp) &&
                     dataRow["InheritExternalCredentialProvider"].Equals(connectionInfo.Inheritance.ExternalCredentialProvider) &&
                     dataRow["InheritIcon"].Equals(connectionInfo.Inheritance.Icon) &&
                     dataRow["InheritLoadBalanceInfo"].Equals(connectionInfo.Inheritance.LoadBalanceInfo) &&
@@ -372,7 +358,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
                     dataRow["InheritPostExtApp"].Equals(connectionInfo.Inheritance.PostExtApp) &&
                     dataRow["InheritPreExtApp"].Equals(connectionInfo.Inheritance.PreExtApp) &&
                     dataRow["InheritProtocol"].Equals(connectionInfo.Inheritance.Protocol) &&
-                    dataRow["InheritPuttySession"].Equals(connectionInfo.Inheritance.PuttySession) &&
                     dataRow["InheritRDGatewayDomain"].Equals(connectionInfo.Inheritance.RDGatewayDomain) &&
                     dataRow["InheritRDGatewayExternalCredentialProvider"].Equals(connectionInfo.Inheritance.RDGatewayExternalCredentialProvider) &&
                     dataRow["InheritRDGatewayHostname"].Equals(connectionInfo.Inheritance.RDGatewayHostname) &&
@@ -385,42 +370,15 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
                     dataRow["InheritRDPAuthenticationLevel"].Equals(connectionInfo.Inheritance.RDPAuthenticationLevel) &&
                     dataRow["InheritRDPMinutesToIdleTimeout"].Equals(connectionInfo.Inheritance.RDPMinutesToIdleTimeout) &&
                     dataRow["InheritRdpVersion"].Equals(connectionInfo.Inheritance.RdpVersion) &&
-                    dataRow["InheritRedirectAudioCapture"].Equals(connectionInfo.Inheritance.RedirectAudioCapture) &&
-                    dataRow["InheritRedirectClipboard"].Equals(connectionInfo.Inheritance.RedirectClipboard) &&
-                    dataRow["InheritRedirectDiskDrives"].Equals(connectionInfo.Inheritance.RedirectDiskDrives) &&
-                    dataRow["InheritRedirectDiskDrivesCustom"].Equals(connectionInfo.Inheritance.RedirectDiskDrivesCustom) &&
-                    dataRow["InheritRedirectKeys"].Equals(connectionInfo.Inheritance.RedirectKeys) &&
-                    dataRow["InheritRedirectPorts"].Equals(connectionInfo.Inheritance.RedirectPorts) &&
-                    dataRow["InheritRedirectPrinters"].Equals(connectionInfo.Inheritance.RedirectPrinters) &&
-                    dataRow["InheritRedirectSmartCards"].Equals(connectionInfo.Inheritance.RedirectSmartCards) &&
-                    dataRow["InheritRedirectSound"].Equals(connectionInfo.Inheritance.RedirectSound) &&
-                    dataRow["InheritRenderingEngine"].Equals(connectionInfo.Inheritance.RenderingEngine) &&
                     dataRow["InheritResolution"].Equals(connectionInfo.Inheritance.Resolution) &&
-                    dataRow["InheritSoundQuality"].Equals(connectionInfo.Inheritance.SoundQuality) &&
                     dataRow["InheritUseConsoleSession"].Equals(connectionInfo.Inheritance.UseConsoleSession) &&
                     dataRow["InheritUseCredSsp"].Equals(connectionInfo.Inheritance.UseCredSsp) &&
-                    dataRow["InheritUseEnhancedMode"].Equals(connectionInfo.Inheritance.UseEnhancedMode) &&
                     dataRow["InheritUseRCG"].Equals(connectionInfo.Inheritance.UseRCG) &&
                     dataRow["InheritUseRestrictedAdmin"].Equals(connectionInfo.Inheritance.UseRestrictedAdmin) &&
                     dataRow["InheritUserField"].Equals(connectionInfo.Inheritance.UserField) &&
                     dataRow["InheritUsername"].Equals(connectionInfo.Inheritance.Username) &&
-                    dataRow["InheritUserViaAPI"].Equals(connectionInfo.Inheritance.UserViaAPI) &&
-                    dataRow["InheritUseVmId"].Equals(connectionInfo.Inheritance.UseVmId) &&
-                    dataRow["InheritVmId"].Equals(connectionInfo.Inheritance.VmId) &&
-                    dataRow["InheritVNCAuthMode"].Equals(connectionInfo.Inheritance.VNCAuthMode) &&
-                    dataRow["InheritVNCColors"].Equals(connectionInfo.Inheritance.VNCColors) &&
-                    dataRow["InheritVNCCompression"].Equals(connectionInfo.Inheritance.VNCCompression) &&
-                    dataRow["InheritVNCEncoding"].Equals(connectionInfo.Inheritance.VNCEncoding) &&
-                    dataRow["InheritVNCProxyIP"].Equals(connectionInfo.Inheritance.VNCProxyIP) &&
-                    dataRow["InheritVNCProxyPassword"].Equals(connectionInfo.Inheritance.VNCProxyPassword) &&
-                    dataRow["InheritVNCProxyPort"].Equals(connectionInfo.Inheritance.VNCProxyPort) &&
-                    dataRow["InheritVNCProxyType"].Equals(connectionInfo.Inheritance.VNCProxyType) &&
-                    dataRow["InheritVNCProxyUsername"].Equals(connectionInfo.Inheritance.VNCProxyUsername) &&
-                    dataRow["InheritVNCSmartSizeMode"].Equals(connectionInfo.Inheritance.VNCSmartSizeMode) &&
-                    dataRow["InheritVNCViewOnly"].Equals(connectionInfo.Inheritance.VNCViewOnly);
-            }
-            else
-            {
+                    dataRow["InheritUserViaAPI"].Equals(connectionInfo.Inheritance.UserViaAPI);
+            } else {
                 isInheritanceFieldNotChange =
                     dataRow["InheritAutomaticResize"].Equals(false) &&
                     dataRow["InheritCacheBitmaps"].Equals(false) &&
@@ -495,7 +453,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             //bool pwd = dataRow["Password"].Equals(_saveFilter.SavePassword ? _cryptographyProvider.Encrypt(connectionInfo.Password?.ConvertToUnsecureString(), _encryptionKey) : "") &&
             //          dataRow["VNCProxyPassword"].Equals(_cryptographyProvider.Encrypt(connectionInfo.VNCProxyPassword, _encryptionKey)) &&
             //          dataRow["RDGatewayPassword"].Equals(_cryptographyProvider.Encrypt(connectionInfo.RDGatewayPassword, _encryptionKey));
-            bool pwd = dataRow["Password"].Equals(_saveFilter.SavePassword ? _cryptographyProvider.Encrypt(connectionInfo.Password, _encryptionKey) : "") &&
+            var pwd = dataRow["Password"].Equals(_saveFilter.SavePassword ? _cryptographyProvider.Encrypt(connectionInfo.Password, _encryptionKey) : "") &&
                       dataRow["RDGatewayPassword"].Equals(_cryptographyProvider.Encrypt(connectionInfo.RDGatewayPassword, _encryptionKey));
             return !(pwd && isFieldNotChange && isInheritanceFieldNotChange);
         }
@@ -503,21 +461,17 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
         private void SerializeConnectionInfo(ConnectionInfo connectionInfo)
         {
             _currentNodeIndex++;
-            bool isNewRow = false;
+            var isNewRow = false;
             DataRow dataRow = _dataTable.Rows.Find(connectionInfo.ConstantID);
-            if (dataRow == null)
-            {
+            if(dataRow == null) {
                 dataRow = _dataTable.NewRow();
                 dataRow["ConstantID"] = connectionInfo.ConstantID;
                 isNewRow = true;
-            }
-            else
-            {
+            } else {
                 _sourcePrimaryKeyDict.Remove(connectionInfo.ConstantID);
             }
-            bool tmp = IsRowUpdated(connectionInfo, dataRow);
-            if (!tmp)
-            {
+            var tmp = IsRowUpdated(connectionInfo, dataRow);
+            if(!tmp) {
                 return;
             }
 
@@ -562,17 +516,7 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             dataRow["RDPAuthenticationLevel"] = connectionInfo.RDPAuthenticationLevel;
             dataRow["RDPMinutesToIdleTimeout"] = connectionInfo.RDPMinutesToIdleTimeout;
             dataRow["RdpVersion"] = connectionInfo.RdpVersion;
-            dataRow["RedirectAudioCapture"] = connectionInfo.RedirectAudioCapture;
-            dataRow["RedirectClipboard"] = connectionInfo.RedirectClipboard;
-            dataRow["RedirectDiskDrives"] = connectionInfo.RedirectDiskDrives;
-            dataRow["RedirectDiskDrivesCustom"] = connectionInfo.RedirectDiskDrivesCustom;
-            dataRow["RedirectKeys"] = connectionInfo.RedirectKeys;
-            dataRow["RedirectPorts"] = connectionInfo.RedirectPorts;
-            dataRow["RedirectPrinters"] = connectionInfo.RedirectPrinters;
-            dataRow["RedirectSmartCards"] = connectionInfo.RedirectSmartCards;
-            dataRow["RedirectSound"] = connectionInfo.RedirectSound;
             dataRow["Resolution"] = connectionInfo.Resolution;
-            dataRow["SoundQuality"] = connectionInfo.SoundQuality;
             dataRow["StartProgram"] = connectionInfo.RDPStartProgram;
             dataRow["StartProgramWorkDir"] = connectionInfo.RDPStartProgramWorkDir;
             dataRow["Type"] = connectionInfo.GetTreeNodeType().ToString();
@@ -580,13 +524,11 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
             dataRow["UseEnhancedMode"] = connectionInfo.UseEnhancedMode;
             dataRow["UseRCG"] = connectionInfo.UseRCG;
             dataRow["UseRestrictedAdmin"] = connectionInfo.UseRestrictedAdmin;
-            dataRow["UseVmId"] = connectionInfo.UseVmId;
             dataRow["UserField"] = connectionInfo.UserField;
             dataRow["Username"] = _saveFilter.SaveUsername ? connectionInfo.Username : "";
             dataRow["UserViaAPI"] = connectionInfo.UserViaAPI;
 
-            if (_saveFilter.SaveInheritance)
-            {
+            if(_saveFilter.SaveInheritance) {
                 dataRow["InheritAutomaticResize"] = connectionInfo.Inheritance.AutomaticResize;
                 dataRow["InheritColors"] = connectionInfo.Inheritance.Colors;
                 dataRow["InheritDescription"] = connectionInfo.Inheritance.Description;
@@ -599,7 +541,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
                 dataRow["InheritDomain"] = connectionInfo.Inheritance.Domain;
                 dataRow["InheritEnableDesktopComposition"] = connectionInfo.Inheritance.EnableDesktopComposition;
                 dataRow["InheritEnableFontSmoothing"] = connectionInfo.Inheritance.EnableFontSmoothing;
-                dataRow["InheritExtApp"] = connectionInfo.Inheritance.ExtApp;
                 dataRow["InheritExternalCredentialProvider"] = connectionInfo.Inheritance.ExternalCredentialProvider;
                 dataRow["InheritFavorite"] = connectionInfo.Inheritance.Favorite;
                 dataRow["InheritICAEncryptionStrength"] = false;
@@ -614,7 +555,6 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
                 dataRow["InheritPostExtApp"] = connectionInfo.Inheritance.PostExtApp;
                 dataRow["InheritPreExtApp"] = connectionInfo.Inheritance.PreExtApp;
                 dataRow["InheritProtocol"] = connectionInfo.Inheritance.Protocol;
-                dataRow["InheritPuttySession"] = connectionInfo.Inheritance.PuttySession;
                 dataRow["InheritRDGatewayDomain"] = connectionInfo.Inheritance.RDGatewayDomain;
                 dataRow["InheritRDGatewayExternalCredentialProvider"] = connectionInfo.Inheritance.RDGatewayExternalCredentialProvider;
                 dataRow["InheritRDGatewayHostname"] = connectionInfo.Inheritance.RDGatewayHostname;
@@ -627,46 +567,17 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
                 dataRow["InheritRDPAuthenticationLevel"] = connectionInfo.Inheritance.RDPAuthenticationLevel;
                 dataRow["InheritRDPMinutesToIdleTimeout"] = connectionInfo.Inheritance.RDPMinutesToIdleTimeout;
                 dataRow["InheritRdpVersion"] = connectionInfo.Inheritance.RdpVersion;
-                dataRow["InheritRedirectAudioCapture"] = connectionInfo.Inheritance.RedirectAudioCapture;
-                dataRow["InheritRedirectClipboard"] = connectionInfo.Inheritance.RedirectClipboard;
-                dataRow["InheritRedirectDiskDrives"] = connectionInfo.Inheritance.RedirectDiskDrives;
-                dataRow["InheritRedirectDiskDrivesCustom"] = connectionInfo.Inheritance.RedirectDiskDrivesCustom;
-                dataRow["InheritRedirectKeys"] = connectionInfo.Inheritance.RedirectKeys;
-                dataRow["InheritRedirectPorts"] = connectionInfo.Inheritance.RedirectPorts;
-                dataRow["InheritRedirectPrinters"] = connectionInfo.Inheritance.RedirectPrinters;
-                dataRow["InheritRedirectSmartCards"] = connectionInfo.Inheritance.RedirectSmartCards;
-                dataRow["InheritRedirectSound"] = connectionInfo.Inheritance.RedirectSound;
-                dataRow["InheritRenderingEngine"] = connectionInfo.Inheritance.RenderingEngine;
                 dataRow["InheritResolution"] = connectionInfo.Inheritance.Resolution;
-                dataRow["InheritSSHOptions"] = connectionInfo.Inheritance.SSHOptions;
-                dataRow["InheritSSHTunnelConnectionName"] = connectionInfo.Inheritance.SSHTunnelConnectionName;
-                dataRow["InheritSoundQuality"] = connectionInfo.Inheritance.SoundQuality;
                 dataRow["InheritUseConsoleSession"] = connectionInfo.Inheritance.UseConsoleSession;
                 dataRow["InheritUseCredSsp"] = connectionInfo.Inheritance.UseCredSsp;
-                dataRow["InheritUseEnhancedMode"] = connectionInfo.Inheritance.UseEnhancedMode;
                 dataRow["InheritUseRCG"] = connectionInfo.Inheritance.UseRCG;
                 dataRow["InheritUseRestrictedAdmin"] = connectionInfo.Inheritance.UseRestrictedAdmin;
-                dataRow["InheritUseVmId"] = connectionInfo.Inheritance.UseVmId;
                 dataRow["InheritUserField"] = connectionInfo.Inheritance.UserField;
                 dataRow["InheritUserViaAPI"] = connectionInfo.Inheritance.UserViaAPI;
                 dataRow["InheritUsername"] = connectionInfo.Inheritance.Username;
-                dataRow["InheritVNCAuthMode"] = connectionInfo.Inheritance.VNCAuthMode;
-                dataRow["InheritVNCColors"] = connectionInfo.Inheritance.VNCColors;
-                dataRow["InheritVNCCompression"] = connectionInfo.Inheritance.VNCCompression;
-                dataRow["InheritVNCEncoding"] = connectionInfo.Inheritance.VNCEncoding;
-                dataRow["InheritVNCProxyIP"] = connectionInfo.Inheritance.VNCProxyIP;
-                dataRow["InheritVNCProxyPassword"] = connectionInfo.Inheritance.VNCProxyPassword;
-                dataRow["InheritVNCProxyPort"] = connectionInfo.Inheritance.VNCProxyPort;
-                dataRow["InheritVNCProxyType"] = connectionInfo.Inheritance.VNCProxyType;
-                dataRow["InheritVNCProxyUsername"] = connectionInfo.Inheritance.VNCProxyUsername;
-                dataRow["InheritVNCSmartSizeMode"] = connectionInfo.Inheritance.VNCSmartSizeMode;
-                dataRow["InheritVNCViewOnly"] = connectionInfo.Inheritance.VNCViewOnly;
-                dataRow["InheritVmId"] = connectionInfo.Inheritance.VmId;
                 dataRow["UserViaAPI"] = connectionInfo.UserViaAPI;
                 dataRow["InheritCacheBitmaps"] = connectionInfo.Inheritance.CacheBitmaps;
-            }
-            else
-            {
+            } else {
                 dataRow["InheritAutomaticResize"] = false;
                 dataRow["InheritColors"] = false;
                 dataRow["InheritDescription"] = false;
@@ -742,7 +653,9 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Sql
                 dataRow["UserViaAPI"] = "";
             }
 
-            if (isNewRow) _dataTable.Rows.Add(dataRow);
+            if(isNewRow) {
+                _dataTable.Rows.Add(dataRow);
+            }
         }
     }
 }

@@ -10,14 +10,14 @@
         private void SSConnectionForm_Activated(object sender, EventArgs e)
         {
             SetVisibility();
-            if (cbUseSSO.Checked)
+            if(cbUseSSO.Checked) {
                 btnOK.Focus();
-            else
-            {
-                if (tbPassword.Text.Length == 0)
-                    tbPassword.Focus(); 
-                else
+            } else {
+                if(tbPassword.Text.Length == 0) {
+                    tbPassword.Focus();
+                } else {
                     tbOTP.Focus();
+                }
             }
         }
 
@@ -27,7 +27,7 @@
         }
         private void SetVisibility()
         {
-            bool ch = cbUseSSO.Checked;
+            var ch = cbUseSSO.Checked;
             tbPassword.Enabled = !ch;
             tbUsername.Enabled = !ch;
         }

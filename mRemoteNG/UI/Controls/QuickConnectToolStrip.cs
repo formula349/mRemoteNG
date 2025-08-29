@@ -137,13 +137,19 @@ namespace mRemoteNG.UI.Controls
 
         private void ApplyTheme()
         {
-            if (!_themeManager.ThemingActive) return;
+            if(!_themeManager.ThemingActive) {
+                return;
+            }
+
             vsToolStripExtender.SetStyle(_mnuQuickConnectProtocol, _themeManager.ActiveTheme.Version,
                                          _themeManager.ActiveTheme.Theme);
             vsToolStripExtender.SetStyle(_mnuConnections, _themeManager.ActiveTheme.Version,
                                          _themeManager.ActiveTheme.Theme);
 
-            if (!_themeManager.ActiveAndExtended) return;
+            if(!_themeManager.ActiveAndExtended) {
+                return;
+            }
+
             _cmbQuickConnect.BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Background");
             _cmbQuickConnect.ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Foreground");
         }
@@ -152,24 +158,22 @@ namespace mRemoteNG.UI.Controls
 
         private void PopulateQuickConnectProtocolMenu()
         {
-            try
-            {
+            try {
                 _mnuQuickConnectProtocol.Items.Clear();
-                foreach (System.Reflection.FieldInfo fieldInfo in typeof(ProtocolType).GetFields())
-                {
-                    if (fieldInfo.Name == "value__" || fieldInfo.Name == "IntApp") continue;
+                foreach(System.Reflection.FieldInfo fieldInfo in typeof(ProtocolType).GetFields()) {
+                    if(fieldInfo.Name == "value__" || fieldInfo.Name == "IntApp") {
+                        continue;
+                    }
+
                     ToolStripMenuItem menuItem = new(fieldInfo.Name);
-                    if (fieldInfo.Name == Settings.Default.QuickConnectProtocol)
-                    {
+                    if(fieldInfo.Name == Settings.Default.QuickConnectProtocol) {
                         menuItem.Checked = true;
                         _btnQuickConnect.Text = Settings.Default.QuickConnectProtocol;
                     }
 
                     _mnuQuickConnectProtocol.Items.Add(menuItem);
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("PopulateQuickConnectProtocolMenu() failed.", ex);
             }
         }
@@ -186,23 +190,19 @@ namespace mRemoteNG.UI.Controls
 
         private void btnQuickConnect_ButtonClick(object sender, EventArgs e)
         {
-            try
-            {
+            try {
                 ConnectionInfo connectionInfo = Runtime.ConnectionsService.CreateQuickConnect(_cmbQuickConnect.Text.Trim(),
                                                                                    Converter.StringToProtocol(Settings
                                                                                                               .Default
                                                                                                               .QuickConnectProtocol));
-                if (connectionInfo == null)
-                {
+                if(connectionInfo == null) {
                     _cmbQuickConnect.Focus();
                     return;
                 }
 
                 _cmbQuickConnect.Add(connectionInfo);
                 Runtime.ConnectionInitiator.OpenConnection(connectionInfo, ConnectionInfo.Force.DoNotJump);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("btnQuickConnect_ButtonClick() failed.", ex);
             }
         }
@@ -215,18 +215,18 @@ namespace mRemoteNG.UI.Controls
         private void btnQuickConnect_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e)
         {
             SetQuickConnectProtocol(e.ClickedItem.Text);
-            if (string.IsNullOrEmpty(_cmbQuickConnect.Text))
+            if(string.IsNullOrEmpty(_cmbQuickConnect.Text)) {
                 _cmbQuickConnect.Focus();
-            else
+            } else {
                 btnQuickConnect_ButtonClick(this, e);
+            }
         }
 
         private void SetQuickConnectProtocol(string protocol)
         {
             Settings.Default.QuickConnectProtocol = protocol;
             _btnQuickConnect.Text = protocol;
-            foreach (ToolStripMenuItem menuItem in _mnuQuickConnectProtocol.Items)
-            {
+            foreach(ToolStripMenuItem menuItem in _mnuQuickConnectProtocol.Items) {
                 menuItem.Checked = menuItem.Text.Equals(protocol);
             }
         }
@@ -238,8 +238,7 @@ namespace mRemoteNG.UI.Controls
         private void btnConnections_DropDownOpening(object sender, EventArgs e)
         {
             _btnConnections.DropDownItems.Clear();
-            ConnectionsTreeToMenuItemsConverter menuItemsConverter = new()
-            {
+            ConnectionsTreeToMenuItemsConverter menuItemsConverter = new() {
                 MouseUpEventHandler = ConnectionsMenuItem_MouseUp
             };
 
@@ -253,12 +252,9 @@ namespace mRemoteNG.UI.Controls
             List<ContainerInfo> rootNodes = Runtime.ConnectionsService.ConnectionTreeModel.RootNodes;
             List<ToolStripMenuItem> favoritesList = [];
 
-            foreach (ContainerInfo node in rootNodes)
-            {
-                foreach (ConnectionInfo containerInfo in Runtime.ConnectionsService.ConnectionTreeModel.GetRecursiveFavoriteChildList(node))
-                {
-                    ToolStripMenuItem favoriteMenuItem = new()
-                    {
+            foreach(ContainerInfo node in rootNodes) {
+                foreach(ConnectionInfo containerInfo in Runtime.ConnectionsService.ConnectionTreeModel.GetRecursiveFavoriteChildList(node)) {
+                    ToolStripMenuItem favoriteMenuItem = new() {
                         Text = containerInfo.Name,
                         Tag = containerInfo,
                         Image = containerInfo.OpenConnections.Count > 0 ? Properties.Resources.Run_16x : Properties.Resources.Stop_16x
@@ -273,11 +269,13 @@ namespace mRemoteNG.UI.Controls
 
         private void ConnectionsMenuItem_MouseUp(object sender, MouseEventArgs e)
         {
-            if (e.Button != MouseButtons.Left) return;
-            ToolStripMenuItem menuItem = (ToolStripMenuItem)sender;
+            if(e.Button != MouseButtons.Left) {
+                return;
+            }
 
-            switch (menuItem.Tag)
-            {
+            var menuItem = (ToolStripMenuItem)sender;
+
+            switch(menuItem.Tag) {
                 // While we can connect to a whole folder at once, it is
                 // probably not the expected behavior when navigating through
                 // a nested menu. Just return
@@ -296,13 +294,13 @@ namespace mRemoteNG.UI.Controls
             MessageId = "components")]
         protected override void Dispose(bool disposing)
         {
-            try
-            {
-                if (!disposing) return;
+            try {
+                if(!disposing) {
+                    return;
+                }
+
                 components?.Dispose();
-            }
-            finally
-            {
+            } finally {
                 base.Dispose(disposing);
             }
         }

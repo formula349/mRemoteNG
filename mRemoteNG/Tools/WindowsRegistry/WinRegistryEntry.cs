@@ -53,13 +53,11 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <remarks>
         /// The default value is <see cref="RegistryHive.CurrentUser"/>.
         /// </remarks>
-        public RegistryHive Hive
-        {
+        public RegistryHive Hive {
             get { return privateHive; }
-            set
-            {
+            set {
                 privateHive =
-                    !Enum.IsDefined(typeof(RegistryHive), value) || value == RegistryHive.CurrentConfig || value == RegistryHive.ClassesRoot
+                    !Enum.IsDefined(value) || value == RegistryHive.CurrentConfig || value == RegistryHive.ClassesRoot
                     ? throw new ArgumentException("Invalid parameter: Unknown or unsupported RegistryHive value.", nameof(Hive))
                     : value;
             }
@@ -69,11 +67,9 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <summary>
         /// Represents the path of the registry entry.
         /// </summary>
-        public string Path
-        {
+        public string Path {
             get { return privatePath; }
-            set
-            {
+            set {
                 privatePath =
                     !string.IsNullOrWhiteSpace(value)
                     ? value
@@ -95,11 +91,9 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <summary>
         /// Represents the value of the registry entry.
         /// </summary>
-        public T Value
-        {
+        public T Value {
             get { return privateValue; }
-            set
-            {
+            set {
                 privateValue = ValueValidationRules(value);
             }
         }
@@ -277,12 +271,13 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>The current instance of <see cref="WinRegistryEntry{T}"/> to allow for method chaining.</returns>
         public WinRegistryEntry<T> SetValueKind(RegistryValueKind valueKind)
         {
-            if (ValueKindValidationRule(valueKind))
+            if(ValueKindValidationRule(valueKind)) {
                 ValueKind = valueKind;
-            else
+            } else {
                 // Validation rule returned false, so the initial value will be used for the specified system type.
                 // Nothing will be changed
-                LogError("ValueKind is not valid and cannot be set."); 
+                LogError("ValueKind is not valid and cannot be set.");
+            }
 
             return this;
         }
@@ -295,13 +290,13 @@ namespace mRemoteNG.Tools.WindowsRegistry
         {
             ResetValidation();
 
-            if (allowedValues != null && allowedValues.Length > 0)
-            {
+            if(allowedValues != null && allowedValues.Length > 0) {
                 AllowedValues = allowedValues;
             }
 
-            if (ElementType == typeof(string) && privateValue != null)
+            if(ElementType == typeof(string) && privateValue != null) {
                 privateValue = EnforceStringInputValidity(privateValue);
+            }
 
             return this;
         }
@@ -370,33 +365,37 @@ namespace mRemoteNG.Tools.WindowsRegistry
 
         public WinRegistryEntry<T> SetValidation(string minValue, string maxValue)
         {
-            if (string.IsNullOrEmpty(minValue) || minValue == "*")
+            if(string.IsNullOrEmpty(minValue) || minValue == "*") {
                 minValue = "0";
-            if ((string.IsNullOrEmpty(maxValue) || maxValue == "*"))
+            }
+
+            if((string.IsNullOrEmpty(maxValue) || maxValue == "*")) {
                 maxValue = (ElementType == typeof(int))
                     ? Int32.MaxValue.ToString()
                     : Int64.MaxValue.ToString();
+            }
 
-            if (ElementType == typeof(int))
-            {
-                if (!int.TryParse(minValue, out int minIntValue))
+            if(ElementType == typeof(int)) {
+                if(!int.TryParse(minValue, out var minIntValue)) {
                     throw new ArgumentException("Invalid minimum value for Int32.");
-                if (!int.TryParse(maxValue, out int maxIntValue))
+                }
+
+                if(!int.TryParse(maxValue, out var maxIntValue)) {
                     throw new ArgumentException("Invalid maximum value for Int32.");
+                }
 
                 return SetValidation(minIntValue, maxIntValue);
-            }
-            else if (ElementType == typeof(long))
-            {
-                if (!long.TryParse(minValue, out long minLongValue))
+            } else if(ElementType == typeof(long)) {
+                if(!long.TryParse(minValue, out var minLongValue)) {
                     throw new ArgumentException("Invalid minimum value for Int64.");
-                if (!long.TryParse(maxValue, out long maxLongValue))
+                }
+
+                if(!long.TryParse(maxValue, out var maxLongValue)) {
                     throw new ArgumentException("Invalid maximum value for Int64.");
+                }
 
                 return SetValidation(minLongValue, maxLongValue);
-            }
-            else
-            {
+            } else {
                 throw new ArgumentException("Registry entry type must be either a valid Int32 or Int64 to use this validation.");
             }
         }
@@ -410,8 +409,9 @@ namespace mRemoteNG.Tools.WindowsRegistry
             ResetValidation();
 
             Type enumType = typeof(TEnum);
-            if (enumType != null)
+            if(enumType != null) {
                 EnumType = enumType;
+            }
 
             return this;
         }
@@ -445,47 +445,44 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>The current instance of <see cref="WinRegistryEntry{T}"/> to allow for method chaining.</returns>
         public WinRegistryEntry<T> Read()
         {
-            if (IsLocked)
+            if(IsLocked) {
                 throw new InvalidOperationException("Operation denied: Cannot read registry entry again. Lock is enabled.");
+            }
 
-            if (!IsReadable())
+            if(!IsReadable()) {
                 throw new InvalidOperationException("Unable to read registry key. Hive, path, and name are required.");
+            }
 
             string rawValue = null;
-            string name = string.IsNullOrEmpty(Name) ? null : Name;
+            var name = string.IsNullOrEmpty(Name) ? null : Name;
 
-            try
-            {
+            try {
                 using var key = RegistryKey.OpenBaseKey(Hive, RegistryView.Default).OpenSubKey(Path);
-                if (key != null)
+                if(key != null) {
                     RawValue = rawValue = key.GetValue(name)?.ToString();
+                }
 
-                if (rawValue != null)
+                if(rawValue != null) {
                     ValueKind = key.GetValueKind(name);
-            }
-            catch (Exception ex)
-            {
+                }
+            } catch(Exception ex) {
                 throw new InvalidOperationException("Error reading the Windows Registry.", ex);
             }
 
-            if (string.IsNullOrEmpty(rawValue))
-            {
+            if(string.IsNullOrEmpty(rawValue)) {
                 // Issue in Windows registry: Value was null or empty.
-                string logName = string.IsNullOrEmpty(Name) ? "Default Value" : Name;
+                var logName = string.IsNullOrEmpty(Name) ? "Default Value" : Name;
                 LogInfo($"Value for {logName} is Null or Empty");
-            }
-            else if (!ValueKindValidationRule(ValueKind))
-            {
+            } else if(!ValueKindValidationRule(ValueKind)) {
                 // Issue in Windows registry: Value kind of the value cannot be parsed to type T.
                 LogError($"Cannot parse a Value of type {ValueKind} to the specified type {typeof(T).FullName}.");
-            }
-            else
-            {
+            } else {
                 Value = ConvertValueBasedOnType(rawValue);
                 ReadOperationSucceeded = true;
 
-                if (DoLock)
+                if(DoLock) {
                     IsLocked = true;
+                }
             }
 
             return this;
@@ -497,33 +494,28 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>The current instance of <see cref="WinRegistryEntry{T}"/> to allow for method chaining.</returns>
         public WinRegistryEntry<T> Write()
         {
-            if (!IsWritable())
+            if(!IsWritable()) {
                 throw new InvalidOperationException("Unable to write registry key. Hive, path, name, value kind, and value are required.");
+            }
 
-            string name = string.IsNullOrEmpty(Name) ? null : Name;
+            var name = string.IsNullOrEmpty(Name) ? null : Name;
             RegistryValueKind valueKind = string.IsNullOrEmpty(Name) ? RegistryValueKind.String : ValueKind;
 
             string value;
-            if (typeof(T) == typeof(bool))
-            {
+            if(typeof(T) == typeof(bool)) {
                 value = (bool)(object)Value
                     ? ValueKind == RegistryValueKind.DWord ? "1" : "True"
                     : ValueKind == RegistryValueKind.DWord ? "0" : "False";
-            }
-            else
-            {
+            } else {
                 value = Value.ToString();
             }
 
-            try
-            {
-                using RegistryKey baseKey = RegistryKey.OpenBaseKey(Hive, RegistryView.Default);
+            try {
+                using var baseKey = RegistryKey.OpenBaseKey(Hive, RegistryView.Default);
                 using RegistryKey registryKey = baseKey.CreateSubKey(Path, true);
 
                 registryKey.SetValue(name, value, valueKind);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 throw new InvalidOperationException("Error writing to the Windows Registry.", ex);
             }
 
@@ -564,10 +556,11 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>The current instance of <see cref="WinRegistryEntry{T}"/> to allow for method chaining.</returns>
         public WinRegistryEntry<T> Lock()
         {
-            if (ReadOperationSucceeded)
+            if(ReadOperationSucceeded) {
                 IsLocked = true;
-            else
+            } else {
                 DoLock = true;
+            }
 
             return this;
         }
@@ -586,32 +579,25 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <exception cref="InvalidOperationException">Thrown when Conversion not supported for type <typeparamref name="T"/>.</exception>
         private T ConvertValueBasedOnType(string originalValue)
         {
-            try
-            {
-                if (ElementType == typeof(string))
-                {
+            try {
+                if(ElementType == typeof(string)) {
                     return (T)(object)originalValue;
-                }
-                else if (ElementType == typeof(int))
-                {
-                    if (int.TryParse(originalValue, out int intValue))
+                } else if(ElementType == typeof(int)) {
+                    if(int.TryParse(originalValue, out var intValue)) {
                         return (T)(object)intValue;
-                }
-                else if (ElementType == typeof(long))
-                {
-                    if (long.TryParse(originalValue, out long longValue))
+                    }
+                } else if(ElementType == typeof(long)) {
+                    if(long.TryParse(originalValue, out var longValue)) {
                         return (T)(object)longValue;
-                }
-                else if (ElementType == typeof(bool))
-                {
-                    if (bool.TryParse(originalValue, out bool boolValue))
+                    }
+                } else if(ElementType == typeof(bool)) {
+                    if(bool.TryParse(originalValue, out var boolValue)) {
                         return (T)(object)boolValue;
-                    else if (int.TryParse(originalValue, out int intBool))
+                    } else if(int.TryParse(originalValue, out var intBool)) {
                         return (T)(object)(intBool == 1);
+                    }
                 }
-            }
-            catch
-            {
+            } catch {
                 throw new InvalidOperationException($"Conversion for '{ElementType}' failed.");
             }
             throw new InvalidOperationException($"Conversion not supported for type '{ElementType}'.");
@@ -654,31 +640,32 @@ namespace mRemoteNG.Tools.WindowsRegistry
             };
 
             // For string elements, directly enforce validity and correct the input.
-            if (ElementType == typeof(string))
-            {
+            if(ElementType == typeof(string)) {
                 return EnforceStringInputValidity(value);
             }
             // For boolean elements, check if the value is valid and convert it to the appropriate value kind.
-            else if (ElementType == typeof(bool))
-            {
-                if (!booleanRegistryValueKindMap.TryGetValue(value.ToString().ToLower(), out var valueKind))
+            else if(ElementType == typeof(bool)) {
+                if(!booleanRegistryValueKindMap.TryGetValue(value.ToString().ToLower(), out var valueKind)) {
                     throw new ArgumentException("Invalid value. Supported values are ci strings 'True'/'False' or numbers '0'/'1'.", nameof(value));
+                }
 
                 ValueKind = valueKind;
                 return value;
             }
             // For integer or long elements, ensure the value is not negative.
-            else if (ElementType == typeof(int) || ElementType == typeof(long))
-            {
-                if (Convert.ToInt64(value) < 0)
+            else if(ElementType == typeof(int) || ElementType == typeof(long)) {
+                if(Convert.ToInt64(value) < 0) {
                     throw new ArgumentException("Value cannot be negative.", nameof(value));
+                }
+
                 return value;
             }
             // For byte elements, ensure the value is not null or empty.
-            else if (ElementType == typeof(byte))
-            {
-                if (value == null || ((byte[])(object)value).Length == 0)
+            else if(ElementType == typeof(byte)) {
+                if(value == null || ((byte[])(object)value).Length == 0) {
                     throw new ArgumentException("Value cannot be null or empty.", nameof(value));
+                }
+
                 return value;
             }
 
@@ -693,23 +680,22 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>The validated and potentially corrected value.</returns>
         private T EnforceStringInputValidity(T value)
         {
-            if (AllowedValues != null)
-            {
+            if(AllowedValues != null) {
                 T matchedValue = AllowedValues.FirstOrDefault(v => v.ToString().Equals(value.ToString(), StringComparison.OrdinalIgnoreCase));
 
-                if (matchedValue != null)
+                if(matchedValue != null) {
                     // Correct the Value to ensure the correct spelling and avoid user typing mistakes
                     return matchedValue;
-            }
-            else if (EnumType != null && EnumType.IsEnum)
-            {
+                }
+            } else if(EnumType != null && EnumType.IsEnum) {
                 var matchedEnumValue = Enum.GetValues(EnumType)
                           .Cast<Enum>()
                           .FirstOrDefault(e => e.ToString().Equals(value.ToString(), StringComparison.OrdinalIgnoreCase));
 
-                if (matchedEnumValue != null)
+                if(matchedEnumValue != null) {
                     // Correct the Value to ensure the correct spelling and avoid user typing mistakes
                     return ConvertValueBasedOnType(matchedEnumValue.ToString());
+                }
             }
 
             return value;
@@ -726,17 +712,22 @@ namespace mRemoteNG.Tools.WindowsRegistry
         {
             Type typeCode = typeof(U);
 
-            string type =
+            var type =
                 typeCode == typeof(int) ? "dword" :
                 typeCode == typeof(long) ? "qword"
                 : throw new ArgumentException("Registry entry type must be either Int32 or Int64 to use this validation.");
 
-            if (minValue.CompareTo(default(U)) < 0)
+            if(minValue.CompareTo(default(U)) < 0) {
                 throw new ArgumentException($"Negative value not allowed for {type} parameter.", nameof(minValue));
-            if (maxValue.CompareTo(default(U)) < 0)
+            }
+
+            if(maxValue.CompareTo(default(U)) < 0) {
                 throw new ArgumentException($"Negative value not allowed for {type} parameter.", nameof(maxValue));
-            if (minValue.CompareTo(maxValue) > 0)
+            }
+
+            if(minValue.CompareTo(maxValue) > 0) {
                 throw new ArgumentException("MinValue must be less than or equal to MaxValue.");
+            }
         }
 
         /// <summary>
@@ -748,11 +739,11 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <exception cref="ArgumentException">Thrown when Value type <typeparamref name="T"/> is not supported.</exception>
         private bool ValueKindValidationRule(RegistryValueKind valueKind)
         {
-            if (!Enum.IsDefined(typeof(RegistryValueKind), valueKind) || valueKind == RegistryValueKind.Unknown || valueKind == RegistryValueKind.None || valueKind == 0)
+            if(!Enum.IsDefined(valueKind) || valueKind == RegistryValueKind.Unknown || valueKind == RegistryValueKind.None || valueKind == 0) {
                 throw new ArgumentException("Invalid parameter: Unknown or unsupported RegistryValueKind value.", nameof(valueKind));
+            }
 
-            return Type.GetTypeCode(ElementType) switch
-            {
+            return Type.GetTypeCode(ElementType) switch {
                 TypeCode.Boolean => valueKind == RegistryValueKind.String || valueKind == RegistryValueKind.DWord,
                 TypeCode.Int32 => valueKind == RegistryValueKind.DWord,
                 TypeCode.Int64 => valueKind == RegistryValueKind.QWord,
@@ -768,8 +759,7 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>The initial RegistryValueKind determined by the type <typeparamref name="T"/>.</returns>
         private static RegistryValueKind InitialRegistryValueKind()
         {
-            return Type.GetTypeCode(typeof(T)) switch
-            {
+            return Type.GetTypeCode(typeof(T)) switch {
                 TypeCode.Int32 => RegistryValueKind.DWord,
                 TypeCode.Int64 => RegistryValueKind.QWord,
                 TypeCode.Boolean => RegistryValueKind.String,
@@ -807,10 +797,11 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>True if the value is valid; otherwise, false.</returns>
         private bool CheckIsValid()
         {
-            if (!IsEntrySet()) return false;
+            if(!IsEntrySet()) {
+                return false;
+            }
 
-            return Type.GetTypeCode(ElementType) switch
-            {
+            return Type.GetTypeCode(ElementType) switch {
                 TypeCode.String => ValidateString(),
                 TypeCode.Boolean => true,
                 TypeCode.Int32 => ValidateInt32(),
@@ -841,13 +832,10 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>True if the string value is valid; otherwise, false.</returns>
         private bool ValidateString()
         {
-            if (AllowedValues != null)
-            {
+            if(AllowedValues != null) {
                 //return AllowedValues.FirstOrDefault(v => v.ToString().Equals(Value.ToString(), StringComparison.OrdinalIgnoreCase)) != null;
                 return AllowedValues.Contains(Value);
-            }
-            else if (EnumType != null && EnumType.IsEnum)
-            {
+            } else if(EnumType != null && EnumType.IsEnum) {
                 return Enum.GetValues(EnumType)
                            .Cast<Enum>()
                            .Any(e => e.ToString().Equals(Value.ToString(), StringComparison.OrdinalIgnoreCase));
@@ -862,20 +850,15 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>True if the integer value is valid; otherwise, false.</returns>
         private bool ValidateInt32()
         {
-            int value = (int)(object)Value;
+            var value = (int)(object)Value;
 
-            if (AllowedValues != null)
+            if(AllowedValues != null) {
                 return AllowedValues.Contains(Value);
-
-            else if (MinInt32Value != null && MaxInt32Value != null)
+            } else if(MinInt32Value != null && MaxInt32Value != null) {
                 return value >= MinInt32Value && value <= MaxInt32Value;
-
-            else if (EnumType != null && EnumType.IsEnum)
-            {
-                foreach (object enumValue in Enum.GetValues(EnumType))
-                {
-                    if (Convert.ToInt32(enumValue) == value)
-                    {
+            } else if(EnumType != null && EnumType.IsEnum) {
+                foreach(var enumValue in Enum.GetValues(EnumType)) {
+                    if(Convert.ToInt32(enumValue) == value) {
                         return true;
                     }
                 }
@@ -891,13 +874,13 @@ namespace mRemoteNG.Tools.WindowsRegistry
         /// <returns>True if the long integer value is valid; otherwise, false.</returns>
         private bool ValidateInt64()
         {
-            long value = (long)(object)Value;
+            var value = (long)(object)Value;
 
-            if (AllowedValues != null)
+            if(AllowedValues != null) {
                 return AllowedValues.Contains(Value);
-
-            else if (MinInt64Value != null && MaxInt64Value != null)
+            } else if(MinInt64Value != null && MaxInt64Value != null) {
                 return value >= MinInt64Value && value <= MaxInt64Value;
+            }
 
             return true;
         }

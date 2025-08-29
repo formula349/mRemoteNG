@@ -15,11 +15,9 @@ namespace mRemoteNG.Tools
 
         private bool _ServerReady;
 
-        public bool ServerReady
-        {
+        public bool ServerReady {
             get => _ServerReady;
-            set
-            {
+            set {
                 SetStatusImage(value ? Properties.Resources.HostStatus_On : Properties.Resources.HostStatus_Off);
 
                 _ServerReady = value;
@@ -30,13 +28,10 @@ namespace mRemoteNG.Tools
 
         private void SetStatusImage(Image Img)
         {
-            if (pbServerStatus.InvokeRequired)
-            {
+            if(pbServerStatus.InvokeRequired) {
                 SetStatusImageCB d = new(SetStatusImage);
-                ParentForm?.Invoke(d, new object[] {Img});
-            }
-            else
-            {
+                ParentForm?.Invoke(d, new object[] { Img });
+            } else {
                 pbServerStatus.Image = Img;
             }
         }
@@ -48,11 +43,9 @@ namespace mRemoteNG.Tools
 
         private bool _ReconnectWhenReady;
 
-        public bool ReconnectWhenReady
-        {
+        public bool ReconnectWhenReady {
             get => _ReconnectWhenReady;
-            set
-            {
+            set {
                 _ReconnectWhenReady = value;
                 SetCheckbox(value);
             }
@@ -62,13 +55,10 @@ namespace mRemoteNG.Tools
 
         private void SetCheckbox(bool Val)
         {
-            if (chkReconnectWhenReady.InvokeRequired)
-            {
+            if(chkReconnectWhenReady.InvokeRequired) {
                 SetCheckboxCB d = new(SetCheckbox);
-                ParentForm?.Invoke(d, new object[] {Val});
-            }
-            else
-            {
+                ParentForm?.Invoke(d, new object[] { Val });
+            } else {
                 chkReconnectWhenReady.Checked = Val;
             }
         }
@@ -77,8 +67,7 @@ namespace mRemoteNG.Tools
 
         private CloseClickedEventHandler CloseClickedEvent;
 
-        public event CloseClickedEventHandler CloseClicked
-        {
+        public event CloseClickedEventHandler CloseClicked {
             add => CloseClickedEvent = (CloseClickedEventHandler)Delegate.Combine(CloseClickedEvent, value);
             remove => CloseClickedEvent = (CloseClickedEventHandler)Delegate.Remove(CloseClickedEvent, value);
         }
@@ -91,8 +80,7 @@ namespace mRemoteNG.Tools
 
         private void tmrAnimation_Tick(object sender, EventArgs e)
         {
-            switch (lblAnimation.Text)
-            {
+            switch(lblAnimation.Text) {
                 case "":
                     lblAnimation.Text = "»";
                     break;
@@ -112,13 +100,10 @@ namespace mRemoteNG.Tools
 
         public void DisposeReconnectGroup()
         {
-            if (InvokeRequired)
-            {
+            if(InvokeRequired) {
                 DisposeReconnectGroupCB d = new(DisposeReconnectGroup);
                 ParentForm?.Invoke(d);
-            }
-            else
-            {
+            } else {
                 Dispose();
             }
         }

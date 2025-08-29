@@ -13,12 +13,9 @@ namespace mRemoteNG.Tools
 
         public static Optional<U> MaybeParse<T, U>(this T value, Func<T, U> parseFunc)
         {
-            try
-            {
+            try {
                 return new Optional<U>(parseFunc(value));
-            }
-            catch
-            {
+            } catch {
                 return new Optional<U>();
             }
         }
@@ -34,8 +31,10 @@ namespace mRemoteNG.Tools
         /// </param>
         public static T ThrowIfNull<T>(this T value, string argName)
         {
-            if (value == null)
+            if(value == null) {
                 throw new ArgumentNullException(argName);
+            }
+
             return value;
         }
 
@@ -47,8 +46,10 @@ namespace mRemoteNG.Tools
         /// <param name="argName"></param>
         public static string ThrowIfNullOrEmpty(this string value, string argName)
         {
-            if (string.IsNullOrEmpty(value))
+            if(string.IsNullOrEmpty(value)) {
                 throw new ArgumentException("Value cannot be null or empty", argName);
+            }
+
             return value;
         }
 
@@ -64,8 +65,9 @@ namespace mRemoteNG.Tools
         {
             collection = collection.ToList();
 
-            foreach (T item in collection)
+            foreach(T item in collection) {
                 action(item);
+            }
 
             return collection;
         }

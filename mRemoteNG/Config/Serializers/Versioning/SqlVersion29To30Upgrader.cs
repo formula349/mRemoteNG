@@ -152,27 +152,21 @@ ALTER TABLE tblCons ADD `UserViaAPI` varchar(512) NOT NULL;
 
             const string msSqlUpdate = @"UPDATE tblRoot SET ConfVersion=@confVersion;";
 
-            using (DbTransaction sqlTran = _databaseConnector.DbConnection().BeginTransaction(System.Data.IsolationLevel.Serializable))
-            {
+            using(DbTransaction sqlTran = _databaseConnector.DbConnection().BeginTransaction(System.Data.IsolationLevel.Serializable)) {
                 DbCommand dbCommand;
-                if (_databaseConnector.GetType() == typeof(MSSqlDatabaseConnector))
-                {
+                if(_databaseConnector.GetType() == typeof(MSSqlDatabaseConnector)) {
                     dbCommand = _databaseConnector.DbCommand(msSqlAlter);
                     dbCommand.Transaction = sqlTran;
                     dbCommand.ExecuteNonQuery();
                     dbCommand = _databaseConnector.DbCommand(msSqlUpdate);
                     dbCommand.Transaction = sqlTran;
-                }
-                else if (_databaseConnector.GetType() == typeof(MySqlDatabaseConnector))
-                {
+                } else if(_databaseConnector.GetType() == typeof(MySqlDatabaseConnector)) {
                     dbCommand = _databaseConnector.DbCommand(mySqlAlter);
                     dbCommand.Transaction = sqlTran;
                     dbCommand.ExecuteNonQuery();
                     dbCommand = _databaseConnector.DbCommand(mySqlUpdate);
                     dbCommand.Transaction = sqlTran;
-                }
-                else
-                {
+                } else {
                     throw new Exception("Unknown database back-end");
                 }
                 DbParameter pConfVersion = dbCommand.CreateParameter();

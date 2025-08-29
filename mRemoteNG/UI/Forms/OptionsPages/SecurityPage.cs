@@ -36,8 +36,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         }
 
         [Browsable(false)]
-        public override string PageName
-        {
+        public override string PageName {
             get => Language.TabSecurity;
             set { }
         }
@@ -57,9 +56,9 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         public override void LoadSettings()
         {
             chkEncryptCompleteFile.Checked = Properties.OptionsSecurityPage.Default.EncryptCompleteConnectionsFile;
-            comboBoxEncryptionEngine.Text = Enum.GetName(typeof(BlockCipherEngines), Properties.OptionsSecurityPage.Default.EncryptionEngine);
+            comboBoxEncryptionEngine.Text = Enum.GetName(Properties.OptionsSecurityPage.Default.EncryptionEngine);
             comboBoxBlockCipher.Text =
-                Enum.GetName(typeof(BlockCipherModes), Properties.OptionsSecurityPage.Default.EncryptionBlockCipherMode);
+                Enum.GetName(Properties.OptionsSecurityPage.Default.EncryptionBlockCipherMode);
             numberBoxKdfIterations.Value = Properties.OptionsSecurityPage.Default.EncryptionKeyDerivationIterations;
         }
 
@@ -82,17 +81,21 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             // ***
             // Disable controls based on the registry settings.
             //
-            if (pageRegSettingsInstance.EncryptCompleteConnectionsFile.IsSet)
+            if(pageRegSettingsInstance.EncryptCompleteConnectionsFile.IsSet) {
                 DisableControl(chkEncryptCompleteFile);
+            }
 
-            if (pageRegSettingsInstance.EncryptionEngine.IsSet)
+            if(pageRegSettingsInstance.EncryptionEngine.IsSet) {
                 DisableControl(comboBoxEncryptionEngine);
+            }
 
-            if (pageRegSettingsInstance.EncryptionBlockCipherMode.IsSet)
+            if(pageRegSettingsInstance.EncryptionBlockCipherMode.IsSet) {
                 DisableControl(comboBoxBlockCipher);
+            }
 
-            if (pageRegSettingsInstance.EncryptionKeyDerivationIterations.IsSet)
+            if(pageRegSettingsInstance.EncryptionKeyDerivationIterations.IsSet) {
                 DisableControl(numberBoxKdfIterations);
+            }
 
             // Updates the visibility of the information label indicating whether registry settings are used.
             lblRegistrySettingsUsedInfo.Visible = ShowRegistrySettingsUsedInfo();
@@ -112,30 +115,31 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         private void PopulateEncryptionEngineDropDown()
         {
-            comboBoxEncryptionEngine.DataSource = Enum.GetValues(typeof(BlockCipherEngines));
+            comboBoxEncryptionEngine.DataSource = Enum.GetValues<BlockCipherEngines>();
         }
 
         private void PopulateBlockCipherDropDown()
         {
-            comboBoxBlockCipher.DataSource = Enum.GetValues(typeof(BlockCipherModes));
+            comboBoxBlockCipher.DataSource = Enum.GetValues<BlockCipherModes>();
         }
 
         private void BtnTestSettings_Click(object sender, EventArgs e)
         {
             Tree.ConnectionTreeModel connectionTree = Runtime.ConnectionsService.ConnectionTreeModel;
-            if (!connectionTree.RootNodes.Any())
+            if(!connectionTree.RootNodes.Any()) {
                 return;
+            }
 
-            BlockCipherEngines engine = (BlockCipherEngines)comboBoxEncryptionEngine.SelectedItem;
-            BlockCipherModes mode = (BlockCipherModes)comboBoxBlockCipher.SelectedItem;
+            var engine = (BlockCipherEngines)comboBoxEncryptionEngine.SelectedItem;
+            var mode = (BlockCipherModes)comboBoxBlockCipher.SelectedItem;
             ICryptographyProvider cryptographyProvider = new CryptoProviderFactory(engine, mode).Build();
             cryptographyProvider.KeyDerivationIterations = (int)numberBoxKdfIterations.Value;
 
             XmlConnectionSerializerFactory serializerFactory = new();
             Config.Serializers.ISerializer<Connection.ConnectionInfo, string> serializer = serializerFactory.Build(cryptographyProvider, connectionTree, useFullEncryption: chkEncryptCompleteFile.Checked);
-            int nodeCount = connectionTree.GetRecursiveChildList().Count;
+            var nodeCount = connectionTree.GetRecursiveChildList().Count;
 
-            Stopwatch timer = Stopwatch.StartNew();
+            var timer = Stopwatch.StartNew();
             Container.ContainerInfo rootNode = connectionTree.RootNodes.First();
             serializer.Serialize(rootNode);
             timer.Stop();
@@ -157,18 +161,17 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         /// <param name="e">Event data.</param>
         private void btnPasswdGenerator_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrEmpty(txtPasswdGenerator.Text)) return;
+            if(string.IsNullOrEmpty(txtPasswdGenerator.Text)) {
+                return;
+            }
 
             var cryptographyProvider = new LegacyRijndaelCryptographyProvider();
 
-            try
-            {
+            try {
                 // Encrypt and set the clipboard content
-                string encryptedText = cryptographyProvider.Encrypt(txtPasswdGenerator.Text, Runtime.EncryptionKey);
+                var encryptedText = cryptographyProvider.Encrypt(txtPasswdGenerator.Text, Runtime.EncryptionKey);
                 System.Windows.Clipboard.SetText(encryptedText);
-            }
-            catch (System.Runtime.InteropServices.COMException)
-            {
+            } catch(System.Runtime.InteropServices.COMException) {
                 Runtime.MessageCollector.AddMessage(Messages.MessageClass.ErrorMsg, "Failed to set clipboard content. Please try again.");
                 return;
             }
@@ -183,8 +186,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         private void ResetAndStartTimer()
         {
             // Stop the timer if it's running
-            if (clipboardClearTimer.Enabled)
-            {
+            if(clipboardClearTimer.Enabled) {
                 clipboardClearTimer.Stop();
             }
 
@@ -203,12 +205,9 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         /// <param name="e">Event data.</param>
         private void ClipboardClearTimer_Tick(object sender, EventArgs e)
         {
-            if (countdownSeconds > 0)
-            {
+            if(countdownSeconds > 0) {
                 countdownSeconds--;
-            }
-            else
-            {
+            } else {
                 StopClipboardClearTimer();
                 ClearClipboard();
             }
@@ -228,13 +227,10 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         /// </summary>
         private void ClearClipboard()
         {
-            try
-            {
+            try {
                 System.Windows.Clipboard.Clear();
                 txtPasswdGenerator.Clear();
-            }
-            catch (System.Runtime.InteropServices.COMException)
-            {
+            } catch(System.Runtime.InteropServices.COMException) {
                 Runtime.MessageCollector.AddMessage(Messages.MessageClass.ErrorMsg, "Failed to clear clipboard.");
             }
         }

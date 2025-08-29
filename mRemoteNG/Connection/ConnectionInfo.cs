@@ -23,8 +23,7 @@ namespace mRemoteNG.Connection
         #region Public Properties
 
         [Browsable(false)]
-        public ConnectionInfoInheritance Inheritance
-        {
+        public ConnectionInfoInheritance Inheritance {
             get => _inheritance;
             set => _inheritance = _inheritance.Parent != this
                 ? _inheritance.Clone(this)
@@ -63,7 +62,6 @@ namespace mRemoteNG.Connection
             SetRemoteDesktopServicesDefaults();
             SetRdGatewayDefaults();
             SetAppearanceDefaults();
-            SetRedirectDefaults();
             SetMiscDefaults();
             SetNonBrowsablePropertiesDefaults();
             SetDefaults();
@@ -88,11 +86,16 @@ namespace mRemoteNG.Connection
         public void CopyFrom(ConnectionInfo sourceConnectionInfo)
         {
             IEnumerable<PropertyInfo> properties = GetType().BaseType?.GetProperties().Where(prop => prop.CanRead && prop.CanWrite);
-            if (properties == null) return;
-            foreach (PropertyInfo property in properties)
-            {
-                if (property.Name == nameof(Parent)) continue;
-                object remotePropertyValue = property.GetValue(sourceConnectionInfo, null);
+            if(properties == null) {
+                return;
+            }
+
+            foreach(PropertyInfo property in properties) {
+                if(property.Name == nameof(Parent)) {
+                    continue;
+                }
+
+                var remotePropertyValue = property.GetValue(sourceConnectionInfo, null);
                 property.SetValue(this, remotePropertyValue, null);
             }
 
@@ -107,8 +110,7 @@ namespace mRemoteNG.Connection
 
         private void SetDefaults()
         {
-            if (Port == 0)
-            {
+            if(Port == 0) {
                 SetDefaultPort();
             }
         }
@@ -132,7 +134,7 @@ namespace mRemoteNG.Connection
 
         public virtual IEnumerable<PropertyInfo> GetSerializableProperties()
         {
-            string[] excludedProperties = new[]
+            var excludedProperties = new[]
             {
                 "Parent", "Name", "Hostname", "Port", "Inheritance", "OpenConnections",
                 "IsContainer", "IsDefault", "PositionID", "ConstantID", "TreeNode", "IsQuickConnect", "PleaseConnect"
@@ -180,10 +182,11 @@ namespace mRemoteNG.Connection
 
         protected override TPropertyType GetPropertyValue<TPropertyType>(string propertyName, TPropertyType value)
         {
-            if (!ShouldThisPropertyBeInherited(propertyName))
+            if(!ShouldThisPropertyBeInherited(propertyName)) {
                 return value;
+            }
 
-            bool couldGetInheritedValue =
+            var couldGetInheritedValue =
                 TryGetInheritedPropertyValue<TPropertyType>(propertyName, out TPropertyType inheritedValue);
 
             return couldGetInheritedValue
@@ -208,26 +211,24 @@ namespace mRemoteNG.Connection
         {
             Type inheritType = Inheritance.GetType();
             PropertyInfo inheritPropertyInfo = inheritType.GetProperty(propertyName);
-            bool inheritPropertyValue = inheritPropertyInfo != null && Convert.ToBoolean(inheritPropertyInfo.GetValue(Inheritance, null));
+            var inheritPropertyValue = inheritPropertyInfo != null && Convert.ToBoolean(inheritPropertyInfo.GetValue(Inheritance, null));
             return inheritPropertyValue;
         }
 
         private bool TryGetInheritedPropertyValue<TPropertyType>(string propertyName, out TPropertyType inheritedValue)
         {
-            try
-            {
+            try {
                 Type connectionInfoType = Parent.GetType();
                 PropertyInfo parentPropertyInfo = connectionInfoType.GetProperty(propertyName);
-                if (parentPropertyInfo == null)
+                if(parentPropertyInfo == null) {
                     throw new NullReferenceException(
                         $"Could not retrieve property data for property '{propertyName}' on parent node '{Parent?.Name}'"
                     );
+                }
 
                 inheritedValue = (TPropertyType)parentPropertyInfo.GetValue(Parent, null);
                 return true;
-            }
-            catch (Exception e)
-            {
+            } catch(Exception e) {
                 Runtime.MessageCollector.AddExceptionStackTrace($"Error retrieving inherited property '{propertyName}'", e);
                 inheritedValue = default(TPropertyType);
                 return false;
@@ -236,19 +237,15 @@ namespace mRemoteNG.Connection
 
         private static int GetDefaultPort(ProtocolType protocol)
         {
-            try
-            {
+            try {
                 // ReSharper disable once SwitchStatementMissingSomeCases
-                switch (protocol)
-                {
+                switch(protocol) {
                     case ProtocolType.RDP:
                         return (int)RdpProtocol.Defaults.Port;
                 }
 
                 return 0;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage(Language.ConnectionSetDefaultPortFailed, ex);
                 return 0;
             }
@@ -265,23 +262,22 @@ namespace mRemoteNG.Connection
         private void SetConnectionDefaults()
         {
             Hostname = string.Empty;
-            ExternalCredentialProvider = (ExternalCredentialProvider)Enum.Parse(typeof(ExternalCredentialProvider), Settings.Default.ConDefaultExternalCredentialProvider);
+            ExternalCredentialProvider = Enum.Parse<ExternalCredentialProvider>(Settings.Default.ConDefaultExternalCredentialProvider);
             UserViaAPI = "";
         }
 
         private void SetProtocolDefaults()
         {
-            Protocol = (ProtocolType)Enum.Parse(typeof(ProtocolType), Settings.Default.ConDefaultProtocol);
+            Protocol = Enum.Parse<ProtocolType>(Settings.Default.ConDefaultProtocol);
             Port = 0;
             UseConsoleSession = Settings.Default.ConDefaultUseConsoleSession;
-            RDPAuthenticationLevel = (AuthenticationLevel)Enum.Parse(typeof(AuthenticationLevel), Settings.Default.ConDefaultRDPAuthenticationLevel);
+            RDPAuthenticationLevel = Enum.Parse<AuthenticationLevel>(Settings.Default.ConDefaultRDPAuthenticationLevel);
             RDPMinutesToIdleTimeout = Settings.Default.ConDefaultRDPMinutesToIdleTimeout;
             RDPAlertIdleTimeout = Settings.Default.ConDefaultRDPAlertIdleTimeout;
             LoadBalanceInfo = Settings.Default.ConDefaultLoadBalanceInfo;
             UseCredSsp = Settings.Default.ConDefaultUseCredSsp;
             UseRestrictedAdmin = Settings.Default.ConDefaultUseRestrictedAdmin;
             UseRCG = Settings.Default.ConDefaultUseRCG;
-            UseVmId = Settings.Default.ConDefaultUseVmId;
             UseEnhancedMode = Settings.Default.ConDefaultUseEnhancedMode;
         }
 
@@ -293,21 +289,21 @@ namespace mRemoteNG.Connection
 
         private void SetRdGatewayDefaults()
         {
-            RDGatewayUsageMethod = (RDGatewayUsageMethod)Enum.Parse(typeof(RDGatewayUsageMethod), Settings.Default.ConDefaultRDGatewayUsageMethod);
+            RDGatewayUsageMethod = Enum.Parse<RDGatewayUsageMethod>(Settings.Default.ConDefaultRDGatewayUsageMethod);
             RDGatewayHostname = Settings.Default.ConDefaultRDGatewayHostname;
-            RDGatewayUseConnectionCredentials = (RDGatewayUseConnectionCredentials)Enum.Parse(typeof(RDGatewayUseConnectionCredentials), Settings.Default.ConDefaultRDGatewayUseConnectionCredentials);
+            RDGatewayUseConnectionCredentials = Enum.Parse<RDGatewayUseConnectionCredentials>(Settings.Default.ConDefaultRDGatewayUseConnectionCredentials);
             RDGatewayUsername = Settings.Default.ConDefaultRDGatewayUsername;
             RDGatewayPassword = Settings.Default.ConDefaultRDGatewayPassword;
             RDGatewayDomain = Settings.Default.ConDefaultRDGatewayDomain;
-            RDGatewayExternalCredentialProvider = (ExternalCredentialProvider)Enum.Parse(typeof(ExternalCredentialProvider), Settings.Default.ConDefaultRDGatewayExternalCredentialProvider);
+            RDGatewayExternalCredentialProvider = Enum.Parse<ExternalCredentialProvider>(Settings.Default.ConDefaultRDGatewayExternalCredentialProvider);
             RDGatewayUserViaAPI = Settings.Default.ConDefaultRDGatewayUserViaAPI;
         }
 
         private void SetAppearanceDefaults()
         {
-            Resolution = (RDPResolutions)Enum.Parse(typeof(RDPResolutions), Settings.Default.ConDefaultResolution);
+            Resolution = Enum.Parse<RDPResolutions>(Settings.Default.ConDefaultResolution);
             AutomaticResize = Settings.Default.ConDefaultAutomaticResize;
-            Colors = (RDPColors)Enum.Parse(typeof(RDPColors), Settings.Default.ConDefaultColors);
+            Colors = Enum.Parse<RDPColors>(Settings.Default.ConDefaultColors);
             CacheBitmaps = Settings.Default.ConDefaultCacheBitmaps;
             DisplayWallpaper = Settings.Default.ConDefaultDisplayWallpaper;
             DisplayThemes = Settings.Default.ConDefaultDisplayThemes;
@@ -317,20 +313,6 @@ namespace mRemoteNG.Connection
             DisableMenuAnimations = Settings.Default.ConDefaultDisableMenuAnimations;
             DisableCursorShadow = Settings.Default.ConDefaultDisableCursorShadow;
             DisableCursorBlinking = Settings.Default.ConDefaultDisableCursorBlinking;
-        }
-
-        private void SetRedirectDefaults()
-        {
-            RedirectKeys = Settings.Default.ConDefaultRedirectKeys;
-            RedirectDiskDrives = (RDPDiskDrives)Enum.Parse(typeof(RDPDiskDrives), Settings.Default.ConDefaultRedirectDiskDrives);
-            RedirectDiskDrivesCustom = Settings.Default.ConDefaultRedirectDiskDrivesCustom;
-            RedirectPrinters = Settings.Default.ConDefaultRedirectPrinters;
-            RedirectClipboard = Settings.Default.ConDefaultRedirectClipboard;
-            RedirectPorts = Settings.Default.ConDefaultRedirectPorts;
-            RedirectSmartCards = Settings.Default.ConDefaultRedirectSmartCards;
-            RedirectAudioCapture = Settings.Default.ConDefaultRedirectAudioCapture;
-            RedirectSound = (RDPSounds)Enum.Parse(typeof(RDPSounds), Settings.Default.ConDefaultRedirectSound);
-            SoundQuality = (RDPSoundQuality)Enum.Parse(typeof(RDPSoundQuality), Settings.Default.ConDefaultSoundQuality);
         }
 
         private void SetMiscDefaults()

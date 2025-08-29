@@ -29,13 +29,15 @@ using System;
 using System.Collections;
 using System.Text;
 
-namespace BrightIdeasSoftware {
+namespace BrightIdeasSoftware
+{
 
     /// <summary>
     /// This class provides a useful base implemention of a clustering
     /// strategy where the clusters are grouped around the value of a given column.
     /// </summary>
-    public class ClusteringStrategy : IClusteringStrategy {
+    public class ClusteringStrategy : IClusteringStrategy
+    {
 
         #region Static properties
 
@@ -82,7 +84,8 @@ namespace BrightIdeasSoftware {
         /// <summary>
         /// Create a clustering strategy
         /// </summary>
-        public ClusteringStrategy() {
+        public ClusteringStrategy()
+        {
             this.DisplayLabelFormatSingular = DefaultDisplayLabelFormatSingular;
             this.DisplayLabelFormatPlural = DefaultDisplayLabelFormatPlural;
         }
@@ -137,7 +140,8 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        virtual public object GetClusterKey(object model) {
+        virtual public object GetClusterKey(object model)
+        {
             return this.Column.GetValue(model);
         }
 
@@ -146,7 +150,8 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="clusterKey"></param>
         /// <returns></returns>
-        virtual public ICluster CreateCluster(object clusterKey) {
+        virtual public ICluster CreateCluster(object clusterKey)
+        {
             return new Cluster(clusterKey);
         }
 
@@ -155,10 +160,13 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="cluster"></param>
         /// <returns></returns>
-        virtual public string GetClusterDisplayLabel(ICluster cluster) {
-            string s = this.Column.ValueToString(cluster.ClusterKey) ?? NULL_LABEL;
-            if (String.IsNullOrEmpty(s)) 
+        virtual public string GetClusterDisplayLabel(ICluster cluster)
+        {
+            var s = this.Column.ValueToString(cluster.ClusterKey) ?? NULL_LABEL;
+            if(String.IsNullOrEmpty(s)) {
                 s = EMPTY_LABEL;
+            }
+
             return this.ApplyDisplayFormat(cluster, s);
         }
 
@@ -168,7 +176,8 @@ namespace BrightIdeasSoftware {
         /// </summary>
         /// <param name="valuesChosenForFiltering"></param>
         /// <returns></returns>
-        virtual public IModelFilter CreateFilter(IList valuesChosenForFiltering) {
+        virtual public IModelFilter CreateFilter(IList valuesChosenForFiltering)
+        {
             return new OneOfFilter(this.GetClusterKey, valuesChosenForFiltering);
         }
 
@@ -179,8 +188,9 @@ namespace BrightIdeasSoftware {
         /// <param name="cluster"></param>
         /// <param name="s"></param>
         /// <returns></returns>
-        virtual protected string ApplyDisplayFormat(ICluster cluster, string s) {
-            string format = (cluster.Count == 1) ? this.DisplayLabelFormatSingular : this.DisplayLabelFormatPlural;
+        virtual protected string ApplyDisplayFormat(ICluster cluster, string s)
+        {
+            var format = (cluster.Count == 1) ? this.DisplayLabelFormatSingular : this.DisplayLabelFormatPlural;
             return String.IsNullOrEmpty(format) ? s : String.Format(format, s, cluster.Count);
         }
 

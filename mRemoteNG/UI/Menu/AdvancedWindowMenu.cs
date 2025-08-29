@@ -15,9 +15,11 @@ namespace mRemoteNG.UI.Menu
 
         public Screen GetScreenById(int id)
         {
-            for (int i = 0; i <= _sysMenSubItems.Length - 1; i++)
-            {
-                if (_sysMenSubItems[i] != id) continue;
+            for(var i = 0; i <= _sysMenSubItems.Length - 1; i++) {
+                if(_sysMenSubItems[i] != id) {
+                    continue;
+                }
+
                 return Screen.AllScreens[i];
             }
 
@@ -38,9 +40,8 @@ namespace mRemoteNG.UI.Menu
         public void BuildAdditionalMenuItems()
         {
             // option to send main form to another screen
-            IntPtr popMen = _windowMenu.CreatePopupMenuItem();
-            for (int i = 0; i <= Screen.AllScreens.Length - 1; i++)
-            {
+            var popMen = _windowMenu.CreatePopupMenuItem();
+            for(var i = 0; i <= Screen.AllScreens.Length - 1; i++) {
                 _sysMenSubItems[i] = 200 + i;
                 _windowMenu.AppendMenuItem(popMen, WindowMenu.Flags.MF_STRING, new IntPtr(_sysMenSubItems[i]),
                                            Language.Screen + " " + Convert.ToString(i + 1));
@@ -50,7 +51,7 @@ namespace mRemoteNG.UI.Menu
                 Language.SendTo);
             // option to show/hide menu strips
             _windowMenu.InsertMenuItem(_windowMenu.SystemMenuHandle, 1,
-                WindowMenu.Flags.MF_BYPOSITION, new IntPtr(0), 
+                WindowMenu.Flags.MF_BYPOSITION, new IntPtr(0),
                 Language.ShowHideMenu);
             // separator
             _windowMenu.InsertMenuItem(_windowMenu.SystemMenuHandle, 2,
@@ -60,7 +61,9 @@ namespace mRemoteNG.UI.Menu
 
         private void Dispose(bool disposing)
         {
-            if (!disposing) return;
+            if(!disposing) {
+                return;
+            }
 
             _windowMenu?.Dispose();
         }

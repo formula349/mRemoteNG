@@ -12,8 +12,9 @@ namespace mRemoteNG.Security.Factories
 
         public CryptoProviderFactoryFromXml(XElement element)
         {
-            if (element == null)
+            if(element == null) {
                 throw new ArgumentNullException(nameof(element));
+            }
 
             _element = element;
         }
@@ -21,19 +22,14 @@ namespace mRemoteNG.Security.Factories
         public ICryptographyProvider Build()
         {
             ICryptographyProvider cryptoProvider;
-            try
-            {
-                BlockCipherEngines engine = (BlockCipherEngines)Enum.Parse(typeof(BlockCipherEngines),
-                                                            _element?.Attribute("EncryptionEngine")?.Value ?? "");
-                BlockCipherModes mode = (BlockCipherModes)Enum.Parse(typeof(BlockCipherModes),
-                                                        _element?.Attribute("BlockCipherMode")?.Value ?? "");
+            try {
+                BlockCipherEngines engine = Enum.Parse<BlockCipherEngines>(_element?.Attribute("EncryptionEngine")?.Value ?? "");
+                BlockCipherModes mode = Enum.Parse<BlockCipherModes>(_element?.Attribute("BlockCipherMode")?.Value ?? "");
                 cryptoProvider = new CryptoProviderFactory(engine, mode).Build();
 
-                int keyDerivationIterations = int.Parse(_element?.Attribute("KdfIterations")?.Value ?? "");
+                var keyDerivationIterations = int.Parse(_element?.Attribute("KdfIterations")?.Value ?? "");
                 cryptoProvider.KeyDerivationIterations = keyDerivationIterations;
-            }
-            catch (Exception)
-            {
+            } catch(Exception) {
                 return new LegacyRijndaelCryptographyProvider();
             }
 

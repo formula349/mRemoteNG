@@ -33,23 +33,28 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
             CompileRecursive(serializationTarget, rootElement);
             XDeclaration xmlDeclaration = new("1.0", "utf-8", null);
             XDocument xmlDocument = new(xmlDeclaration, rootElement);
-            if (fullFileEncryption)
+            if(fullFileEncryption) {
                 xmlDocument = new XmlConnectionsDocumentEncryptor(_cryptographyProvider).EncryptDocument(xmlDocument, _encryptionKey);
+            }
+
             return xmlDocument;
         }
 
         private void CompileRecursive(ConnectionInfo serializationTarget, XContainer parentElement)
         {
             XContainer newElement = parentElement;
-            if (serializationTarget is not RootNodeInfo)
-            {
+            if(serializationTarget is not RootNodeInfo) {
                 newElement = CompileConnectionInfoNode(serializationTarget);
                 parentElement.Add(newElement);
             }
 
-            if (serializationTarget is not ContainerInfo serializationTargetAsContainer) return;
-            foreach (ConnectionInfo child in serializationTargetAsContainer.Children.ToArray())
+            if(serializationTarget is not ContainerInfo serializationTargetAsContainer) {
+                return;
+            }
+
+            foreach(ConnectionInfo child in serializationTargetAsContainer.Children.ToArray()) {
                 CompileRecursive(child, newElement);
+            }
         }
 
         private static RootNodeInfo GetRootNodeFromConnectionTreeModel(ConnectionTreeModel connectionTreeModel)
@@ -59,10 +64,12 @@ namespace mRemoteNG.Config.Serializers.ConnectionSerializers.Xml
 
         private static RootNodeInfo GetRootNodeFromConnectionInfo(ConnectionInfo connectionInfo)
         {
-            while (true)
-            {
-                if (connectionInfo is RootNodeInfo connectionInfoAsRootNode) return connectionInfoAsRootNode;
-                connectionInfo = connectionInfo?.Parent ?? new RootNodeInfo(RootNodeType.Connection);
+            while(true) {
+                if(connectionInfo is RootNodeInfo connectionInfoAsRootNode) {
+                    return connectionInfoAsRootNode;
+                }
+
+                connectionInfo = connectionInfo?.Parent ?? new RootNodeInfo();
             }
         }
 

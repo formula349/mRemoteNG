@@ -35,27 +35,23 @@ namespace mRemoteNG.Config.Connections
 
             UpdateLocalConnectionProperties(rootTreeNode);
 
-            if (PropertyIsLocalOnly(propertyNameTrigger))
-            {
+            if(PropertyIsLocalOnly(propertyNameTrigger)) {
                 Runtime.MessageCollector.AddMessage(MessageClass.DebugMsg, $"Property {propertyNameTrigger} is local only. Not saving to database.");
                 return;
             }
 
-            if (SqlUserIsReadOnly())
-            {
+            if(SqlUserIsReadOnly()) {
                 Runtime.MessageCollector.AddMessage(MessageClass.InformationMsg, "Trying to save connection tree but the SQL read only checkbox is checked, aborting!");
                 return;
             }
 
-            using (IDatabaseConnector dbConnector = DatabaseConnectorFactory.DatabaseConnectorFromSettings())
-            {
+            using(IDatabaseConnector dbConnector = DatabaseConnectorFactory.DatabaseConnectorFromSettings()) {
                 dbConnector.Connect();
                 SqlDatabaseVersionVerifier databaseVersionVerifier = new(dbConnector);
                 SqlDatabaseMetaDataRetriever metaDataRetriever = new();
                 SqlConnectionListMetaData metaData = metaDataRetriever.GetDatabaseMetaData(dbConnector);
 
-                if (!databaseVersionVerifier.VerifyDatabaseVersion(metaData.ConfVersion))
-                {
+                if(!databaseVersionVerifier.VerifyDatabaseVersion(metaData.ConfVersion)) {
                     Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, Language.ErrorConnectionListSaveFailed);
                     return;
                 }
@@ -86,15 +82,14 @@ namespace mRemoteNG.Config.Connections
 
         private void UpdateLocalConnectionProperties(ContainerInfo rootNode)
         {
-            IEnumerable<LocalConnectionPropertiesModel> a = rootNode.GetRecursiveChildList().Select(info => new LocalConnectionPropertiesModel
-            {
+            IEnumerable<LocalConnectionPropertiesModel> a = rootNode.GetRecursiveChildList().Select(info => new LocalConnectionPropertiesModel {
                 ConnectionId = info.ConstantID,
                 Connected = info.OpenConnections.Count > 0,
                 Expanded = info is ContainerInfo c && c.IsExpanded,
                 Favorite = info.Favorite,
             });
 
-            string serializedProperties = _localPropertiesSerializer.Serialize(a);
+            var serializedProperties = _localPropertiesSerializer.Serialize(a);
             _dataProvider.Save(serializedProperties);
             Runtime.MessageCollector.AddMessage(MessageClass.DebugMsg, "Saved local connection properties");
         }
@@ -104,37 +99,28 @@ namespace mRemoteNG.Config.Connections
             // TODO: use transaction, but method not used at all?
             LegacyRijndaelCryptographyProvider cryptographyProvider = new();
             string strProtected;
-            if (rootTreeNode != null)
-            {
-                if (rootTreeNode.Password)
-                {
+            if(rootTreeNode != null) {
+                if(rootTreeNode.Password) {
                     System.Security.SecureString password = rootTreeNode.PasswordString.ConvertToSecureString();
                     strProtected = cryptographyProvider.Encrypt("ThisIsProtected", password);
-                }
-                else
-                {
+                } else {
                     strProtected = cryptographyProvider.Encrypt("ThisIsNotProtected", Runtime.EncryptionKey);
                 }
-            }
-            else
-            {
+            } else {
                 strProtected = cryptographyProvider.Encrypt("ThisIsNotProtected", Runtime.EncryptionKey);
             }
 
             System.Data.Common.DbCommand dbQuery = databaseConnector.DbCommand("TRUNCATE TABLE tblRoot");
             dbQuery.ExecuteNonQuery();
 
-            if (rootTreeNode != null)
-            {
+            if(rootTreeNode != null) {
                 dbQuery =
                     databaseConnector.DbCommand(
                         "INSERT INTO tblRoot (Name, Export, Protected, ConfVersion) VALUES('" +
                         MiscTools.PrepareValueForDB(rootTreeNode.Name) + "', 0, '" + strProtected + "','" +
                         ConnectionsFileInfo.ConnectionFileVersion + "')");
                 dbQuery.ExecuteNonQuery();
-            }
-            else
-            {
+            } else {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, $"UpdateRootNodeTable: rootTreeNode was null. Could not insert!");
             }
         }
@@ -149,7 +135,7 @@ namespace mRemoteNG.Config.Connections
             serializer.SetSourceDataTable(currentDataTable);
 
             DataTable dataTable = serializer.Serialize(rootTreeNode);
-            
+
             dataProvider.Save(dataTable);
         }
 

@@ -15,8 +15,7 @@ namespace ExternalConnectors.AWS
             InstanceId = instance.InstanceId;
             Name = name;
 
-            switch(instance.State.Code)
-            {
+            switch(instance.State.Code) {
                 case 0: Status = "Pending"; break;
                 case 16: Status = "Running"; break;
                 case 32: Status = "Shutdown"; break;
@@ -24,7 +23,8 @@ namespace ExternalConnectors.AWS
                 case 64: Status = "Stopping"; break;
                 case 80: Status = "Stopped"; break;
                 default: Status = "Unknown"; break;
-            };
+            }
+            ;
 
             PublicIP = instance.PublicIpAddress ?? "";
             PrivateIP = instance.PrivateIpAddress ?? "";

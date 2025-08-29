@@ -29,15 +29,13 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         public static string GetError(int id)
         {
-            try
-            {
-                if (_description == null)
+            try {
+                if(_description == null) {
                     InitDescription();
+                }
 
                 return (string)_description?[id];
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace(Language.RdpErrorGetFailure, ex);
                 return string.Format(Language.RdpErrorUnknown, id);
             }

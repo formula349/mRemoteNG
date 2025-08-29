@@ -61,7 +61,10 @@ namespace mRemoteNG.UI.Forms
             pbLock.Image = display.ScaleImage(pbLock.Image);
             Height = tableLayoutPanel1.Height;
 
-            if (NewPasswordMode) return;
+            if(NewPasswordMode) {
+                return;
+            }
+
             lblVerify.Visible = false;
             txtVerify.Visible = false;
         }
@@ -81,8 +84,9 @@ namespace mRemoteNG.UI.Forms
 
         private void BtnOK_Click(object sender, EventArgs e)
         {
-            if (NewPasswordMode)
+            if(NewPasswordMode) {
                 VerifyNewPassword();
+            }
 
             DialogResult = DialogResult.OK;
         }
@@ -110,8 +114,9 @@ namespace mRemoteNG.UI.Forms
 
         private void ApplyTheme()
         {
-            if (!ThemeManager.getInstance().ActiveAndExtended)
+            if(!ThemeManager.getInstance().ActiveAndExtended) {
                 return;
+            }
 
             ThemeInfo activeTheme = ThemeManager.getInstance().ActiveTheme;
 
@@ -122,10 +127,11 @@ namespace mRemoteNG.UI.Forms
         // ReSharper disable once UnusedMethodReturnValue.Local
         private bool VerifyNewPassword()
         {
-            if (txtPassword.Text.Length >= 3)
-            {
-                if (txtPassword.Text == txtVerify.Text)
+            if(txtPassword.Text.Length >= 3) {
+                if(txtPassword.Text == txtVerify.Text) {
                     return true;
+                }
+
                 ShowStatus(Language.PasswordStatusMustMatch);
                 return false;
             }

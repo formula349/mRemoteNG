@@ -38,29 +38,23 @@ namespace mRemoteNG.UI.Controls
         {
             base.OnCreateControl();
             _themeManager = ThemeManager.getInstance();
-            if (_themeManager.ThemingActive)
-            {
+            if(_themeManager.ThemingActive) {
                 _mice = MouseState.OUT;
-                MouseEnter += (sender, args) =>
-                {
+                MouseEnter += (sender, args) => {
                     _mice = MouseState.HOVER;
                     Invalidate();
                 };
-                MouseLeave += (sender, args) =>
-                {
+                MouseLeave += (sender, args) => {
                     _mice = MouseState.OUT;
                     Invalidate();
                 };
-                MouseDown += (sender, args) =>
-                {
-                    if (args.Button == MouseButtons.Left)
-                    {
+                MouseDown += (sender, args) => {
+                    if(args.Button == MouseButtons.Left) {
                         _mice = MouseState.DOWN;
                         Invalidate();
                     }
                 };
-                MouseUp += (sender, args) =>
-                {
+                MouseUp += (sender, args) => {
                     _mice = MouseState.OUT;
 
                     Invalidate();
@@ -76,8 +70,7 @@ namespace mRemoteNG.UI.Controls
         /// <param name="e"></param>
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (!_themeManager.ActiveAndExtended)
-            {
+            if(!_themeManager.ActiveAndExtended) {
                 base.OnPaint(e);
                 return;
             }
@@ -85,10 +78,8 @@ namespace mRemoteNG.UI.Controls
             Color back;
             Color fore;
             Color border;
-            if (Enabled)
-            {
-                switch (_mice)
-                {
+            if(Enabled) {
+                switch(_mice) {
                     case MouseState.HOVER:
                         back = _themeManager.ActiveTheme.ExtendedPalette.getColor("Button_Hover_Background");
                         fore = _themeManager.ActiveTheme.ExtendedPalette.getColor("Button_Hover_Foreground");
@@ -105,9 +96,7 @@ namespace mRemoteNG.UI.Controls
                         border = _themeManager.ActiveTheme.ExtendedPalette.getColor("Button_Border");
                         break;
                 }
-            }
-            else
-            {
+            } else {
                 back = _themeManager.ActiveTheme.ExtendedPalette.getColor("Button_Disabled_Background");
                 fore = _themeManager.ActiveTheme.ExtendedPalette.getColor("Button_Disabled_Foreground");
                 border = _themeManager.ActiveTheme.ExtendedPalette.getColor("Button_Disabled_Border");
@@ -120,8 +109,7 @@ namespace mRemoteNG.UI.Controls
             e.Graphics.TextRenderingHint = TextRenderingHint.AntiAlias;
             //Warning. the app doesnt use many images in buttons so this positions are kinda tailored just for the used by the app
             //not by general usage of iamges in buttons
-            if (Image != null)
-            {
+            if(Image != null) {
                 SizeF stringSize = e.Graphics.MeasureString(Text, Font);
 
                 e.Graphics.DrawImageUnscaled(Image, Width / 2 - (int)stringSize.Width / 2 - Image.Width,

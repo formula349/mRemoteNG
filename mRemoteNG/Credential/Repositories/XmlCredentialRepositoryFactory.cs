@@ -17,10 +17,13 @@ namespace mRemoteNG.Credential.Repositories
         public XmlCredentialRepositoryFactory(ISecureSerializer<IEnumerable<ICredentialRecord>, string> serializer,
                                               ISecureDeserializer<string, IEnumerable<ICredentialRecord>> deserializer)
         {
-            if (serializer == null)
+            if(serializer == null) {
                 throw new ArgumentNullException(nameof(serializer));
-            if (deserializer == null)
+            }
+
+            if(deserializer == null) {
                 throw new ArgumentNullException(nameof(deserializer));
+            }
 
             _serializer = serializer;
             _deserializer = deserializer;
@@ -33,12 +36,14 @@ namespace mRemoteNG.Credential.Repositories
 
         public ICredentialRepository Build(XElement repositoryXElement)
         {
-            string stringId = repositoryXElement.Attribute("Id")?.Value;
+            var stringId = repositoryXElement.Attribute("Id")?.Value;
             Guid id;
             Guid.TryParse(stringId, out id);
-            if (id.Equals(Guid.Empty)) id = Guid.NewGuid();
-            CredentialRepositoryConfig config = new(id)
-            {
+            if(id.Equals(Guid.Empty)) {
+                id = Guid.NewGuid();
+            }
+
+            CredentialRepositoryConfig config = new(id) {
                 TypeName = repositoryXElement.Attribute("TypeName")?.Value,
                 Title = repositoryXElement.Attribute("Title")?.Value,
                 Source = repositoryXElement.Attribute("Source")?.Value

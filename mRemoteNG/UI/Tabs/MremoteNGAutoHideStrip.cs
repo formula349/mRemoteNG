@@ -40,14 +40,10 @@ namespace mRemoteNG.UI.Tabs
 
         private static StringFormat _stringFormatTabHorizontal;
 
-        private StringFormat StringFormatTabHorizontal
-        {
-            get
-            {
-                if (_stringFormatTabHorizontal == null)
-                {
-                    _stringFormatTabHorizontal = new StringFormat
-                    {
+        private StringFormat StringFormatTabHorizontal {
+            get {
+                if(_stringFormatTabHorizontal == null) {
+                    _stringFormatTabHorizontal = new StringFormat {
                         Alignment = StringAlignment.Near,
                         LineAlignment = StringAlignment.Center,
                         FormatFlags = StringFormatFlags.NoWrap,
@@ -55,10 +51,11 @@ namespace mRemoteNG.UI.Tabs
                     };
                 }
 
-                if (RightToLeft == RightToLeft.Yes)
+                if(RightToLeft == RightToLeft.Yes) {
                     _stringFormatTabHorizontal.FormatFlags |= StringFormatFlags.DirectionRightToLeft;
-                else
+                } else {
                     _stringFormatTabHorizontal.FormatFlags &= ~StringFormatFlags.DirectionRightToLeft;
+                }
 
                 return _stringFormatTabHorizontal;
             }
@@ -66,14 +63,10 @@ namespace mRemoteNG.UI.Tabs
 
         private static StringFormat _stringFormatTabVertical;
 
-        private StringFormat StringFormatTabVertical
-        {
-            get
-            {
-                if (_stringFormatTabVertical == null)
-                {
-                    _stringFormatTabVertical = new StringFormat
-                    {
+        private StringFormat StringFormatTabVertical {
+            get {
+                if(_stringFormatTabVertical == null) {
+                    _stringFormatTabVertical = new StringFormat {
                         Alignment = StringAlignment.Near,
                         LineAlignment = StringAlignment.Center,
                         FormatFlags =
@@ -82,10 +75,11 @@ namespace mRemoteNG.UI.Tabs
                     };
                 }
 
-                if (RightToLeft == RightToLeft.Yes)
+                if(RightToLeft == RightToLeft.Yes) {
                     _stringFormatTabVertical.FormatFlags |= StringFormatFlags.DirectionRightToLeft;
-                else
+                } else {
                     _stringFormatTabVertical.FormatFlags &= ~StringFormatFlags.DirectionRightToLeft;
+                }
 
                 return _stringFormatTabVertical;
             }
@@ -121,12 +115,9 @@ namespace mRemoteNG.UI.Tabs
 
         private static DockState[] _dockStates;
 
-        private static DockState[] DockStates
-        {
-            get
-            {
-                if (_dockStates == null)
-                {
+        private static DockState[] DockStates {
+            get {
+                if(_dockStates == null) {
                     _dockStates = new DockState[4];
                     _dockStates[0] = DockState.DockLeftAutoHide;
                     _dockStates[1] = DockState.DockRightAutoHide;
@@ -140,12 +131,11 @@ namespace mRemoteNG.UI.Tabs
 
         private static GraphicsPath _graphicsPath;
 
-        internal static GraphicsPath GraphicsPath
-        {
-            get
-            {
-                if (_graphicsPath == null)
+        internal static GraphicsPath GraphicsPath {
+            get {
+                if(_graphicsPath == null) {
                     _graphicsPath = new GraphicsPath();
+                }
 
                 return _graphicsPath;
             }
@@ -169,8 +159,7 @@ namespace mRemoteNG.UI.Tabs
             Color startColor = DockPanel.Theme.Skin.AutoHideStripSkin.DockStripGradient.StartColor;
             Color endColor = DockPanel.Theme.Skin.AutoHideStripSkin.DockStripGradient.EndColor;
             LinearGradientMode gradientMode = DockPanel.Theme.Skin.AutoHideStripSkin.DockStripGradient.LinearGradientMode;
-            using (LinearGradientBrush brush = new(ClientRectangle, startColor, endColor, gradientMode))
-            {
+            using(LinearGradientBrush brush = new(ClientRectangle, startColor, endColor, gradientMode)) {
                 g.FillRectangle(brush, ClientRectangle);
             }
 
@@ -195,22 +184,22 @@ namespace mRemoteNG.UI.Tabs
         {
             Rectangle rectTabStrip = GetLogicalTabStripRectangle(dockState);
 
-            if (rectTabStrip.IsEmpty)
+            if(rectTabStrip.IsEmpty) {
                 return;
+            }
 
             Matrix matrixIdentity = g.Transform;
-            if (dockState == DockState.DockLeftAutoHide || dockState == DockState.DockRightAutoHide)
-            {
+            if(dockState == DockState.DockLeftAutoHide || dockState == DockState.DockRightAutoHide) {
                 Matrix matrixRotated = new();
                 matrixRotated.RotateAt(90, new PointF(rectTabStrip.X + (float)rectTabStrip.Height / 2,
                                                       rectTabStrip.Y + (float)rectTabStrip.Height / 2));
                 g.Transform = matrixRotated;
             }
 
-            foreach (Pane pane in GetPanes(dockState))
-            {
-                foreach (TabNG tab in pane.AutoHideTabs)
+            foreach(Pane pane in GetPanes(dockState)) {
+                foreach(TabNG tab in pane.AutoHideTabs) {
                     DrawTab(g, tab);
+                }
             }
 
             g.Transform = matrixIdentity;
@@ -228,17 +217,16 @@ namespace mRemoteNG.UI.Tabs
         {
             Rectangle rectTabStrip = GetLogicalTabStripRectangle(dockState);
 
-            int imageHeight = rectTabStrip.Height - ImageGapTop - ImageGapBottom;
-            int imageWidth = ImageWidth;
-            if (imageHeight > ImageHeight)
+            var imageHeight = rectTabStrip.Height - ImageGapTop - ImageGapBottom;
+            var imageWidth = ImageWidth;
+            if(imageHeight > ImageHeight) {
                 imageWidth = ImageWidth * (imageHeight / ImageHeight);
+            }
 
-            int x = TabGapLeft + rectTabStrip.X;
-            foreach (Pane pane in GetPanes(dockState))
-            {
-                foreach (TabNG tab in pane.AutoHideTabs)
-                {
-                    int width = imageWidth + ImageGapLeft + ImageGapRight +
+            var x = TabGapLeft + rectTabStrip.X;
+            foreach(Pane pane in GetPanes(dockState)) {
+                foreach(TabNG tab in pane.AutoHideTabs) {
+                    var width = imageWidth + ImageGapLeft + ImageGapRight +
                                 TextRenderer.MeasureText(tab.Content.DockHandler.TabText, TextFont).Width +
                                 TextGapLeft + TextGapRight;
                     tab.TabX = x;
@@ -253,10 +241,11 @@ namespace mRemoteNG.UI.Tabs
         private Rectangle RtlTransform(Rectangle rect, DockState dockState)
         {
             Rectangle rectTransformed;
-            if (dockState == DockState.DockLeftAutoHide || dockState == DockState.DockRightAutoHide)
+            if(dockState == DockState.DockLeftAutoHide || dockState == DockState.DockRightAutoHide) {
                 rectTransformed = rect;
-            else
+            } else {
                 rectTransformed = DrawHelper.RtlTransform(this, rect);
+            }
 
             return rectTransformed;
         }
@@ -265,9 +254,11 @@ namespace mRemoteNG.UI.Tabs
         {
             DockState dockState = tab.Content.DockHandler.DockState;
             Rectangle rectTab = GetTabRectangle(tab, transformed);
-            if (rtlTransform)
+            if(rtlTransform) {
                 rectTab = RtlTransform(rectTab, dockState);
-            bool upTab = (dockState == DockState.DockLeftAutoHide || dockState == DockState.DockBottomAutoHide);
+            }
+
+            var upTab = (dockState == DockState.DockLeftAutoHide || dockState == DockState.DockBottomAutoHide);
             DrawHelper.GetRoundedCornerTab(GraphicsPath, rectTab, upTab);
 
             return GraphicsPath;
@@ -276,8 +267,9 @@ namespace mRemoteNG.UI.Tabs
         private void DrawTab(Graphics g, TabNG tab)
         {
             Rectangle rectTabOrigin = GetTabRectangle(tab);
-            if (rectTabOrigin.IsEmpty)
+            if(rectTabOrigin.IsEmpty) {
                 return;
+            }
 
             DockState dockState = tab.Content.DockHandler.DockState;
             IDockContent content = tab.Content;
@@ -290,24 +282,24 @@ namespace mRemoteNG.UI.Tabs
             g.DrawPath(PenTabBorder, path);
 
             // Set no rotate for drawing icon and text
-            using (Matrix matrixRotate = g.Transform)
-            {
+            using(Matrix matrixRotate = g.Transform) {
                 g.Transform = MatrixIdentity;
 
                 // Draw the icon
                 Rectangle rectImage = rectTabOrigin;
                 rectImage.X += ImageGapLeft;
                 rectImage.Y += ImageGapTop;
-                int imageHeight = rectTabOrigin.Height - ImageGapTop - ImageGapBottom;
-                int imageWidth = ImageWidth;
-                if (imageHeight > ImageHeight)
+                var imageHeight = rectTabOrigin.Height - ImageGapTop - ImageGapBottom;
+                var imageWidth = ImageWidth;
+                if(imageHeight > ImageHeight) {
                     imageWidth = ImageWidth * (imageHeight / ImageHeight);
+                }
+
                 rectImage.Height = imageHeight;
                 rectImage.Width = imageWidth;
                 rectImage = GetTransformedRectangle(dockState, rectImage);
 
-                if (dockState == DockState.DockLeftAutoHide || dockState == DockState.DockRightAutoHide)
-                {
+                if(dockState == DockState.DockLeftAutoHide || dockState == DockState.DockRightAutoHide) {
                     // The DockState is DockLeftAutoHide or DockRightAutoHide, so rotate the image 90 degrees to the right. 
                     Rectangle rectTransform = RtlTransform(rectImage, dockState);
                     Point[] rotationPoints =
@@ -317,13 +309,10 @@ namespace mRemoteNG.UI.Tabs
                         new(rectTransform.X, rectTransform.Y)
                     };
 
-                    using (Icon rotatedIcon = new(((Form)content).Icon, 16, 16))
-                    {
+                    using(Icon rotatedIcon = new(((Form)content).Icon, 16, 16)) {
                         g.DrawImage(rotatedIcon.ToBitmap(), rotationPoints);
                     }
-                }
-                else
-                {
+                } else {
                     // Draw the icon normally without any rotation.
                     g.DrawIcon(((Form)content).Icon, RtlTransform(rectImage, dockState));
                 }
@@ -336,12 +325,13 @@ namespace mRemoteNG.UI.Tabs
 
                 Color textColor = DockPanel.Theme.Skin.AutoHideStripSkin.TabGradient.TextColor;
 
-                if (dockState == DockState.DockLeftAutoHide || dockState == DockState.DockRightAutoHide)
+                if(dockState == DockState.DockLeftAutoHide || dockState == DockState.DockRightAutoHide) {
                     g.DrawString(content.DockHandler.TabText, TextFont, new SolidBrush(textColor), rectText,
                                  StringFormatTabVertical);
-                else
+                } else {
                     g.DrawString(content.DockHandler.TabText, TextFont, new SolidBrush(textColor), rectText,
                                  StringFormatTabHorizontal);
+                }
 
                 // Set rotate back
                 g.Transform = matrixRotate;
@@ -355,50 +345,47 @@ namespace mRemoteNG.UI.Tabs
 
         private Rectangle GetLogicalTabStripRectangle(DockState dockState, bool transformed)
         {
-            if (!DockHelper.IsDockStateAutoHide(dockState))
+            if(!DockHelper.IsDockStateAutoHide(dockState)) {
                 return Rectangle.Empty;
+            }
 
-            int leftPanes = GetPanes(DockState.DockLeftAutoHide).Count;
-            int rightPanes = GetPanes(DockState.DockRightAutoHide).Count;
-            int topPanes = GetPanes(DockState.DockTopAutoHide).Count;
-            int bottomPanes = GetPanes(DockState.DockBottomAutoHide).Count;
+            var leftPanes = GetPanes(DockState.DockLeftAutoHide).Count;
+            var rightPanes = GetPanes(DockState.DockRightAutoHide).Count;
+            var topPanes = GetPanes(DockState.DockTopAutoHide).Count;
+            var bottomPanes = GetPanes(DockState.DockBottomAutoHide).Count;
 
             int x, y, width, height;
 
             height = MeasureHeight();
-            if (dockState == DockState.DockLeftAutoHide && leftPanes > 0)
-            {
+            if(dockState == DockState.DockLeftAutoHide && leftPanes > 0) {
                 x = 0;
                 y = (topPanes == 0) ? 0 : height;
                 width = Height - (topPanes == 0 ? 0 : height) - (bottomPanes == 0 ? 0 : height);
-            }
-            else if (dockState == DockState.DockRightAutoHide && rightPanes > 0)
-            {
+            } else if(dockState == DockState.DockRightAutoHide && rightPanes > 0) {
                 x = Width - height;
-                if (leftPanes != 0 && x < height)
+                if(leftPanes != 0 && x < height) {
                     x = height;
+                }
+
                 y = (topPanes == 0) ? 0 : height;
                 width = Height - (topPanes == 0 ? 0 : height) - (bottomPanes == 0 ? 0 : height);
-            }
-            else if (dockState == DockState.DockTopAutoHide && topPanes > 0)
-            {
+            } else if(dockState == DockState.DockTopAutoHide && topPanes > 0) {
                 x = leftPanes == 0 ? 0 : height;
                 y = 0;
                 width = Width - (leftPanes == 0 ? 0 : height) - (rightPanes == 0 ? 0 : height);
-            }
-            else if (dockState == DockState.DockBottomAutoHide && bottomPanes > 0)
-            {
+            } else if(dockState == DockState.DockBottomAutoHide && bottomPanes > 0) {
                 x = leftPanes == 0 ? 0 : height;
                 y = Height - height;
-                if (topPanes != 0 && y < height)
+                if(topPanes != 0 && y < height) {
                     y = height;
-                width = Width - (leftPanes == 0 ? 0 : height) - (rightPanes == 0 ? 0 : height);
-            }
-            else
-                return Rectangle.Empty;
+                }
 
-            if (width == 0 || height == 0)
-            {
+                width = Width - (leftPanes == 0 ? 0 : height) - (rightPanes == 0 ? 0 : height);
+            } else {
+                return Rectangle.Empty;
+            }
+
+            if(width == 0 || height == 0) {
                 return Rectangle.Empty;
             }
 
@@ -416,35 +403,37 @@ namespace mRemoteNG.UI.Tabs
             DockState dockState = tab.Content.DockHandler.DockState;
             Rectangle rectTabStrip = GetLogicalTabStripRectangle(dockState);
 
-            if (rectTabStrip.IsEmpty)
+            if(rectTabStrip.IsEmpty) {
                 return Rectangle.Empty;
+            }
 
-            int x = tab.TabX;
-            int y = rectTabStrip.Y +
+            var x = tab.TabX;
+            var y = rectTabStrip.Y +
                     (dockState == DockState.DockTopAutoHide || dockState == DockState.DockRightAutoHide
                         ? 0
                         : TabGapTop);
-            int width = tab.TabWidth;
-            int height = rectTabStrip.Height - TabGapTop;
+            var width = tab.TabWidth;
+            var height = rectTabStrip.Height - TabGapTop;
 
-            if (!transformed)
+            if(!transformed) {
                 return new Rectangle(x, y, width, height);
-            else
+            } else {
                 return GetTransformedRectangle(dockState, new Rectangle(x, y, width, height));
+            }
         }
 
         private Rectangle GetTransformedRectangle(DockState dockState, Rectangle rect)
         {
-            if (dockState != DockState.DockLeftAutoHide && dockState != DockState.DockRightAutoHide)
+            if(dockState != DockState.DockLeftAutoHide && dockState != DockState.DockRightAutoHide) {
                 return rect;
+            }
 
-            PointF[] pts = new PointF[1];
+            var pts = new PointF[1];
             // the center of the rectangle
             pts[0].X = rect.X + (float)rect.Width / 2;
             pts[0].Y = rect.Y + (float)rect.Height / 2;
             Rectangle rectTabStrip = GetLogicalTabStripRectangle(dockState);
-            using (Matrix matrix = new())
-            {
+            using(Matrix matrix = new()) {
                 matrix.RotateAt(90, new PointF(rectTabStrip.X + (float)rectTabStrip.Height / 2,
                                                rectTabStrip.Y + (float)rectTabStrip.Height / 2));
                 matrix.TransformPoints(pts);
@@ -457,19 +446,18 @@ namespace mRemoteNG.UI.Tabs
 
         protected override IDockContent HitTest(Point point)
         {
-            foreach (DockState state in DockStates)
-            {
+            foreach(DockState state in DockStates) {
                 Rectangle rectTabStrip = GetLogicalTabStripRectangle(state, true);
-                if (!rectTabStrip.Contains(point))
+                if(!rectTabStrip.Contains(point)) {
                     continue;
+                }
 
-                foreach (Pane pane in GetPanes(state))
-                {
-                    foreach (TabNG tab in pane.AutoHideTabs)
-                    {
+                foreach(Pane pane in GetPanes(state)) {
+                    foreach(TabNG tab in pane.AutoHideTabs) {
                         GraphicsPath path = GetTabOutline(tab, true, true);
-                        if (path.IsVisible(point))
+                        if(path.IsVisible(point)) {
                             return tab.Content;
+                        }
                     }
                 }
             }

@@ -39,23 +39,24 @@ namespace mRemoteNG.UI.Tabs
         //[SecurityPermission(SecurityAction.LinkDemand, Flags = SecurityPermissionFlag.UnmanagedCode)]
         protected override void WndProc(ref Message m)
         {
-            int WM_NCLBUTTONDOWN = 0x00A1;
-            int WM_SYSCOMMAND = 0x0112;
+            var WM_NCLBUTTONDOWN = 0x00A1;
+            var WM_SYSCOMMAND = 0x0112;
 
-            int SC_MINIMIZE = 0xF020;
-            int SC_RESTORE = 0xF120;
+            var SC_MINIMIZE = 0xF020;
+            var SC_RESTORE = 0xF120;
 
-            if (m.Msg == WM_NCLBUTTONDOWN)
-            {
-                if (IsDisposed)
+            if(m.Msg == WM_NCLBUTTONDOWN) {
+                if(IsDisposed) {
                     return;
+                }
 
-                if ((uint)m.WParam == 8) // Check if button down occured in minimize box
+                if((uint)m.WParam == 8) // Check if button down occured in minimize box
                 {
-                    if (WindowState == FormWindowState.Minimized)
+                    if(WindowState == FormWindowState.Minimized) {
                         _ = FloatWindowNG.SendMessage(Handle, (int)WM_SYSCOMMAND, (uint)SC_RESTORE, 0);
-                    else
+                    } else {
                         _ = FloatWindowNG.SendMessage(Handle, (int)WM_SYSCOMMAND, (uint)SC_MINIMIZE, 0);
+                    }
 
                     return;
                 }

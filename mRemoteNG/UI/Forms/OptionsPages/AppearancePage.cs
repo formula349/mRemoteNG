@@ -20,8 +20,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             PageIcon = Resources.ImageConverter.GetImageAsIcon(Properties.Resources.Panel_16x);
         }
 
-        public override string PageName
-        {
+        public override string PageName {
             get => Language.Appearance;
             set { }
         }
@@ -46,19 +45,16 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             cboLanguage.Items.Clear();
             cboLanguage.Items.Add(Language.LanguageDefault);
 
-            foreach (string nativeName in SupportedCultures.CultureNativeNames)
-            {
+            foreach(var nativeName in SupportedCultures.CultureNativeNames) {
                 cboLanguage.Items.Add(nativeName);
             }
 
-            if (!string.IsNullOrEmpty(Settings.Default.OverrideUICulture) &&
-                SupportedCultures.IsNameSupported(Settings.Default.OverrideUICulture))
-            {
+            if(!string.IsNullOrEmpty(Settings.Default.OverrideUICulture) &&
+                SupportedCultures.IsNameSupported(Settings.Default.OverrideUICulture)) {
                 cboLanguage.SelectedItem = SupportedCultures.get_CultureNativeName(Settings.Default.OverrideUICulture);
             }
 
-            if (cboLanguage.SelectedIndex == -1)
-            {
+            if(cboLanguage.SelectedIndex == -1) {
                 cboLanguage.SelectedIndex = 0;
             }
 
@@ -71,13 +67,10 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         public override void SaveSettings()
         {
-            if (cboLanguage.SelectedIndex > 0 &&
-                SupportedCultures.IsNativeNameSupported(Convert.ToString(cboLanguage.SelectedItem)))
-            {
+            if(cboLanguage.SelectedIndex > 0 &&
+                SupportedCultures.IsNativeNameSupported(Convert.ToString(cboLanguage.SelectedItem))) {
                 Settings.Default.OverrideUICulture = SupportedCultures.get_CultureName(Convert.ToString(cboLanguage.SelectedItem));
-            }
-            else
-            {
+            } else {
                 Settings.Default.OverrideUICulture = string.Empty;
             }
 
@@ -86,17 +79,12 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             FrmMain.Default.ShowFullPathInTitle = chkShowFullConnectionsFilePathInTitle.Checked;
 
             Properties.OptionsAppearancePage.Default.ShowSystemTrayIcon = chkShowSystemTrayIcon.Checked;
-            if (Properties.OptionsAppearancePage.Default.ShowSystemTrayIcon)
-            {
-                if (Runtime.NotificationAreaIcon == null)
-                {
+            if(Properties.OptionsAppearancePage.Default.ShowSystemTrayIcon) {
+                if(Runtime.NotificationAreaIcon == null) {
                     Runtime.NotificationAreaIcon = new NotificationAreaIcon();
                 }
-            }
-            else
-            {
-                if (Runtime.NotificationAreaIcon != null)
-                {
+            } else {
+                if(Runtime.NotificationAreaIcon != null) {
                     Runtime.NotificationAreaIcon.Dispose();
                     Runtime.NotificationAreaIcon = null;
                 }
@@ -117,20 +105,25 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             // ***
             // Disable controls based on the registry settings.
             //
-            if (pageRegSettingsInstance.ShowDescriptionTooltipsInConTree.IsSet)
+            if(pageRegSettingsInstance.ShowDescriptionTooltipsInConTree.IsSet) {
                 DisableControl(chkShowDescriptionTooltipsInTree);
+            }
 
-            if (pageRegSettingsInstance.ShowCompleteConFilePathInTitle.IsSet)
+            if(pageRegSettingsInstance.ShowCompleteConFilePathInTitle.IsSet) {
                 DisableControl(chkShowFullConnectionsFilePathInTitle);
+            }
 
-            if (pageRegSettingsInstance.AlwaysShowSystemTrayIcon.IsSet)
+            if(pageRegSettingsInstance.AlwaysShowSystemTrayIcon.IsSet) {
                 DisableControl(chkShowSystemTrayIcon);
+            }
 
-            if (pageRegSettingsInstance.MinimizeToTray.IsSet)
+            if(pageRegSettingsInstance.MinimizeToTray.IsSet) {
                 DisableControl(chkMinimizeToSystemTray);
+            }
 
-            if (pageRegSettingsInstance.CloseToTray.IsSet)
+            if(pageRegSettingsInstance.CloseToTray.IsSet) {
                 DisableControl(chkCloseToSystemTray);
+            }
 
             // Updates the visibility of the information label indicating whether registry settings are used.
             lblRegistrySettingsUsedInfo.Visible = ShowRegistrySettingsUsedInfo();

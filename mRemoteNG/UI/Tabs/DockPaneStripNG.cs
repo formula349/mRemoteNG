@@ -101,38 +101,33 @@ namespace mRemoteNG.UI.Tabs
                 ? TabStripRectangle_Document
                 : TabStripRectangle_ToolWindow;
 
-        private Rectangle TabStripRectangle_ToolWindow
-        {
-            get
-            {
+        private Rectangle TabStripRectangle_ToolWindow {
+            get {
                 Rectangle rect = ClientRectangle;
                 return new Rectangle(rect.X, rect.Top + ToolWindowStripGapTop, rect.Width,
                                      rect.Height - ToolWindowStripGapTop - ToolWindowStripGapBottom);
             }
         }
 
-        private Rectangle TabStripRectangle_Document
-        {
-            get
-            {
+        private Rectangle TabStripRectangle_Document {
+            get {
                 Rectangle rect = ClientRectangle;
                 return new Rectangle(rect.X, rect.Top + DocumentStripGapTop, rect.Width,
                                      rect.Height + DocumentStripGapTop - DocumentStripGapBottom);
             }
         }
 
-        private Rectangle TabsRectangle
-        {
-            get
-            {
-                if (Appearance == DockPane.AppearanceStyle.ToolWindow)
+        private Rectangle TabsRectangle {
+            get {
+                if(Appearance == DockPane.AppearanceStyle.ToolWindow) {
                     return TabStripRectangle;
+                }
 
                 Rectangle rectWindow = TabStripRectangle;
-                int x = rectWindow.X;
-                int y = rectWindow.Y;
-                int width = rectWindow.Width;
-                int height = rectWindow.Height;
+                var x = rectWindow.X;
+                var y = rectWindow.Y;
+                var width = rectWindow.Width;
+                var height = rectWindow.Height;
 
                 x += DocumentTabGapLeft;
                 width -= DocumentTabGapLeft +
@@ -150,11 +145,12 @@ namespace mRemoteNG.UI.Tabs
 
         public int SelectMenuMargin { get; set; } = 5;
 
-        private InertButton ButtonOverflow
-        {
-            get
-            {
-                if (m_buttonOverflow != null) return m_buttonOverflow;
+        private InertButton ButtonOverflow {
+            get {
+                if(m_buttonOverflow != null) {
+                    return m_buttonOverflow;
+                }
+
                 m_buttonOverflow = new InertButton(
                                                    DockPane.DockPanel.Theme.ImageService.DockPaneHover_OptionOverflow,
                                                    DockPane.DockPanel.Theme.ImageService.DockPane_OptionOverflow,
@@ -166,11 +162,12 @@ namespace mRemoteNG.UI.Tabs
             }
         }
 
-        private InertButton ButtonWindowList
-        {
-            get
-            {
-                if (m_buttonWindowList != null) return m_buttonWindowList;
+        private InertButton ButtonWindowList {
+            get {
+                if(m_buttonWindowList != null) {
+                    return m_buttonWindowList;
+                }
+
                 m_buttonWindowList = new InertButton(
                                                      DockPane.DockPanel.Theme.ImageService.DockPaneHover_List,
                                                      DockPane.DockPanel.Theme.ImageService.DockPane_List,
@@ -188,20 +185,16 @@ namespace mRemoteNG.UI.Tabs
 
         public Font TextFont => DockPane.DockPanel.Theme.Skin.DockPaneStripSkin.TextFont;
 
-        private Font BoldFont
-        {
-            get
-            {
-                if (IsDisposed)
+        private Font BoldFont {
+            get {
+                if(IsDisposed) {
                     return null;
+                }
 
-                if (m_boldFont == null)
-                {
+                if(m_boldFont == null) {
                     m_font = TextFont;
                     m_boldFont = new Font(TextFont, FontStyle.Bold);
-                }
-                else if (!Equals(m_font, TextFont))
-                {
+                } else if(!Equals(m_font, TextFont)) {
                     m_boldFont.Dispose();
                     m_font = TextFont;
                     m_boldFont = new Font(TextFont, FontStyle.Bold);
@@ -211,11 +204,9 @@ namespace mRemoteNG.UI.Tabs
             }
         }
 
-        private int StartDisplayingTab
-        {
+        private int StartDisplayingTab {
             get => m_startDisplayingTab;
-            set
-            {
+            set {
                 m_startDisplayingTab = value;
                 Invalidate();
             }
@@ -225,12 +216,11 @@ namespace mRemoteNG.UI.Tabs
 
         private int FirstDisplayingTab { get; set; }
 
-        private bool DocumentTabsOverflow
-        {
-            set
-            {
-                if (m_documentTabsOverflow == value)
+        private bool DocumentTabsOverflow {
+            set {
+                if(m_documentTabsOverflow == value) {
                     return;
+                }
 
                 m_documentTabsOverflow = value;
                 SetInertButtons();
@@ -267,16 +257,16 @@ namespace mRemoteNG.UI.Tabs
 
         private static string ToolTipSelect => m_toolTipSelect ?? (m_toolTipSelect = Language.TabsAndPanels);
 
-        private TextFormatFlags ToolWindowTextFormat
-        {
-            get
-            {
+        private TextFormatFlags ToolWindowTextFormat {
+            get {
                 const TextFormatFlags textFormat = TextFormatFlags.EndEllipsis |
                                                    TextFormatFlags.HorizontalCenter |
                                                    TextFormatFlags.SingleLine |
                                                    TextFormatFlags.VerticalCenter;
-                if (RightToLeft == RightToLeft.Yes)
+                if(RightToLeft == RightToLeft.Yes) {
                     return textFormat | TextFormatFlags.RightToLeft | TextFormatFlags.Right;
+                }
+
                 return textFormat;
             }
         }
@@ -285,16 +275,16 @@ namespace mRemoteNG.UI.Tabs
 
         private static int DocumentStripGapBottom => _DocumentStripGapBottom;
 
-        private TextFormatFlags DocumentTextFormat
-        {
-            get
-            {
+        private TextFormatFlags DocumentTextFormat {
+            get {
                 const TextFormatFlags textFormat = TextFormatFlags.EndEllipsis |
                                                    TextFormatFlags.SingleLine |
                                                    TextFormatFlags.VerticalCenter |
                                                    TextFormatFlags.HorizontalCenter;
-                if (RightToLeft == RightToLeft.Yes)
+                if(RightToLeft == RightToLeft.Yes) {
                     return textFormat | TextFormatFlags.RightToLeft;
+                }
+
                 return textFormat;
             }
         }
@@ -353,13 +343,12 @@ namespace mRemoteNG.UI.Tabs
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2213:DisposableFieldsShouldBeDisposed", MessageId = "<Components>k__BackingField")]
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
-            {
-                if(Components != null)
+            if(disposing) {
+                if(Components != null) {
                     Components.Dispose();
+                }
 
-                if (m_boldFont != null)
-                {
+                if(m_boldFont != null) {
                     m_boldFont.Dispose();
                     m_boldFont = null;
                 }
@@ -371,17 +360,20 @@ namespace mRemoteNG.UI.Tabs
 
         protected override int MeasureHeight()
         {
-            if (Appearance == DockPane.AppearanceStyle.ToolWindow)
+            if(Appearance == DockPane.AppearanceStyle.ToolWindow) {
                 return MeasureHeight_ToolWindow();
+            }
+
             return MeasureHeight_Document();
         }
 
         private int MeasureHeight_ToolWindow()
         {
-            if (DockPane.IsAutoHide || Tabs.Count <= 1)
+            if(DockPane.IsAutoHide || Tabs.Count <= 1) {
                 return 0;
+            }
 
-            int height = Math.Max(TextFont.Height + (PatchController.EnableHighDpi == true ? DocumentIconGapBottom : 0),
+            var height = Math.Max(TextFont.Height + (PatchController.EnableHighDpi == true ? DocumentIconGapBottom : 0),
                                   ToolWindowImageHeight + ToolWindowImageGapTop + ToolWindowImageGapBottom)
                        + ToolWindowStripGapTop + ToolWindowStripGapBottom;
 
@@ -390,7 +382,7 @@ namespace mRemoteNG.UI.Tabs
 
         private int MeasureHeight_Document()
         {
-            int height =
+            var height =
                 Math.Max(
                          TextFont.Height + DocumentTabGapTop +
                          (PatchController.EnableHighDpi == true ? DocumentIconGapBottom : 0),
@@ -404,10 +396,10 @@ namespace mRemoteNG.UI.Tabs
         {
             base.OnPaint(e);
             CalculateTabs();
-            if (Appearance == DockPane.AppearanceStyle.Document && DockPane.ActiveContent != null)
-            {
-                if (EnsureDocumentTabVisible(DockPane.ActiveContent, false))
+            if(Appearance == DockPane.AppearanceStyle.Document && DockPane.ActiveContent != null) {
+                if(EnsureDocumentTabVisible(DockPane.ActiveContent, false)) {
                     CalculateTabs();
+                }
             }
 
             DrawTabStrip(e.Graphics);
@@ -429,7 +421,10 @@ namespace mRemoteNG.UI.Tabs
         private GraphicsPath GetOutline_Document(int index)
         {
             Rectangle? rectangle = Tabs[index].Rectangle;
-            if (rectangle == null) return null;
+            if(rectangle == null) {
+                return null;
+            }
+
             Rectangle rectTab = rectangle.Value;
             rectTab.X -= rectTab.Height / 2;
             rectTab.Intersect(TabsRectangle);
@@ -440,16 +435,13 @@ namespace mRemoteNG.UI.Tabs
             GraphicsPath pathTab = GetTabOutline_Document(Tabs[index], true, true, true);
             path.AddPath(pathTab, true);
 
-            if (DockPane.DockPanel.DocumentTabStripLocation == DocumentTabStripLocation.Bottom)
-            {
+            if(DockPane.DockPanel.DocumentTabStripLocation == DocumentTabStripLocation.Bottom) {
                 path.AddLine(rectTab.Right, rectTab.Top, rectPaneClient.Right, rectTab.Top);
                 path.AddLine(rectPaneClient.Right, rectTab.Top, rectPaneClient.Right, rectPaneClient.Top);
                 path.AddLine(rectPaneClient.Right, rectPaneClient.Top, rectPaneClient.Left, rectPaneClient.Top);
                 path.AddLine(rectPaneClient.Left, rectPaneClient.Top, rectPaneClient.Left, rectTab.Top);
                 path.AddLine(rectPaneClient.Left, rectTab.Top, rectTab.Right, rectTab.Top);
-            }
-            else
-            {
+            } else {
                 path.AddLine(rectTab.Right, rectTab.Bottom, rectPaneClient.Right, rectTab.Bottom);
                 path.AddLine(rectPaneClient.Right, rectTab.Bottom, rectPaneClient.Right, rectPaneClient.Bottom);
                 path.AddLine(rectPaneClient.Right, rectPaneClient.Bottom, rectPaneClient.Left, rectPaneClient.Bottom);
@@ -463,7 +455,10 @@ namespace mRemoteNG.UI.Tabs
         private GraphicsPath GetOutline_ToolWindow(int index)
         {
             Rectangle? rectangle = Tabs[index].Rectangle;
-            if (rectangle == null) return null;
+            if(rectangle == null) {
+                return null;
+            }
+
             Rectangle rectTab = rectangle.Value;
             rectTab.Intersect(TabsRectangle);
             rectTab = RectangleToScreen(DrawHelper.RtlTransform(this, rectTab));
@@ -482,44 +477,47 @@ namespace mRemoteNG.UI.Tabs
 
         private void CalculateTabs()
         {
-            if (Appearance == DockPane.AppearanceStyle.ToolWindow)
+            if(Appearance == DockPane.AppearanceStyle.ToolWindow) {
                 CalculateTabs_ToolWindow();
-            else
+            } else {
                 CalculateTabs_Document();
+            }
         }
 
         private void CalculateTabs_ToolWindow()
         {
-            if (Tabs.Count <= 1 || DockPane.IsAutoHide)
+            if(Tabs.Count <= 1 || DockPane.IsAutoHide) {
                 return;
+            }
 
             Rectangle rectTabStrip = TabStripRectangle;
 
             // Calculate tab widths
-            int countTabs = Tabs.Count;
-            foreach (Tab tab1 in Tabs)
-            {
-                MremoteNGTab tab = (MremoteNGTab)tab1;
+            var countTabs = Tabs.Count;
+            foreach(Tab tab1 in Tabs) {
+                var tab = (MremoteNGTab)tab1;
                 tab.MaxWidth = GetMaxTabWidth(Tabs.IndexOf(tab));
                 tab.Flag = false;
             }
 
             // Set tab whose max width less than average width
             bool anyWidthWithinAverage;
-            int totalWidth = rectTabStrip.Width - ToolWindowStripGapLeft - ToolWindowStripGapRight;
-            int totalAllocatedWidth = 0;
-            int averageWidth = totalWidth / countTabs;
-            int remainedTabs = countTabs;
-            for (anyWidthWithinAverage = true; anyWidthWithinAverage && remainedTabs > 0;)
-            {
+            var totalWidth = rectTabStrip.Width - ToolWindowStripGapLeft - ToolWindowStripGapRight;
+            var totalAllocatedWidth = 0;
+            var averageWidth = totalWidth / countTabs;
+            var remainedTabs = countTabs;
+            for(anyWidthWithinAverage = true; anyWidthWithinAverage && remainedTabs > 0;) {
                 anyWidthWithinAverage = false;
-                foreach (Tab tab1 in Tabs)
-                {
-                    MremoteNGTab tab = (MremoteNGTab)tab1;
-                    if (tab.Flag)
+                foreach(Tab tab1 in Tabs) {
+                    var tab = (MremoteNGTab)tab1;
+                    if(tab.Flag) {
                         continue;
+                    }
 
-                    if (tab.MaxWidth > averageWidth) continue;
+                    if(tab.MaxWidth > averageWidth) {
+                        continue;
+                    }
+
                     tab.Flag = true;
                     tab.TabWidth = tab.MaxWidth;
                     totalAllocatedWidth += tab.TabWidth;
@@ -527,36 +525,34 @@ namespace mRemoteNG.UI.Tabs
                     remainedTabs--;
                 }
 
-                if (remainedTabs != 0)
+                if(remainedTabs != 0) {
                     averageWidth = (totalWidth - totalAllocatedWidth) / remainedTabs;
+                }
             }
 
             // If any tab width not set yet, set it to the average width
-            if (remainedTabs > 0)
-            {
-                int roundUpWidth = (totalWidth - totalAllocatedWidth) - (averageWidth * remainedTabs);
-                foreach (Tab tab1 in Tabs)
-                {
-                    MremoteNGTab tab = (MremoteNGTab)tab1;
-                    if (tab.Flag)
+            if(remainedTabs > 0) {
+                var roundUpWidth = (totalWidth - totalAllocatedWidth) - (averageWidth * remainedTabs);
+                foreach(Tab tab1 in Tabs) {
+                    var tab = (MremoteNGTab)tab1;
+                    if(tab.Flag) {
                         continue;
+                    }
 
                     tab.Flag = true;
-                    if (roundUpWidth > 0)
-                    {
+                    if(roundUpWidth > 0) {
                         tab.TabWidth = averageWidth + 1;
                         roundUpWidth--;
-                    }
-                    else
+                    } else {
                         tab.TabWidth = averageWidth;
+                    }
                 }
             }
 
             // Set the X position of the tabs
-            int x = rectTabStrip.X + ToolWindowStripGapLeft;
-            foreach (Tab tab1 in Tabs)
-            {
-                MremoteNGTab tab = (MremoteNGTab)tab1;
+            var x = rectTabStrip.X + ToolWindowStripGapLeft;
+            foreach(Tab tab1 in Tabs) {
+                var tab = (MremoteNGTab)tab1;
                 tab.TabX = x;
                 x += tab.TabWidth;
             }
@@ -564,19 +560,19 @@ namespace mRemoteNG.UI.Tabs
 
         private bool CalculateDocumentTab(Rectangle rectTabStrip, ref int x, int index)
         {
-            bool overflow = false;
+            var overflow = false;
 
-            if (!(Tabs[index] is MremoteNGTab tab)) return false;
+            if(!(Tabs[index] is MremoteNGTab tab)) {
+                return false;
+            }
+
             tab.MaxWidth = GetMaxTabWidth(index);
-            int width = Math.Min(tab.MaxWidth, DocumentTabMaxWidth);
-            if (x + width < rectTabStrip.Right || index == StartDisplayingTab)
-            {
+            var width = Math.Min(tab.MaxWidth, DocumentTabMaxWidth);
+            if(x + width < rectTabStrip.Right || index == StartDisplayingTab) {
                 tab.TabX = x;
                 tab.TabWidth = width;
                 EndDisplayingTab = index;
-            }
-            else
-            {
+            } else {
                 tab.TabX = 0;
                 tab.TabWidth = 0;
                 overflow = true;
@@ -592,28 +588,30 @@ namespace mRemoteNG.UI.Tabs
         /// </summary>
         private void CalculateTabs_Document()
         {
-            if (m_startDisplayingTab >= Tabs.Count)
+            if(m_startDisplayingTab >= Tabs.Count) {
                 m_startDisplayingTab = 0;
+            }
 
             Rectangle rectTabStrip = TabsRectangle;
 
-            int x = rectTabStrip.X; //+ rectTabStrip.Height / 2;
-            bool overflow = false;
+            var x = rectTabStrip.X; //+ rectTabStrip.Height / 2;
+            var overflow = false;
 
             // Originally all new documents that were considered overflow
             // (not enough pane strip space to show all tabs) were added to
             // the far left (assuming not right to left) and the tabs on the
             // right were dropped from view. If StartDisplayingTab is not 0
             // then we are dealing with making sure a specific tab is kept in focus.
-            if (m_startDisplayingTab > 0)
-            {
-                int tempX = x;
-                if (Tabs[m_startDisplayingTab] is MremoteNGTab tab)
+            if(m_startDisplayingTab > 0) {
+                var tempX = x;
+                if(Tabs[m_startDisplayingTab] is MremoteNGTab tab) {
                     tab.MaxWidth = GetMaxTabWidth(m_startDisplayingTab);
+                }
 
                 // Add the active tab and tabs to the left
-                for (int i = StartDisplayingTab; i >= 0; i--)
+                for(var i = StartDisplayingTab; i >= 0; i--) {
                     CalculateDocumentTab(rectTabStrip, ref tempX, i);
+                }
 
                 // Store which tab is the first one displayed so that it
                 // will be drawn correctly (without part of the tab cut off)
@@ -624,31 +622,32 @@ namespace mRemoteNG.UI.Tabs
                 // Start with the first tab displayed - name is a little misleading.
                 // Loop through each tab and set its location. If there is not enough
                 // room for all of them overflow will be returned.
-                for (int i = EndDisplayingTab; i < Tabs.Count; i++)
+                for(var i = EndDisplayingTab; i < Tabs.Count; i++) {
                     overflow = CalculateDocumentTab(rectTabStrip, ref tempX, i);
+                }
 
                 // If not all tabs are shown then we have an overflow.
-                if (FirstDisplayingTab != 0)
+                if(FirstDisplayingTab != 0) {
                     overflow = true;
-            }
-            else
-            {
-                for (int i = StartDisplayingTab; i < Tabs.Count; i++)
+                }
+            } else {
+                for(var i = StartDisplayingTab; i < Tabs.Count; i++) {
                     overflow = CalculateDocumentTab(rectTabStrip, ref x, i);
-                for (int i = 0; i < StartDisplayingTab; i++)
+                }
+
+                for(var i = 0; i < StartDisplayingTab; i++) {
                     overflow = CalculateDocumentTab(rectTabStrip, ref x, i);
+                }
 
                 FirstDisplayingTab = StartDisplayingTab;
             }
 
-            if (!overflow)
-            {
+            if(!overflow) {
                 m_startDisplayingTab = 0;
                 FirstDisplayingTab = 0;
                 x = rectTabStrip.X;
-                foreach (Tab tab1 in Tabs)
-                {
-                    MremoteNGTab tab = (MremoteNGTab)tab1;
+                foreach(Tab tab1 in Tabs) {
+                    var tab = (MremoteNGTab)tab1;
                     tab.TabX = x;
                     x += tab.TabWidth;
                 }
@@ -659,8 +658,9 @@ namespace mRemoteNG.UI.Tabs
 
         protected override void EnsureTabVisible(IDockContent content)
         {
-            if (Appearance != DockPane.AppearanceStyle.Document || !Tabs.Contains(content))
+            if(Appearance != DockPane.AppearanceStyle.Document || !Tabs.Contains(content)) {
                 return;
+            }
 
             CalculateTabs();
             EnsureDocumentTabVisible(content, true);
@@ -668,24 +668,30 @@ namespace mRemoteNG.UI.Tabs
 
         private bool EnsureDocumentTabVisible(IDockContent content, bool repaint)
         {
-            int index = Tabs.IndexOf(content);
-            if (index == -1) // TODO: should prevent it from being -1;
+            var index = Tabs.IndexOf(content);
+            if(index == -1) // TODO: should prevent it from being -1;
+{
                 return false;
+            }
 
-            if (Tabs[index] is MremoteNGTab tab && tab.TabWidth != 0)
+            if(Tabs[index] is MremoteNGTab tab && tab.TabWidth != 0) {
                 return false;
+            }
 
             StartDisplayingTab = index;
-            if (repaint)
+            if(repaint) {
                 Invalidate();
+            }
 
             return true;
         }
 
         private int GetMaxTabWidth(int index)
         {
-            if (Appearance == DockPane.AppearanceStyle.ToolWindow)
+            if(Appearance == DockPane.AppearanceStyle.ToolWindow) {
                 return GetMaxTabWidth_ToolWindow(index);
+            }
+
             return GetMaxTabWidth_Document(index);
         }
 
@@ -702,16 +708,17 @@ namespace mRemoteNG.UI.Tabs
         private int GetMaxTabWidth_Document(int index)
         {
             IDockContent content = Tabs[index].Content;
-            int height = GetTabRectangle_Document(index).Height;
+            var height = GetTabRectangle_Document(index).Height;
             Size sizeText = TextRenderer.MeasureText(content.DockHandler.TabText, BoldFont,
                                                     new Size(DocumentTabMaxWidth, height), DocumentTextFormat);
 
             int width;
-            if (DockPane.DockPanel.ShowDocumentIcon)
+            if(DockPane.DockPanel.ShowDocumentIcon) {
                 width = sizeText.Width + DocumentIconWidth + DocumentIconGapLeft + DocumentIconGapRight +
                         DocumentTextGapRight;
-            else
+            } else {
                 width = sizeText.Width + DocumentIconGapLeft + DocumentTextGapRight;
+            }
 
             width += TAB_CLOSE_BUTTON_WIDTH;
             return width;
@@ -726,17 +733,19 @@ namespace mRemoteNG.UI.Tabs
                                                                                       .MainWindowActive
                                                                                       .Background), rectTabStrip);
 
-            if (Appearance == DockPane.AppearanceStyle.Document)
+            if(Appearance == DockPane.AppearanceStyle.Document) {
                 DrawTabStrip_Document(g);
-            else
+            } else {
                 DrawTabStrip_ToolWindow(g);
+            }
         }
 
         private void DrawTabStrip_Document(Graphics g)
         {
-            int count = Tabs.Count;
-            if (count == 0)
+            var count = Tabs.Count;
+            if(count == 0) {
                 return;
+            }
 
             Rectangle rectTabStrip = new(TabStripRectangle.Location, TabStripRectangle.Size);
             rectTabStrip.Height += 1;
@@ -746,40 +755,53 @@ namespace mRemoteNG.UI.Tabs
             Rectangle rectTab;
             MremoteNGTab tabActive = null;
             g.SetClip(DrawHelper.RtlTransform(this, rectTabOnly));
-            for (int i = 0; i < count; i++)
-            {
+            for(var i = 0; i < count; i++) {
                 rectTab = GetTabRectangle(i);
-                if (Tabs[i].Content == DockPane.ActiveContent)
-                {
+                if(Tabs[i].Content == DockPane.ActiveContent) {
                     tabActive = Tabs[i] as MremoteNGTab;
-                    if (tabActive != null) tabActive.Rectangle = rectTab;
+                    if(tabActive != null) {
+                        tabActive.Rectangle = rectTab;
+                    }
+
                     continue;
                 }
 
-                if (!rectTab.IntersectsWith(rectTabOnly)) continue;
-                if (!(Tabs[i] is MremoteNGTab tab)) continue;
+                if(!rectTab.IntersectsWith(rectTabOnly)) {
+                    continue;
+                }
+
+                if(!(Tabs[i] is MremoteNGTab tab)) {
+                    continue;
+                }
+
                 tab.Rectangle = rectTab;
                 DrawTab(g, tab);
             }
 
             g.SetClip(rectTabStrip);
 
-            if (DockPane.DockPanel.DocumentTabStripLocation != DocumentTabStripLocation.Bottom)
-            {
+            if(DockPane.DockPanel.DocumentTabStripLocation != DocumentTabStripLocation.Bottom) {
                 Color tabUnderLineColor;
-                if (tabActive != null && DockPane.IsActiveDocumentPane)
+                if(tabActive != null && DockPane.IsActiveDocumentPane) {
                     tabUnderLineColor = DockPane.DockPanel.Theme.ColorPalette.TabSelectedActive.Background;
-                else
+                } else {
                     tabUnderLineColor = DockPane.DockPanel.Theme.ColorPalette.TabSelectedInactive.Background;
+                }
 
                 g.DrawLine(DockPane.DockPanel.Theme.PaintingService.GetPen(tabUnderLineColor, 4), rectTabStrip.Left,
                            rectTabStrip.Bottom, rectTabStrip.Right, rectTabStrip.Bottom);
             }
 
             g.SetClip(DrawHelper.RtlTransform(this, rectTabOnly));
-            if (tabActive == null) return;
+            if(tabActive == null) {
+                return;
+            }
+
             rectTab = tabActive.Rectangle.Value;
-            if (!rectTab.IntersectsWith(rectTabOnly)) return;
+            if(!rectTab.IntersectsWith(rectTabOnly)) {
+                return;
+            }
+
             rectTab.Intersect(rectTabOnly);
             tabActive.Rectangle = rectTab;
             DrawTab(g, tabActive);
@@ -793,9 +815,11 @@ namespace mRemoteNG.UI.Tabs
             g.DrawLine(DockPane.DockPanel.Theme.PaintingService.GetPen(borderColor), rect.Left, rect.Top,
                        rect.Right, rect.Top);
 
-            for (int i = 0; i < Tabs.Count; i++)
-            {
-                if (!(Tabs[i] is MremoteNGTab tab)) continue;
+            for(var i = 0; i < Tabs.Count; i++) {
+                if(!(Tabs[i] is MremoteNGTab tab)) {
+                    continue;
+                }
+
                 tab.Rectangle = GetTabRectangle(i);
                 DrawTab(g, tab);
             }
@@ -812,34 +836,35 @@ namespace mRemoteNG.UI.Tabs
         {
             Rectangle rectTabStrip = TabStripRectangle;
 
-            MremoteNGTab tab = (MremoteNGTab)Tabs[index];
+            var tab = (MremoteNGTab)Tabs[index];
             return new Rectangle(tab.TabX, rectTabStrip.Y, tab.TabWidth, rectTabStrip.Height);
         }
 
         private Rectangle GetTabRectangle_Document(int index)
         {
             Rectangle rectTabStrip = TabStripRectangle;
-            MremoteNGTab tab = (MremoteNGTab)Tabs[index];
+            var tab = (MremoteNGTab)Tabs[index];
 
-            Rectangle rect = new()
-            {
+            Rectangle rect = new() {
                 X = tab.TabX, Width = tab.TabWidth, Height = rectTabStrip.Height - DocumentTabGapTop
             };
 
-            if (DockPane.DockPanel.DocumentTabStripLocation == DocumentTabStripLocation.Bottom)
+            if(DockPane.DockPanel.DocumentTabStripLocation == DocumentTabStripLocation.Bottom) {
                 rect.Y = rectTabStrip.Y + DocumentStripGapBottom;
-            else
+            } else {
                 rect.Y = rectTabStrip.Y + DocumentTabGapTop;
+            }
 
             return rect;
         }
 
         private void DrawTab(Graphics g, MremoteNGTab tab)
         {
-            if (Appearance == DockPane.AppearanceStyle.ToolWindow)
+            if(Appearance == DockPane.AppearanceStyle.ToolWindow) {
                 DrawTab_ToolWindow(g, tab);
-            else
+            } else {
                 DrawTab_Document(g, tab);
+            }
         }
 
         private GraphicsPath GetTabOutline(Tab tab, bool rtlTransform, bool toScreen)
@@ -852,10 +877,13 @@ namespace mRemoteNG.UI.Tabs
         private GraphicsPath GetTabOutline_ToolWindow(Tab tab, bool rtlTransform, bool toScreen)
         {
             Rectangle rect = GetTabRectangle(Tabs.IndexOf(tab));
-            if (rtlTransform)
+            if(rtlTransform) {
                 rect = DrawHelper.RtlTransform(this, rect);
-            if (toScreen)
+            }
+
+            if(toScreen) {
                 rect = RectangleToScreen(rect);
+            }
 
             DrawHelper.GetRoundedCornerTab(GraphicsPath, rect, false);
             return GraphicsPath;
@@ -870,10 +898,13 @@ namespace mRemoteNG.UI.Tabs
             rect.Intersect(TabsRectangle);
             rect.Width--;
 
-            if (rtlTransform)
+            if(rtlTransform) {
                 rect = DrawHelper.RtlTransform(this, rect);
-            if (toScreen)
+            }
+
+            if(toScreen) {
                 rect = RectangleToScreen(rect);
+            }
 
             GraphicsPath.AddRectangle(rect);
             return GraphicsPath;
@@ -881,7 +912,10 @@ namespace mRemoteNG.UI.Tabs
 
         private void DrawTab_ToolWindow(Graphics g, MremoteNGTab tab)
         {
-            if (tab.Rectangle == null) return;
+            if(tab.Rectangle == null) {
+                return;
+            }
+
             Rectangle rect = tab.Rectangle.Value;
             Rectangle rectIcon = new(
                                          rect.X + ToolWindowImageGapLeft,
@@ -903,17 +937,13 @@ namespace mRemoteNG.UI.Tabs
             Color borderColor = DockPane.DockPanel.Theme.ColorPalette.ToolWindowBorder;
 
             Color separatorColor = DockPane.DockPanel.Theme.ColorPalette.ToolWindowSeparator;
-            if (DockPane.ActiveContent == tab.Content)
-            {
+            if(DockPane.ActiveContent == tab.Content) {
                 Color textColor;
                 Color backgroundColor;
-                if (DockPane.IsActiveDocumentPane)
-                {
+                if(DockPane.IsActiveDocumentPane) {
                     textColor = DockPane.DockPanel.Theme.ColorPalette.ToolWindowTabSelectedActive.Text;
                     backgroundColor = DockPane.DockPanel.Theme.ColorPalette.ToolWindowTabSelectedActive.Background;
-                }
-                else
-                {
+                } else {
                     textColor = DockPane.DockPanel.Theme.ColorPalette.ToolWindowTabSelectedInactive.Text;
                     backgroundColor = DockPane.DockPanel.Theme.ColorPalette.ToolWindowTabSelectedInactive.Background;
                 }
@@ -927,18 +957,13 @@ namespace mRemoteNG.UI.Tabs
                            rect.Right - 1, rect.Bottom);
                 TextRenderer.DrawText(g, tab.Content.DockHandler.TabText, TextFont, rectText, textColor,
                                       ToolWindowTextFormat);
-            }
-            else
-            {
+            } else {
                 Color textColor;
                 Color backgroundColor;
-                if (tab.Content == DockPane.MouseOverTab)
-                {
+                if(tab.Content == DockPane.MouseOverTab) {
                     textColor = DockPane.DockPanel.Theme.ColorPalette.ToolWindowTabUnselectedHovered.Text;
                     backgroundColor = DockPane.DockPanel.Theme.ColorPalette.ToolWindowTabUnselectedHovered.Background;
-                }
-                else
-                {
+                } else {
                     textColor = DockPane.DockPanel.Theme.ColorPalette.ToolWindowTabUnselected.Text;
                     backgroundColor = DockPane.DockPanel.Theme.ColorPalette.MainWindowActive.Background;
                 }
@@ -950,16 +975,21 @@ namespace mRemoteNG.UI.Tabs
                                       ToolWindowTextFormat);
             }
 
-            if (rectTab.Contains(rectIcon))
+            if(rectTab.Contains(rectIcon)) {
                 g.DrawIcon(tab.Content.DockHandler.Icon, rectIcon);
+            }
         }
 
         private void DrawTab_Document(Graphics g, MremoteNGTab tab)
         {
-            if (tab.Rectangle == null) return;
-            Rectangle rect = tab.Rectangle.Value;
-            if (tab.TabWidth == 0)
+            if(tab.Rectangle == null) {
                 return;
+            }
+
+            Rectangle rect = tab.Rectangle.Value;
+            if(tab.TabWidth == 0) {
+                return;
+            }
 
             Rectangle rectCloseButton = GetCloseButtonRect(rect);
             Rectangle rectIcon = new(
@@ -972,16 +1002,15 @@ namespace mRemoteNG.UI.Tabs
                                 rect.Y + rect.Height - DocumentIconGapBottom - TextFont.Height,
                                 DocumentIconWidth, TextFont.Height)
                 : rectIcon;
-            if (DockPane.DockPanel.ShowDocumentIcon)
-            {
+            if(DockPane.DockPanel.ShowDocumentIcon) {
                 rectText.X += rectIcon.Width + DocumentIconGapRight;
                 rectText.Y = rect.Y;
                 rectText.Width = rect.Width - rectIcon.Width - DocumentIconGapLeft - DocumentIconGapRight -
                                  DocumentTextGapRight - rectCloseButton.Width;
                 rectText.Height = rect.Height;
-            }
-            else
+            } else {
                 rectText.Width = rect.Width - DocumentIconGapLeft - DocumentTextGapRight - rectCloseButton.Width;
+            }
 
             Rectangle rectTab = DrawHelper.RtlTransform(this, rect);
             Rectangle rectBack = DrawHelper.RtlTransform(this, rect);
@@ -1005,10 +1034,8 @@ namespace mRemoteNG.UI.Tabs
             Image image = null;
             Color paint;
             IImageService imageService = DockPane.DockPanel.Theme.ImageService;
-            if (DockPane.ActiveContent == tab.Content)
-            {
-                if (DockPane.IsActiveDocumentPane)
-                {
+            if(DockPane.ActiveContent == tab.Content) {
+                if(DockPane.IsActiveDocumentPane) {
                     paint = activeColor;
                     text = activeText;
                     image = IsMouseDown
@@ -1016,9 +1043,7 @@ namespace mRemoteNG.UI.Tabs
                         : rectCloseButton == ActiveClose
                             ? imageService.TabHoverActive_Close
                             : imageService.TabActive_Close;
-                }
-                else
-                {
+                } else {
                     paint = lostFocusColor;
                     text = lostFocusText;
                     image = IsMouseDown
@@ -1027,11 +1052,8 @@ namespace mRemoteNG.UI.Tabs
                             ? imageService.TabHoverLostFocus_Close
                             : imageService.TabLostFocus_Close;
                 }
-            }
-            else
-            {
-                if (tab.Content == DockPane.MouseOverTab)
-                {
+            } else {
+                if(tab.Content == DockPane.MouseOverTab) {
                     paint = mouseHoverColor;
                     text = mouseHoverText;
                     image = IsMouseDown
@@ -1039,9 +1061,7 @@ namespace mRemoteNG.UI.Tabs
                         : rectCloseButton == ActiveClose
                             ? imageService.TabHoverInactive_Close
                             : imageService.TabInactive_Close;
-                }
-                else
-                {
+                } else {
                     paint = inactiveColor;
                     text = inactiveText;
                 }
@@ -1049,22 +1069,23 @@ namespace mRemoteNG.UI.Tabs
 
             g.FillRectangle(DockPane.DockPanel.Theme.PaintingService.GetBrush(paint), rect);
             TextRenderer.DrawText(g, tab.Content.DockHandler.TabText, TextFont, rectText, text, DocumentTextFormat);
-            if (image != null)
+            if(image != null) {
                 g.DrawImage(image, rectCloseButton);
+            }
 
-            if (rectTab.Contains(rectIcon) && DockPane.DockPanel.ShowDocumentIcon)
+            if(rectTab.Contains(rectIcon) && DockPane.DockPanel.ShowDocumentIcon) {
                 g.DrawIcon(tab.Content.DockHandler.Icon, rectIcon);
+            }
         }
 
         private bool m_isMouseDown;
 
-        protected bool IsMouseDown
-        {
+        protected bool IsMouseDown {
             get => m_isMouseDown;
-            private set
-            {
-                if (m_isMouseDown == value)
+            private set {
+                if(m_isMouseDown == value) {
                     return;
+                }
 
                 m_isMouseDown = value;
                 Invalidate();
@@ -1074,8 +1095,9 @@ namespace mRemoteNG.UI.Tabs
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
-            if (IsMouseDown)
+            if(IsMouseDown) {
                 IsMouseDown = false;
+            }
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -1083,38 +1105,37 @@ namespace mRemoteNG.UI.Tabs
             base.OnMouseDown(e);
             // suspend drag if mouse is down on active close button.
             m_suspendDrag = ActiveCloseHitTest(e.Location);
-            if (!IsMouseDown)
+            if(!IsMouseDown) {
                 IsMouseDown = true;
+            }
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            if (!m_suspendDrag)
+            if(!m_suspendDrag) {
                 base.OnMouseMove(e);
+            }
 
-            int index = HitTest(PointToClient(MousePosition));
-            string toolTip = string.Empty;
+            var index = HitTest(PointToClient(MousePosition));
+            var toolTip = string.Empty;
 
-            bool tabUpdate = false;
-            bool buttonUpdate = false;
-            if (index != -1)
-            {
-                if (Tabs[index] is MremoteNGTab tab)
-                {
-                    if (Appearance == DockPane.AppearanceStyle.ToolWindow ||
-                        Appearance == DockPane.AppearanceStyle.Document)
-                    {
+            var tabUpdate = false;
+            var buttonUpdate = false;
+            if(index != -1) {
+                if(Tabs[index] is MremoteNGTab tab) {
+                    if(Appearance == DockPane.AppearanceStyle.ToolWindow ||
+                        Appearance == DockPane.AppearanceStyle.Document) {
                         tabUpdate = SetMouseOverTab(tab.Content == DockPane.ActiveContent ? null : tab.Content);
                     }
 
-                    if (!string.IsNullOrEmpty(tab.Content.DockHandler.ToolTipText))
+                    if(!string.IsNullOrEmpty(tab.Content.DockHandler.ToolTipText)) {
                         toolTip = tab.Content.DockHandler.ToolTipText;
-                    else if (tab.MaxWidth > tab.TabWidth)
+                    } else if(tab.MaxWidth > tab.TabWidth) {
                         toolTip = tab.Content.DockHandler.TabText;
+                    }
 
                     Point mousePos = PointToClient(MousePosition);
-                    if (tab.Rectangle != null)
-                    {
+                    if(tab.Rectangle != null) {
                         Rectangle tabRect = tab.Rectangle.Value;
                         Rectangle closeButtonRect = GetCloseButtonRect(tabRect);
                         Rectangle mouseRect = new(mousePos, new Size(1, 1));
@@ -1123,17 +1144,19 @@ namespace mRemoteNG.UI.Tabs
                                                           : Rectangle.Empty);
                     }
                 }
-            }
-            else
-            {
+            } else {
                 tabUpdate = SetMouseOverTab(null);
                 buttonUpdate = SetActiveClose(Rectangle.Empty);
             }
 
-            if (tabUpdate || buttonUpdate)
+            if(tabUpdate || buttonUpdate) {
                 Invalidate();
+            }
 
-            if (m_toolTip.GetToolTip(this) == toolTip) return;
+            if(m_toolTip.GetToolTip(this) == toolTip) {
+                return;
+            }
+
             m_toolTip.Active = false;
             m_toolTip.SetToolTip(this, toolTip);
             m_toolTip.Active = true;
@@ -1142,31 +1165,33 @@ namespace mRemoteNG.UI.Tabs
         protected override void OnMouseClick(MouseEventArgs e)
         {
             base.OnMouseClick(e);
-            if (e.Button != MouseButtons.Left || Appearance != DockPane.AppearanceStyle.Document)
+            if(e.Button != MouseButtons.Left || Appearance != DockPane.AppearanceStyle.Document) {
                 return;
+            }
 
-            int indexHit = HitTest();
-            if (indexHit > -1)
+            var indexHit = HitTest();
+            if(indexHit > -1) {
                 TabCloseButtonHit(indexHit);
+            }
         }
 
         private void TabCloseButtonHit(int index)
         {
             Point mousePos = PointToClient(MousePosition);
             Rectangle tabRect = GetTabBounds(Tabs[index]);
-            if (tabRect.Contains(ActiveClose) && ActiveCloseHitTest(mousePos))
+            if(tabRect.Contains(ActiveClose) && ActiveCloseHitTest(mousePos)) {
                 TryCloseTab(index);
+            }
         }
 
         private Rectangle GetCloseButtonRect(Rectangle rectTab)
         {
-            if (Appearance != DockPane.AppearanceStyle.Document)
-            {
+            if(Appearance != DockPane.AppearanceStyle.Document) {
                 return Rectangle.Empty;
             }
 
             const int gap = 3;
-            int imageSize = PatchController.EnableHighDpi == true ? rectTab.Height - gap * 2 : 15;
+            var imageSize = PatchController.EnableHighDpi == true ? rectTab.Height - gap * 2 : 15;
             return new Rectangle(rectTab.X + rectTab.Width - imageSize - gap - 1, rectTab.Y + gap, imageSize,
                                  imageSize);
         }
@@ -1174,9 +1199,8 @@ namespace mRemoteNG.UI.Tabs
         private void WindowList_Click(object sender, EventArgs e)
         {
             SelectMenu.Items.Clear();
-            foreach (Tab tab1 in Tabs)
-            {
-                MremoteNGTab tab = (MremoteNGTab)tab1;
+            foreach(Tab tab1 in Tabs) {
+                var tab = (MremoteNGTab)tab1;
                 IDockContent content = tab.Content;
                 ToolStripItem item = SelectMenu.Items.Add(content.DockHandler.TabText, content.DockHandler.Icon.ToBitmap());
                 item.Tag = tab.Content;
@@ -1193,26 +1217,20 @@ namespace mRemoteNG.UI.Tabs
                                      SelectMenu.Size);
             Rectangle menuMargined = new(menu.X - SelectMenuMargin, menu.Y - SelectMenuMargin,
                                              menu.Width + SelectMenuMargin, menu.Height + SelectMenuMargin);
-            if (workingArea.Contains(menuMargined))
-            {
+            if(workingArea.Contains(menuMargined)) {
                 SelectMenu.Show(menu.Location);
-            }
-            else
-            {
+            } else {
                 Point newPoint = menu.Location;
                 newPoint.X = DrawHelper.Balance(SelectMenu.Width, SelectMenuMargin, newPoint.X, workingArea.Left,
                                                 workingArea.Right);
                 newPoint.Y = DrawHelper.Balance(SelectMenu.Size.Height, SelectMenuMargin, newPoint.Y, workingArea.Top,
                                                 workingArea.Bottom);
                 Point button = ButtonWindowList.PointToScreen(new Point(0, ButtonWindowList.Height));
-                if (newPoint.Y < button.Y)
-                {
+                if(newPoint.Y < button.Y) {
                     // flip the menu up to be above the button.
                     newPoint.Y = button.Y - ButtonWindowList.Height;
                     SelectMenu.Show(newPoint, ToolStripDropDownDirection.AboveRight);
-                }
-                else
-                {
+                } else {
                     SelectMenu.Show(newPoint);
                 }
             }
@@ -1220,23 +1238,25 @@ namespace mRemoteNG.UI.Tabs
 
         private void ContextMenuItem_Click(object sender, EventArgs e)
         {
-            if (!(sender is ToolStripMenuItem item)) return;
-            IDockContent content = (IDockContent)item.Tag;
+            if(!(sender is ToolStripMenuItem item)) {
+                return;
+            }
+
+            var content = (IDockContent)item.Tag;
             DockPane.ActiveContent = content;
         }
 
         private void SetInertButtons()
         {
-            if (Appearance == DockPane.AppearanceStyle.ToolWindow)
-            {
-                if (m_buttonOverflow != null)
+            if(Appearance == DockPane.AppearanceStyle.ToolWindow) {
+                if(m_buttonOverflow != null) {
                     m_buttonOverflow.Left = -m_buttonOverflow.Width;
+                }
 
-                if (m_buttonWindowList != null)
+                if(m_buttonWindowList != null) {
                     m_buttonWindowList.Left = -m_buttonWindowList.Width;
-            }
-            else
-            {
+                }
+            } else {
                 ButtonOverflow.Visible = m_documentTabsOverflow;
                 ButtonOverflow.RefreshChanges();
 
@@ -1247,8 +1267,7 @@ namespace mRemoteNG.UI.Tabs
 
         protected override void OnLayout(LayoutEventArgs levent)
         {
-            if (Appearance == DockPane.AppearanceStyle.Document)
-            {
+            if(Appearance == DockPane.AppearanceStyle.Document) {
                 LayoutButtons();
                 OnRefreshChanges();
             }
@@ -1261,20 +1280,19 @@ namespace mRemoteNG.UI.Tabs
             Rectangle rectTabStrip = TabStripRectangle;
 
             // Set position and size of the buttons
-            int buttonWidth = ButtonOverflow.Image.Width;
-            int buttonHeight = ButtonOverflow.Image.Height;
-            int height = rectTabStrip.Height - DocumentButtonGapTop - DocumentButtonGapBottom;
-            if (buttonHeight < height)
-            {
+            var buttonWidth = ButtonOverflow.Image.Width;
+            var buttonHeight = ButtonOverflow.Image.Height;
+            var height = rectTabStrip.Height - DocumentButtonGapTop - DocumentButtonGapBottom;
+            if(buttonHeight < height) {
                 buttonWidth = buttonWidth * height / buttonHeight;
                 buttonHeight = height;
             }
 
             Size buttonSize = new(buttonWidth, buttonHeight);
 
-            int x = rectTabStrip.X + rectTabStrip.Width - DocumentTabGapLeft
+            var x = rectTabStrip.X + rectTabStrip.Width - DocumentTabGapLeft
                                                         - DocumentButtonGapRight - buttonWidth;
-            int y = rectTabStrip.Y + DocumentButtonGapTop;
+            var y = rectTabStrip.Y + DocumentButtonGapTop;
             Point point = new(x, y);
             ButtonOverflow.Bounds = DrawHelper.RtlTransform(this, new Rectangle(point, buttonSize));
 
@@ -1287,22 +1305,22 @@ namespace mRemoteNG.UI.Tabs
         {
             CloseProtocol();
 
-            if (PatchController.EnableMemoryLeakFix == true)
-            {
+            if(PatchController.EnableMemoryLeakFix == true) {
                 ContentClosed();
             }
         }
 
         protected override int HitTest(Point point)
         {
-            if (!TabsRectangle.Contains(point))
+            if(!TabsRectangle.Contains(point)) {
                 return -1;
+            }
 
-            foreach (Tab tab in Tabs)
-            {
+            foreach(Tab tab in Tabs) {
                 GraphicsPath path = GetTabOutline(tab, true, false);
-                if (path.IsVisible(point))
+                if(path.IsVisible(point)) {
                     return Tabs.IndexOf(tab);
+                }
             }
 
             return -1;
@@ -1310,9 +1328,8 @@ namespace mRemoteNG.UI.Tabs
 
         protected override bool MouseDownActivateTest(MouseEventArgs e)
         {
-            bool result = base.MouseDownActivateTest(e);
-            if (result && (e.Button == MouseButtons.Left) && (Appearance == DockPane.AppearanceStyle.Document))
-            {
+            var result = base.MouseDownActivateTest(e);
+            if(result && (e.Button == MouseButtons.Left) && (Appearance == DockPane.AppearanceStyle.Document)) {
                 // don't activate if mouse is down on active close button
                 result = !ActiveCloseHitTest(e.Location);
             }
@@ -1322,7 +1339,10 @@ namespace mRemoteNG.UI.Tabs
 
         private bool ActiveCloseHitTest(Point ptMouse)
         {
-            if (ActiveClose.IsEmpty) return false;
+            if(ActiveClose.IsEmpty) {
+                return false;
+            }
+
             Rectangle mouseRect = new(ptMouse, new Size(1, 1));
             return ActiveClose.IntersectsWith(mouseRect);
         }
@@ -1338,8 +1358,9 @@ namespace mRemoteNG.UI.Tabs
 
         private bool SetActiveClose(Rectangle rectangle)
         {
-            if (ActiveClose == rectangle)
+            if(ActiveClose == rectangle) {
                 return false;
+            }
 
             ActiveClose = rectangle;
             return true;
@@ -1347,8 +1368,9 @@ namespace mRemoteNG.UI.Tabs
 
         private bool SetMouseOverTab(IDockContent content)
         {
-            if (DockPane.MouseOverTab == content)
+            if(DockPane.MouseOverTab == content) {
                 return false;
+            }
 
             DockPane.MouseOverTab = content;
             return true;
@@ -1356,10 +1378,11 @@ namespace mRemoteNG.UI.Tabs
 
         protected override void OnMouseLeave(EventArgs e)
         {
-            bool tabUpdate = SetMouseOverTab(null);
-            bool buttonUpdate = SetActiveClose(Rectangle.Empty);
-            if (tabUpdate || buttonUpdate)
+            var tabUpdate = SetMouseOverTab(null);
+            var buttonUpdate = SetActiveClose(Rectangle.Empty);
+            if(tabUpdate || buttonUpdate) {
                 Invalidate();
+            }
 
             base.OnMouseLeave(e);
         }
@@ -1372,25 +1395,25 @@ namespace mRemoteNG.UI.Tabs
 
         private void CloseProtocol()
         {
-            InterfaceControl ic = InterfaceControl.FindInterfaceControl(DockPane.DockPanel);
+            var ic = InterfaceControl.FindInterfaceControl(DockPane.DockPanel);
             ic?.Protocol.Close();
         }
 
         #region Native Methods
-        
+
         protected override void WndProc(ref Message m)
         {
-            if (m.Msg == (int)Msgs.WM_LBUTTONDBLCLK)
-            {
+            if(m.Msg == (int)Msgs.WM_LBUTTONDBLCLK) {
                 // If the option is not set, do nothing. Do not send the message to base.
-                if (!Properties.OptionsTabsPanelsPage.Default.DoubleClickOnTabClosesIt) return;
+                if(!Properties.OptionsTabsPanelsPage.Default.DoubleClickOnTabClosesIt) {
+                    return;
+                }
 
                 // Option is set, close the tab, then send to base.
                 //DockPane.CloseActiveContent();
                 CloseProtocol();
 
-                if (PatchController.EnableMemoryLeakFix == true)
-                {
+                if(PatchController.EnableMemoryLeakFix == true) {
                     ContentClosed();
                 }
 

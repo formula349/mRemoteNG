@@ -22,8 +22,8 @@ namespace mRemoteNG.Config.Serializers.CredentialProviderSerializer
                                                               )
                                           );
             xmlDocument.Add(rootElement);
-            string declaration = xmlDocument.Declaration.ToString();
-            string documentBody = xmlDocument.ToString();
+            var declaration = xmlDocument.Declaration.ToString();
+            var documentBody = xmlDocument.ToString();
             return string.Concat(declaration, Environment.NewLine, documentBody);
         }
     }

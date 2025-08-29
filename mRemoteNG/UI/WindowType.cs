@@ -7,7 +7,6 @@
         Config = 2,
         ErrorsAndInfos = 4,
         Options = 6,
-        Update = 9,
         ActiveDirectoryImport = 11,
     }
 }

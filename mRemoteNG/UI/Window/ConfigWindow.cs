@@ -42,11 +42,9 @@ namespace mRemoteNG.UI.Window
 
         private ConnectionInfo _selectedTreeNode;
 
-        public ConnectionInfo SelectedTreeNode
-        {
+        public ConnectionInfo SelectedTreeNode {
             get => _selectedTreeNode;
-            set
-            {
+            set {
                 _selectedTreeNode = value;
                 _pGrid.SelectedConnectionInfo = value;
                 UpdateTopRow();
@@ -273,12 +271,12 @@ namespace mRemoteNG.UI.Window
         {
             // Main form handle command key events
             // Adapted from http://kiwigis.blogspot.com/2009/05/adding-tab-key-support-to-propertygrid.html
-            if ((keyData & Keys.KeyCode) != Keys.Tab)
+            if((keyData & Keys.KeyCode) != Keys.Tab) {
                 return base.ProcessCmdKey(ref msg, keyData);
+            }
 
             // ReSharper disable once SwitchStatementMissingSomeCases
-            switch (keyData)
-            {
+            switch(keyData) {
                 case (Keys.Tab | Keys.Shift):
                     _pGrid.SelectPreviousGridItem();
                     break;
@@ -307,7 +305,10 @@ namespace mRemoteNG.UI.Window
 
         private new void ApplyTheme()
         {
-            if (!ThemeManager.getInstance().ActiveAndExtended) return;
+            if(!ThemeManager.getInstance().ActiveAndExtended) {
+                return;
+            }
+
             _pGrid.BackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Background");
             _pGrid.ForeColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("TextBox_Foreground");
             _pGrid.ViewBackColor = _themeManager.ActiveTheme.ExtendedPalette.getColor("List_Item_Background");
@@ -326,12 +327,10 @@ namespace mRemoteNG.UI.Window
 
         private void UpdateTopRow()
         {
-            try
-            {
+            try {
                 // if we are on the show inheritance tab but it isn't a
                 // valid choice, switch to the properties tab
-                if (_pGrid.PropertyMode == PropertyMode.Inheritance && !CanShowInheritance)
-                {
+                if(_pGrid.PropertyMode == PropertyMode.Inheritance && !CanShowInheritance) {
                     ShowConnectionProperties();
                     return;
                 }
@@ -342,9 +341,7 @@ namespace mRemoteNG.UI.Window
                 UpdateShowDefaultInheritanceButton();
                 UpdateHostStatusButton();
                 UpdateIconButton();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(
                     MessageClass.ErrorMsg,
                     Language.ConfigPropertyGridObjectFailed + Environment.NewLine +
@@ -406,8 +403,7 @@ namespace mRemoteNG.UI.Window
 
         private void AddToolStripItems()
         {
-            try
-            {
+            try {
                 ToolStrip customToolStrip = new();
                 customToolStrip.Items.Add(_btnShowProperties);
                 customToolStrip.Items.Add(_btnShowInheritance);
@@ -420,23 +416,23 @@ namespace mRemoteNG.UI.Window
                 ToolStrip propertyGridToolStrip = new();
 
                 ToolStrip toolStrip = null;
-                foreach (Control control in _pGrid.Controls)
-                {
+                foreach(Control control in _pGrid.Controls) {
                     toolStrip = control as ToolStrip;
-                    if (toolStrip == null) continue;
+                    if(toolStrip == null) {
+                        continue;
+                    }
+
                     propertyGridToolStrip = toolStrip;
                     break;
                 }
 
-                if (toolStrip == null)
-                {
+                if(toolStrip == null) {
                     Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                         Language.CouldNotFindToolStripInFilteredPropertyGrid, true);
                     return;
                 }
 
-                if (!_originalPropertyGridToolStripItemCountValid)
-                {
+                if(!_originalPropertyGridToolStripItemCountValid) {
                     _originalPropertyGridToolStripItemCount = propertyGridToolStrip.Items.Count;
                     _originalPropertyGridToolStripItemCountValid = true;
                 }
@@ -446,13 +442,14 @@ namespace mRemoteNG.UI.Window
                 // Hide the "Property Pages" button
                 propertyGridToolStrip.Items[_originalPropertyGridToolStripItemCount - 1].Visible = false;
 
-                int expectedToolStripItemCount = _originalPropertyGridToolStripItemCount + customToolStrip.Items.Count;
-                if (propertyGridToolStrip.Items.Count == expectedToolStripItemCount) return;
+                var expectedToolStripItemCount = _originalPropertyGridToolStripItemCount + customToolStrip.Items.Count;
+                if(propertyGridToolStrip.Items.Count == expectedToolStripItemCount) {
+                    return;
+                }
+
                 propertyGridToolStrip.AllowMerge = true;
                 ToolStripManager.Merge(customToolStrip, propertyGridToolStrip);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     Language.ConfigUiLoadFailed + Environment.NewLine + ex.Message,
                                                     true);
@@ -475,21 +472,16 @@ namespace mRemoteNG.UI.Window
 
         private void PGrid_PropertyValueChanged(object s, PropertyValueChangedEventArgs e)
         {
-            try
-            {
-                if (e.ChangedItem.Label == Language.Icon)
-                {
+            try {
+                if(e.ChangedItem.Label == Language.Icon) {
                     Icon conIcon = ConnectionIcon.FromString(_pGrid.SelectedConnectionInfo.Icon);
-                    if (conIcon != null)
+                    if(conIcon != null) {
                         _btnIcon.Image = conIcon.ToBitmap();
-                }
-                else if (e.ChangedItem.Label == Language.HostnameIp)
-                {
+                    }
+                } else if(e.ChangedItem.Label == Language.HostnameIp) {
                     SetHostStatus(_pGrid.SelectedConnectionInfo);
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     Language.ConfigPropertyGridValueFailed + Environment.NewLine +
                                                     ex.Message, true);
@@ -498,8 +490,9 @@ namespace mRemoteNG.UI.Window
 
         private void PGrid_PropertySortChanged(object sender, EventArgs e)
         {
-            if (_pGrid.PropertySort == PropertySort.CategorizedAlphabetical)
+            if(_pGrid.PropertySort == PropertySort.CategorizedAlphabetical) {
                 _pGrid.PropertySort = PropertySort.Categorized;
+            }
         }
 
         private void BtnShowProperties_Click(object sender, EventArgs e)
@@ -529,15 +522,15 @@ namespace mRemoteNG.UI.Window
 
         private void BtnIcon_Click(object sender, MouseEventArgs e)
         {
-            try
-            {
-                if (_pGrid.SelectedObject is not ConnectionInfo) return;
+            try {
+                if(_pGrid.SelectedObject is not ConnectionInfo) {
+                    return;
+                }
+
                 CMenIcons.Items.Clear();
 
-                foreach (string iStr in ConnectionIcon.Icons)
-                {
-                    ToolStripMenuItem tI = new()
-                    {
+                foreach(var iStr in ConnectionIcon.Icons) {
+                    ToolStripMenuItem tI = new() {
                         Text = iStr,
                         Image = ConnectionIcon.FromString(iStr).ToBitmap()
                     };
@@ -548,27 +541,30 @@ namespace mRemoteNG.UI.Window
 
                 Point mPos = new(new Size(PointToScreen(new Point(e.Location.X + _pGrid.Width - 100, e.Location.Y))));
                 CMenIcons.Show(mPos);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, Language.ConfigPropertyGridButtonIconClickFailed + Environment.NewLine + ex.Message, true);
             }
         }
 
         private void IconMenu_Click(object sender, EventArgs e)
         {
-            try
-            {
-                ConnectionInfo connectionInfo = (ConnectionInfo)_pGrid.SelectedObject;
-                if (connectionInfo == null) return;
+            try {
+                var connectionInfo = (ConnectionInfo)_pGrid.SelectedObject;
+                if(connectionInfo == null) {
+                    return;
+                }
 
-                ToolStripMenuItem selectedMenuItem = (ToolStripMenuItem)sender;
+                var selectedMenuItem = (ToolStripMenuItem)sender;
 
-                string iconName = selectedMenuItem?.Text;
-                if (string.IsNullOrEmpty(iconName)) return;
+                var iconName = selectedMenuItem?.Text;
+                if(string.IsNullOrEmpty(iconName)) {
+                    return;
+                }
 
                 Icon connectionIcon = ConnectionIcon.FromString(iconName);
-                if (connectionIcon == null) return;
+                if(connectionIcon == null) {
+                    return;
+                }
 
                 _btnIcon.Image = connectionIcon.ToBitmap();
 
@@ -576,9 +572,7 @@ namespace mRemoteNG.UI.Window
                 _pGrid.Refresh();
 
                 Runtime.ConnectionsService.SaveConnectionsAsync();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg, Language.ConfigPropertyGridMenuClickFailed + Environment.NewLine + ex.Message, true);
             }
         }
@@ -591,41 +585,31 @@ namespace mRemoteNG.UI.Window
 
         private void CheckHostAlive(object hostName)
         {
-            if (string.IsNullOrEmpty(hostName as string))
-            {
+            if(string.IsNullOrEmpty(hostName as string)) {
                 ShowStatusImage(Properties.Resources.HostStatus_Off);
                 return;
             }
 
             Ping pingSender = new();
 
-            try
-            {
+            try {
                 PingReply pReply = pingSender.Send((string)hostName);
-                if (pReply?.Status == IPStatus.Success)
-                {
-                    if ((string)_btnHostStatus.Tag == "checking")
-                    {
+                if(pReply?.Status == IPStatus.Success) {
+                    if((string)_btnHostStatus.Tag == "checking") {
                         ShowStatusImage(Properties.Resources.HostStatus_On);
                     }
-                        
-                }
-                else
-                {
-                    if ((string)_btnHostStatus.Tag == "checking")
-                    {
+
+                } else {
+                    if((string)_btnHostStatus.Tag == "checking") {
                         ShowStatusImage(Properties.Resources.HostStatus_Off);
                     }
-                        
+
                 }
-            }
-            catch (Exception)
-            {
-                if ((string)_btnHostStatus.Tag == "checking")
-                {
+            } catch(Exception) {
+                if((string)_btnHostStatus.Tag == "checking") {
                     ShowStatusImage(Properties.Resources.HostStatus_Off);
                 }
-                   
+
             }
         }
 
@@ -633,13 +617,10 @@ namespace mRemoteNG.UI.Window
 
         private void ShowStatusImage(Image image)
         {
-            if (_pGrid.InvokeRequired)
-            {
+            if(_pGrid.InvokeRequired) {
                 ShowStatusImageCb d = ShowStatusImage;
                 _pGrid.Invoke(d, image);
-            }
-            else
-            {
+            } else {
                 _btnHostStatus.Image = image;
                 _btnHostStatus.Tag = "checkfinished";
             }
@@ -647,21 +628,23 @@ namespace mRemoteNG.UI.Window
 
         private void SetHostStatus(object connectionInfo)
         {
-            try
-            {
+            try {
                 _btnHostStatus.Image = Properties.Resources.HostStatus_Check;
                 // To check status, ConnectionInfo must be an mRemoteNG.Connection.Info that is not a container
-                if (connectionInfo is not ConnectionInfo info) return;
-                if (info.IsContainer) return;
+                if(connectionInfo is not ConnectionInfo info) {
+                    return;
+                }
+
+                if(info.IsContainer) {
+                    return;
+                }
 
                 _btnHostStatus.Tag = "checking";
                 _pThread = new Thread(CheckHostAlive);
                 _pThread.SetApartmentState(ApartmentState.STA);
                 _pThread.IsBackground = true;
                 _pThread.Start(((ConnectionInfo)connectionInfo).Hostname);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddMessage(MessageClass.ErrorMsg,
                                                     Language.ConfigPropertyGridSetHostStatusFailed +
                                                     Environment.NewLine + ex.Message, true);
@@ -674,33 +657,26 @@ namespace mRemoteNG.UI.Window
 
         private void PropertyGridContextMenu_Opening(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            try
-            {
+            try {
                 _propertyGridContextMenuShowHelpText.Checked = Settings.Default.ShowConfigHelpText;
                 GridItem gridItem = _pGrid.SelectedGridItem;
                 _propertyGridContextMenuReset.Enabled = Convert.ToBoolean(_pGrid.SelectedObject != null &&
                                                                           gridItem?.PropertyDescriptor != null &&
                                                                           gridItem.PropertyDescriptor.CanResetValue(_pGrid.SelectedObject));
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("UI.Window.Config.propertyGridContextMenu_Opening() failed.", ex);
             }
         }
 
         private void PropertyGridContextMenuReset_Click(object sender, EventArgs e)
         {
-            try
-            {
+            try {
                 GridItem gridItem = _pGrid.SelectedGridItem;
-                if (_pGrid.SelectedObject != null && gridItem?.PropertyDescriptor != null &&
-                    gridItem.PropertyDescriptor.CanResetValue(_pGrid.SelectedObject))
-                {
+                if(_pGrid.SelectedObject != null && gridItem?.PropertyDescriptor != null &&
+                    gridItem.PropertyDescriptor.CanResetValue(_pGrid.SelectedObject)) {
                     _pGrid.ResetSelectedProperty();
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("UI.Window.Config.propertyGridContextMenuReset_Click() failed.", ex);
             }
         }

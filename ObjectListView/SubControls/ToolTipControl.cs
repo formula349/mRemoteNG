@@ -182,22 +182,25 @@ namespace BrightIdeasSoftware
                 return (this.WindowStyle & TTS_BALLOON) == TTS_BALLOON;
             }
             set {
-                if (this.IsBalloon == value)
+                if(this.IsBalloon == value) {
                     return;
+                }
 
-                int windowStyle = this.WindowStyle;
-                if (value) {
+                var windowStyle = this.WindowStyle;
+                if(value) {
                     windowStyle |= (TTS_BALLOON | TTS_USEVISUALSTYLE);
                     // On XP, a border makes the ballon look wrong
-                    if (!ObjectListView.IsVistaOrLater)
-                        windowStyle &= ~WS_BORDER; 
+                    if(!ObjectListView.IsVistaOrLater) {
+                        windowStyle &= ~WS_BORDER;
+                    }
                 } else {
                     windowStyle &= ~(TTS_BALLOON | TTS_USEVISUALSTYLE);
-                    if (!ObjectListView.IsVistaOrLater) {
-                        if (this.hasBorder)
+                    if(!ObjectListView.IsVistaOrLater) {
+                        if(this.hasBorder) {
                             windowStyle |= WS_BORDER;
-                        else
+                        } else {
                             windowStyle &= ~WS_BORDER;
+                        }
                     }
                 }
                 this.WindowStyle = windowStyle;
@@ -212,10 +215,11 @@ namespace BrightIdeasSoftware
                 return this.hasBorder;
             }
             set {
-                if (this.hasBorder == value)
+                if(this.hasBorder == value) {
                     return;
+                }
 
-                if (value) {
+                if(value) {
                     this.WindowStyle |= WS_BORDER;
                 } else {
                     this.WindowStyle &= ~WS_BORDER;
@@ -229,14 +233,14 @@ namespace BrightIdeasSoftware
         /// </summary>
         public Color BackColor {
             get {
-                int color = (int)NativeMethods.SendMessage(this.Handle, TTM_GETTIPBKCOLOR, 0, 0);
+                var color = (int)NativeMethods.SendMessage(this.Handle, TTM_GETTIPBKCOLOR, 0, 0);
                 return ColorTranslator.FromWin32(color);
             }
             set {
                 // For some reason, setting the color fails on Vista and messes up later ops.
                 // So we don't even try to set it.
-                if (!ObjectListView.IsVistaOrLater) {
-                    int color = ColorTranslator.ToWin32(value);
+                if(!ObjectListView.IsVistaOrLater) {
+                    var color = ColorTranslator.ToWin32(value);
                     NativeMethods.SendMessage(this.Handle, TTM_SETTIPBKCOLOR, color, 0);
                     //int x2 = Marshal.GetLastWin32Error();
                 }
@@ -248,14 +252,14 @@ namespace BrightIdeasSoftware
         /// </summary>
         public Color ForeColor {
             get {
-                int color = (int)NativeMethods.SendMessage(this.Handle, TTM_GETTIPTEXTCOLOR, 0, 0);
+                var color = (int)NativeMethods.SendMessage(this.Handle, TTM_GETTIPTEXTCOLOR, 0, 0);
                 return ColorTranslator.FromWin32(color);
             }
             set {
                 // For some reason, setting the color fails on Vista and messes up later ops.
                 // So we don't even try to set it.
-                if (!ObjectListView.IsVistaOrLater) {
-                    int color = ColorTranslator.ToWin32(value);
+                if(!ObjectListView.IsVistaOrLater) {
+                    var color = ColorTranslator.ToWin32(value);
                     NativeMethods.SendMessage(this.Handle, TTM_SETTIPTEXTCOLOR, color, 0);
                 }
             }
@@ -269,13 +273,15 @@ namespace BrightIdeasSoftware
                 return this.title;
             }
             set {
-                if (String.IsNullOrEmpty(value))
+                if(String.IsNullOrEmpty(value)) {
                     this.title = String.Empty;
-                else
-                    if (value.Length >= 100)
-                        this.title = value.Substring(0, 99);
-                    else
-                        this.title = value;
+                } else
+                    if(value.Length >= 100) {
+                    this.title = value.Substring(0, 99);
+                } else {
+                    this.title = value;
+                }
+
                 NativeMethods.SendMessageString(this.Handle, TTM_SETTITLE, (int)this.standardIcon, this.title);
             }
         }
@@ -302,19 +308,21 @@ namespace BrightIdeasSoftware
         /// <remarks>Setting this to null reverts to the default font.</remarks>
         public Font Font {
             get {
-                IntPtr hfont = NativeMethods.SendMessage(this.Handle, WM_GETFONT, 0, 0);
-                if (hfont == IntPtr.Zero)
+                var hfont = NativeMethods.SendMessage(this.Handle, WM_GETFONT, 0, 0);
+                if(hfont == IntPtr.Zero) {
                     return Control.DefaultFont;
-                else
+                } else {
                     return Font.FromHfont(hfont);
+                }
             }
             set {
                 Font newFont = value ?? Control.DefaultFont;
-                if (newFont == this.font)
+                if(newFont == this.font) {
                     return;
+                }
 
                 this.font = newFont;
-                IntPtr hfont = this.font.ToHfont(); // THINK: When should we delete this hfont?
+                var hfont = this.font.ToHfont(); // THINK: When should we delete this hfont?
                 NativeMethods.SendMessage(this.Handle, WM_SETFONT, hfont, 0);
             }
         }
@@ -345,11 +353,13 @@ namespace BrightIdeasSoftware
             set { this.SetDelayTime(TTDT_RESHOW, value); }
         }
 
-        private int GetDelayTime(int which) {
+        private int GetDelayTime(int which)
+        {
             return (int)NativeMethods.SendMessage(this.Handle, TTM_GETDELAYTIME, which, 0);
         }
 
-        private void SetDelayTime(int which, int value) {
+        private void SetDelayTime(int which, int value)
+        {
             NativeMethods.SendMessage(this.Handle, TTM_SETDELAYTIME, which, value);
         }
 
@@ -362,17 +372,19 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="parentHandle">The parent of the tooltip</param>
         /// <remarks>This does nothing if the control has already been created</remarks>
-        public void Create(IntPtr parentHandle) {
-            if (this.Handle != IntPtr.Zero)
+        public void Create(IntPtr parentHandle)
+        {
+            if(this.Handle != IntPtr.Zero) {
                 return;
+            }
 
-            CreateParams cp = new CreateParams();
+            var cp = new CreateParams();
             cp.ClassName = "tooltips_class32";
             cp.Style = TTS_NOPREFIX;
             cp.ExStyle = WS_EX_TOPMOST;
             cp.Parent = parentHandle;
             this.CreateHandle(cp);
-            
+
             // Ensure that multiline tooltips work correctly
             this.SetMaxWidth();
         }
@@ -385,10 +397,13 @@ namespace BrightIdeasSoftware
         /// This call cannot be nested. Subsequent calls to this method will be ignored
         /// until PopSettings() is called.
         /// </remarks>
-        public void PushSettings() {
+        public void PushSettings()
+        {
             // Ignore any nested calls
-            if (this.settings != null)
+            if(this.settings != null) {
                 return;
+            }
+
             this.settings = new Hashtable();
             this.settings["IsBalloon"] = this.IsBalloon;
             this.settings["HasBorder"] = this.HasBorder;
@@ -407,9 +422,11 @@ namespace BrightIdeasSoftware
         /// Restore the settings of the tooltip as they were when PushSettings()
         /// was last called.
         /// </summary>
-        public void PopSettings() {
-            if (this.settings == null)
+        public void PopSettings()
+        {
+            if(this.settings == null) {
                 return;
+            }
 
             this.IsBalloon = (bool)this.settings["IsBalloon"];
             this.HasBorder = (bool)this.settings["HasBorder"];
@@ -429,7 +446,8 @@ namespace BrightIdeasSoftware
         /// Add the given window to those for whom this tooltip will show tips
         /// </summary>
         /// <param name="window">The window</param>
-        public void AddTool(IWin32Window window) {
+        public void AddTool(IWin32Window window)
+        {
             NativeMethods.TOOLINFO lParam = this.MakeToolInfoStruct(window);
             NativeMethods.SendMessageTOOLINFO(this.Handle, TTM_ADDTOOL, 0, lParam);
         }
@@ -438,7 +456,8 @@ namespace BrightIdeasSoftware
         /// Hide any currently visible tooltip
         /// </summary>
         /// <param name="window"></param>
-        public void PopToolTip(IWin32Window window) {
+        public void PopToolTip(IWin32Window window)
+        {
             NativeMethods.SendMessage(this.Handle, TTM_POP, 0, 0);
         }
 
@@ -461,7 +480,8 @@ namespace BrightIdeasSoftware
         /// Remove the given window from those managed by this tooltip
         /// </summary>
         /// <param name="window"></param>
-        public void RemoveToolTip(IWin32Window window) {
+        public void RemoveToolTip(IWin32Window window)
+        {
             NativeMethods.TOOLINFO lParam = this.MakeToolInfoStruct(window);
             NativeMethods.SendMessageTOOLINFO(this.Handle, TTM_DELTOOL, 0, lParam);
         }
@@ -469,7 +489,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Set the maximum width of a tooltip string.
         /// </summary>
-        public void SetMaxWidth() {
+        public void SetMaxWidth()
+        {
             this.SetMaxWidth(SystemInformation.MaxWindowTrackSize.Width);
         }
 
@@ -477,7 +498,8 @@ namespace BrightIdeasSoftware
         /// Set the maximum width of a tooltip string.
         /// </summary>
         /// <remarks>Setting this ensures that line breaks in the tooltip are honoured.</remarks>
-        public void SetMaxWidth(int maxWidth) {
+        public void SetMaxWidth(int maxWidth)
+        {
             NativeMethods.SendMessage(this.Handle, TTM_SETMAXTIPWIDTH, 0, maxWidth);
         }
 
@@ -490,9 +512,10 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="window"></param>
         /// <returns>A filled in TOOLINFO</returns>
-        private NativeMethods.TOOLINFO MakeToolInfoStruct(IWin32Window window) {
+        private NativeMethods.TOOLINFO MakeToolInfoStruct(IWin32Window window)
+        {
 
-            NativeMethods.TOOLINFO toolinfo_tooltip = new NativeMethods.TOOLINFO();
+            var toolinfo_tooltip = new NativeMethods.TOOLINFO();
             toolinfo_tooltip.hwnd = window.Handle;
             toolinfo_tooltip.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
             toolinfo_tooltip.uId = window.Handle;
@@ -506,7 +529,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="msg">The msg</param>
         /// <returns>True if the message has been handled</returns>
-        protected virtual bool HandleNotify(ref Message msg) {
+        protected virtual bool HandleNotify(ref Message msg)
+        {
 
             //THINK: What do we have to do here? Nothing it seems :)
 
@@ -525,52 +549,71 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="msg">The msg</param>
         /// <returns>True if the message has been handled</returns>
-        public virtual bool HandleGetDispInfo(ref Message msg) {
+        public virtual bool HandleGetDispInfo(ref Message msg)
+        {
             //System.Diagnostics.Trace.WriteLine("HandleGetDispInfo");
             this.SetMaxWidth();
-            ToolTipShowingEventArgs args = new ToolTipShowingEventArgs();
+            var args = new ToolTipShowingEventArgs();
             args.ToolTipControl = this;
             this.OnShowing(args);
-            if (String.IsNullOrEmpty(args.Text))
+            if(String.IsNullOrEmpty(args.Text)) {
                 return false;
+            }
 
             this.ApplyEventFormatting(args);
 
-            NativeMethods.NMTTDISPINFO dispInfo = (NativeMethods.NMTTDISPINFO)msg.GetLParam(typeof(NativeMethods.NMTTDISPINFO));
+            var dispInfo = (NativeMethods.NMTTDISPINFO)msg.GetLParam(typeof(NativeMethods.NMTTDISPINFO));
             dispInfo.lpszText = args.Text;
             dispInfo.hinst = IntPtr.Zero;
-            if (args.RightToLeft == RightToLeft.Yes)
+            if(args.RightToLeft == RightToLeft.Yes) {
                 dispInfo.uFlags |= TTF_RTLREADING;
+            }
+
             Marshal.StructureToPtr(dispInfo, msg.LParam, false);
 
             return true;
         }
 
-        private void ApplyEventFormatting(ToolTipShowingEventArgs args) {
-            if (!args.IsBalloon.HasValue &&
+        private void ApplyEventFormatting(ToolTipShowingEventArgs args)
+        {
+            if(!args.IsBalloon.HasValue &&
                 !args.BackColor.HasValue &&
                 !args.ForeColor.HasValue &&
                 args.Title == null &&
                 !args.StandardIcon.HasValue &&
                 !args.AutoPopDelay.HasValue &&
-                args.Font == null)
+                args.Font == null) {
                 return;
+            }
 
             this.PushSettings();
-            if (args.IsBalloon.HasValue)
+            if(args.IsBalloon.HasValue) {
                 this.IsBalloon = args.IsBalloon.Value;
-            if (args.BackColor.HasValue)
+            }
+
+            if(args.BackColor.HasValue) {
                 this.BackColor = args.BackColor.Value;
-            if (args.ForeColor.HasValue)
+            }
+
+            if(args.ForeColor.HasValue) {
                 this.ForeColor = args.ForeColor.Value;
-            if (args.StandardIcon.HasValue)
+            }
+
+            if(args.StandardIcon.HasValue) {
                 this.StandardIcon = args.StandardIcon.Value;
-            if (args.AutoPopDelay.HasValue)
+            }
+
+            if(args.AutoPopDelay.HasValue) {
                 this.AutoPopDelay = args.AutoPopDelay.Value;
-            if (args.Font != null)
+            }
+
+            if(args.Font != null) {
                 this.Font = args.Font;
-            if (args.Title != null)
+            }
+
+            if(args.Title != null) {
                 this.Title = args.Title;
+            }
         }
 
         /// <summary>
@@ -579,7 +622,8 @@ namespace BrightIdeasSoftware
         /// <param name="msg">The msg</param>
         /// <returns>True if the message has been handled</returns>
         /// <remarks>This cannot call base.WndProc() since the msg may have come from another control.</remarks>
-        public virtual bool HandleLinkClick(ref Message msg) {
+        public virtual bool HandleLinkClick(ref Message msg)
+        {
             //System.Diagnostics.Trace.WriteLine("HandleLinkClick");
             return false;
         }
@@ -590,7 +634,8 @@ namespace BrightIdeasSoftware
         /// <param name="msg">The msg</param>
         /// <returns>True if the message has been handled</returns>
         /// <remarks>This cannot call base.WndProc() since the msg may have come from another control.</remarks>
-        public virtual bool HandlePop(ref Message msg) {
+        public virtual bool HandlePop(ref Message msg)
+        {
             //System.Diagnostics.Trace.WriteLine("HandlePop");
             this.PopSettings();
             return true;
@@ -602,7 +647,8 @@ namespace BrightIdeasSoftware
         /// <param name="msg">The msg</param>
         /// <returns>True if the message has been handled</returns>
         /// <remarks>This cannot call base.WndProc() since the msg may have come from another control.</remarks>
-        public virtual bool HandleShow(ref Message msg) {
+        public virtual bool HandleShow(ref Message msg)
+        {
             //System.Diagnostics.Trace.WriteLine("HandleShow");
             return false;
         }
@@ -612,29 +658,38 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="msg">The msg</param>
         /// <returns>True if the message has been handled</returns>
-        protected virtual bool HandleReflectNotify(ref Message msg) {
+        protected virtual bool HandleReflectNotify(ref Message msg)
+        {
 
-            NativeMethods.NMHEADER nmheader = (NativeMethods.NMHEADER)msg.GetLParam(typeof(NativeMethods.NMHEADER));
-            switch (nmheader.nhdr.code) {
+            var nmheader = (NativeMethods.NMHEADER)msg.GetLParam(typeof(NativeMethods.NMHEADER));
+            switch(nmheader.nhdr.code) {
                 case TTN_SHOW:
                     //System.Diagnostics.Trace.WriteLine("reflect TTN_SHOW");
-                    if (this.HandleShow(ref msg))
+                    if(this.HandleShow(ref msg)) {
                         return true;
+                    }
+
                     break;
                 case TTN_POP:
                     //System.Diagnostics.Trace.WriteLine("reflect TTN_POP");
-                    if (this.HandlePop(ref msg))
+                    if(this.HandlePop(ref msg)) {
                         return true;
+                    }
+
                     break;
                 case TTN_LINKCLICK:
                     //System.Diagnostics.Trace.WriteLine("reflect TTN_LINKCLICK");
-                    if (this.HandleLinkClick(ref msg))
+                    if(this.HandleLinkClick(ref msg)) {
                         return true;
+                    }
+
                     break;
                 case TTN_GETDISPINFO:
                     //System.Diagnostics.Trace.WriteLine("reflect TTN_GETDISPINFO");
-                    if (this.HandleGetDispInfo(ref msg))
+                    if(this.HandleGetDispInfo(ref msg)) {
                         return true;
+                    }
+
                     break;
             }
 
@@ -645,18 +700,23 @@ namespace BrightIdeasSoftware
         /// Mess with the basic message pump of the tooltip
         /// </summary>
         /// <param name="msg"></param>
-        [SecurityPermission(SecurityAction.LinkDemand, Flags = SecurityPermissionFlag.UnmanagedCode)]       
-        override protected void WndProc(ref Message msg) {
+        [SecurityPermission(SecurityAction.LinkDemand, Flags = SecurityPermissionFlag.UnmanagedCode)]
+        override protected void WndProc(ref Message msg)
+        {
             //System.Diagnostics.Trace.WriteLine(String.Format("xx {0:x}", msg.Msg));
-            switch (msg.Msg) {
+            switch(msg.Msg) {
                 case 0x4E: // WM_NOTIFY
-                    if (!this.HandleNotify(ref msg))
+                    if(!this.HandleNotify(ref msg)) {
                         return;
+                    }
+
                     break;
 
                 case 0x204E: // WM_REFLECT_NOTIFY
-                    if (!this.HandleReflectNotify(ref msg))
+                    if(!this.HandleReflectNotify(ref msg)) {
                         return;
+                    }
+
                     break;
             }
 
@@ -681,18 +741,22 @@ namespace BrightIdeasSoftware
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnShowing(ToolTipShowingEventArgs e) {
-            if (this.Showing != null)
+        protected virtual void OnShowing(ToolTipShowingEventArgs e)
+        {
+            if(this.Showing != null) {
                 this.Showing(this, e);
+            }
         }
 
         /// <summary>
         /// 
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnPop(EventArgs e) {
-            if (this.Pop != null)
+        protected virtual void OnPop(EventArgs e)
+        {
+            if(this.Pop != null) {
                 this.Pop(this, e);
+            }
         }
 
         #endregion

@@ -14,41 +14,33 @@ namespace mRemoteNG.Credential
 
         public Guid Id { get; } = Guid.NewGuid();
 
-        public string Title
-        {
+        public string Title {
             get => _title;
-            set
-            {
+            set {
                 _title = value;
                 RaisePropertyChangedEvent(nameof(Title));
             }
         }
 
-        public string Username
-        {
+        public string Username {
             get => _username;
-            set
-            {
+            set {
                 _username = value;
                 RaisePropertyChangedEvent(nameof(Username));
             }
         }
 
-        public SecureString Password
-        {
+        public SecureString Password {
             get => _password;
-            set
-            {
+            set {
                 _password = value;
                 RaisePropertyChangedEvent(nameof(Password));
             }
         }
 
-        public string Domain
-        {
+        public string Domain {
             get => _domain;
-            set
-            {
+            set {
                 _domain = value;
                 RaisePropertyChangedEvent(nameof(Domain));
             }

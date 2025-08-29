@@ -56,7 +56,10 @@ namespace mRemoteNG.UI.Forms.OptionsPages
 
         protected virtual void ApplyTheme()
         {
-            if (!ThemeManager.getInstance().ActiveAndExtended) return;
+            if(!ThemeManager.getInstance().ActiveAndExtended) {
+                return;
+            }
+
             BackColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("Dialog_Background");
             ForeColor = ThemeManager.getInstance().ActiveTheme.ExtendedPalette.getColor("Dialog_Foreground");
             Invalidate();
@@ -83,12 +86,13 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         /// <param name="control">The control to be disabled.</param>
         protected static void DisableControl(Control control)
         {
-            if (control == null) return;
+            if(control == null) {
+                return;
+            }
 
             control.Enabled = false;
 
-            if (control is TextBox)
-            {
+            if(control is TextBox) {
                 // If it's a TextBox, set the ReadOnly property
                 ((TextBox)control).ReadOnly = control.Enabled;
             }

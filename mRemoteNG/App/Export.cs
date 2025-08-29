@@ -23,27 +23,26 @@ namespace mRemoteNG.App
     {
         public static void ExportToFile(ConnectionInfo selectedNode, ConnectionTreeModel connectionTreeModel)
         {
-            try
-            {
+            try {
                 SaveFilter saveFilter = new();
 
-                using (FrmExport exportForm = new())
-                {
-                    if (selectedNode?.GetTreeNodeType() == TreeNodeType.Container)
+                using(FrmExport exportForm = new()) {
+                    if(selectedNode?.GetTreeNodeType() == TreeNodeType.Container) {
                         exportForm.SelectedFolder = selectedNode as ContainerInfo;
-                    else if (selectedNode?.GetTreeNodeType() == TreeNodeType.Connection)
-                    {
-                        if (selectedNode.Parent.GetTreeNodeType() == TreeNodeType.Container)
+                    } else if(selectedNode?.GetTreeNodeType() == TreeNodeType.Connection) {
+                        if(selectedNode.Parent.GetTreeNodeType() == TreeNodeType.Container) {
                             exportForm.SelectedFolder = selectedNode.Parent;
+                        }
+
                         exportForm.SelectedConnection = selectedNode;
                     }
 
-                    if (exportForm.ShowDialog(FrmMain.Default) != DialogResult.OK)
+                    if(exportForm.ShowDialog(FrmMain.Default) != DialogResult.OK) {
                         return;
+                    }
 
                     ConnectionInfo exportTarget;
-                    switch (exportForm.Scope)
-                    {
+                    switch(exportForm.Scope) {
                         case FrmExport.ExportScope.SelectedFolder:
                             exportTarget = exportForm.SelectedFolder;
                             break;
@@ -63,9 +62,7 @@ namespace mRemoteNG.App
 
                     SaveExportFile(exportForm.FileName, exportForm.SaveFormat, saveFilter, exportTarget);
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("App.Export.ExportToFile() failed.", ex);
             }
         }
@@ -75,20 +72,17 @@ namespace mRemoteNG.App
                                            SaveFilter saveFilter,
                                            ConnectionInfo exportTarget)
         {
-            try
-            {
+            try {
                 ISerializer<ConnectionInfo, string> serializer;
-                switch (saveFormat)
-                {
+                switch(saveFormat) {
                     case SaveFormat.mRXML:
                         ICryptographyProvider cryptographyProvider = new CryptoProviderFactoryFromSettings().Build();
-                        RootNodeInfo rootNode = exportTarget.GetRootParent() as RootNodeInfo;
+                        var rootNode = exportTarget.GetRootParent() as RootNodeInfo;
                         XmlConnectionNodeSerializer28 connectionNodeSerializer = new(
                                                                                          cryptographyProvider,
                                                                                          rootNode?.PasswordString
                                                                                                  .ConvertToSecureString() ??
-                                                                                         new RootNodeInfo(RootNodeType
-                                                                                                              .Connection)
+                                                                                         new RootNodeInfo()
                                                                                              .PasswordString
                                                                                              .ConvertToSecureString(),
                                                                                          saveFilter);
@@ -102,16 +96,12 @@ namespace mRemoteNG.App
                         throw new ArgumentOutOfRangeException(nameof(saveFormat), saveFormat, null);
                 }
 
-                string serializedData = serializer.Serialize(exportTarget);
+                var serializedData = serializer.Serialize(exportTarget);
                 FileDataProvider fileDataProvider = new(fileName);
                 fileDataProvider.Save(serializedData);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace($"Export.SaveExportFile(\"{fileName}\") failed.", ex);
-            }
-            finally
-            {
+            } finally {
                 Runtime.ConnectionsService.RemoteConnectionsSyncronizer?.Enable();
             }
         }

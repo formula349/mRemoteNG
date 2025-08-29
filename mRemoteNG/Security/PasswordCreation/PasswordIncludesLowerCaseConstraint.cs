@@ -13,8 +13,9 @@ namespace mRemoteNG.Security.PasswordCreation
 
         public PasswordIncludesLowerCaseConstraint(int minimumCount = 1)
         {
-            if (minimumCount < 0)
+            if(minimumCount < 0) {
                 throw new ArgumentException($"{nameof(minimumCount)} must be a positive value");
+            }
 
             _minimumCount = minimumCount;
             ConstraintHint = string.Format(Language.PasswordContainsLowerCaseConstraintHint, _minimumCount);

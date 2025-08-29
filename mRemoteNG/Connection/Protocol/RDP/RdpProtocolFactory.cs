@@ -10,8 +10,7 @@ namespace mRemoteNG.Connection.Protocol.RDP
     {
         public RdpProtocol Build(RdpVersion rdpVersion)
         {
-            switch (rdpVersion)
-            {
+            switch(rdpVersion) {
                 case RdpVersion.Highest:
                     return BuildHighestSupportedVersion();
                 case RdpVersion.Rdc6:
@@ -33,16 +32,16 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         private RdpProtocol BuildHighestSupportedVersion()
         {
-            IEnumerable<RdpVersion> versions = Enum.GetValues(typeof(RdpVersion))
+            IEnumerable<RdpVersion> versions = Enum.GetValues<RdpVersion>()
                 .OfType<RdpVersion>()
                 .Except(new[] { RdpVersion.Highest })
                 .Reverse();
 
-            foreach (RdpVersion version in versions)
-            {
+            foreach(RdpVersion version in versions) {
                 RdpProtocol rdp = Build(version);
-                if (rdp.RdpVersionSupported())
+                if(rdp.RdpVersionSupported()) {
                     return rdp;
+                }
             }
 
             throw new ArgumentOutOfRangeException();
@@ -50,15 +49,15 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         public List<RdpVersion> GetSupportedVersions()
         {
-            IEnumerable<RdpVersion> versions = Enum.GetValues(typeof(RdpVersion))
+            IEnumerable<RdpVersion> versions = Enum.GetValues<RdpVersion>()
                 .OfType<RdpVersion>()
                 .Except(new[] { RdpVersion.Highest });
 
             List<RdpVersion> supportedVersions = new();
-            foreach (RdpVersion version in versions)
-            {
-                if (Build(version).RdpVersionSupported())
+            foreach(RdpVersion version in versions) {
+                if(Build(version).RdpVersionSupported()) {
                     supportedVersions.Add(version);
+                }
             }
 
             return supportedVersions;

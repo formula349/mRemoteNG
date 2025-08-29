@@ -70,7 +70,8 @@ namespace BrightIdeasSoftware.Design
         /// Initializes the designer with the specified component.
         /// </summary>
         /// <param name="component">The <see cref="T:System.ComponentModel.IComponent"/> to associate the designer with. This component must always be an instance of, or derive from, <see cref="T:System.Windows.Forms.Control"/>. </param>
-        public override void Initialize(IComponent component) {
+        public override void Initialize(IComponent component)
+        {
             // Debug.WriteLine("ObjectListViewDesigner.Initialize");
 
             // Use reflection to bypass the "internal" marker on ListViewDesigner
@@ -78,7 +79,9 @@ namespace BrightIdeasSoftware.Design
             Type tListViewDesigner = Type.GetType("System.Windows.Forms.Design.ListViewDesigner, System.Design") ??
                                      Type.GetType("System.Windows.Forms.Design.ListViewDesigner, System.Design, " +
                                                   "Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a");
-            if (tListViewDesigner == null) throw new ArgumentException("Could not load ListViewDesigner");
+            if(tListViewDesigner == null) {
+                throw new ArgumentException("Could not load ListViewDesigner");
+            }
 
             this.listViewDesigner = (ControlDesigner)Activator.CreateInstance(tListViewDesigner, BindingFlags.Instance | BindingFlags.Public, null, null, null);
             this.designerFilter = this.listViewDesigner;
@@ -93,8 +96,8 @@ namespace BrightIdeasSoftware.Design
             // Tell the Designer to use properties of default designer as well as the properties of this class (do before base.Initialize)
             TypeDescriptor.CreateAssociation(component, this.listViewDesigner);
 
-            IServiceContainer site = (IServiceContainer)component.Site;
-            if (site != null && GetService(typeof(DesignerCommandSet)) == null) {
+            var site = (IServiceContainer)component.Site;
+            if(site != null && GetService(typeof(DesignerCommandSet)) == null) {
                 site.AddService(typeof(DesignerCommandSet), new CDDesignerCommandSet(this));
             } else {
                 Debug.Fail("site != null && GetService(typeof (DesignerCommandSet)) == null");
@@ -110,7 +113,8 @@ namespace BrightIdeasSoftware.Design
         /// Initializes a newly created component.
         /// </summary>
         /// <param name="defaultValues">A name/value dictionary of default values to apply to properties. May be null if no default values are specified.</param>
-        public override void InitializeNewComponent(IDictionary defaultValues) {
+        public override void InitializeNewComponent(IDictionary defaultValues)
+        {
             // Debug.WriteLine("ObjectListViewDesigner.InitializeNewComponent");
             base.InitializeNewComponent(defaultValues);
             this.listViewDesigner.InitializeNewComponent(defaultValues);
@@ -120,10 +124,11 @@ namespace BrightIdeasSoftware.Design
         /// Releases the unmanaged resources used by the <see cref="T:System.Windows.Forms.Design.ControlDesigner"/> and optionally releases the managed resources.
         /// </summary>
         /// <param name="disposing">true to release both managed and unmanaged resources; false to release only unmanaged resources. </param>
-        protected override void Dispose(bool disposing) {
+        protected override void Dispose(bool disposing)
+        {
             // Debug.WriteLine("ObjectListViewDesigner.Dispose");
-            if (disposing) {
-                if (this.listViewDesigner != null) {
+            if(disposing) {
+                if(this.listViewDesigner != null) {
                     this.listViewDesigner.Dispose();
                     // Normally we would now null out the designer, but this designer
                     // still has methods called AFTER it is disposed.
@@ -140,18 +145,19 @@ namespace BrightIdeasSoftware.Design
         /// <see cref="ControlDesigner.Initialize"/> adds an internal DockingActionList : 'Dock/Undock in Parent Container'.
         /// But the default designer has already added that action list. So we need to remove one.
         /// </remarks>
-        private void RemoveDuplicateDockingActionList() {
+        private void RemoveDuplicateDockingActionList()
+        {
             // This is a true hack -- in a class that is basically a huge hack itself.
             // Reach into the bowel of our base class, get a private field, and use that fields value to
             // remove an action from the designer.
             // In ControlDesigner, there is "private DockingActionList dockingAction;"
             // Don't you just love Reflector?!
             FieldInfo fi = typeof(ControlDesigner).GetField("dockingAction", BindingFlags.Instance | BindingFlags.NonPublic);
-            if (fi != null) {
-                DesignerActionList dockingAction = (DesignerActionList)fi.GetValue(this);
-                if (dockingAction != null) {
-                    DesignerActionService service = (DesignerActionService)GetService(typeof(DesignerActionService));
-                    if (service != null) {
+            if(fi != null) {
+                var dockingAction = (DesignerActionList)fi.GetValue(this);
+                if(dockingAction != null) {
+                    var service = (DesignerActionService)GetService(typeof(DesignerActionService));
+                    if(service != null) {
                         service.Remove(this.Control, dockingAction);
                     }
                 }
@@ -166,7 +172,8 @@ namespace BrightIdeasSoftware.Design
         /// Adjusts the set of properties the component exposes through a <see cref="T:System.ComponentModel.TypeDescriptor"/>.
         /// </summary>
         /// <param name="properties">An <see cref="T:System.Collections.IDictionary"/> containing the properties for the class of the component. </param>
-        protected override void PreFilterProperties(IDictionary properties) {
+        protected override void PreFilterProperties(IDictionary properties)
+        {
             // Debug.WriteLine("ObjectListViewDesigner.PreFilterProperties");
 
             // Always call the base PreFilterProperties implementation 
@@ -184,30 +191,30 @@ namespace BrightIdeasSoftware.Design
             // So we shadow the unwanted properties, and give the replacement properties
             // non-browsable attributes so that they are hidden from the user
 
-            List<string> unwantedProperties = new List<string>(new string[] { 
-                "BackgroundImage", "BackgroundImageTiled", "HotTracking", "HoverSelection", 
+            var unwantedProperties = new List<string>(new string[] {
+                "BackgroundImage", "BackgroundImageTiled", "HotTracking", "HoverSelection",
                 "LabelEdit", "VirtualListSize", "VirtualMode" });
 
             // Also hid Tooltip properties, since giving a tooltip to the control through the IDE
             // messes up the tooltip handling
-            foreach (string propertyName in properties.Keys) {
-                if (propertyName.StartsWith("ToolTip")) {
+            foreach(string propertyName in properties.Keys) {
+                if(propertyName.StartsWith("ToolTip")) {
                     unwantedProperties.Add(propertyName);
                 }
             }
 
             // If we are looking at a TreeListView, remove group related properties
             // since TreeListViews can't show groups
-            if (this.Control is TreeListView) {
+            if(this.Control is TreeListView) {
                 unwantedProperties.AddRange(new string[] {
-                    "GroupImageList", "GroupWithItemCountFormat", "GroupWithItemCountSingularFormat", "HasCollapsibleGroups", 
+                    "GroupImageList", "GroupWithItemCountFormat", "GroupWithItemCountSingularFormat", "HasCollapsibleGroups",
                     "SpaceBetweenGroups", "ShowGroups", "SortGroupItemsByPrimaryColumn", "ShowItemCountOnGroups"
                 });
             }
 
             // Shadow the unwanted properties, and give the replacement properties
             // non-browsable attributes so that they are hidden from the user
-            foreach (string unwantedProperty in unwantedProperties) {
+            foreach(var unwantedProperty in unwantedProperties) {
                 PropertyDescriptor propertyDesc = TypeDescriptor.CreateProperty(
                     typeof(ObjectListView),
                     (PropertyDescriptor)properties[unwantedProperty],
@@ -220,14 +227,15 @@ namespace BrightIdeasSoftware.Design
         /// Allows a designer to add to the set of events that it exposes through a <see cref="T:System.ComponentModel.TypeDescriptor"/>.
         /// </summary>
         /// <param name="events">The events for the class of the component. </param>
-        protected override void PreFilterEvents(IDictionary events) {
+        protected override void PreFilterEvents(IDictionary events)
+        {
             // Debug.WriteLine("ObjectListViewDesigner.PreFilterEvents");
             base.PreFilterEvents(events);
             this.designerFilter.PreFilterEvents(events);
 
             // Remove the events that don't make sense for an ObjectListView.
             // See PreFilterProperties() for why we do this dance rather than just remove the event.
-            List<string> unwanted = new List<string>(new string[] {
+            var unwanted = new List<string>(new string[] {
                 "AfterLabelEdit",
                 "BeforeLabelEdit",
                 "DrawColumnHeader",
@@ -240,18 +248,18 @@ namespace BrightIdeasSoftware.Design
 
             // If we are looking at a TreeListView, remove group related events
             // since TreeListViews can't show groups
-            if (this.Control is TreeListView) {
+            if(this.Control is TreeListView) {
                 unwanted.AddRange(new string[] {
                     "AboutToCreateGroups",
                     "AfterCreatingGroups",
                     "BeforeCreatingGroups",
                     "GroupTaskClicked",
-                    "GroupExpandingCollapsing", 
+                    "GroupExpandingCollapsing",
                     "GroupStateChanged"
                 });
             }
 
-            foreach (string unwantedEvent in unwanted) {
+            foreach(var unwantedEvent in unwanted) {
                 EventDescriptor eventDesc = TypeDescriptor.CreateEvent(
                    typeof(ObjectListView),
                     (EventDescriptor)events[unwantedEvent],
@@ -264,7 +272,8 @@ namespace BrightIdeasSoftware.Design
         /// Allows a designer to change or remove items from the set of attributes that it exposes through a <see cref="T:System.ComponentModel.TypeDescriptor"/>.
         /// </summary>
         /// <param name="attributes">The attributes for the class of the component. </param>
-        protected override void PostFilterAttributes(IDictionary attributes) {
+        protected override void PostFilterAttributes(IDictionary attributes)
+        {
             // Debug.WriteLine("ObjectListViewDesigner.PostFilterAttributes");
             this.designerFilter.PostFilterAttributes(attributes);
             base.PostFilterAttributes(attributes);
@@ -274,7 +283,8 @@ namespace BrightIdeasSoftware.Design
         /// Allows a designer to change or remove items from the set of events that it exposes through a <see cref="T:System.ComponentModel.TypeDescriptor"/>.
         /// </summary>
         /// <param name="events">The events for the class of the component. </param>
-        protected override void PostFilterEvents(IDictionary events) {
+        protected override void PostFilterEvents(IDictionary events)
+        {
             // Debug.WriteLine("ObjectListViewDesigner.PostFilterEvents");
             this.designerFilter.PostFilterEvents(events);
             base.PostFilterEvents(events);
@@ -294,7 +304,7 @@ namespace BrightIdeasSoftware.Design
             get {
                 // We want to change the first action list so it only has the commands we want
                 DesignerActionListCollection actionLists = this.listViewDesigner.ActionLists;
-                if (actionLists.Count > 0 && !(actionLists[0] is ListViewActionListAdapter)) {
+                if(actionLists.Count > 0 && !(actionLists[0] is ListViewActionListAdapter)) {
                     actionLists[0] = new ListViewActionListAdapter(this, actionLists[0]);
                 }
                 return actionLists;
@@ -309,7 +319,7 @@ namespace BrightIdeasSoftware.Design
         /// </returns>
         public override ICollection AssociatedComponents {
             get {
-                ArrayList components = new ArrayList(base.AssociatedComponents);
+                var components = new ArrayList(base.AssociatedComponents);
                 components.AddRange(this.listViewDesigner.AssociatedComponents);
                 return components;
             }
@@ -322,7 +332,8 @@ namespace BrightIdeasSoftware.Design
         /// true if a click at the specified point is to be handled by the control; otherwise, false.
         /// </returns>
         /// <param name="point">A <see cref="T:System.Drawing.Point"/> indicating the position at which the mouse was clicked, in screen coordinates. </param>
-        protected override bool GetHitTest(Point point) {
+        protected override bool GetHitTest(Point point)
+        {
             // The ListViewDesigner wants to allow column dividers to be resized
             return (bool)this.listViewDesignGetHitTest.Invoke(listViewDesigner, new object[] { point });
         }
@@ -331,8 +342,9 @@ namespace BrightIdeasSoftware.Design
         /// Processes Windows messages and optionally routes them to the control.
         /// </summary>
         /// <param name="m">The <see cref="T:System.Windows.Forms.Message"/> to process. </param>
-        protected override void WndProc(ref Message m) {
-            switch (m.Msg) {
+        protected override void WndProc(ref Message m)
+        {
+            switch(m.Msg) {
                 case 0x4e:
                 case 0x204e:
                     // The listview designer is interested in HDN_ENDTRACK notifications
@@ -371,25 +383,29 @@ namespace BrightIdeasSoftware.Design
         /// </remarks>
         private class ListViewActionListAdapter(ObjectListViewDesigner designer, DesignerActionList wrappedList) : DesignerActionList(wrappedList.Component)
         {
-            public override DesignerActionItemCollection GetSortedActionItems() {
+            public override DesignerActionItemCollection GetSortedActionItems()
+            {
                 DesignerActionItemCollection items = wrappedList.GetSortedActionItems();
                 items.RemoveAt(2); // remove Edit Groups
                 items.RemoveAt(0); // remove Edit Items
                 return items;
             }
 
-            private void EditValue(ComponentDesigner componentDesigner, IComponent iComponent, string propertyName) {
+            private void EditValue(ComponentDesigner componentDesigner, IComponent iComponent, string propertyName)
+            {
                 // One more complication. The ListViewActionList classes uses an internal class, EditorServiceContext, to 
                 // edit the items/columns/groups collections. So, we use reflection to bypass the data hiding.
-                Type tEditorServiceContext = Type.GetType("System.Windows.Forms.Design.EditorServiceContext, System.Design");
+                var tEditorServiceContext = Type.GetType("System.Windows.Forms.Design.EditorServiceContext, System.Design");
                 tEditorServiceContext.InvokeMember("EditValue", BindingFlags.InvokeMethod | BindingFlags.Static, null, null, new object[] { componentDesigner, iComponent, propertyName });
             }
 
-            private void SetValue(object target, string propertyName, object value) {
+            private void SetValue(object target, string propertyName, object value)
+            {
                 TypeDescriptor.GetProperties(target)[propertyName].SetValue(target, value);
             }
 
-            public void InvokeColumnsDialog() {
+            public void InvokeColumnsDialog()
+            {
                 EditValue(this.designer, base.Component, "Columns");
             }
 
@@ -429,13 +445,14 @@ namespace BrightIdeasSoftware.Design
 
         private class CDDesignerCommandSet(ComponentDesigner componentDesigner) : DesignerCommandSet
         {
-            public override ICollection GetCommands(string name) {
+            public override ICollection GetCommands(string name)
+            {
                 // Debug.WriteLine("CDDesignerCommandSet.GetCommands:" + name);
-                if (componentDesigner != null) {
-                    if (name.Equals("Verbs")) {
+                if(componentDesigner != null) {
+                    if(name.Equals("Verbs")) {
                         return componentDesigner.Verbs;
                     }
-                    if (name.Equals("ActionLists")) {
+                    if(name.Equals("ActionLists")) {
                         return componentDesigner.ActionLists;
                     }
                 }
@@ -463,7 +480,8 @@ namespace BrightIdeasSoftware.Design
         /// What type of object does this editor create?
         /// </summary>
         /// <returns></returns>
-        protected override Type CreateCollectionItemType() {
+        protected override Type CreateCollectionItemType()
+        {
             return typeof(OLVColumn);
         }
 
@@ -474,14 +492,18 @@ namespace BrightIdeasSoftware.Design
         /// <param name="provider"></param>
         /// <param name="value"></param>
         /// <returns></returns>
-        public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value) {
-            if (context == null)
+        public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
+        {
+            if(context == null) {
                 throw new ArgumentNullException("context");
-            if (provider == null)
+            }
+
+            if(provider == null) {
                 throw new ArgumentNullException("provider");
+            }
 
             // Figure out which ObjectListView we are working on. This should be the Instance of the context.
-            ObjectListView olv = context.Instance as ObjectListView;
+            var olv = context.Instance as ObjectListView;
             Debug.Assert(olv != null, "Instance must be an ObjectListView");
 
             // Edit all the columns, not just the ones that are visible
@@ -500,10 +522,12 @@ namespace BrightIdeasSoftware.Design
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
-        protected override string GetDisplayText(object value) {
-            OLVColumn col = value as OLVColumn;
-            if (col == null || String.IsNullOrEmpty(col.AspectName))
+        protected override string GetDisplayText(object value)
+        {
+            var col = value as OLVColumn;
+            if(col == null || String.IsNullOrEmpty(col.AspectName)) {
                 return base.GetDisplayText(value);
+            }
 
             return String.Format("{0} ({1})", base.GetDisplayText(value), col.AspectName);
         }
@@ -514,18 +538,20 @@ namespace BrightIdeasSoftware.Design
     /// </summary>
     internal class OverlayConverter : ExpandableObjectConverter
     {
-        public override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType) {
+        public override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType)
+        {
             return destinationType == typeof(string) || base.CanConvertTo(context, destinationType);
         }
 
-        public override object ConvertTo(ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, Type destinationType) {
-            if (destinationType == typeof(string)) {
-                ImageOverlay imageOverlay = value as ImageOverlay;
-                if (imageOverlay != null) {
+        public override object ConvertTo(ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, Type destinationType)
+        {
+            if(destinationType == typeof(string)) {
+                var imageOverlay = value as ImageOverlay;
+                if(imageOverlay != null) {
                     return imageOverlay.Image == null ? "(none)" : "(set)";
                 }
-                TextOverlay textOverlay = value as TextOverlay;
-                if (textOverlay != null) {
+                var textOverlay = value as TextOverlay;
+                if(textOverlay != null) {
                     return String.IsNullOrEmpty(textOverlay.Text) ? "(none)" : "(set)";
                 }
             }

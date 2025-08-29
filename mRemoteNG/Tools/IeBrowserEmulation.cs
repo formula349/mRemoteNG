@@ -17,25 +17,22 @@ namespace mRemoteNG.Tools
 
         private static void SetBrowserFeatureControlKey(string feature, string appName, uint value)
         {
-            if (Environment.Is64BitOperatingSystem)
-            {
-                using (RegistryKey key = Registry.CurrentUser.CreateSubKey(
+            if(Environment.Is64BitOperatingSystem) {
+                using(RegistryKey key = Registry.CurrentUser.CreateSubKey(
                                                                    string
                                                                        .Concat("Software\\Wow6432Node\\Microsoft\\Internet Explorer\\Main\\FeatureControl\\",
                                                                                feature),
-                                                                   RegistryKeyPermissionCheck.ReadWriteSubTree))
-                {
+                                                                   RegistryKeyPermissionCheck.ReadWriteSubTree)) {
                     key?.SetValue(appName, value, RegistryValueKind.DWord);
                 }
             }
 
 
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(
+            using(RegistryKey key = Registry.CurrentUser.CreateSubKey(
                                                                string
                                                                    .Concat("Software\\Microsoft\\Internet Explorer\\Main\\FeatureControl\\",
                                                                            feature),
-                                                               RegistryKeyPermissionCheck.ReadWriteSubTree))
-            {
+                                                               RegistryKeyPermissionCheck.ReadWriteSubTree)) {
                 key?.SetValue(appName, value, RegistryValueKind.DWord);
             }
         }
@@ -74,12 +71,11 @@ namespace mRemoteNG.Tools
             // http://msdn.microsoft.com/en-us/library/ee330720(v=vs.85).aspx
 
             // FeatureControl settings are per-process
-            string fileName = Path.GetFileName(Process.GetCurrentProcess().MainModule.FileName);
+            var fileName = Path.GetFileName(Process.GetCurrentProcess().MainModule.FileName);
 
             // make sure the control is not running inside Visual Studio Designer
-            if (string.Compare(fileName, "devenv.exe", StringComparison.OrdinalIgnoreCase) == 0 ||
-                string.Compare(fileName, "XDesProc.exe", StringComparison.OrdinalIgnoreCase) == 0)
-            {
+            if(string.Compare(fileName, "devenv.exe", StringComparison.OrdinalIgnoreCase) == 0 ||
+                string.Compare(fileName, "XDesProc.exe", StringComparison.OrdinalIgnoreCase) == 0) {
                 return;
             }
 
@@ -157,21 +153,17 @@ namespace mRemoteNG.Tools
         {
             // https://msdn.microsoft.com/en-us/library/ee330730%28v=vs.85%29.aspx
 
-            int browserVersion = 9;
+            var browserVersion = 9;
             // default to IE9.
 
-            using (RegistryKey ieKey = Registry.LocalMachine.OpenSubKey("SOFTWARE\\Microsoft\\Internet Explorer",
+            using(RegistryKey ieKey = Registry.LocalMachine.OpenSubKey("SOFTWARE\\Microsoft\\Internet Explorer",
                                                                 RegistryKeyPermissionCheck.ReadSubTree,
-                                                                RegistryRights.QueryValues))
-            {
-                if (ieKey != null)
-                {
-                    object version = ieKey.GetValue("svcVersion");
-                    if (null == version)
-                    {
+                                                                RegistryRights.QueryValues)) {
+                if(ieKey != null) {
+                    var version = ieKey.GetValue("svcVersion");
+                    if(null == version) {
                         version = ieKey.GetValue("Version");
-                        if (version == null)
-                        {
+                        if(version == null) {
                             throw new ApplicationException("Microsoft Internet Explorer is required!");
                         }
                     }
@@ -182,8 +174,7 @@ namespace mRemoteNG.Tools
 
             uint mode;
 
-            switch (browserVersion)
-            {
+            switch(browserVersion) {
                 // https://support.microsoft.com/en-us/lifecycle#gp/Microsoft-Internet-Explorer
                 // IE 7 & 8 are basically not supported any more...
 #if OLD_BROWSERS
@@ -223,12 +214,9 @@ namespace mRemoteNG.Tools
 
         public static void Register()
         {
-            try
-            {
+            try {
                 SetBrowserFeatureControl();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector?.AddExceptionMessage("IeBrowserEmulation.Register() failed.", ex);
             }
         }

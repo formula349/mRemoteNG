@@ -18,10 +18,13 @@ namespace mRemoteNG.Config.Settings
 
         public DockPanelLayoutLoader(FrmMain mainForm, MessageCollector messageCollector)
         {
-            if (mainForm == null)
+            if(mainForm == null) {
                 throw new ArgumentNullException(nameof(mainForm));
-            if (messageCollector == null)
+            }
+
+            if(messageCollector == null) {
                 throw new ArgumentNullException(nameof(messageCollector));
+            }
 
             _mainForm = mainForm;
             _messageCollector = messageCollector;
@@ -29,36 +32,27 @@ namespace mRemoteNG.Config.Settings
 
         public void LoadPanelsFromXml()
         {
-            try
-            {
-                while (_mainForm.pnlDock.Contents.Count > 0)
-                {
-                    DockContent dc = (DockContent)_mainForm.pnlDock.Contents[0];
+            try {
+                while(_mainForm.pnlDock.Contents.Count > 0) {
+                    var dc = (DockContent)_mainForm.pnlDock.Contents[0];
                     dc.Close();
                 }
 
 #if !PORTABLE
-                string oldPath =
+                var oldPath =
  Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "\\" + GeneralAppInfo.ProductName + "\\" + SettingsFileInfo.LayoutFileName;
 #endif
-                string newPath = SettingsFileInfo.SettingsPath + "\\" + SettingsFileInfo.LayoutFileName;
-                if (File.Exists(newPath))
-                {
+                var newPath = SettingsFileInfo.SettingsPath + "\\" + SettingsFileInfo.LayoutFileName;
+                if(File.Exists(newPath)) {
                     _mainForm.pnlDock.LoadFromXml(newPath, GetContentFromPersistString);
 #if !PORTABLE
-				}
-				else if (File.Exists(oldPath))
-				{
-					_mainForm.pnlDock.LoadFromXml(oldPath, GetContentFromPersistString);
+                } else if(File.Exists(oldPath)) {
+                    _mainForm.pnlDock.LoadFromXml(oldPath, GetContentFromPersistString);
 #endif
-                }
-                else
-                {
+                } else {
                     _mainForm.SetDefaultLayout();
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 _messageCollector.AddExceptionMessage("LoadPanelsFromXML failed", ex);
             }
         }
@@ -66,22 +60,23 @@ namespace mRemoteNG.Config.Settings
         private IDockContent GetContentFromPersistString(string persistString)
         {
             // pnlLayout.xml persistence XML fix for refactoring to mRemoteNG
-            if (persistString.StartsWith("mRemote."))
+            if(persistString.StartsWith("mRemote.")) {
                 persistString = persistString.Replace("mRemote.", "mRemoteNG.");
-
-            try
-            {
-                if (persistString == typeof(ConfigWindow).ToString())
-                    return App.Windows.ConfigForm;
-
-                if (persistString == typeof(ConnectionTreeWindow).ToString())
-                    return App.Windows.TreeForm;
-
-                if (persistString == typeof(ErrorAndInfoWindow).ToString())
-                    return App.Windows.ErrorsForm;
             }
-            catch (Exception ex)
-            {
+
+            try {
+                if(persistString == typeof(ConfigWindow).ToString()) {
+                    return App.Windows.ConfigForm;
+                }
+
+                if(persistString == typeof(ConnectionTreeWindow).ToString()) {
+                    return App.Windows.TreeForm;
+                }
+
+                if(persistString == typeof(ErrorAndInfoWindow).ToString()) {
+                    return App.Windows.ErrorsForm;
+                }
+            } catch(Exception ex) {
                 _messageCollector.AddExceptionMessage("GetContentFromPersistString failed", ex);
             }
 

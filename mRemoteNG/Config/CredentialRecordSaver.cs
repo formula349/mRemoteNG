@@ -15,10 +15,13 @@ namespace mRemoteNG.Config
 
         public CredentialRecordSaver(IDataProvider<string> dataProvider, ISecureSerializer<IEnumerable<ICredentialRecord>, string> serializer)
         {
-            if (dataProvider == null)
+            if(dataProvider == null) {
                 throw new ArgumentNullException(nameof(dataProvider));
-            if (serializer == null)
+            }
+
+            if(serializer == null) {
                 throw new ArgumentNullException(nameof(serializer));
+            }
 
             _dataProvider = dataProvider;
             _serializer = serializer;
@@ -26,7 +29,7 @@ namespace mRemoteNG.Config
 
         public void Save(IEnumerable<ICredentialRecord> credentialRecords, SecureString key)
         {
-            string serializedCredentials = _serializer.Serialize(credentialRecords, key);
+            var serializedCredentials = _serializer.Serialize(credentialRecords, key);
             _dataProvider.Save(serializedCredentials);
         }
     }

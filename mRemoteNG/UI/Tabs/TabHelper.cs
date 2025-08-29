@@ -18,11 +18,9 @@ namespace mRemoteNG.UI.Tabs
 
         private ConnectionTab currentTab;
 
-        public ConnectionTab CurrentTab
-        {
+        public ConnectionTab CurrentTab {
             get => currentTab;
-            set
-            {
+            set {
                 currentTab = value;
                 findCurrentPanel();
                 Runtime.MessageCollector.AddMessage(Messages.MessageClass.DebugMsg, "Tab got focused: " + currentTab.TabText);
@@ -32,22 +30,20 @@ namespace mRemoteNG.UI.Tabs
         private void findCurrentPanel()
         {
             System.Windows.Forms.Control currentForm = currentTab.Parent;
-            while (currentForm != null && !(currentForm is ConnectionWindow))
-            {
+            while(currentForm != null && !(currentForm is ConnectionWindow)) {
                 currentForm = currentForm.Parent;
             }
 
-            if (currentForm != null)
+            if(currentForm != null) {
                 CurrentPanel = (ConnectionWindow)currentForm;
+            }
         }
 
         private ConnectionWindow currentPanel;
 
-        public ConnectionWindow CurrentPanel
-        {
+        public ConnectionWindow CurrentPanel {
             get => currentPanel;
-            set
-            {
+            set {
                 currentPanel = value;
                 Runtime.MessageCollector.AddMessage(Messages.MessageClass.DebugMsg,
                                                     "Panel got focused: " + currentPanel.TabText);

@@ -17,13 +17,16 @@ namespace mRemoteNG.Connection.Protocol.RDP
         {
             _frmMain.ResizeEnd += ResizeEnd;
         }
-        
+
         public override bool Initialize()
         {
-            if (!base.Initialize())
+            if(!base.Initialize()) {
                 return false;
+            }
 
-            if (RdpVersion < Versions.RDC81) return false; // minimum dll version checked, loaded MSTSCLIB dll version is not capable
+            if(RdpVersion < Versions.RDC81) {
+                return false; // minimum dll version checked, loaded MSTSCLIB dll version is not capable
+            }
 
             return true;
         }
@@ -35,12 +38,9 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
         protected override void UpdateSessionDisplaySettings(uint width, uint height)
         {
-            try
-            {
+            try {
                 RdpClient9.UpdateSessionDisplaySettings(width, height, width, height, Orientation, DesktopScaleFactor, DeviceScaleFactor);
-            }
-            catch (Exception)
-            {
+            } catch(Exception) {
                 // target OS does not support newer method, fallback to an older method
                 base.UpdateSessionDisplaySettings(width, height);
             }

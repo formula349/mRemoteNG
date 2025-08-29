@@ -14,11 +14,9 @@ namespace mRemoteNG.Config.Settings
     {
         public static void SaveSettings(Control quickConnectToolStrip, FrmMain frmMain)
         {
-            try
-            {
+            try {
                 WindowPlacement windowPlacement = new(FrmMain.Default);
-                if (frmMain.WindowState == FormWindowState.Minimized & windowPlacement.RestoreToMaximized)
-                {
+                if(frmMain.WindowState == FormWindowState.Minimized & windowPlacement.RestoreToMaximized) {
                     frmMain.Opacity = 0;
                     frmMain.WindowState = FormWindowState.Maximized;
                 }
@@ -26,16 +24,14 @@ namespace mRemoteNG.Config.Settings
                 Properties.App.Default.MainFormLocation = frmMain.Location;
                 Properties.App.Default.MainFormSize = frmMain.Size;
 
-                if (frmMain.WindowState != FormWindowState.Normal)
-                {
+                if(frmMain.WindowState != FormWindowState.Normal) {
                     Properties.App.Default.MainFormRestoreLocation = frmMain.RestoreBounds.Location;
                     Properties.App.Default.MainFormRestoreSize = frmMain.RestoreBounds.Size;
                 }
 
                 Properties.App.Default.MainFormState = frmMain.WindowState;
 
-                if (frmMain.Fullscreen != null)
-                {
+                if(frmMain.Fullscreen != null) {
                     Properties.App.Default.MainFormKiosk = frmMain.Fullscreen.Value;
                 }
 
@@ -58,14 +54,11 @@ namespace mRemoteNG.Config.Settings
                 Properties.OptionsStartupExitPage.Default.Save();
                 Properties.OptionsTabsPanelsPage.Default.Save();
                 Properties.OptionsThemePage.Default.Save();
-                Properties.OptionsUpdatesPage.Default.Save();
-                
+
                 Properties.Settings.Default.Save();
 
                 SaveDockPanelLayout();
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("Saving settings failed", ex);
             }
         }
@@ -75,15 +68,14 @@ namespace mRemoteNG.Config.Settings
             Properties.Settings.Default.QuickyTBLocation = quickConnectToolStrip.Location;
             Properties.Settings.Default.QuickyTBVisible = quickConnectToolStrip.Visible;
 
-            if (quickConnectToolStrip.Parent != null)
-            {
+            if(quickConnectToolStrip.Parent != null) {
                 Properties.Settings.Default.QuickyTBParentDock = quickConnectToolStrip.Parent.Dock.ToString();
             }
         }
 
         private static void SaveDockPanelLayout()
         {
-            string panelLayoutXmlFilePath = SettingsFileInfo.SettingsPath + "\\" + SettingsFileInfo.LayoutFileName;
+            var panelLayoutXmlFilePath = SettingsFileInfo.SettingsPath + "\\" + SettingsFileInfo.LayoutFileName;
             DockPanelLayoutSaver panelLayoutSaver = new(
                                                             new DockPanelLayoutSerializer(),
                                                             new FileDataProvider(panelLayoutXmlFilePath)

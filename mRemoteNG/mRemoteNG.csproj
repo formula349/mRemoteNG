@@ -247,10 +247,8 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>App.settings</DependentUpon>
     </Compile>
-    <Compile Update="Properties\OptionsUpdatesPage.Designer.cs">
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>OptionsUpdatesPage.settings</DependentUpon>
+    <Compile Update="UI\Forms\FrmConnect.cs">
+      <SubType>Form</SubType>
     </Compile>
     <Compile Update="UI\Forms\OptionsPages\AdvancedPage.cs">
       <SubType>UserControl</SubType>
@@ -284,9 +282,6 @@
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Update="UI\Forms\OptionsPages\ThemePage.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Update="UI\Forms\OptionsPages\UpdatesPage.cs">
       <SubType>UserControl</SubType>
     </Compile>
   </ItemGroup>
@@ -474,10 +469,6 @@
     <None Update="Properties\App.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>App.Designer.cs</LastGenOutput>
-    </None>
-    <None Update="Properties\OptionsUpdatesPage.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>OptionsUpdatesPage.Designer.cs</LastGenOutput>
     </None>
     <None Update="PuTTYNG.exe">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>

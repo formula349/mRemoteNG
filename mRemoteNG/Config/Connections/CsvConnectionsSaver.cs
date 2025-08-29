@@ -16,10 +16,13 @@ namespace mRemoteNG.Config.Connections
 
         public CsvConnectionsSaver(string connectionFileName, SaveFilter saveFilter)
         {
-            if (string.IsNullOrEmpty(connectionFileName))
+            if(string.IsNullOrEmpty(connectionFileName)) {
                 throw new ArgumentException($"Argument '{nameof(connectionFileName)}' cannot be null or empty");
-            if (saveFilter == null)
+            }
+
+            if(saveFilter == null) {
                 throw new ArgumentNullException(nameof(saveFilter));
+            }
 
             _connectionFileName = connectionFileName;
             _saveFilter = saveFilter;
@@ -30,7 +33,7 @@ namespace mRemoteNG.Config.Connections
             CsvConnectionsSerializerMremotengFormat csvConnectionsSerializer =
                 new(_saveFilter, Runtime.CredentialProviderCatalog);
             FileDataProvider dataProvider = new(_connectionFileName);
-            string csvContent = csvConnectionsSerializer.Serialize(connectionTreeModel);
+            var csvContent = csvConnectionsSerializer.Serialize(connectionTreeModel);
             dataProvider.Save(csvContent);
         }
     }

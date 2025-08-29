@@ -18,18 +18,18 @@ namespace mRemoteNG.Config.Import
 
         public static void Import(string ldapPath, ContainerInfo destinationContainer, bool importSubOu)
         {
-            try
-            {
+            try {
                 ldapPath.ThrowIfNullOrEmpty(nameof(ldapPath));
                 ActiveDirectoryDeserializer deserializer = new(ldapPath, importSubOu);
                 Tree.ConnectionTreeModel connectionTreeModel = deserializer.Deserialize();
                 ContainerInfo importedRootNode = connectionTreeModel.RootNodes.First();
-                if (importedRootNode == null) return;
+                if(importedRootNode == null) {
+                    return;
+                }
+
                 Connection.ConnectionInfo[] childrenToAdd = importedRootNode.Children.ToArray();
                 destinationContainer.AddChildRange(childrenToAdd);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("Config.Import.ActiveDirectory.Import() failed.", ex);
             }
         }

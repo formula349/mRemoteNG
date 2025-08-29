@@ -13,19 +13,20 @@ namespace mRemoteNG.App.Initialization
 
         public ConnectionIconLoader(string folderPath)
         {
-            if (string.IsNullOrEmpty(folderPath))
+            if(string.IsNullOrEmpty(folderPath)) {
                 throw new ArgumentException($"{nameof(folderPath)} must be a valid folder path.");
+            }
 
             _path = folderPath;
         }
 
         public void GetConnectionIcons()
         {
-            if (Directory.Exists(_path) == false)
+            if(Directory.Exists(_path) == false) {
                 return;
+            }
 
-            foreach (string f in Directory.GetFiles(_path, "*.ico", SearchOption.AllDirectories))
-            {
+            foreach(var f in Directory.GetFiles(_path, "*.ico", SearchOption.AllDirectories)) {
                 FileInfo fInfo = new(f);
                 Array.Resize(ref ConnectionIcon.Icons, ConnectionIcon.Icons.Length + 1);
                 ConnectionIcon.Icons.SetValue(fInfo.Name.Replace(".ico", ""), ConnectionIcon.Icons.Length - 1);

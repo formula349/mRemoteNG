@@ -11,16 +11,19 @@ namespace mRemoteNG.UI
         private Rectangle _savedBounds;
         private bool _value;
 
-        public bool Value
-        {
+        public bool Value {
             get => _value;
-            set
-            {
-                if (_value == value) return;
-                if (!_value)
+            set {
+                if(_value == value) {
+                    return;
+                }
+
+                if(!_value) {
                     EnterFullscreen();
-                else
+                } else {
                     ExitFullscreen();
+                }
+
                 _value = value;
             }
         }
@@ -32,8 +35,7 @@ namespace mRemoteNG.UI
             _savedBounds = _handledForm.Bounds;
 
             _handledForm.FormBorderStyle = FormBorderStyle.None;
-            if (_handledForm.WindowState == FormWindowState.Maximized)
-            {
+            if(_handledForm.WindowState == FormWindowState.Maximized) {
                 _handledForm.WindowState = FormWindowState.Normal;
             }
 

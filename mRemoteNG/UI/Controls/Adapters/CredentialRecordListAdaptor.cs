@@ -20,9 +20,14 @@ namespace mRemoteNG.UI.Controls.Adapters
 
         public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
         {
-            if (provider == null) return value;
+            if(provider == null) {
+                return value;
+            }
+
             _editorService = provider.GetService(typeof(IWindowsFormsEditorService)) as IWindowsFormsEditorService;
-            if (_editorService == null) return value;
+            if(_editorService == null) {
+                return value;
+            }
 
             Credential.ICredentialRepositoryList credentialManager = Runtime.CredentialProviderCatalog;
 
@@ -30,10 +35,11 @@ namespace mRemoteNG.UI.Controls.Adapters
             listBox.SelectedValueChanged += ListBoxOnSelectedValueChanged;
 
             _editorService.DropDownControl(listBox);
-            if (listBox.SelectedItem == listBox.NoneSelection)
+            if(listBox.SelectedItem == listBox.NoneSelection) {
                 return null!;
-            if (listBox.SelectedItem == listBox.AddNewSelection)
-            {
+            }
+
+            if(listBox.SelectedItem == listBox.AddNewSelection) {
                 //var newCred = new CredentialRecord();
                 //credentialManager.Add(newCred);
                 //return newCred;

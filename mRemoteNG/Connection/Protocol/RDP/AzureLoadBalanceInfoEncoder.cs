@@ -29,11 +29,12 @@ namespace mRemoteNG.Connection.Protocol.RDP
             //  2. http://social.technet.microsoft.com/Forums/windowsserver/en-US/e68d4e9a-1c8a-4e55-83b3-e3b726ff5346/issue-with-using-advancedsettings2loadbalanceinfo
             //  3. Manual comparison of raw packets between Windows RDP client and Terminals using WireShark.
             // Copied from https://github.com/OliverKohlDSc/Terminals/blob/master/Terminals/Connections/RDPConnection.cs
-            if (loadBalanceInfo.Length % 2 == 1)
+            if(loadBalanceInfo.Length % 2 == 1) {
                 loadBalanceInfo += " ";
+            }
 
             loadBalanceInfo += "\r\n";
-            byte[] bytes = Encoding.UTF8.GetBytes(loadBalanceInfo);
+            var bytes = Encoding.UTF8.GetBytes(loadBalanceInfo);
             return Encoding.Unicode.GetString(bytes);
         }
     }

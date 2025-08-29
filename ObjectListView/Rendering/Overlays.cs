@@ -86,7 +86,8 @@ namespace BrightIdeasSoftware
         /// <param name="olv">The ObjectListView that is being overlaid</param>
         /// <param name="g">The Graphics onto the given OLV</param>
         /// <param name="r">The content area of the OLV</param>
-        public virtual void Draw(ObjectListView olv, Graphics g, Rectangle r) {
+        public virtual void Draw(ObjectListView olv, Graphics g, Rectangle r)
+        {
         }
 
         #endregion
@@ -108,7 +109,7 @@ namespace BrightIdeasSoftware
 
         #endregion
     }
-    
+
     /// <summary>
     /// An overlay that will draw an image over the top of the ObjectListView
     /// </summary>
@@ -118,7 +119,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Create an ImageOverlay
         /// </summary>
-        public ImageOverlay() {
+        public ImageOverlay()
+        {
             this.Alignment = System.Drawing.ContentAlignment.BottomRight;
         }
 
@@ -160,7 +162,8 @@ namespace BrightIdeasSoftware
         /// <param name="olv">The ObjectListView being decorated</param>
         /// <param name="g">The Graphics used for drawing</param>
         /// <param name="r">The bounds of the rendering</param>
-        public virtual void Draw(ObjectListView olv, Graphics g, Rectangle r) {
+        public virtual void Draw(ObjectListView olv, Graphics g, Rectangle r)
+        {
             Rectangle insetRect = r;
             insetRect.Inflate(-this.InsetX, -this.InsetY);
 
@@ -180,7 +183,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Create a TextOverlay
         /// </summary>
-        public TextOverlay() {
+        public TextOverlay()
+        {
             this.Alignment = System.Drawing.ContentAlignment.BottomRight;
         }
 
@@ -221,10 +225,11 @@ namespace BrightIdeasSoftware
         public bool RoundCorneredBorder {
             get { return this.CornerRounding > 0; }
             set {
-                if (value)
+                if(value) {
                     this.CornerRounding = 16.0f;
-                else
+                } else {
                     this.CornerRounding = 0.0f;
+                }
             }
         }
 
@@ -238,9 +243,11 @@ namespace BrightIdeasSoftware
         /// <param name="olv">The ObjectListView being decorated</param>
         /// <param name="g">The Graphics used for drawing</param>
         /// <param name="r">The bounds of the rendering</param>
-        public virtual void Draw(ObjectListView olv, Graphics g, Rectangle r) {
-            if (String.IsNullOrEmpty(this.Text))
+        public virtual void Draw(ObjectListView olv, Graphics g, Rectangle r)
+        {
+            if(String.IsNullOrEmpty(this.Text)) {
                 return;
+            }
 
             Rectangle insetRect = r;
             insetRect.Inflate(-this.InsetX, -this.InsetY);
@@ -259,7 +266,8 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Create a BillboardOverlay
         /// </summary>
-        public BillboardOverlay() {
+        public BillboardOverlay()
+        {
             this.Transparency = 255;
             this.BackColor = Color.PeachPuff;
             this.TextColor = Color.Black;
@@ -282,19 +290,24 @@ namespace BrightIdeasSoftware
         /// <param name="olv">The ObjectListView being decorated</param>
         /// <param name="g">The Graphics used for drawing</param>
         /// <param name="r">The bounds of the rendering</param>
-        public override void Draw(ObjectListView olv, Graphics g, Rectangle r) {
-            if (String.IsNullOrEmpty(this.Text))
+        public override void Draw(ObjectListView olv, Graphics g, Rectangle r)
+        {
+            if(String.IsNullOrEmpty(this.Text)) {
                 return;
+            }
 
             // Calculate the bounds of the text, and then move it to where it should be
             Rectangle textRect = this.CalculateTextBounds(g, r, this.Text);
             textRect.Location = this.Location;
 
             // Make sure the billboard is within the bounds of the List, as far as is possible
-            if (textRect.Right > r.Width)
+            if(textRect.Right > r.Width) {
                 textRect.X = Math.Max(r.Left, r.Width - textRect.Width);
-            if (textRect.Bottom > r.Height)
+            }
+
+            if(textRect.Bottom > r.Height) {
                 textRect.Y = Math.Max(r.Top, r.Height - textRect.Height);
+            }
 
             this.DrawBorderedText(g, textRect, this.Text, 255);
         }

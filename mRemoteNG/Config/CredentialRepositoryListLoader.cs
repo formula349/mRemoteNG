@@ -14,10 +14,13 @@ namespace mRemoteNG.Config
 
         public CredentialRepositoryListLoader(IDataProvider<string> dataProvider, CredentialRepositoryListDeserializer deserializer)
         {
-            if (dataProvider == null)
+            if(dataProvider == null) {
                 throw new ArgumentNullException(nameof(dataProvider));
-            if (deserializer == null)
+            }
+
+            if(deserializer == null) {
                 throw new ArgumentNullException(nameof(deserializer));
+            }
 
             _dataProvider = dataProvider;
             _deserializer = deserializer;
@@ -26,7 +29,7 @@ namespace mRemoteNG.Config
         [SupportedOSPlatform("windows")]
         public IEnumerable<ICredentialRepository> Load()
         {
-            string data = _dataProvider.Load();
+            var data = _dataProvider.Load();
             return _deserializer.Deserialize(data);
         }
     }

@@ -13,11 +13,9 @@ namespace mRemoteNG.UI.Controls
     {
         private ICredentialRepositoryList _credentialRepositoryList = new CredentialRepositoryList();
 
-        public ICredentialRepositoryList CredentialRepositoryList
-        {
+        public ICredentialRepositoryList CredentialRepositoryList {
             get => _credentialRepositoryList;
-            set
-            {
+            set {
                 _credentialRepositoryList.RepositoriesUpdated -= OnRepositoriesUpdated;
                 _credentialRepositoryList = value;
                 SetListObjects(CredentialRepositoryList.CredentialProviders);
@@ -38,7 +36,7 @@ namespace mRemoteNG.UI.Controls
 
         public void RefreshObjects()
         {
-            List<ICredentialRepository> repos = CredentialRepositoryList.CredentialProviders.ToList();
+            var repos = CredentialRepositoryList.CredentialProviders.ToList();
             objectListView1.RefreshObjects(repos);
         }
 
@@ -67,11 +65,17 @@ namespace mRemoteNG.UI.Controls
 
         private void ObjectListView1OnMouseDoubleClick(object sender, MouseEventArgs mouseEventArgs)
         {
-            if (mouseEventArgs.Clicks < 2) return;
+            if(mouseEventArgs.Clicks < 2) {
+                return;
+            }
+
             OLVColumn column;
             OLVListItem listItem = objectListView1.GetItemAt(mouseEventArgs.X, mouseEventArgs.Y, out column);
-            ICredentialRepository clickedNode = listItem.RowObject as ICredentialRepository;
-            if (clickedNode == null) return;
+            var clickedNode = listItem.RowObject as ICredentialRepository;
+            if(clickedNode == null) {
+                return;
+            }
+
             DoubleClickHandler?.Invoke(clickedNode);
         }
 
@@ -89,8 +93,7 @@ namespace mRemoteNG.UI.Controls
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
-            {
+            if(disposing) {
                 _credentialRepositoryList.RepositoriesUpdated -= OnRepositoriesUpdated;
                 components?.Dispose();
             }

@@ -73,7 +73,7 @@ namespace mRemoteNG.Config.Settings.Registry
         {
             IRegistryRead regValueUtility = new WinRegistry();
             RegistryHive hive = WindowsRegistryInfo.Hive;
-            string subKey = WindowsRegistryInfo.CredentialOptions;
+            var subKey = WindowsRegistryInfo.CredentialOptions;
 
             UseCredentials = new WinRegistryEntry<string>(hive, subKey, nameof(UseCredentials)).Read();
             UserViaAPIDefault = new WinRegistryEntry<string>(hive, subKey, nameof(UserViaAPIDefault)).Read();
@@ -93,7 +93,7 @@ namespace mRemoteNG.Config.Settings.Registry
         /// Configures validation settings for various parameters
         /// </summary>
         private void SetupValidation()
-        { 
+        {
             UseCredentials.SetValidation(
                 new string[] {
                     "noinfo",
@@ -108,13 +108,16 @@ namespace mRemoteNG.Config.Settings.Registry
         private void Apply()
         {
             // UseCredentials musst be present in registry.
-            if (! UseCredentials.IsSet)
+            if(!UseCredentials.IsSet) {
                 return;
+            }
+
             ApplyUseCredentials();
 
             // UseCredentials musst be set to custom.
-            if (UseCredentials.Value != "custom")
+            if(UseCredentials.Value != "custom") {
                 return;
+            }
 
             ApplyDefaultUsername();
             ApplyDefaultPassword();
@@ -124,55 +127,53 @@ namespace mRemoteNG.Config.Settings.Registry
 
         private void ApplyUseCredentials()
         {
-            if (UseCredentials.IsValid)
+            if(UseCredentials.IsValid) {
                 Properties.OptionsCredentialsPage.Default.EmptyCredentials = UseCredentials.Value;
+            }
         }
 
         private void ApplyDefaultUsername()
         {
-            if (DefaultUsername.IsSet && DefaultUsernameEnabled)
+            if(DefaultUsername.IsSet && DefaultUsernameEnabled) {
                 Properties.OptionsCredentialsPage.Default.DefaultUsername = DefaultUsername.Value;
-            else if (!DefaultUsernameEnabled)
+            } else if(!DefaultUsernameEnabled) {
                 Properties.OptionsCredentialsPage.Default.DefaultUsername = "";
+            }
         }
 
         private void ApplyDefaultPassword()
         {
-            if (DefaultPassword.IsSet && DefaultPasswordEnabled)
-            {
-                try
-                {
+            if(DefaultPassword.IsSet && DefaultPasswordEnabled) {
+                try {
                     LegacyRijndaelCryptographyProvider cryptographyProvider = new();
                     string decryptedPassword;
-                    string defaultPassword = DefaultPassword.Value;
+                    var defaultPassword = DefaultPassword.Value;
 
                     decryptedPassword = cryptographyProvider.Decrypt(defaultPassword, Runtime.EncryptionKey);
                     Properties.OptionsCredentialsPage.Default.DefaultPassword = defaultPassword;
-                }
-                catch
-                {
+                } catch {
                     // Fire-and-forget: The DefaultPassword in the registry is not encrypted.
                     DefaultPassword.Clear();
                 }
-            }
-            else if (!DefaultPasswordEnabled)
-            {
+            } else if(!DefaultPasswordEnabled) {
                 Properties.OptionsCredentialsPage.Default.DefaultPassword = "";
             }
         }
 
         private void ApplyDefaultDomain()
         {
-            if (DefaultDomain.IsSet)
+            if(DefaultDomain.IsSet) {
                 Properties.OptionsCredentialsPage.Default.DefaultDomain = DefaultDomain.Value;
-         }
+            }
+        }
 
         private void ApplyUserViaAPIDefault()
         {
-            if (UserViaAPIDefault.IsSet && DefaultUserViaAPIEnabled)
+            if(UserViaAPIDefault.IsSet && DefaultUserViaAPIEnabled) {
                 Properties.OptionsCredentialsPage.Default.UserViaAPIDefault = UserViaAPIDefault.Value;
-            else if (!DefaultUserViaAPIEnabled)
+            } else if(!DefaultUserViaAPIEnabled) {
                 Properties.OptionsCredentialsPage.Default.UserViaAPIDefault = "";
+            }
         }
     }
 }

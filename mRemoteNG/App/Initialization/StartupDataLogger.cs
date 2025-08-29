@@ -24,42 +24,37 @@ namespace mRemoteNG.App.Initialization
 
         private void LogSystemData()
         {
-            string osData = GetOperatingSystemData();
-            string architecture = GetArchitectureData();
-            string[] nonEmptyData = Array.FindAll(new[] {osData, architecture}, s => !string.IsNullOrEmpty(s));
-            string data = string.Join(" ", nonEmptyData);
+            var osData = GetOperatingSystemData();
+            var architecture = GetArchitectureData();
+            var nonEmptyData = Array.FindAll(new[] { osData, architecture }, s => !string.IsNullOrEmpty(s));
+            var data = string.Join(" ", nonEmptyData);
             _messageCollector.AddMessage(MessageClass.InformationMsg, data, true);
         }
 
         private string GetOperatingSystemData()
         {
-            string osVersion = string.Empty;
-            string servicePack = string.Empty;
+            var osVersion = string.Empty;
+            var servicePack = string.Empty;
 
-            try
-            {
-                foreach (ManagementBaseObject o in new ManagementObjectSearcher("SELECT * FROM Win32_OperatingSystem WHERE Primary=True")
-                    .Get())
-                {
-                    ManagementObject managementObject = (ManagementObject)o;
+            try {
+                foreach(ManagementBaseObject o in new ManagementObjectSearcher("SELECT * FROM Win32_OperatingSystem WHERE Primary=True")
+                    .Get()) {
+                    var managementObject = (ManagementObject)o;
                     osVersion = Convert.ToString(managementObject.GetPropertyValue("Caption"))?.Trim();
                     servicePack = GetOSServicePack(servicePack, managementObject);
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 _messageCollector.AddExceptionMessage("Error retrieving operating system information from WMI.", ex);
             }
 
-            string osData = string.Join(" ", osVersion, servicePack);
+            var osData = string.Join(" ", osVersion, servicePack);
             return osData;
         }
 
         private string GetOSServicePack(string servicePack, ManagementObject managementObject)
         {
-            int servicePackNumber = Convert.ToInt32(managementObject.GetPropertyValue("ServicePackMajorVersion"));
-            if (servicePackNumber != 0)
-            {
+            var servicePackNumber = Convert.ToInt32(managementObject.GetPropertyValue("ServicePackMajorVersion"));
+            if(servicePackNumber != 0) {
                 servicePack = $"Service Pack {servicePackNumber}";
             }
 
@@ -68,18 +63,14 @@ namespace mRemoteNG.App.Initialization
 
         private string GetArchitectureData()
         {
-            string architecture = string.Empty;
-            try
-            {
-                foreach (ManagementBaseObject o in new ManagementObjectSearcher("SELECT AddressWidth FROM Win32_Processor WHERE DeviceID=\'CPU0\'").Get())
-                {
-                    ManagementObject managementObject = (ManagementObject)o;
-                    int addressWidth = Convert.ToInt32(managementObject.GetPropertyValue("AddressWidth"));
+            var architecture = string.Empty;
+            try {
+                foreach(ManagementBaseObject o in new ManagementObjectSearcher("SELECT AddressWidth FROM Win32_Processor WHERE DeviceID=\'CPU0\'").Get()) {
+                    var managementObject = (ManagementObject)o;
+                    var addressWidth = Convert.ToInt32(managementObject.GetPropertyValue("AddressWidth"));
                     architecture = $"{addressWidth}-bit";
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 _messageCollector.AddExceptionMessage("Error retrieving operating system address width from WMI.", ex);
             }
 
@@ -88,28 +79,30 @@ namespace mRemoteNG.App.Initialization
 
         private void LogApplicationData()
         {
-            string data = $"{Application.ProductName} {Application.ProductVersion}";
-            if (Runtime.IsPortableEdition)
+            var data = $"{Application.ProductName} {Application.ProductVersion}";
+            if(Runtime.IsPortableEdition) {
                 data += $" {Language.PortableEdition}";
+            }
+
             data += " starting.";
             _messageCollector.AddMessage(MessageClass.InformationMsg, data, true);
         }
 
         private void LogCmdLineArgs()
         {
-            string data = $"Command Line: {string.Join(" ", Environment.GetCommandLineArgs())}";
+            var data = $"Command Line: {string.Join(" ", Environment.GetCommandLineArgs())}";
             _messageCollector.AddMessage(MessageClass.InformationMsg, data, true);
         }
 
         private void LogClrData()
         {
-            string data = $"Microsoft .NET CLR {Environment.Version}";
+            var data = $"Microsoft .NET CLR {Environment.Version}";
             _messageCollector.AddMessage(MessageClass.InformationMsg, data, true);
         }
 
         private void LogCultureData()
         {
-            string data = $"System Culture: {Thread.CurrentThread.CurrentUICulture.Name}/{Thread.CurrentThread.CurrentUICulture.NativeName}";
+            var data = $"System Culture: {Thread.CurrentThread.CurrentUICulture.Name}/{Thread.CurrentThread.CurrentUICulture.NativeName}";
             _messageCollector.AddMessage(MessageClass.InformationMsg, data, true);
         }
     }

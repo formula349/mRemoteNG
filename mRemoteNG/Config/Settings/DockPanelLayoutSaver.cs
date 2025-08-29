@@ -19,10 +19,13 @@ namespace mRemoteNG.Config.Settings
         public DockPanelLayoutSaver(ISerializer<DockPanel, string> dockPanelSerializer,
                                     IDataProvider<string> dataProvider)
         {
-            if (dockPanelSerializer == null)
+            if(dockPanelSerializer == null) {
                 throw new ArgumentNullException(nameof(dockPanelSerializer));
-            if (dataProvider == null)
+            }
+
+            if(dataProvider == null) {
                 throw new ArgumentNullException(nameof(dataProvider));
+            }
 
             _dockPanelSerializer = dockPanelSerializer;
             _dataProvider = dataProvider;
@@ -30,18 +33,14 @@ namespace mRemoteNG.Config.Settings
 
         public void Save()
         {
-            try
-            {
-                if (Directory.Exists(SettingsFileInfo.SettingsPath) == false)
-                {
+            try {
+                if(Directory.Exists(SettingsFileInfo.SettingsPath) == false) {
                     Directory.CreateDirectory(SettingsFileInfo.SettingsPath);
                 }
 
-                string serializedLayout = _dockPanelSerializer.Serialize(FrmMain.Default.pnlDock);
+                var serializedLayout = _dockPanelSerializer.Serialize(FrmMain.Default.pnlDock);
                 _dataProvider.Save(serializedLayout);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("SavePanelsToXML failed", ex);
             }
         }

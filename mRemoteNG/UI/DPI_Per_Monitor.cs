@@ -60,7 +60,8 @@ static class DPI_Per_Monitor
     [DllImport("SHCore.dll")]
     private static extern bool SetProcessDpiAwareness(PROCESS_DPI_AWARENESS awareness);
 
-    private enum PROCESS_DPI_AWARENESS {
+    private enum PROCESS_DPI_AWARENESS
+    {
         Process_DPI_Unaware = 0,
         Process_System_DPI_Aware = 1,
         Process_Per_Monitor_DPI_Aware = 2
@@ -87,35 +88,43 @@ static class DPI_Per_Monitor
         Raw = 2,
     }
     [DllImport("Shcore.dll")]
-    private static extern IntPtr GetDpiForMonitor([In]IntPtr hmonitor, [In]DpiType dpiType, [Out]out uint dpiX, [Out]out uint dpiY);
+    private static extern IntPtr GetDpiForMonitor([In] IntPtr hmonitor, [In] DpiType dpiType, [Out] out uint dpiX, [Out] out uint dpiY);
     [DllImport("User32.dll")]
-    private static extern IntPtr MonitorFromPoint([In]System.Drawing.Point pt, [In]uint dwFlags);
+    private static extern IntPtr MonitorFromPoint([In] System.Drawing.Point pt, [In] uint dwFlags);
 
     static List<Tuple<Control, Form, float>> ManResCtrl = [];
     internal static void TryEnableDPIAware(Form form, VoidOfFloatFloatDelegate CallBackWithScale)
     {
-        int handledLev = 0;
-        if (0==handledLev)
+        var handledLev = 0;
+        if(0 == handledLev) {
             try { //"Creators update", new method, Only onw supported by newer VS: DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
-                if (SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT - 4)) handledLev = 3;
-            } catch {}
-        if(0==handledLev)
+                if(SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT - 4)) {
+                    handledLev = 3;
+                }
+            } catch { }
+        }
+
+        if(0 == handledLev) {
             try { //"Aniversary update", 'new' method, now depreceated
                 SetProcessDpiAwareness(PROCESS_DPI_AWARENESS.Process_Per_Monitor_DPI_Aware);
                 handledLev = 2;
             } catch { }
-        if (0==handledLev)
+        }
+
+        if(0 == handledLev) {
             try { // fallback, use (simpler) internal function - backwars compaibility that has been broken by newer Windows and Visual Studio...
                 SetProcessDPIAware();
                 handledLev = 1;
             } catch { }
+        }
+
         try {
-            IntPtr mon = MonitorFromPoint(new System.Drawing.Point(1, 1), 2/*MONITOR_DEFAULTTONEAREST*/); //(0,0) always top left of primary
+            var mon = MonitorFromPoint(new System.Drawing.Point(1, 1), 2/*MONITOR_DEFAULTTONEAREST*/); //(0,0) always top left of primary
             uint dpiX;
             uint dpiY;
             GetDpiForMonitor(mon, DpiType.Effective, out dpiX, out dpiY);
-            if (dpiX!=96 || dpiY!=96) {
-                CallBackWithScale(dpiX/96f, dpiY/96f);
+            if(dpiX != 96 || dpiY != 96) {
+                CallBackWithScale(dpiX / 96f, dpiY / 96f);
             }
         } catch { /* Windows older than WinX */ }
     }
@@ -126,30 +135,32 @@ static class DPI_Per_Monitor
     private static SemaphoreSlim semaphoreScale = new(1, 1);
     internal delegate void VoidOfFloatFloatDelegate(float x, float y);
     static Int32 Oldscales = -1;
-    static bool isCurrentlyScaling=false;
-    internal static void Check_WM_DPICHANGED_WM_NCCREATE(VoidOfFloatFloatDelegate CallBackWithScale, Message m, IntPtr hwnd) {
-        switch (m.Msg) {
+    static bool isCurrentlyScaling = false;
+    internal static void Check_WM_DPICHANGED_WM_NCCREATE(VoidOfFloatFloatDelegate CallBackWithScale, Message m, IntPtr hwnd)
+    {
+        switch(m.Msg) {
             case 0x02E0:  //WM_DPICHANGED
                 try {
                     semaphoreScale.Wait(2000); //timeout??
-                    bool Local_isCurrentlyScaling = isCurrentlyScaling;
+                    var Local_isCurrentlyScaling = isCurrentlyScaling;
                     isCurrentlyScaling = true;
                     semaphoreScale.Release();
-                    if (Local_isCurrentlyScaling) break; //We will get it again if we are moving....
+                    if(Local_isCurrentlyScaling) {
+                        break; //We will get it again if we are moving....
+                    }
 
-                    Int32 CurrentScales = m.WParam.ToInt32();
+                    var CurrentScales = m.WParam.ToInt32();
                     //if (ScaleFactorsLastAndPendingQueue[0]!=ScaleFactorsLastAndPendingQueue[1]) //We MIGHT get the message more than once!!!
-                    if (Oldscales!= CurrentScales) { //We MIGHT get the message more than once!!!
-                        float scaleFactorX = (CurrentScales & 0xFFFF) / 96f; //###SEE NOTES!!###
-                        float scaleFactorY = (CurrentScales >> 16) / 96f; //###SEE NOTES!!###
+                    if(Oldscales != CurrentScales) { //We MIGHT get the message more than once!!!
+                        var scaleFactorX = (CurrentScales & 0xFFFF) / 96f; //###SEE NOTES!!###
+                        var scaleFactorY = (CurrentScales >> 16) / 96f; //###SEE NOTES!!###
                         CallBackWithScale(scaleFactorX, scaleFactorY);
                     }
                     semaphoreScale.Wait(2000); //timeout??
                     Oldscales = CurrentScales;
                     isCurrentlyScaling = false;
                     semaphoreScale.Release();
-                }
-                catch {}
+                } catch { }
 
                 break;
             case 0x81: //WM_NCCREATE

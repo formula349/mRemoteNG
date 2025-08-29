@@ -74,7 +74,8 @@ namespace BrightIdeasSoftware
             this.Adapter = new DataSourceAdapter(this);
         }
 
-        protected override void Dispose(bool disposing) {
+        protected override void Dispose(bool disposing)
+        {
             this.Adapter.Dispose();
             base.Dispose(disposing);
         }
@@ -123,8 +124,7 @@ namespace BrightIdeasSoftware
         /// </remarks>
         [Category("Data"),
         TypeConverter("System.Windows.Forms.Design.DataSourceConverter, System.Design")]
-        public virtual Object DataSource
-        {
+        public virtual Object DataSource {
             get { return this.Adapter.DataSource; }
             set { this.Adapter.DataSource = value; }
         }
@@ -136,8 +136,7 @@ namespace BrightIdeasSoftware
         [Category("Data"),
          Editor("System.Windows.Forms.Design.DataMemberListEditor, System.Design", typeof(UITypeEditor)),
          DefaultValue("")]
-        public virtual string DataMember
-        {
+        public virtual string DataMember {
             get { return this.Adapter.DataMember; }
             set { this.Adapter.DataMember = value; }
         }
@@ -156,7 +155,7 @@ namespace BrightIdeasSoftware
         protected DataSourceAdapter Adapter {
             get {
                 Debug.Assert(adapter != null, "Data adapter should not be null");
-                return adapter; 
+                return adapter;
             }
             set { adapter = value; }
         }
@@ -185,7 +184,8 @@ namespace BrightIdeasSoftware
         /// <remarks>This is a no-op for data lists, since the data
         /// is controlled by the DataSource. Manipulate the data source
         /// rather than this view of the data source.</remarks>
-        public override void InsertObjects(int index, ICollection modelObjects) {
+        public override void InsertObjects(int index, ICollection modelObjects)
+        {
         }
 
         /// <summary>
@@ -205,13 +205,14 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Change the Unfreeze behaviour 
         /// </summary>
-        protected override void DoUnfreeze() {
+        protected override void DoUnfreeze()
+        {
 
             // Copied from base method, but we don't need to BuildList() since we know that our
             // data adaptor is going to do that immediately after this method exits.
             this.EndUpdate();
             this.ResizeFreeSpaceFillingColumns();
-           // this.BuildList();
+            // this.BuildList();
         }
 
         /// <summary>

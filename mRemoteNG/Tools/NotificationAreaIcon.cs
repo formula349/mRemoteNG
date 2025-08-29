@@ -24,29 +24,25 @@ namespace mRemoteNG.Tools
 
         public NotificationAreaIcon()
         {
-            try
-            {
-                _cMenCons = new ToolStripMenuItem
-                {
+            try {
+                _cMenCons = new ToolStripMenuItem {
                     Text = Language.Connections,
                     Image = Properties.Resources.ASPWebSite_16x
                 };
 
                 ToolStripSeparator cMenSep1 = new();
 
-                ToolStripMenuItem cMenExit = new() { Text = Language.Exit};
+                ToolStripMenuItem cMenExit = new() { Text = Language.Exit };
                 cMenExit.Click += cMenExit_Click;
 
-                _cMen = new ContextMenuStrip
-                {
+                _cMen = new ContextMenuStrip {
                     Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular,
                                                    System.Drawing.GraphicsUnit.Point, Convert.ToByte(0)),
                     RenderMode = ToolStripRenderMode.Professional
                 };
-                _cMen.Items.AddRange(new ToolStripItem[] {_cMenCons, cMenSep1, cMenExit});
+                _cMen.Items.AddRange(new ToolStripItem[] { _cMenCons, cMenSep1, cMenExit });
 
-                _nI = new NotifyIcon
-                {
+                _nI = new NotifyIcon {
                     Text = @"mRemoteNG",
                     BalloonTipText = @"mRemoteNG",
                     Icon = Properties.Resources.mRemoteNG_Icon,
@@ -56,34 +52,31 @@ namespace mRemoteNG.Tools
 
                 _nI.MouseClick += nI_MouseClick;
                 _nI.MouseDoubleClick += nI_MouseDoubleClick;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("Creating new SysTrayIcon failed", ex);
             }
         }
 
         public void Dispose()
         {
-            try
-            {
+            try {
                 _nI.Visible = false;
                 _nI.Dispose();
                 _cMen.Dispose();
                 Disposed = true;
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionStackTrace("Disposing SysTrayIcon failed", ex);
             }
         }
 
         private void nI_MouseClick(object sender, MouseEventArgs e)
         {
-            if (e.Button != MouseButtons.Right) return;
+            if(e.Button != MouseButtons.Right) {
+                return;
+            }
+
             _cMenCons.DropDownItems.Clear();
-            ConnectionsTreeToMenuItemsConverter menuItemsConverter = new()
-            {
+            ConnectionsTreeToMenuItemsConverter menuItemsConverter = new() {
                 MouseUpEventHandler = ConMenItem_MouseUp
             };
 
@@ -96,13 +89,10 @@ namespace mRemoteNG.Tools
 
         private static void nI_MouseDoubleClick(object sender, MouseEventArgs e)
         {
-            if (FrmMain.Visible)
-            {
+            if(FrmMain.Visible) {
                 HideForm();
                 FrmMain.ShowInTaskbar = false;
-            }
-            else
-            {
+            } else {
                 ShowForm();
                 FrmMain.ShowInTaskbar = true;
             }
@@ -113,7 +103,10 @@ namespace mRemoteNG.Tools
             FrmMain.Show();
             FrmMain.WindowState = FrmMain.PreviousWindowState;
 
-            if (Properties.OptionsAppearancePage.Default.ShowSystemTrayIcon) return;
+            if(Properties.OptionsAppearancePage.Default.ShowSystemTrayIcon) {
+                return;
+            }
+
             Runtime.NotificationAreaIcon.Dispose();
             Runtime.NotificationAreaIcon = null;
         }
@@ -126,10 +119,18 @@ namespace mRemoteNG.Tools
 
         private void ConMenItem_MouseUp(object sender, MouseEventArgs e)
         {
-            if (e.Button != MouseButtons.Left) return;
-            if (((ToolStripMenuItem)sender).Tag is ContainerInfo) return;
-            if (FrmMain.Visible == false)
+            if(e.Button != MouseButtons.Left) {
+                return;
+            }
+
+            if(((ToolStripMenuItem)sender).Tag is ContainerInfo) {
+                return;
+            }
+
+            if(FrmMain.Visible == false) {
                 ShowForm();
+            }
+
             Runtime.ConnectionInitiator.OpenConnection((ConnectionInfo)((ToolStripMenuItem)sender).Tag);
         }
 

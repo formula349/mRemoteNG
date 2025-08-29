@@ -38,20 +38,15 @@ namespace mRemoteNG.Tools.Cmdline
             // {-,/,--}param{ ,=,:}((",')value(",'))
             // Examples: -param1 value1 --param2 /param3:"Test-:-work" /param4=happy -param5 '--=nice=--'
 
-            try
-            {
-                foreach (string txt in args)
-                {
+            try {
+                foreach(var txt in args) {
                     // Look for new parameters (-,/ or --) and a possible enclosed value (=,:)
-                    string[] Parts = spliter.Split(txt, 3);
-                    switch (Parts.Length)
-                    {
+                    var Parts = spliter.Split(txt, 3);
+                    switch(Parts.Length) {
                         case 1:
                             // Found a value (for the last parameter found (space separator))
-                            if (parameter != null)
-                            {
-                                if (!_parameters.ContainsKey(parameter))
-                                {
+                            if(parameter != null) {
+                                if(!_parameters.ContainsKey(parameter)) {
                                     Parts[0] = remover.Replace(Parts[0], "$1");
                                     _parameters.Add(parameter, Parts[0]);
                                 }
@@ -64,10 +59,8 @@ namespace mRemoteNG.Tools.Cmdline
                         case 2:
                             // Found just a parameter
                             // The last parameter is still waiting. With no value, set it to true.
-                            if (parameter != null)
-                            {
-                                if (!_parameters.ContainsKey(parameter))
-                                {
+                            if(parameter != null) {
+                                if(!_parameters.ContainsKey(parameter)) {
                                     _parameters.Add(parameter, "true");
                                 }
                             }
@@ -77,18 +70,15 @@ namespace mRemoteNG.Tools.Cmdline
                         case 3:
                             // Parameter with enclosed value
                             // The last parameter is still waiting. With no value, set it to true.
-                            if (parameter != null)
-                            {
-                                if (!_parameters.ContainsKey(parameter))
-                                {
+                            if(parameter != null) {
+                                if(!_parameters.ContainsKey(parameter)) {
                                     _parameters.Add(parameter, "true");
                                 }
                             }
 
                             parameter = Parts[1];
                             // Remove possible enclosing characters (",')
-                            if (!_parameters.ContainsKey(parameter))
-                            {
+                            if(!_parameters.ContainsKey(parameter)) {
                                 Parts[2] = remover.Replace(Parts[2], "$1");
                                 _parameters.Add(parameter, Parts[2]);
                             }
@@ -99,12 +89,14 @@ namespace mRemoteNG.Tools.Cmdline
                 }
 
                 // In case a parameter is still waiting
-                if (parameter == null) return;
-                if (!_parameters.ContainsKey(parameter))
+                if(parameter == null) {
+                    return;
+                }
+
+                if(!_parameters.ContainsKey(parameter)) {
                     _parameters.Add(parameter, "true");
-            }
-            catch (Exception ex)
-            {
+                }
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("Creating new Args failed", ex);
             }
         }

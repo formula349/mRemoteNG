@@ -15,19 +15,17 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
         public ConnectionTreeModel Deserialize(string rdcFileContent)
         {
             ConnectionTreeModel connectionTreeModel = new();
-            RootNodeInfo root = new(RootNodeType.Connection);
+            RootNodeInfo root = new();
             connectionTreeModel.AddRootNode(root);
             ConnectionInfo connectionInfo = new();
-            foreach (string line in rdcFileContent.Split(Environment.NewLine.ToCharArray()))
-            {
-                string[] parts = line.Split(new[] { ':' }, 3);
-                if (parts.Length < 3)
-                {
+            foreach(var line in rdcFileContent.Split(Environment.NewLine.ToCharArray())) {
+                var parts = line.Split(new[] { ':' }, 3);
+                if(parts.Length < 3) {
                     continue;
                 }
 
-                string key = parts[0].Trim();
-                string value = parts[2].Trim();
+                var key = parts[0].Trim();
+                var value = parts[2].Trim();
 
                 SetConnectionInfoParameter(connectionInfo, key, value);
             }
@@ -40,14 +38,17 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
 
         private void SetConnectionInfoParameter(ConnectionInfo connectionInfo, string key, string value)
         {
-            switch (key.ToLower())
-            {
+            switch(key.ToLower()) {
                 case "full address":
                     Uri uri = new("dummyscheme" + Uri.SchemeDelimiter + value);
-                    if (!string.IsNullOrEmpty(uri.Host))
+                    if(!string.IsNullOrEmpty(uri.Host)) {
                         connectionInfo.Hostname = uri.Host;
-                    if (uri.Port != -1)
+                    }
+
+                    if(uri.Port != -1) {
                         connectionInfo.Port = uri.Port;
+                    }
+
                     break;
                 case "server port":
                     connectionInfo.Port = Convert.ToInt32(value);
@@ -59,8 +60,7 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
                     connectionInfo.Domain = value;
                     break;
                 case "session bpp":
-                    switch (value)
-                    {
+                    switch(value) {
                         case "8":
                             connectionInfo.Colors = RDPColors.Colors256;
                             break;
@@ -101,47 +101,11 @@ namespace mRemoteNG.Config.Serializers.MiscSerializers
                 case "allow desktop composition":
                     connectionInfo.EnableDesktopComposition = value == "1";
                     break;
-                case "redirectsmartcards":
-                    connectionInfo.RedirectSmartCards = value == "1";
-                    break;
-                case "redirectdrives":
-                    connectionInfo.RedirectDiskDrives = (value == "1" ? RDPDiskDrives.Local : RDPDiskDrives.None);
-                    break;
-                case "redirectdrivescustom":
-                    connectionInfo.RedirectDiskDrivesCustom = value;
-                    break;
-                case "redirectcomports":
-                    connectionInfo.RedirectPorts = value == "1";
-                    break;
-                case "redirectprinters":
-                    connectionInfo.RedirectPrinters = value == "1";
-                    break;
-                case "redirectclipboard":
-                    connectionInfo.RedirectClipboard = value == "1";
-                    break;
-                case "audiomode":
-                    switch (value)
-                    {
-                        case "0":
-                            connectionInfo.RedirectSound = RDPSounds.BringToThisComputer;
-                            break;
-                        case "1":
-                            connectionInfo.RedirectSound = RDPSounds.LeaveAtRemoteComputer;
-                            break;
-                        case "2":
-                            connectionInfo.RedirectSound = RDPSounds.DoNotPlay;
-                            break;
-                    }
-                    break;
-                case "redirectaudiocapture":
-                    connectionInfo.RedirectAudioCapture = value == "1";
-                    break;
                 case "loadbalanceinfo":
                     connectionInfo.LoadBalanceInfo = value;
                     break;
                 case "gatewayusagemethod":
-                    switch (value)
-                    {
+                    switch(value) {
                         case "0":
                             connectionInfo.RDGatewayUsageMethod = RDGatewayUsageMethod.Never;
                             break;

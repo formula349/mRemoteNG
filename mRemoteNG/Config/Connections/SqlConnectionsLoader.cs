@@ -39,8 +39,9 @@ namespace mRemoteNG.Config.Connections
             SqlConnectionListMetaData metaData = metaDataRetriever.GetDatabaseMetaData(connector) ?? HandleFirstRun(metaDataRetriever, connector);
             Optional<SecureString> decryptionKey = GetDecryptionKey(metaData);
 
-            if (!decryptionKey.Any())
+            if(!decryptionKey.Any()) {
                 throw new Exception("Could not load SQL connections");
+            }
 
             databaseVersionVerifier.VerifyDatabaseVersion(metaData.ConfVersion);
             System.Data.DataTable dataTable = dataProvider.Load();
@@ -53,16 +54,16 @@ namespace mRemoteNG.Config.Connections
         private Optional<SecureString> GetDecryptionKey(SqlConnectionListMetaData metaData)
         {
             LegacyRijndaelCryptographyProvider cryptographyProvider = new();
-            string cipherText = metaData.Protected;
+            var cipherText = metaData.Protected;
             PasswordAuthenticator authenticator = new(cryptographyProvider, cipherText, AuthenticationRequestor);
-            bool authenticated = authenticator.Authenticate(new RootNodeInfo(RootNodeType.Connection).DefaultPassword.ConvertToSecureString());
+            var authenticated = authenticator.Authenticate(new RootNodeInfo().DefaultPassword.ConvertToSecureString());
 
             return authenticated ? authenticator.LastAuthenticatedPassword : Optional<SecureString>.Empty;
         }
 
         private void ApplyLocalConnectionProperties(ContainerInfo rootNode)
         {
-            string localPropertiesXml = _dataProvider.Load();
+            var localPropertiesXml = _dataProvider.Load();
             IEnumerable<LocalConnectionPropertiesModel> localConnectionProperties = _localConnectionPropertiesDeserializer.Deserialize(localPropertiesXml);
 
             rootNode
@@ -70,20 +71,20 @@ namespace mRemoteNG.Config.Connections
                 .Join(localConnectionProperties,
                       con => con.ConstantID,
                       locals => locals.ConnectionId,
-                      (con, locals) => new {Connection = con, LocalProperties = locals})
-                .ForEach(x =>
-                {
+                      (con, locals) => new { Connection = con, LocalProperties = locals })
+                .ForEach(x => {
                     x.Connection.PleaseConnect = x.LocalProperties.Connected;
                     x.Connection.Favorite = x.LocalProperties.Favorite;
-                    if (x.Connection is ContainerInfo container)
+                    if(x.Connection is ContainerInfo container) {
                         container.IsExpanded = x.LocalProperties.Expanded;
+                    }
                 });
         }
 
         private SqlConnectionListMetaData HandleFirstRun(SqlDatabaseMetaDataRetriever metaDataRetriever, IDatabaseConnector connector)
         {
-	        metaDataRetriever.WriteDatabaseMetaData(new RootNodeInfo(RootNodeType.Connection), connector);
-	        return metaDataRetriever.GetDatabaseMetaData(connector);
-		}
+            metaDataRetriever.WriteDatabaseMetaData(new RootNodeInfo(), connector);
+            return metaDataRetriever.GetDatabaseMetaData(connector);
+        }
     }
 }

@@ -73,8 +73,7 @@ namespace BrightIdeasSoftware
         [Category("Data"),
          Description("Should the control automatically generate columns from the DataSource"),
          DefaultValue(true)]
-        public bool AutoGenerateColumns
-        {
+        public bool AutoGenerateColumns {
             get { return this.Adapter.AutoGenerateColumns; }
             set { this.Adapter.AutoGenerateColumns = value; }
         }
@@ -227,8 +226,10 @@ namespace BrightIdeasSoftware
         /// </summary>
         protected TreeDataSourceAdapter Adapter {
             get {
-                if (this.adapter == null)
+                if(this.adapter == null) {
                     this.adapter = new TreeDataSourceAdapter(this);
+                }
+
                 return adapter;
             }
             set { adapter = value; }

@@ -16,45 +16,37 @@ namespace mRemoteNG.Config.Import
 
         public static void Import(string regPath, ContainerInfo destinationContainer, bool noop = false)
         {
-            try
-            {
-                ContainerInfo importedNode = new()
-                {
+            try {
+                ContainerInfo importedNode = new() {
                     Name = "Imported from PuTTY",
                     IsContainer = true
                 };
 
-                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(regPath))
-                {
-                    if (key != null)
-                    {
-                        foreach (string sub in key.GetSubKeyNames())
-                        {
-                            if (sub.EndsWith("Default%20Settings")) continue;
-                            using RegistryKey subkey = key.OpenSubKey(sub);
-                            string Hostname = subkey.GetValue("HostName") as string;
-                            string connName = subkey.Name[(key.Name.Length + 1)..];
-                            if (!string.IsNullOrEmpty(Hostname))
-                            {
-                                int Port = 22;
-                                string Username = string.Empty;
+                using(RegistryKey key = Registry.CurrentUser.OpenSubKey(regPath)) {
+                    if(key != null) {
+                        foreach(var sub in key.GetSubKeyNames()) {
+                            if(sub.EndsWith("Default%20Settings")) {
+                                continue;
+                            }
 
-                                string ProtocolType = subkey.GetValue("Protocol") as string;
+                            using RegistryKey subkey = key.OpenSubKey(sub);
+                            var Hostname = subkey.GetValue("HostName") as string;
+                            var connName = subkey.Name[(key.Name.Length + 1)..];
+                            if(!string.IsNullOrEmpty(Hostname)) {
+                                var Port = 22;
+                                var Username = string.Empty;
+
+                                var ProtocolType = subkey.GetValue("Protocol") as string;
                                 Connection.Protocol.ProtocolType Protocol = Connection.Protocol.ProtocolType.RDP;
 
-                                try
-                                {
+                                try {
                                     Port = int.Parse(subkey.GetValue("PortNumber") as string);
-                                }
-                                catch { }
-                                try
-                                {
+                                } catch { }
+                                try {
                                     Username = subkey.GetValue("UserName") as string;
-                                }
-                                catch { }
+                                } catch { }
 
-                                importedNode.AddChild(new Connection.ConnectionInfo()
-                                {
+                                importedNode.AddChild(new Connection.ConnectionInfo() {
                                     Name = connName,
                                     Hostname = Hostname,
                                     Port = Port == 0 ? 22 : Port,
@@ -68,9 +60,7 @@ namespace mRemoteNG.Config.Import
                 }
 
                 destinationContainer.AddChild(importedNode);
-            }
-            catch (Exception ex)
-            {
+            } catch(Exception ex) {
                 Runtime.MessageCollector.AddExceptionMessage("Config.Import.Registry.Import() failed.", ex);
             }
         }

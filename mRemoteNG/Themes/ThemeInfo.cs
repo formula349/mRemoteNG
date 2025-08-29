@@ -36,8 +36,9 @@ namespace mRemoteNG.Themes
             IsThemeBase = false;
             IsExtendable = false;
 
-            if (_extendedPalette != null)
+            if(_extendedPalette != null) {
                 IsExtended = true;
+            }
 
             setCustomExtenders();
         }
@@ -60,14 +61,12 @@ namespace mRemoteNG.Themes
 
         public object Clone()
         {
-            ExtendedColorPalette extPalette = new()
-            {
+            ExtendedColorPalette extPalette = new() {
                 ExtColorPalette =
                     _extendedPalette.ExtColorPalette.ToDictionary(entry => entry.Key, entry => entry.Value),
                 DefaultColorPalette = _extendedPalette.DefaultColorPalette
             };
-            ThemeInfo clonedObj = new(_name, _theme, _URI, _version, extPalette)
-            {
+            ThemeInfo clonedObj = new(_name, _theme, _URI, _version, extPalette) {
                 IsExtendable = IsExtendable,
                 IsThemeBase = IsThemeBase
             };
@@ -81,13 +80,10 @@ namespace mRemoteNG.Themes
         #region Properties
 
         [Browsable(false)]
-        public string Name
-        {
+        public string Name {
             get => _name;
-            set
-            {
-                if (string.Equals(_name, value, StringComparison.InvariantCulture))
-                {
+            set {
+                if(string.Equals(_name, value, StringComparison.InvariantCulture)) {
                     return;
                 }
 
@@ -95,13 +91,10 @@ namespace mRemoteNG.Themes
             }
         }
 
-        public ThemeBase Theme
-        {
+        public ThemeBase Theme {
             get => _theme;
-            set
-            {
-                if (value != null && _theme == value)
-                {
+            set {
+                if(value != null && _theme == value) {
                     return;
                 }
 
@@ -110,13 +103,10 @@ namespace mRemoteNG.Themes
             }
         }
 
-        public string URI
-        {
+        public string URI {
             get => _URI;
-            set
-            {
-                if (value != null && _URI == value)
-                {
+            set {
+                if(value != null && _URI == value) {
                     return;
                 }
 
@@ -124,13 +114,10 @@ namespace mRemoteNG.Themes
             }
         }
 
-        public VisualStudioToolStripExtender.VsVersion Version
-        {
+        public VisualStudioToolStripExtender.VsVersion Version {
             get => _version;
-            set
-            {
-                if (Equals(_version, value))
-                {
+            set {
+                if(Equals(_version, value)) {
                     return;
                 }
 
@@ -138,13 +125,10 @@ namespace mRemoteNG.Themes
             }
         }
 
-        public ExtendedColorPalette ExtendedPalette
-        {
+        public ExtendedColorPalette ExtendedPalette {
             get => _extendedPalette;
-            set
-            {
-                if (_extendedPalette != null && _extendedPalette == value)
-                {
+            set {
+                if(_extendedPalette != null && _extendedPalette == value) {
                     return;
                 }
 

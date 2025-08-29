@@ -140,47 +140,47 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// pszSubtitle is valid
         /// </summary>
-        LVGF_SUBTITLE = 0x00100,  
+        LVGF_SUBTITLE = 0x00100,
 
         /// <summary>
         /// pszTask is valid
         /// </summary>
-        LVGF_TASK = 0x00200, 
+        LVGF_TASK = 0x00200,
 
         /// <summary>
         /// pszDescriptionTop is valid
         /// </summary>
-        LVGF_DESCRIPTIONTOP = 0x00400,  
+        LVGF_DESCRIPTIONTOP = 0x00400,
 
         /// <summary>
         /// pszDescriptionBottom is valid
         /// </summary>
-        LVGF_DESCRIPTIONBOTTOM = 0x00800,  
+        LVGF_DESCRIPTIONBOTTOM = 0x00800,
 
         /// <summary>
         /// iTitleImage is valid
         /// </summary>
-        LVGF_TITLEIMAGE = 0x01000,  
+        LVGF_TITLEIMAGE = 0x01000,
 
         /// <summary>
         /// iExtendedImage is valid
         /// </summary>
-        LVGF_EXTENDEDIMAGE = 0x02000,  
-        
+        LVGF_EXTENDEDIMAGE = 0x02000,
+
         /// <summary>
         /// iFirstItem and cItems are valid
         /// </summary>
-        LVGF_ITEMS = 0x04000,  
-        
+        LVGF_ITEMS = 0x04000,
+
         /// <summary>
         /// pszSubsetTitle is valid
         /// </summary>
-        LVGF_SUBSET = 0x08000,  
-     
+        LVGF_SUBSET = 0x08000,
+
         /// <summary>
         /// readonly, cItems holds count of items in visible subset, iFirstItem is valid
         /// </summary>
-        LVGF_SUBSETITEMS = 0x10000  
+        LVGF_SUBSETITEMS = 0x10000
     }
 
     /// <summary>
@@ -234,14 +234,16 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Create an OLVGroup
         /// </summary>
-        public OLVGroup() : this("Default group header") {
+        public OLVGroup() : this("Default group header")
+        {
         }
 
         /// <summary>
         /// Create a group with the given title
         /// </summary>
         /// <param name="header">Title of the group</param>
-        public OLVGroup(string header) {
+        public OLVGroup(string header)
+        {
             this.Header = header;
             this.Id = OLVGroup.nextId++;
             this.TitleImage = -1;
@@ -321,17 +323,18 @@ namespace BrightIdeasSoftware
         /// </summary>
         public int GroupId {
             get {
-                if (this.ListViewGroup == null)
+                if(this.ListViewGroup == null) {
                     return this.Id;
+                }
 
                 // Use reflection to get around the access control on the ID property
-                if (OLVGroup.groupIdPropInfo == null) {
-                    OLVGroup.groupIdPropInfo = typeof(ListViewGroup).GetProperty("ID", 
+                if(OLVGroup.groupIdPropInfo == null) {
+                    OLVGroup.groupIdPropInfo = typeof(ListViewGroup).GetProperty("ID",
                         BindingFlags.NonPublic | BindingFlags.Instance);
                     System.Diagnostics.Debug.Assert(OLVGroup.groupIdPropInfo != null);
                 }
-                
-                int? groupId = OLVGroup.groupIdPropInfo.GetValue(this.ListViewGroup, null) as int?;
+
+                var groupId = OLVGroup.groupIdPropInfo.GetValue(this.ListViewGroup, null) as int?;
                 return groupId.HasValue ? groupId.Value : -1;
             }
         }
@@ -408,8 +411,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets or sets whether this group is focused
         /// </summary>
-        public bool Focused
-        {
+        public bool Focused {
             get { return this.GetOneState(GroupState.LVGS_FOCUSED); }
             set { this.SetOneState(value, GroupState.LVGS_FOCUSED); }
         }
@@ -417,8 +419,7 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Gets or sets whether this group is selected
         /// </summary>
-        public bool Selected
-        {
+        public bool Selected {
             get { return this.GetOneState(GroupState.LVGS_SELECTED); }
             set { this.SetOneState(value, GroupState.LVGS_SELECTED); }
         }
@@ -556,16 +557,20 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="imageSelector"></param>
         /// <returns></returns>
-        public int GetImageIndex(object imageSelector) {
-            if (imageSelector == null || this.ListView == null || this.ListView.GroupImageList == null)
+        public int GetImageIndex(object imageSelector)
+        {
+            if(imageSelector == null || this.ListView == null || this.ListView.GroupImageList == null) {
                 return -1;
+            }
 
-            if (imageSelector is Int32)
+            if(imageSelector is Int32) {
                 return (int)imageSelector;
+            }
 
-            String imageSelectorAsString = imageSelector as String;
-            if (imageSelectorAsString != null)
+            var imageSelectorAsString = imageSelector as String;
+            if(imageSelectorAsString != null) {
                 return this.ListView.GroupImageList.Images.IndexOfKey(imageSelectorAsString);
+            }
 
             return -1;
         }
@@ -574,7 +579,8 @@ namespace BrightIdeasSoftware
         /// Convert this object to a string representation
         /// </summary>
         /// <returns></returns>
-        public override string ToString() {
+        public override string ToString()
+        {
             return this.Header;
         }
 
@@ -588,7 +594,8 @@ namespace BrightIdeasSoftware
         /// </summary>
         /// <param name="olv"></param>
         /// <remarks>This is used when creating virtual groups</remarks>
-        public void InsertGroupNewStyle(ObjectListView olv) {
+        public void InsertGroupNewStyle(ObjectListView olv)
+        {
             this.ListView = olv;
             NativeMethods.InsertGroup(olv, this.AsNativeGroup(true));
         }
@@ -597,19 +604,22 @@ namespace BrightIdeasSoftware
         /// Insert a native group into the underlying control via a ListViewGroup
         /// </summary>
         /// <param name="olv"></param>
-        public void InsertGroupOldStyle(ObjectListView olv) {
+        public void InsertGroupOldStyle(ObjectListView olv)
+        {
             this.ListView = olv;
 
             // Create/update the associated ListViewGroup
-            if (this.ListViewGroup == null)
+            if(this.ListViewGroup == null) {
                 this.ListViewGroup = new ListViewGroup();
+            }
+
             this.ListViewGroup.Header = this.Header;
             this.ListViewGroup.HeaderAlignment = this.HeaderAlignment;
             this.ListViewGroup.Name = this.Name;
 
             // Remember which OLVGroup created the ListViewGroup
-            this.ListViewGroup.Tag = this; 
-            
+            this.ListViewGroup.Tag = this;
+
             // Add the group to the control
             olv.Groups.Add(this.ListViewGroup);
 
@@ -621,10 +631,11 @@ namespace BrightIdeasSoftware
         /// Change the members of the group to match the current contents of Items,
         /// using a ListViewGroup
         /// </summary>
-        public void SetItemsOldStyle() {
-            List<OLVListItem> list = this.Items as List<OLVListItem>;
-            if (list == null) {
-                foreach (OLVListItem item in this.Items) {
+        public void SetItemsOldStyle()
+        {
+            var list = this.Items as List<OLVListItem>;
+            if(list == null) {
+                foreach(OLVListItem item in this.Items) {
                     this.ListViewGroup.Items.Add(item);
                 }
             } else {
@@ -639,64 +650,65 @@ namespace BrightIdeasSoftware
         /// <summary>
         /// Create a native LVGROUP structure that matches this group
         /// </summary>
-        internal NativeMethods.LVGROUP2 AsNativeGroup(bool withId) {
+        internal NativeMethods.LVGROUP2 AsNativeGroup(bool withId)
+        {
 
-            NativeMethods.LVGROUP2 group = new NativeMethods.LVGROUP2();
-            group.cbSize = (uint)Marshal.SizeOf(typeof(NativeMethods.LVGROUP2));
+            var group = new NativeMethods.LVGROUP2();
+            group.cbSize = (uint)Marshal.SizeOf<NativeMethods.LVGROUP2>();
             group.mask = (uint)(GroupMask.LVGF_HEADER ^ GroupMask.LVGF_ALIGN ^ GroupMask.LVGF_STATE);
             group.pszHeader = this.Header;
             group.uAlign = (uint)this.HeaderAlignment;
             group.stateMask = (uint)this.StateMask;
             group.state = (uint)this.State;
 
-            if (withId) {
+            if(withId) {
                 group.iGroupId = this.GroupId;
                 group.mask ^= (uint)GroupMask.LVGF_GROUPID;
             }
 
-            if (!String.IsNullOrEmpty(this.Footer)) {
+            if(!String.IsNullOrEmpty(this.Footer)) {
                 group.pszFooter = this.Footer;
                 group.mask ^= (uint)GroupMask.LVGF_FOOTER;
             }
 
-            if (!String.IsNullOrEmpty(this.Subtitle)) {
+            if(!String.IsNullOrEmpty(this.Subtitle)) {
                 group.pszSubtitle = this.Subtitle;
                 group.mask ^= (uint)GroupMask.LVGF_SUBTITLE;
             }
 
-            if (!String.IsNullOrEmpty(this.Task)) {
+            if(!String.IsNullOrEmpty(this.Task)) {
                 group.pszTask = this.Task;
                 group.mask ^= (uint)GroupMask.LVGF_TASK;
             }
 
-            if (!String.IsNullOrEmpty(this.TopDescription)) {
+            if(!String.IsNullOrEmpty(this.TopDescription)) {
                 group.pszDescriptionTop = this.TopDescription;
                 group.mask ^= (uint)GroupMask.LVGF_DESCRIPTIONTOP;
             }
 
-            if (!String.IsNullOrEmpty(this.BottomDescription)) {
+            if(!String.IsNullOrEmpty(this.BottomDescription)) {
                 group.pszDescriptionBottom = this.BottomDescription;
                 group.mask ^= (uint)GroupMask.LVGF_DESCRIPTIONBOTTOM;
             }
 
-            int imageIndex = this.GetImageIndex(this.TitleImage);
-            if (imageIndex >= 0) {
+            var imageIndex = this.GetImageIndex(this.TitleImage);
+            if(imageIndex >= 0) {
                 group.iTitleImage = imageIndex;
                 group.mask ^= (uint)GroupMask.LVGF_TITLEIMAGE;
             }
 
             imageIndex = this.GetImageIndex(this.ExtendedImage);
-            if (imageIndex >= 0) {
+            if(imageIndex >= 0) {
                 group.iExtendedImage = imageIndex;
                 group.mask ^= (uint)GroupMask.LVGF_EXTENDEDIMAGE;
             }
 
-            if (!String.IsNullOrEmpty(this.SubsetTitle)) {
+            if(!String.IsNullOrEmpty(this.SubsetTitle)) {
                 group.pszSubsetTitle = this.SubsetTitle;
                 group.mask ^= (uint)GroupMask.LVGF_SUBSET;
             }
 
-            if (this.VirtualItemCount > 0) {
+            if(this.VirtualItemCount > 0) {
                 group.cItems = this.VirtualItemCount;
                 group.mask ^= (uint)GroupMask.LVGF_ITEMS;
             }
@@ -704,25 +716,30 @@ namespace BrightIdeasSoftware
             return group;
         }
 
-        private bool GetOneState(GroupState mask) {
-            if (this.Created)
+        private bool GetOneState(GroupState mask)
+        {
+            if(this.Created) {
                 this.State = this.GetState();
+            }
+
             return (this.State & mask) == mask;
         }
 
         /// <summary>
         /// Get the current state of this group from the underlying control
         /// </summary>
-        protected GroupState GetState() {
+        protected GroupState GetState()
+        {
             return NativeMethods.GetGroupState(this.ListView, this.GroupId, GroupState.LVGS_ALL);
         }
 
         /// <summary>
         /// Get the current state of this group from the underlying control
         /// </summary>
-        protected int SetState(GroupState newState, GroupState mask) {
-            NativeMethods.LVGROUP2 group = new NativeMethods.LVGROUP2();
-            group.cbSize = ((uint)Marshal.SizeOf(typeof(NativeMethods.LVGROUP2)));
+        protected int SetState(GroupState newState, GroupState mask)
+        {
+            var group = new NativeMethods.LVGROUP2();
+            group.cbSize = ((uint)Marshal.SizeOf<NativeMethods.LVGROUP2>());
             group.mask = (uint)GroupMask.LVGF_STATE;
             group.state = (uint)newState;
             group.stateMask = (uint)mask;
@@ -732,13 +749,15 @@ namespace BrightIdeasSoftware
         private void SetOneState(bool value, GroupState mask)
         {
             this.StateMask ^= mask;
-            if (value)
+            if(value) {
                 this.State ^= mask;
-            else
+            } else {
                 this.State &= ~mask;
+            }
 
-            if (this.Created)
+            if(this.Created) {
                 this.SetState(this.State, mask);
+            }
         }
 
         #endregion
